@@ -1,3 +1,6 @@
+import { readEntry } from '#/client/api/entries'
+import { duplicateEntryDraft } from '#/features/drafts/collection-creation'
+import { assertOperationAccount } from '#/features/pending-writes/account-operation'
 import { CollectionHeader, CollectionLayout } from './collection-header'
 import { plural } from '@lingui/core/macro'
 import { joinGitPath } from '#/shared/git-path'
@@ -216,6 +219,58 @@ export function CollectionPage({
       return `${pathname}${query.size ? '?' + query : ''}`
     },
     [params, data.collection, currentDirectory],
+  )
+
+  const duplicating = useRef(false)
+  const duplicateFailure = _t({ message: 'Could not duplicate entry.' })
+  const duplicateEntry = useCallback(
+    async (entry: Extract<CollectionItem, { type: 'file' }>) => {
+      const account = auth.data?.user?.id
+      if (!account || duplicating.current) return
+      duplicating.current = true
+      const origin = router.state.location.href
+      const stillHere = () =>
+        mounted.current && router.state.location.href === origin
+      try {
+        const original = await readEntry({ ...params, path: entry.path })
+        assertOperationAccount(queryClient, account)
+        if (!stillHere()) return
+        const parent = data.collection.filename?.includes('/')
+          ? currentDirectory
+          : entry.parentPath
+        const target = {
+          ...params,
+          parent,
+          ...(data.collection.i18n?.scheme === 'files' && data.collection.locale
+            ? { locale: data.collection.locale }
+            : {}),
+        }
+        const href = await duplicateEntryDraft(
+          original,
+          data.collection,
+          target,
+          account,
+          params.source,
+          creatorHref(parent),
+        )
+        assertOperationAccount(queryClient, account)
+        if (stillHere()) await router.navigate({ to: href })
+      } catch (error) {
+        notifyError(error, duplicateFailure, { account })
+      } finally {
+        duplicating.current = false
+      }
+    },
+    [
+      auth.data?.user?.id,
+      router,
+      params,
+      queryClient,
+      data.collection,
+      currentDirectory,
+      creatorHref,
+      duplicateFailure,
+    ],
   )
 
   const toggleTreeEntry = useCallback(
@@ -676,6 +731,7 @@ export function CollectionPage({
           search={tableSearch}
           onSearchChange={setTableSearch}
           onAddChild={addChild}
+          onDuplicate={duplicateEntry}
           onDelete={setDeleting}
           onExpand={toggleTreeEntry}
           readError={

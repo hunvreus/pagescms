@@ -174,6 +174,41 @@ test('failed saves keep recoverable content and retry through the original file 
   await expect(page.getByText('File saved', { exact: true })).toBeVisible()
 })
 
+test('Duplicate creates an independent local draft in the selected file language', async ({
+  page,
+}) => {
+  const base = '/github/pagescms/fixture/main/collection/languages'
+  await page.goto(base + '?locale=fr')
+  await page.getByRole('button', { name: 'Actions for hello.fr.json' }).click()
+  await page.getByRole('menuitem', { name: 'Duplicate', exact: true }).click()
+  await expect(page).toHaveURL(/\/new\?.*draft=/)
+  const title = page.getByRole('textbox', { name: 'Title', exact: true })
+  await expect(title).toHaveValue('Bonjour')
+  await expectDraft(page, 'hero.svg')
+  await page.reload()
+  await expect(title).toHaveValue('Bonjour')
+  await title.fill('Bonjour encore')
+  await page.getByRole('button', { name: 'Create entry', exact: true }).click()
+  await expect(page).toHaveURL(/bonjour-encore\.fr\.json/)
+  await page.goto(base + '/entry/content/languages/hello.fr.json')
+  await expect(title).toHaveValue('Bonjour')
+})
+
+test('the entry menu omits Duplicate when creation is disabled', async ({
+  page,
+}) => {
+  await page.route('**/api/collections?**', async (route) => {
+    const response = await route.fetch()
+    const data = await response.json()
+    data.collection.operations.create = false
+    await route.fulfill({ response, json: data })
+  })
+  await page.goto('/github/pagescms/fixture/main/collection/posts')
+  await page.getByRole('button', { name: 'Actions for hello.md' }).click()
+  await expect(page.getByRole('menu')).toBeVisible()
+  await expect(page.getByRole('menuitem', { name: 'Duplicate' })).toHaveCount(0)
+})
+
 test('new-entry drafts restore before creation', async ({ page }) => {
   await page.goto('/github/pagescms/fixture/main/collection/posts/new')
   const title = page.getByRole('textbox', { name: 'Title', exact: true })

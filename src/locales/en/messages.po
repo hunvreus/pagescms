@@ -1668,6 +1668,10 @@ msgstr "Could not discard this draft."
 msgid "Could not disconnect the GitHub account."
 msgstr "Could not disconnect the GitHub account."
 
+#: ../features/collections/collection-page.tsx
+msgid "Could not duplicate entry."
+msgstr "Could not duplicate entry."
+
 #: ../features/admin/admin-page.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Could not filter results. Previous results are still shown."
@@ -2249,6 +2253,10 @@ msgstr "drafts or 2026/launches"
 #: ../features/media/media-browser.tsx
 msgid "Drop files to upload"
 msgstr "Drop files to upload"
+
+#: ../features/collections/collection-table.tsx
+msgid "Duplicate"
+msgstr "Duplicate"
 
 #: known-errors.ts
 msgid "Duplicate {value0} name \"{value1}\". Also defined at {value2}."

@@ -1668,6 +1668,10 @@ msgstr "Impossible de supprimer ce brouillon."
 msgid "Could not disconnect the GitHub account."
 msgstr "Impossible de déconnecter le compte GitHub."
 
+#: ../features/collections/collection-page.tsx
+msgid "Could not duplicate entry."
+msgstr "Impossible de dupliquer l’entrée."
+
 #: ../features/admin/admin-page.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Could not filter results. Previous results are still shown."
@@ -2249,6 +2253,10 @@ msgstr "brouillons ou 2026/lancements"
 #: ../features/media/media-browser.tsx
 msgid "Drop files to upload"
 msgstr "Déposez des fichiers à téléverser"
+
+#: ../features/collections/collection-table.tsx
+msgid "Duplicate"
+msgstr "Dupliquer"
 
 #: known-errors.ts
 msgid "Duplicate {value0} name \"{value1}\". Also defined at {value2}."

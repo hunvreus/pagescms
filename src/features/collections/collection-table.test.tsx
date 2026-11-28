@@ -93,6 +93,7 @@ it('requests only displayed reference labels when paging a collection', async ()
               canAddChild={() => false}
               onExpand={vi.fn()}
               onAddChild={vi.fn()}
+              onDuplicate={vi.fn()}
               onRename={vi.fn()}
               onDelete={vi.fn()}
               search=""

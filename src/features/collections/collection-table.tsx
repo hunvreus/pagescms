@@ -170,6 +170,7 @@ export function CollectionTable({
   canAddChild,
   onExpand,
   onAddChild,
+  onDuplicate,
   onRename,
   onDelete,
   search,
@@ -191,6 +192,7 @@ export function CollectionTable({
   canAddChild: (entry: CollectionItem) => boolean
   onExpand: (entry: CollectionItem) => Promise<void>
   onAddChild: (entry: CollectionItem) => void
+  onDuplicate: (entry: FileItem) => void
   onRename: (entry: FileItem) => void
   onDelete: (entry: FileItem) => void
   search: string
@@ -468,10 +470,7 @@ export function CollectionTable({
                       </Link>
                     </Button>
                   )}
-                  {canViewGitHub ||
-                  canRename ||
-                  canDelete ||
-                  (canCreate && addable) ? (
+                  {canViewGitHub || canRename || canDelete || canCreate ? (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button
@@ -510,12 +509,17 @@ export function CollectionTable({
                           </DropdownMenuItem>
                         ) : null}
                         {canViewGitHub &&
-                        (canRename || canDelete || (canCreate && addable)) ? (
+                        (canRename || canDelete || canCreate) ? (
                           <DropdownMenuSeparator />
                         ) : null}
                         {canCreate && addable ? (
                           <DropdownMenuItem onSelect={() => onAddChild(entry)}>
                             <UiTrans>Add child</UiTrans>
+                          </DropdownMenuItem>
+                        ) : null}
+                        {canCreate ? (
+                          <DropdownMenuItem onSelect={() => onDuplicate(entry)}>
+                            <UiTrans>Duplicate</UiTrans>
                           </DropdownMenuItem>
                         ) : null}
                         {canRename ? (
@@ -561,6 +565,7 @@ export function CollectionTable({
     media,
     model,
     onAddChild,
+    onDuplicate,
     onDelete,
     onExpand,
     onRename,

@@ -55,7 +55,7 @@ import {
   createRawCollectionEntry,
   createStructuredCollectionEntry,
 } from '#/client/api/entry-write'
-import { initializeStructuredContent } from '#/lib/field-values'
+import { collectionCreationDraft } from '#/features/drafts/collection-creation'
 
 import type { JsonObject, JsonValue } from '#/shared/json'
 
@@ -84,12 +84,9 @@ export function CollectionEntryCreator({
   const router = useRouter()
   const queryClient = useQueryClient()
   const commitMessage = useCommitMessage(initial.collection.allowCustomMessage)
-  const fields = useMemo(
-    () =>
-      Array.isArray(initial.collection.fields)
-        ? initial.collection.fields.filter(isContentField)
-        : [],
-    [initial.collection.fields],
+  const { fields, schema, initialValue } = useMemo(
+    () => collectionCreationDraft(initial.collection),
+    [initial.collection],
   )
 
   const [messagePending, setMessagePending] = useState(false)
@@ -105,36 +102,13 @@ export function CollectionEntryCreator({
     list: initial.collection.list,
   }
   const creationParent = parent || initial.collection.path
-  const initialValue = useMemo(
-    () => ({
-      content:
-        initial.collection.i18n?.scheme === 'fields'
-          ? initial.collection.list && !initial.collection.localized
-            ? ([] as JsonValue[])
-            : initial.collection.localized
-              ? {}
-              : initializeStructuredContent(fields)
-          : initial.collection.list
-            ? ([] as JsonValue[])
-            : initializeStructuredContent(fields),
-      source: '',
-      filename: '',
-    }),
-    [initial.collection.list, fields],
-  )
   const draft = useContentDraft({
     target: {
       ...coordinates,
       parent: creationParent,
       ...(initial.collection.i18n?.scheme === 'files' ? { locale } : {}),
     },
-    schema: initial.collection.i18n
-      ? {
-          fields: initial.collection.fields,
-          i18n: initial.collection.i18n,
-          localized: initial.collection.localized,
-        }
-      : (initial.collection.fields ?? []),
+    schema,
     initialValue,
     initialSha: null,
     title: (value) =>

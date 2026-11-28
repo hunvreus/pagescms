@@ -1590,6 +1590,10 @@ msgstr "Não foi possível descartar este rascunho."
 msgid "Could not disconnect the GitHub account."
 msgstr "Não foi possível desconectar a conta GitHub."
 
+#: ../features/collections/collection-page.tsx
+msgid "Could not duplicate entry."
+msgstr "Não foi possível duplicar a entrada."
+
 #: ../features/admin/admin-page.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Could not filter results. Previous results are still shown."
@@ -2163,6 +2167,10 @@ msgstr "rascunhos ou 2026/lançamentos"
 #: ../features/media/media-browser.tsx
 msgid "Drop files to upload"
 msgstr "Solte arquivos para fazer upload"
+
+#: ../features/collections/collection-table.tsx
+msgid "Duplicate"
+msgstr "Duplicar"
 
 #: known-errors.ts
 msgid "Duplicate {value0} name \"{value1}\". Also defined at {value2}."

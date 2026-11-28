@@ -6,6 +6,8 @@ Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the 
 
 ### Added
 
+- Duplicate a collection entry into a new editable draft from its row menu.
+
 - Set `large: true` on a collection to load large GitHub folders in batches and reuse unchanged file contents during refreshes.
 
 - Collection tables show a loading message in the first placeholder row when entries take longer than three seconds to arrive.
