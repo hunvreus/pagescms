@@ -4897,6 +4897,10 @@ msgstr "启动失败"
 msgid "Status"
 msgstr "状态"
 
+#: ../features/collections/collection-skeleton.tsx
+msgid "Still loading entries…"
+msgstr "仍在加载条目…"
+
 #: known-errors.ts
 msgid "Stopped tracking “{value0}”"
 msgstr "停止追踪“{value0}”"

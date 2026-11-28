@@ -355,6 +355,10 @@ for (const { width, direct } of [
         await document.fonts.ready
       })
       loading = await collectionGeometry(page)
+      await expect(
+        placeholder.getByText('Still loading entries…'),
+      ).toBeVisible()
+      expect(await collectionGeometry(page)).toEqual(loading)
       await page.screenshot({ path: testInfo.outputPath('loading.png') })
     } finally {
       release()
@@ -395,6 +399,7 @@ test('a slow collection keeps one complete placeholder until its data arrives', 
       .locator('table')
       .evaluate((table) => table.outerHTML)
     await page.waitForTimeout(600)
+    await expect(placeholder.getByText('Still loading entries…')).toHaveCount(0)
     await expect(placeholder.locator('tbody tr')).toHaveCount(5)
     expect(
       await placeholder.locator('table').evaluate((table) => table.outerHTML),

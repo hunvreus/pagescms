@@ -8,6 +8,8 @@ Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the 
 
 - Set `large: true` on a collection to load large GitHub folders in batches and reuse unchanged file contents during refreshes.
 
+- Collection tables show a loading message in the first placeholder row when entries take longer than three seconds to arrive.
+
 - Collections can set `create.label` to customize the New entry button.
 
 - Move media files from the file menu or by dropping them onto an ancestor folder in the breadcrumb. A notification tracks each move from start to finish.

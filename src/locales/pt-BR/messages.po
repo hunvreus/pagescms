@@ -4897,6 +4897,10 @@ msgstr "Falha na inicialização"
 msgid "Status"
 msgstr "Estado"
 
+#: ../features/collections/collection-skeleton.tsx
+msgid "Still loading entries…"
+msgstr "Carregando entradas…"
+
 #: known-errors.ts
 msgid "Stopped tracking “{value0}”"
 msgstr "Parou de rastrear “{value0}”"

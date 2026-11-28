@@ -5059,6 +5059,10 @@ msgstr "Startup failure"
 msgid "Status"
 msgstr "Status"
 
+#: ../features/collections/collection-skeleton.tsx
+msgid "Still loading entries…"
+msgstr "Still loading entries…"
+
 #: known-errors.ts
 msgid "Stopped tracking “{value0}”"
 msgstr "Stopped tracking “{value0}”"

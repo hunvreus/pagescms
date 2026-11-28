@@ -5059,6 +5059,10 @@ msgstr "Échec du démarrage"
 msgid "Status"
 msgstr "Statut"
 
+#: ../features/collections/collection-skeleton.tsx
+msgid "Still loading entries…"
+msgstr "Chargement des entrées…"
+
 #: known-errors.ts
 msgid "Stopped tracking “{value0}”"
 msgstr "Suivi de « {value0} » arrêté"
