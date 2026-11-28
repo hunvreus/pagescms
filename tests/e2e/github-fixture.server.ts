@@ -1076,10 +1076,12 @@ export function createGitHubFixtureFetch(metricsPath?: string): typeof fetch {
           !configuredBranches.has('unconfigured')
             ? undefined
             : files.get(path)
-        if (
-          (existing && body.sha === undefined) ||
-          (body.sha !== undefined && body.sha !== existing?.sha)
-        )
+        if (existing && body.sha === undefined)
+          return json(
+            { message: 'Invalid request. "sha" was not supplied.' },
+            422,
+          )
+        if (body.sha !== undefined && body.sha !== existing?.sha)
           return json(
             { message: 'File changed since this edit was opened' },
             409,

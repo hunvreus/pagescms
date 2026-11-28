@@ -1590,7 +1590,7 @@ msgstr "无法丢弃此草稿。"
 msgid "Could not disconnect the GitHub account."
 msgstr "无法断开 GitHub 帐户的连接。"
 
-#: ../features/collections/collection-page.tsx
+#: ../features/drafts/use-duplicate-entry.ts
 msgid "Could not duplicate entry."
 msgstr "无法创建条目副本。"
 
@@ -2168,6 +2168,7 @@ msgstr "草案或 2026 年/发布"
 msgid "Drop files to upload"
 msgstr "删除要上传的文件"
 
+#: ../components/file-editor-menu.tsx
 #: ../features/collections/collection-table.tsx
 msgid "Duplicate"
 msgstr "创建副本"

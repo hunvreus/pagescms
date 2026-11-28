@@ -210,6 +210,16 @@ export class RepositoryProviderError extends Error {
   }
 }
 
+export function isFileAlreadyExistsError(error: unknown) {
+  return (
+    error instanceof RepositoryProviderError &&
+    error.status === 422 &&
+    /already exists|["']?sha["']? (?:wasn.t|was not) supplied/i.test(
+      error.message,
+    )
+  )
+}
+
 export function isRepositoryProviderError(
   error: unknown,
   ...statuses: number[]

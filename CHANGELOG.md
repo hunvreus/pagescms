@@ -6,7 +6,7 @@ Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the 
 
 ### Added
 
-- Duplicate a collection entry into a new editable draft from its row menu.
+- Duplicate a collection entry into a new editable draft from its row menu or the open entry. Collection creates add a numeric suffix when the filename already exists.
 
 - Set `large: true` on a collection to load large GitHub folders in batches and reuse unchanged file contents during refreshes.
 

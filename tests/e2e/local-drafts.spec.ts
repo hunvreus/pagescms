@@ -194,6 +194,43 @@ test('Duplicate creates an independent local draft in the selected file language
   await expect(title).toHaveValue('Bonjour')
 })
 
+test('Duplicate from the open entry saves two copies with an unchanged primary field', async ({
+  page,
+}) => {
+  const original =
+    '/github/pagescms/fixture/main/collection/languages/entry/content/languages/hello.fr.json'
+  const title = page.getByRole('textbox', { name: 'Title', exact: true })
+  for (const ending of ['bonjour.fr.json', 'bonjour-1.fr.json']) {
+    await page.goto(original)
+    await page.getByRole('button', { name: 'Entry actions' }).click()
+    await page.getByRole('menuitem', { name: 'Duplicate', exact: true }).click()
+    await expect(page).toHaveURL(/\/new\?.*draft=/)
+    await expect(title).toHaveValue('Bonjour')
+    const body = page.getByRole('textbox', { name: 'Body', exact: true })
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    await page.route('**/api/entries**', async (route) => {
+      if (route.request().method() === 'POST') await gate
+      await route.continue()
+    })
+    await page
+      .getByRole('button', { name: 'Create entry', exact: true })
+      .click()
+    try {
+      await expect(title).toBeDisabled()
+      await expect(body).toHaveAttribute('contenteditable', 'false')
+      await expect(body).toHaveCSS('opacity', '0.5')
+    } finally {
+      release()
+    }
+    await expect(page).toHaveURL((url) => url.pathname.endsWith('/' + ending))
+    await expect(title).toHaveValue('Bonjour')
+    await page.unroute('**/api/entries**')
+  }
+})
+
 test('the entry menu omits Duplicate when creation is disabled', async ({
   page,
 }) => {

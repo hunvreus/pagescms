@@ -4,7 +4,10 @@ import { fieldValidationIssues } from '#/shared/field-validation-error'
 import { MediaNotFoundError } from '#/shared/media-error'
 import { AccessDeniedError } from '#/server/access/policy'
 import { InvalidConfigurationError } from '#/server/cache/configuration'
-import { RepositoryProviderError } from '#/server/repository/provider'
+import {
+  RepositoryProviderError,
+  isFileAlreadyExistsError,
+} from '#/server/repository/provider'
 
 import type { FieldIssue } from '#/lib/field-values'
 
@@ -119,13 +122,7 @@ export function classifyOperationError(
         ...(error.retryAfter ? { retryAfter: error.retryAfter } : {}),
       }
     if (error.status === 404) return { kind: 'not_found', message: 'Not found' }
-    if (
-      error.status === 409 ||
-      (error.status === 422 &&
-        /already exists|["']?sha["']? (?:wasn.t|was not) supplied/i.test(
-          error.message,
-        ))
-    )
+    if (error.status === 409 || isFileAlreadyExistsError(error))
       return {
         kind: 'conflict',
         message: 'The file changed since the supplied revision',

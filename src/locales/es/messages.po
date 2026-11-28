@@ -1590,7 +1590,7 @@ msgstr "No se pudo descartar este borrador."
 msgid "Could not disconnect the GitHub account."
 msgstr "No se pudo desconectar la cuenta de GitHub."
 
-#: ../features/collections/collection-page.tsx
+#: ../features/drafts/use-duplicate-entry.ts
 msgid "Could not duplicate entry."
 msgstr "No se pudo duplicar la entrada."
 
@@ -2168,6 +2168,7 @@ msgstr "borradores o 2026/lanzamientos"
 msgid "Drop files to upload"
 msgstr "Soltar archivos para subir"
 
+#: ../components/file-editor-menu.tsx
 #: ../features/collections/collection-table.tsx
 msgid "Duplicate"
 msgstr "Duplicar"

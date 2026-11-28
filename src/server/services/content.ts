@@ -358,6 +358,7 @@ export async function saveFixedFile(
 }
 
 type CreateInput = Repository & {
+  onConflict?: 'suffix' | 'error'
   branch: string
   name: string
   locale?: string

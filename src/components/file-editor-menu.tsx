@@ -20,6 +20,7 @@ import {
 export function FileEditorMenu({
   href,
   disabled,
+  onDuplicate,
   onRename,
   onDelete,
   children,
@@ -29,6 +30,7 @@ export function FileEditorMenu({
 }: {
   href?: string
   disabled?: boolean
+  onDuplicate?: () => void
   onRename?: () => void
   onDelete?: () => void
   children?: ReactNode
@@ -38,7 +40,7 @@ export function FileEditorMenu({
 }) {
   const { t: _t } = useUiMessages()
 
-  if (!href && !onRename && !onDelete && !children) return null
+  if (!href && !onDuplicate && !onRename && !onDelete && !children) return null
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -65,7 +67,9 @@ export function FileEditorMenu({
         {children ? (
           <>
             <DropdownMenuGroup>{children}</DropdownMenuGroup>
-            {href || onRename || onDelete ? <DropdownMenuSeparator /> : null}
+            {href || onDuplicate || onRename || onDelete ? (
+              <DropdownMenuSeparator />
+            ) : null}
           </>
         ) : null}
         {href ? (
@@ -85,7 +89,14 @@ export function FileEditorMenu({
             </a>
           </DropdownMenuItem>
         ) : null}
-        {href && (onRename || onDelete) ? <DropdownMenuSeparator /> : null}
+        {href && (onDuplicate || onRename || onDelete) ? (
+          <DropdownMenuSeparator />
+        ) : null}
+        {onDuplicate ? (
+          <DropdownMenuItem onSelect={onDuplicate}>
+            <UiTrans>Duplicate</UiTrans>
+          </DropdownMenuItem>
+        ) : null}
         {onRename ? (
           <DropdownMenuItem onSelect={onRename}>
             <UiTrans>Rename</UiTrans>

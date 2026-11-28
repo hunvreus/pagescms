@@ -210,7 +210,7 @@ export default function RichTextField({
 
   return (
     <>
-      <div className="min-h-32 space-y-2">
+      <div className="min-h-32 space-y-2" aria-disabled={disabled || undefined}>
         {mode === 'editor' ? (
           <Editor
             bindImage={(image, imageSource) => {
@@ -242,6 +242,11 @@ export default function RichTextField({
             }}
             ariaLabel={label}
             disabled={disabled}
+            editorClassName={
+              disabled
+                ? 'cursor-not-allowed bg-input/50 opacity-50 dark:bg-input/80'
+                : undefined
+            }
             editorId={id}
             enableImagePasteDrop={Boolean(mediaContext) && canUseImages}
             enableImages={canUseImages}

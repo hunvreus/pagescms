@@ -48,6 +48,7 @@ import { FileEditorHistory } from '#/components/file-editor-history'
 import { useIsMobile } from '#/hooks/use-mobile'
 import { EditorLayout } from '#/components/editor-layout'
 import { ContentEntryFieldsSkeleton } from '#/components/content-entry-skeleton'
+import { useDuplicateEntry } from '#/features/drafts/use-duplicate-entry'
 import { FileEditorMenu } from '#/components/file-editor-menu'
 import { lazy, Suspense, useRef, useState, useMemo, useEffect } from 'react'
 import { useRouter } from '@tanstack/react-router'
@@ -979,6 +980,10 @@ function EditorHeader({
 }) {
   const { t: _t } = useUiMessages()
 
+  const duplicateEntry = useDuplicateEntry(
+    coordinates,
+    activeLocale ?? initial.locale ?? undefined,
+  )
   const currentFilename = coordinates.path.split('/').at(-1) ?? ''
   const isMobile = useIsMobile()
   const canViewGitHub = useRepositoryGitHubLink()
@@ -1082,6 +1087,13 @@ function EditorHeader({
                     href={
                       canViewGitHub && initial.sha
                         ? `https://github.com/${encodeURIComponent(coordinates.owner)}/${encodeURIComponent(coordinates.repo)}/blob/${encodeURIComponent(coordinates.branch)}/${coordinates.path.split('/').map(encodeURIComponent).join('/')}`
+                        : undefined
+                    }
+                    onDuplicate={
+                      initial.schemaType === 'collection' &&
+                      initial.sha &&
+                      initial.operations.create
+                        ? () => void duplicateEntry(coordinates)
                         : undefined
                     }
                     onRename={

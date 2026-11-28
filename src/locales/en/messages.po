@@ -1668,7 +1668,7 @@ msgstr "Could not discard this draft."
 msgid "Could not disconnect the GitHub account."
 msgstr "Could not disconnect the GitHub account."
 
-#: ../features/collections/collection-page.tsx
+#: ../features/drafts/use-duplicate-entry.ts
 msgid "Could not duplicate entry."
 msgstr "Could not duplicate entry."
 
@@ -2254,6 +2254,7 @@ msgstr "drafts or 2026/launches"
 msgid "Drop files to upload"
 msgstr "Drop files to upload"
 
+#: ../components/file-editor-menu.tsx
 #: ../features/collections/collection-table.tsx
 msgid "Duplicate"
 msgstr "Duplicate"

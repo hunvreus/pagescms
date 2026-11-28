@@ -63,12 +63,16 @@ router.patch(
 
 router.post(
   '/api/entries/raw',
-  validatedWrite(parseRawEntryCreate, createRawEntry),
+  validatedWrite(parseRawEntryCreate, (services, user, data) =>
+    createRawEntry(services, user, { ...data, onConflict: 'suffix' }),
+  ),
 )
 
 router.post(
   '/api/entries/structured',
-  validatedWrite(parseStructuredEntryCreate, createStructuredEntry),
+  validatedWrite(parseStructuredEntryCreate, (services, user, data) =>
+    createStructuredEntry(services, user, { ...data, onConflict: 'suffix' }),
+  ),
 )
 
 router.post(
