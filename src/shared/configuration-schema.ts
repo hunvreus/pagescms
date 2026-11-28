@@ -666,6 +666,10 @@ const ContentLeafSchema = z
       .refine(isSafeGitPath, {
         message: "'path' cannot escape the repository root.",
       }),
+    create: z
+      .object({ label: z.string().trim().min(1) })
+      .strict()
+      .optional(),
     operations: z.union([ContentOperationsSchema, z.literal(false)]).optional(),
     filename: FilenameConfigurationSchema.optional().nullable(),
     exclude: z
@@ -868,7 +872,13 @@ const ContentLeafSchema = z
       .optional(),
   })
   .strict()
-  .superRefine(({ type, filename, subfolders }, ctx) => {
+  .superRefine(({ type, create, filename, subfolders }, ctx) => {
+    if (create && type !== 'collection')
+      ctx.addIssue({
+        code: 'custom',
+        path: ['create'],
+        message: "'create' is only supported on collections.",
+      })
     if (type !== 'collection' || filename == null) return
     const template = typeof filename === 'string' ? filename : filename.template
     const issue = filenamePathIssue(template, subfolders !== false)

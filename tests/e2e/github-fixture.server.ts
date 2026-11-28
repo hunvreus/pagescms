@@ -375,6 +375,7 @@ content:
   - name: dated-posts
     type: collection
     path: hugo/posts
+    create: {label: Add a dated post}
     filename: '{year}/{month}/{primary}.md'
     i18n: {scheme: files, path: {type: filename, position: suffix}}
     fields: [{name: title, label: Title, type: string}]

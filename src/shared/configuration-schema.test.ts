@@ -3,6 +3,18 @@ import { describe, expect, it } from 'vitest'
 import { ConfigurationSchema } from '#/shared/configuration-schema'
 
 describe('ConfigurationSchema', () => {
+  it.each([
+    ['collection', 'Add a newsletter', true],
+    ['collection', '   ', false],
+    ['file', 'Add a newsletter', false],
+  ])('validates create.label on %s (%s)', (type, label, valid) => {
+    expect(
+      ConfigurationSchema.safeParse({
+        content: [{ name: 'news', path: 'news', type, create: { label } }],
+      }).success,
+    ).toBe(valid)
+  })
+
   it.each(['collection', 'file'] as const)(
     'accepts operations: false for a %s and rejects true',
     (type) => {

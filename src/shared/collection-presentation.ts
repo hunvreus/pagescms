@@ -1,3 +1,4 @@
+import { isRecord } from '#/shared/json'
 import { schemaActions } from '#/lib/actions'
 import { resolveContentOperations } from '#/lib/content-operations'
 import { contentI18n } from '#/lib/i18n'
@@ -14,6 +15,9 @@ export function collectionPresentation(
       typeof schema.label === 'string' && schema.label
         ? schema.label
         : schema.name,
+    ...(isRecord(schema.create) && typeof schema.create.label === 'string'
+      ? { createLabel: schema.create.label }
+      : {}),
     rootPath: schema.path,
     groupTrail: getConfigurationNavigationGroupTrail(
       configuration,

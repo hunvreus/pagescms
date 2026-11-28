@@ -69,7 +69,10 @@ for (const example of [
     const collection = `/github/pagescms/fixture/main/collection/${example.collection}?locale=fr`
     await page.goto(collection)
     const dated = example.collection === 'dated-posts'
-    const newEntry = page.getByRole('link', { name: 'New entry', exact: true })
+    const newEntry = page.getByRole('link', {
+      name: dated ? 'Add a dated post' : 'New entry',
+      exact: true,
+    })
     if (dated) {
       await page.getByRole('link', { name: 'news', exact: true }).click()
       await expect(newEntry).toHaveAttribute(

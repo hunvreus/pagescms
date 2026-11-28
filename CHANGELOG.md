@@ -6,6 +6,8 @@ Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the 
 
 ### Added
 
+- Collections can set `create.label` to customize the New entry button.
+
 - Move media files from the file menu or by dropping them onto an ancestor folder in the breadcrumb. A notification tracks each move from start to finish.
 
 - `operations: false` disables creating, renaming, and deleting content in a collection or file.

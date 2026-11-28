@@ -98,6 +98,7 @@ content:
 | `subfolders` | Collection       | Set `false` to ignore files in subfolders.                                                                                          |
 | `exclude`    | Collection       | Filenames to ignore, such as `[README.md]`.                                                                                         |
 | `list`       | File             | Set `true` when the file is a top-level array.                                                                                      |
+| `create.label` | Collection | Text for the **New entry** button, for example `create: { label: Add a newsletter }`. |
 | `operations` | Collection, file | Turn off create, rename or delete. See [below](#operations).                                                                        |
 | `i18n`       | Collection, file | Translation storage. See [Localization](/docs/configuration/localization/).                                                         |
 | `commit`     | Collection, file | Commit messages and identity for this content. See [Settings](/docs/configuration/settings/#commit-messages).                       |

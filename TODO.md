@@ -30,6 +30,7 @@
 
 ## Editing and localization
 
+- Preserve date precision and the original UTC offset when unrelated fields are saved. Decide which timezone to use for deliberate date-time edits (#247), including browser/server differences and daylight-saving transitions. Keep date-only values calendar dates.
 - Diagnose the link-text editing regression in Basecoat alert snippets before upgrading the pinned TipTap version in Pages CMS and the editor together. Propagate first-content spacing and pre-paint normalization to the upstream editor registry.
 - Recover local drafts when the remote file or schema cannot load, including deletion from another tab. Preserve account scoping, backup and revision-checked discard.
 - Check reopening an expired entry query while its draft session keeps the original snapshot. Preserve conflict detection. Evaluate richer text comparisons and list merges only with stable item identities.

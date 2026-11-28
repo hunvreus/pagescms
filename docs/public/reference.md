@@ -33,7 +33,7 @@ content:
 
 `content` is a list of entries:
 
-- Collection: `{name, type: collection, path, label?, icon?, filename?, format?, delimiters?, fields?, view?, subfolders?, exclude?, operations?, commit?, actions?, i18n?}`.
+- Collection: `{name, type: collection, path, label?, icon?, filename?, format?, delimiters?, fields?, view?, create?: {label}, subfolders?, exclude?, operations?, commit?, actions?, i18n?}`.
 - Fixed file: `{name, type: file, path, label?, icon?, format?, delimiters?, fields?, list?, operations?, commit?, actions?, i18n?}`. Path includes the exact filename. `list: true` means the whole file is a top-level array.
 - Set `operations: false` to disable create, rename, and delete, or use an object to disable individual operations. Editing existing content remains available.
 - Navigation group: `{name, type: group, label?, icon?, items: [...]}` containing content entries or nested groups.

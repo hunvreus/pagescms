@@ -79,12 +79,11 @@ export function CollectionHeader({
 }) {
   const { t: _t } = useUiMessages()
   const pending = !onFilterChange
+  const createLabel = collection?.createLabel ?? _t({ message: 'New entry' })
   const newEntry = (
     <>
       <HugeiconsIcon aria-hidden="true" icon={Plus} data-icon="inline-start" />
-      <span className="hidden md:inline">
-        <UiTrans>New entry</UiTrans>
-      </span>
+      <span className="hidden md:inline">{createLabel}</span>
     </>
   )
   return (
@@ -174,7 +173,7 @@ export function CollectionHeader({
           <Button
             asChild={Boolean(createHref)}
             disabled={!createHref}
-            aria-label={_t({ message: 'New entry' })}
+            aria-label={createLabel}
             className="max-md:size-8 max-md:p-0 max-md:has-data-[icon=inline-start]:pl-0 max-md:has-data-[icon=inline-end]:pr-0"
           >
             {createHref ? <Link to={createHref}>{newEntry}</Link> : newEntry}
