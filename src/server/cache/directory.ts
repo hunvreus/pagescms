@@ -80,11 +80,13 @@ export function isDirectoryCacheFresh(
 export function createDirectoryCache({
   database,
   repositoryId,
+  large = false,
   clock = systemClock,
   ttlMs = cachePolicy(database).checkMs,
 }: {
   database: Database
   repositoryId?: number
+  large?: boolean
   clock?: Clock
   ttlMs?: number
 }) {
@@ -187,6 +189,7 @@ export function createDirectoryCache({
     path: string,
     context: DirectoryContext,
     nodeFilename?: string,
+    cachedEntries?: RepositoryDirectoryEntry[],
   ) {
     const source = repositorySource(api)
     const id =
@@ -230,9 +233,27 @@ export function createDirectoryCache({
         updatedAt: new Date(stored.updatedAt),
       }
       try {
+        if (large && !cachedEntries) {
+          const previous = await cachedDirectory(
+            source,
+            owner,
+            repo,
+            branch,
+            path,
+            context,
+            id,
+          )
+          cachedEntries = previous?.entries ?? []
+        }
         const fetched =
           context === 'collection' && api.getDirectorySnapshot
-            ? await api.getDirectorySnapshot(owner, repo, branch, path)
+            ? await api.getDirectorySnapshot(
+                owner,
+                repo,
+                branch,
+                path,
+                large && cachedEntries ? { cachedEntries } : undefined,
+              )
             : undefined
         // Another worker can invalidate this snapshot while our local branch head is still cached.
         const revision = fetched
@@ -336,6 +357,7 @@ export function createDirectoryCache({
     path: string,
     context: DirectoryContext,
     nodeFilename?: string,
+    cachedEntries?: RepositoryDirectoryEntry[],
   ) {
     const source = repositorySource(api)
     return dedupe(
@@ -349,7 +371,17 @@ export function createDirectoryCache({
         nodeFilename,
         source,
       ),
-      () => refresh(api, owner, repo, branch, path, context, nodeFilename),
+      () =>
+        refresh(
+          api,
+          owner,
+          repo,
+          branch,
+          path,
+          context,
+          nodeFilename,
+          cachedEntries,
+        ),
     )
   }
 
@@ -376,15 +408,21 @@ export function createDirectoryCache({
         nodeFilename,
         source,
       ),
-      async () => ({
-        entries: await api.getDirectory(
-          owner,
-          repo,
-          branch,
-          path,
-          nodeFilename,
-        ),
-      }),
+      async () => {
+        if (large && api.getDirectorySnapshot)
+          return api.getDirectorySnapshot(owner, repo, branch, path, {
+            cachedEntries: [],
+          })
+        return {
+          entries: await api.getDirectory(
+            owner,
+            repo,
+            branch,
+            path,
+            nodeFilename,
+          ),
+        }
+      },
     )
   }
 
@@ -454,6 +492,7 @@ export function createDirectoryCache({
         input.path,
         input.context,
         input.nodeFilename,
+        cached?.entries ?? [],
       )
     },
     refresh(input: {
@@ -555,7 +594,11 @@ export function createDirectoryCache({
       input: Parameters<typeof cache.get>[0],
     ): Promise<DirectoryResult> {
       const result = await cache.get(input)
-      if (!input.enabled || input.context !== 'collection') return result
+      if (
+        input.context !== 'collection' ||
+        (!input.enabled && !(large && input.api.getDirectorySnapshot))
+      )
+        return result
       // Node files are configuration-dependent enrichment, not members of the
       // parent directory. Reuse verified child snapshots, then batch only misses.
       const entries = result.entries.filter(

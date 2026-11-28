@@ -32,6 +32,7 @@ export async function localizedDirectory(
   const cache = createDirectoryCache({
     database,
     repositoryId: input.repositoryId,
+    large: schema.large === true,
   })
   if (settings?.scheme !== 'files') return cache.get(input)
   const canonical = input.path

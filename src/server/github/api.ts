@@ -1,3 +1,4 @@
+import { fillCollectionEntries } from './large-collection'
 import { isRecord } from '#/shared/json'
 import { HISTORY_PAGE_SIZE, historyPage } from '#/lib/file-history'
 import {
@@ -344,6 +345,7 @@ export function createGitHubApi(
     revision: string,
     path: string,
     snapshot: boolean,
+    large?: { cachedEntries: GitHubDirectoryEntry[] },
   ): Promise<{
     revision: string | null
     entries: GitHubDirectoryEntry[]
@@ -351,12 +353,14 @@ export function createGitHubApi(
   }> {
     if (binding && !binding.nodeId)
       throw new Error('GitHub repository node ID is unavailable')
-    const entries = `entries { name path type object { ... on Blob { text isTruncated oid byteSize } } }`
+    const treeFields = large
+      ? 'oid'
+      : `entries { name path type object { ... on Blob { text isTruncated oid byteSize } } }`
     const selection = snapshot
       ? path
-        ? `object(expression: $expression) { ... on Commit { oid file(path: $path) { object { ... on Tree { ${entries} } } } } }`
-        : `object(expression: $expression) { ... on Commit { oid tree { ${entries} } } }`
-      : `object(expression: $expression) { ... on Tree { ${entries} } }`
+        ? `object(expression: $expression) { ... on Commit { oid file(path: $path) { object { ... on Tree { ${treeFields} } } } } }`
+        : `object(expression: $expression) { ... on Commit { oid tree { ${treeFields} } } }`
+      : `object(expression: $expression) { ... on Tree { ${treeFields} } }`
     const response = await fetcher(`${GITHUB_API_URL}/graphql`, {
       method: 'POST',
       headers: {
@@ -435,6 +439,36 @@ export function createGitHubApi(
     if (treeValue === null)
       return { revision: commit, entries: [], missing: true }
     const tree = requiredRecord(treeValue, 'GraphQL tree')
+    if (large) {
+      const treeSha = requiredString(tree.oid, 'directory tree sha')
+      const metadata = await readGitTree(
+        fetcher,
+        token,
+        repoEndpoint(owner, repo),
+        treeSha,
+      )
+      if (metadata.sha !== treeSha)
+        throw new Error('GitHub returned a different directory tree')
+      const entries = metadata.entries.map((item): GitHubDirectoryEntry => {
+        const name = requiredString(item.path, 'tree entry path')
+        if (name.includes('/') || name === '.' || name === '..')
+          throw new Error('Invalid immediate tree entry')
+        const file = item.type === 'blob'
+        return {
+          type: file ? 'file' : 'dir',
+          name,
+          path: path ? `${path}/${name}` : name,
+          sha: file ? requiredString(item.sha, 'blob sha') : null,
+          size: file && typeof item.size === 'number' ? item.size : null,
+          downloadUrl: null,
+          content: null,
+        }
+      })
+      await fillCollectionEntries(entries, large.cachedEntries, (paths) =>
+        api.getFiles(owner, repo, commit!, paths, true, true),
+      )
+      return { revision: commit, entries }
+    }
     if (!Array.isArray(tree.entries))
       throw new Error('GitHub returned invalid directory entries')
     const result: GitHubDirectoryEntry[] = []
@@ -841,8 +875,9 @@ export function createGitHubApi(
       repo: string,
       branch: string,
       path: string,
+      large?: { cachedEntries: GitHubDirectoryEntry[] },
     ) {
-      const result = await directory(owner, repo, branch, path, true)
+      const result = await directory(owner, repo, branch, path, true, large)
       return {
         revision: result.revision!,
         entries: result.entries,

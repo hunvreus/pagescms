@@ -666,6 +666,7 @@ const ContentLeafSchema = z
       .refine(isSafeGitPath, {
         message: "'path' cannot escape the repository root.",
       }),
+    large: z.boolean().optional(),
     create: z
       .object({ label: z.string().trim().min(1) })
       .strict()
@@ -872,7 +873,13 @@ const ContentLeafSchema = z
       .optional(),
   })
   .strict()
-  .superRefine(({ type, create, filename, subfolders }, ctx) => {
+  .superRefine(({ type, create, large, filename, subfolders }, ctx) => {
+    if (large !== undefined && type !== 'collection')
+      ctx.addIssue({
+        code: 'custom',
+        path: ['large'],
+        message: "'large' is only supported on collections.",
+      })
     if (create && type !== 'collection')
       ctx.addIssue({
         code: 'custom',

@@ -33,12 +33,14 @@ content:
 
 `content` is a list of entries:
 
-- Collection: `{name, type: collection, path, label?, icon?, filename?, format?, delimiters?, fields?, view?, create?: {label}, subfolders?, exclude?, operations?, commit?, actions?, i18n?}`.
+- Collection: `{name, type: collection, path, label?, icon?, filename?, format?, delimiters?, fields?, view?, create?: {label}, large?: boolean, subfolders?, exclude?, operations?, commit?, actions?, i18n?}`.
 - Fixed file: `{name, type: file, path, label?, icon?, format?, delimiters?, fields?, list?, operations?, commit?, actions?, i18n?}`. Path includes the exact filename. `list: true` means the whole file is a top-level array.
 - Set `operations: false` to disable create, rename, and delete, or use an object to disable individual operations. Editing existing content remains available.
 - Navigation group: `{name, type: group, label?, icon?, items: [...]}` containing content entries or nested groups.
 
 Collection and file names must be unique across all groups in a configuration. Media names must be unique within media; they may match a content name. Duplicate identities are errors, not first/last-wins overrides. Names use letters, numbers, dashes and underscores. Optional icons use Hugeicons rounded-stroke names, with or without `Icon`. A missing or invalid icon uses the type's default.
+
+Set `large: true` on a collection whose GitHub folders time out. It enables batched reads and preserves search and sort across all entries.
 
 A collection's default filename is `{year}-{month}-{day}-{primary}.md`; explicit `json`, `yaml`, and `toml` formats default to `.json`, `.yml`, and `.toml` instead. There is no `extension` key: the extension comes from the filename template or fixed path. Set a different `filename` only when needed to match the repository convention (for example `"{primary}.md"` or `"{primary}.json"`). The object form is `{template: "{primary}.md", field: true | false | create}` to control filename editing. Templates may include subfolders relative to the selected collection folder, such as `{primary}/_index.md` or `{year}/{month}/{primary}.md`. Field values are slugified within a segment. Use a flat template with `subfolders: false`. Manual filenames and renames accept one filename. `{primary}` is the primary field's slug; do not invent a primary field that the samples do not contain.
 

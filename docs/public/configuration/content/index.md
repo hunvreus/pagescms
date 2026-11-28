@@ -28,6 +28,8 @@ content:
 
 Every file in `path` with the matching extension is an entry. New entries are created there, named by the [`filename`](/docs/configuration/content/filename/) template.
 
+If a GitHub folder times out while loading many entries, set `large: true` on that collection. Pages CMS reads the folder at one commit and loads its files in batches. The first load can take longer. Subsequent refreshes reuse cached text for unchanged files. Sorting, search and pagination work across the full collection.
+
 ## Files
 
 Add a file to `.pages.yml` to edit it individually:
@@ -98,6 +100,7 @@ content:
 | `subfolders` | Collection       | Set `false` to ignore files in subfolders.                                                                                          |
 | `exclude`    | Collection       | Filenames to ignore, such as `[README.md]`.                                                                                         |
 | `list`       | File             | Set `true` when the file is a top-level array.                                                                                      |
+| `large` | Collection | Set `true` to load large GitHub folders in batches. Defaults to `false`. |
 | `create.label` | Collection | Text for the **New entry** button, for example `create: { label: Add a newsletter }`. |
 | `operations` | Collection, file | Turn off create, rename or delete. See [below](#operations).                                                                        |
 | `i18n`       | Collection, file | Translation storage. See [Localization](/docs/configuration/localization/).                                                         |

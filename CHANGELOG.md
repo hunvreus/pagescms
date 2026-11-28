@@ -6,6 +6,8 @@ Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the 
 
 ### Added
 
+- Set `large: true` on a collection to load large GitHub folders in batches and reuse unchanged file contents during refreshes.
+
 - Collections can set `create.label` to customize the New entry button.
 
 - Move media files from the file menu or by dropping them onto an ancestor folder in the breadcrumb. A notification tracks each move from start to finish.

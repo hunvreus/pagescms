@@ -4,6 +4,19 @@ import { ConfigurationSchema } from '#/shared/configuration-schema'
 
 describe('ConfigurationSchema', () => {
   it.each([
+    ['collection', true, true],
+    ['collection', false, true],
+    ['collection', 'yes', false],
+    ['file', true, false],
+  ])('validates large on %s (%s)', (type, large, valid) => {
+    expect(
+      ConfigurationSchema.safeParse({
+        content: [{ name: 'news', path: 'news', type, large }],
+      }).success,
+    ).toBe(valid)
+  })
+
+  it.each([
     ['collection', 'Add a newsletter', true],
     ['collection', '   ', false],
     ['file', 'Add a newsletter', false],

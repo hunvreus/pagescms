@@ -95,11 +95,13 @@ export interface RepositoryApi {
     path: string,
     nodeFilename?: string,
   ) => Promise<RepositoryDirectoryEntry[]>
+  /** Large collections can rebuild from metadata and reuse files with matching blob revisions. */
   getDirectorySnapshot?: (
     owner: string,
     repo: string,
     branch: string,
     path: string,
+    large?: { cachedEntries: RepositoryDirectoryEntry[] },
   ) => Promise<{
     revision: string
     entries: RepositoryDirectoryEntry[]

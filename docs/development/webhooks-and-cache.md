@@ -34,7 +34,9 @@ Configuration saves write normalized data through, including repairs of malforme
 
 Collection and media snapshots have separate contexts. Node files stay outside parent snapshots, reuse child snapshots at the same revision, and fetch misses in batches of 50. Database lookups are bounded for D1. Changing the node filename recomputes enrichment.
 
-GitHub text reads detect truncation and retrieve the complete immutable blob before publishing. Renames inspect source and destination trees without requesting a recursive repository tree, preserve file mode and history, and reject changed sources or occupied destinations.
+A GitHub collection with `large: true` resolves the folder tree and its commit together, reads the non-recursive Git tree, and reuses cached text when the path and blob SHA match. It requests missing text at that commit in GraphQL batches of up to 50 files and 512 KiB of advertised file sizes. A single larger file gets its own batch. Two batches can run concurrently. An incomplete tree or missing expected blob fails the refresh before publication. Ordinary collections still read the listing in one GraphQL request. Both paths use the same freshness checks and accept GitHub's text preview for listings.
+
+Standalone GitHub file reads detect truncation and retrieve the complete immutable blob before publishing. Renames inspect source and destination trees without requesting a recursive repository tree, preserve file mode and history, and reject changed sources or occupied destinations.
 
 ## Webhooks
 
