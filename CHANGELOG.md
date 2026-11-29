@@ -28,7 +28,7 @@ Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the 
 
 - Collection filename templates support subfolders for Hugo page bundles and date-based archives. A leading `/` starts the template at the collection root when creating an entry from a subfolder.
 
-- An Admin allowlist for restricting sign-up and sign-in by email, domain, or regular expression.
+- An Admin allowlist for restricting sign-up and sign-in by email, domain, or regular expression. The dashboard displays 10 rules, users and repositories per page in each list.
 
 - **Content localization.** Translate collections and files stored either as one file per language (filename or folder rules) or as language keys inside one file. Editors switch languages, start translations blank or from another language, copy single fields, and see which translations exist.
 - **Local drafts.** Unsaved edits are kept in the browser, survive reloads and closed tabs, and can be downloaded or discarded.

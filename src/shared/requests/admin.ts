@@ -4,6 +4,8 @@ import {
   parseAllowlistEmails,
 } from '#/shared/sign-in-allowlist'
 
+export const ADMIN_PAGE_SIZE = 10
+
 export function parseAllowlistSearch(input: unknown) {
   const value =
     typeof input === 'object' && input !== null

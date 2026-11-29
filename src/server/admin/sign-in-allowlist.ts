@@ -1,3 +1,4 @@
+import { ADMIN_PAGE_SIZE } from '#/shared/requests/admin'
 import { all, first } from '#/server/db/sql'
 import { executeAtomic } from '#/server/db/core'
 import type { Database } from '#/server/db/client'
@@ -25,12 +26,12 @@ export async function loadAllowlist(
       )
     )?.count ?? 0,
   )
-  const pages = Math.max(1, Math.ceil(total / 20))
+  const pages = Math.max(1, Math.ceil(total / ADMIN_PAGE_SIZE))
   const page = Math.min(input.page, pages)
   const rules = await all<AllowlistRule & { id: string; createdAt: number }>(
     database,
     `SELECT id, type, value, created_at AS createdAt FROM sign_in_allowlist${where} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
-    [...args, 20, (page - 1) * 20],
+    [...args, ADMIN_PAGE_SIZE, (page - 1) * ADMIN_PAGE_SIZE],
   )
   return { rules, total, page, pages, query: input.query }
 }

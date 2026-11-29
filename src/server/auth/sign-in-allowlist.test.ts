@@ -76,6 +76,9 @@ it('normalizes, imports, searches, paginates and removes rules', async () => {
     expect((await loadAllowlist(db, { query: '', page: 1 })).total).toBe(23)
     expect(
       (await loadAllowlist(db, { query: '', page: 2 })).rules,
+    ).toHaveLength(10)
+    expect(
+      (await loadAllowlist(db, { query: '', page: 3 })).rules,
     ).toHaveLength(3)
     expect((await loadAllowlist(db, { query: '%', page: 1 })).total).toBe(0)
     const match = await loadAllowlist(db, { query: 'example.com', page: 1 })

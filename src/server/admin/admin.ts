@@ -1,11 +1,10 @@
 import type { DatabaseStatement } from '#/server/db/core'
+import { ADMIN_PAGE_SIZE } from '#/shared/requests/admin'
 import { executeAtomic } from '#/server/db/core'
 import { all, first } from '#/server/db/sql'
 import { invalidateRepositoryReads } from '#/server/cache/repository-read'
 import type { Database } from '#/server/db/client'
 import type { cacheFileMetaTable } from '#/server/db/schema'
-
-const USERS_PER_PAGE = 20
 
 export async function loadAdminDashboard(
   database: Database,
@@ -51,7 +50,7 @@ export async function loadAdminDashboard(
       }>(
         database,
         `SELECT id, name, email, email_verified AS emailVerified, github_username AS githubUsername, created_at AS createdAt, updated_at AS updatedAt, EXISTS (SELECT 1 FROM account WHERE account.user_id = user.id AND account.provider_id = 'github') AS githubLinked FROM user${userFilter} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
-        [...userArgs, USERS_PER_PAGE, (input.page - 1) * USERS_PER_PAGE],
+        [...userArgs, ADMIN_PAGE_SIZE, (input.page - 1) * ADMIN_PAGE_SIZE],
       ),
       first<{ count: number }>(
         database,
@@ -67,7 +66,7 @@ export async function loadAdminDashboard(
       }>(
         database,
         `SELECT r.source, r.owner, r.repo, r.last_opened_at AS lastOpenedAt, (SELECT count(*) FROM collaborator c WHERE c.repo_id = CAST(r.external_id AS integer) AND c.owner_id = CAST(r.owner_id AS integer)) AS collaborators FROM repository r${repoFilter} ORDER BY r.last_opened_at DESC LIMIT ? OFFSET ?`,
-        [...repoArgs, USERS_PER_PAGE, (repoPage - 1) * USERS_PER_PAGE],
+        [...repoArgs, ADMIN_PAGE_SIZE, (repoPage - 1) * ADMIN_PAGE_SIZE],
       ),
     ])
   const matchingUsers = Number(counts?.matching ?? 0)
@@ -79,9 +78,9 @@ export async function loadAdminDashboard(
       hasContent: Boolean(cachePresence?.content),
     },
     query: input.query,
-    pageSize: USERS_PER_PAGE,
+    pageSize: ADMIN_PAGE_SIZE,
     page: input.page,
-    pages: Math.max(1, Math.ceil(matchingUsers / USERS_PER_PAGE)),
+    pages: Math.max(1, Math.ceil(matchingUsers / ADMIN_PAGE_SIZE)),
     matchingUsers,
     repositories: repositories.map((repository) => ({
       ...repository,
@@ -95,7 +94,7 @@ export async function loadAdminDashboard(
     matchingRepositories,
     repoQuery,
     repoPage,
-    repoPages: Math.max(1, Math.ceil(matchingRepositories / USERS_PER_PAGE)),
+    repoPages: Math.max(1, Math.ceil(matchingRepositories / ADMIN_PAGE_SIZE)),
     users: users.map((user) => ({
       ...user,
       emailVerified: Boolean(user.emailVerified),

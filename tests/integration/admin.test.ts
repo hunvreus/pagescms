@@ -77,8 +77,10 @@ integration('global administration', () => {
       page: 1,
       repoPage: 2,
     })
-    expect(dashboard.repoPages).toBe(2)
-    expect(dashboard.repositories).toHaveLength(1)
+    expect(dashboard.pageSize).toBe(10)
+    expect(dashboard.repoPages).toBe(3)
+    expect(dashboard.repositories).toHaveLength(10)
+    expect(dashboard.repositories[0].repo).toBe('repo-10')
     expect(dashboard.matchingRepositories).toBe(21)
     expect(dashboard.matchingUsers).toBe(0)
   })
