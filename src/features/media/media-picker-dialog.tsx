@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '#/components/ui/dialog'
+import { RepositoryHeaderNavigation } from '#/components/repository-page-header'
 import { Button } from '#/components/ui/button'
 
 import { MediaBrowser } from './media-browser'
@@ -90,18 +91,19 @@ export function MediaPickerDialog({
               })}
           </DialogDescription>
         </DialogHeader>
-        <MediaBrowser
-          className="min-h-0"
-          coordinates={coordinates}
-          extensions={extensions}
-          path={path}
-          selected={draftSelected}
-          selectionLimit={selectionLimit}
-          variant="embedded"
-          onPathChange={setPath}
-          onSelect={toggleSelection}
-          onSelectMany={includeUploaded}
-        />
+        <RepositoryHeaderNavigation.Provider value={null}>
+          <MediaBrowser
+            coordinates={coordinates}
+            extensions={extensions}
+            path={path}
+            selected={draftSelected}
+            selectionLimit={selectionLimit}
+            variant="embedded"
+            onPathChange={setPath}
+            onSelect={toggleSelection}
+            onSelectMany={includeUploaded}
+          />
+        </RepositoryHeaderNavigation.Provider>
         <DialogFooter className="items-center">
           <span
             aria-live="polite"

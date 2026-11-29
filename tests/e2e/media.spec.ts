@@ -525,6 +525,26 @@ test('uses the same media browser inside the rich-text image picker', async ({
   await expect(
     page.getByRole('button', { name: 'Image', exact: true }),
   ).toHaveCount(0)
+  const header = picker.locator('[data-slot="repository-page-header"]')
+  await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(header.locator('..')).toHaveCSS(
+    'background-color',
+    'rgba(0, 0, 0, 0)',
+  )
+  await expect(header.getByRole('navigation')).toHaveCount(0)
+  const desktopSize = page.viewportSize()!
+  await page.setViewportSize({ width: 320, height: 700 })
+  const upload = header.getByRole('button', { name: 'Upload' })
+  const search = picker.getByRole('textbox', { name: 'Search media…' })
+  await expect(upload).toBeVisible()
+  await expect(search).toBeVisible()
+  expect((await search.boundingBox())!.y).toBeGreaterThan(
+    (await upload.boundingBox())!.y,
+  )
+  expect(await picker.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  )
+  await page.setViewportSize(desktopSize)
   await expect(picker).toHaveCSS('overflow', 'hidden')
   await expect(
     picker.locator('[data-slot="scroll-area-viewport"]'),
@@ -547,6 +567,17 @@ test('uses the same media browser inside the rich-text image picker', async ({
   expect(overlayBounds.height).toBeCloseTo(pickerBounds.height - 16, 0)
   await viewport.dispatchEvent('dragleave', { dataTransfer: transfer })
   await expect(overlay).toHaveCount(0)
+  await picker.locator('input[type="file"]').setInputFiles({
+    name: 'unsupported.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('text'),
+  })
+  const error = page.locator('[data-sonner-toast][data-type="error"]').filter({
+    hasText: 'unsupported.txt',
+  })
+  await expect(error).toBeVisible()
+  await expect(error.locator('[data-close-button]')).toHaveCount(0)
+  await expect(error).toHaveCount(0, { timeout: 8000 })
   const fileActions = picker.getByRole('button', {
     name: 'Actions for hero.svg',
   })
@@ -558,7 +589,23 @@ test('uses the same media browser inside the rich-text image picker', async ({
   await expect(fileActions).toBeFocused()
   await picker.getByRole('button', { name: /Library/ }).click()
   await expect(picker.getByText('Library', { exact: true })).toBeVisible()
-  await picker.getByRole('button', { name: 'Media' }).click()
+  const home = header.getByRole('button', { name: 'Media', exact: true })
+  const folderName = header.locator('[aria-current="page"]')
+  await expect(folderName).toHaveCSS('font-size', '14px')
+  await expect(folderName).toHaveCSS('font-weight', '400')
+  await expect(home.locator('svg')).toBeVisible()
+  await picker.getByRole('radio', { name: 'List view' }).click()
+  const table = picker.locator('[data-slot="table-container"]')
+  await expect(table).toBeVisible()
+  const tableBox = (await table.boundingBox())!
+  const toolbarBox = (await header.boundingBox())!
+  const titleBox = (await picker.getByRole('heading').boundingBox())!
+  expect(tableBox.x).toBeCloseTo(titleBox.x, 0)
+  expect(tableBox.x).toBeCloseTo(toolbarBox.x, 0)
+  expect(tableBox.width).toBeCloseTo(toolbarBox.width, 0)
+  expect(tableBox.y - toolbarBox.y - toolbarBox.height).toBeCloseTo(8, 0)
+  await home.click()
+  await expect(header.getByRole('navigation')).toHaveCount(0)
   await picker
     .getByRole('button', { name: /hero.svg/ })
     .first()

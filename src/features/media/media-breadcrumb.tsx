@@ -1,7 +1,7 @@
 import { useDroppable } from '@dnd-kit/core'
 import type { ReactNode } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
-import House from '@hugeicons/core-free-icons/House01Icon'
+import Home03Icon from '@hugeicons/core-free-icons/Home03Icon'
 import { RepositoryBreadcrumb } from '#/components/repository-breadcrumb'
 
 function FolderDropTarget({
@@ -33,7 +33,6 @@ export function MediaBreadcrumb({
   onNavigate,
   allowDrop = false,
   compact = false,
-  title = false,
 }: {
   label: string
   rootPath: string
@@ -41,11 +40,10 @@ export function MediaBreadcrumb({
   onNavigate: (path: string) => void
   allowDrop?: boolean
   compact?: boolean
-  title?: boolean
 }) {
   const folders = path.slice(rootPath.length).split('/').filter(Boolean)
   const rootIcon = compact ? (
-    <HugeiconsIcon aria-hidden="true" icon={House} className="size-3.5" />
+    <HugeiconsIcon aria-hidden="true" icon={Home03Icon} className="size-3.5" />
   ) : undefined
   const segments = [
     { label, path: rootPath },
@@ -58,7 +56,7 @@ export function MediaBreadcrumb({
   ]
   return (
     <RepositoryBreadcrumb
-      title={title}
+      title={!compact}
       keepParent={allowDrop}
       items={segments.map((segment, index) => ({
         label: segment.label,

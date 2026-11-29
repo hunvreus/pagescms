@@ -189,6 +189,7 @@ export function ConfigurationPage({
   const controls = (
     <>
       <div ref={setActionsTarget} className="flex empty:hidden" />
+      <DraftBadge draft={draft} busy={saving || generating} />
       <DraftSaveButton
         draft={draft}
         busy={saving}
@@ -227,12 +228,9 @@ export function ConfigurationPage({
     <EditorLayout
       header={
         <RepositoryPageHeader actions={controls}>
-          <div className="flex min-w-0 items-center gap-2">
-            <RepositoryPageTitle>
-              <UiTrans>Configuration</UiTrans>
-            </RepositoryPageTitle>
-            <DraftBadge draft={draft} busy={saving || generating} />
-          </div>
+          <RepositoryPageTitle>
+            <UiTrans>Configuration</UiTrans>
+          </RepositoryPageTitle>
         </RepositoryPageHeader>
       }
     >

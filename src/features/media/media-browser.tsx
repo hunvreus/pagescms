@@ -734,11 +734,7 @@ export function MediaBrowser({
           <>
             <Button
               aria-label={_t({ message: 'Upload' })}
-              className={
-                variant === 'page'
-                  ? 'max-md:size-8 max-md:p-0 max-md:has-data-[icon=inline-start]:pl-0 max-md:has-data-[icon=inline-end]:pr-0'
-                  : undefined
-              }
+              className="max-md:size-8 max-md:p-0 max-md:has-data-[icon=inline-start]:pl-0 max-md:has-data-[icon=inline-end]:pr-0"
               aria-busy={uploading}
               disabled={folderPending || !canUpload || uploading}
               onClick={() => uploadInputRef.current?.click()}
@@ -746,14 +742,10 @@ export function MediaBrowser({
               <HugeiconsIcon
                 aria-hidden="true"
                 icon={Upload}
-                className={
-                  uploading && variant === 'page' ? 'max-md:hidden' : undefined
-                }
+                className={uploading ? 'max-md:hidden' : undefined}
                 data-icon="inline-start"
               />
-              <span
-                className={variant === 'page' ? 'hidden md:inline' : undefined}
-              >
+              <span className="hidden md:inline">
                 <UiTrans>Upload</UiTrans>
               </span>
               {uploading ? (
@@ -985,9 +977,13 @@ export function MediaBrowser({
       collisionDetection={mediaDropTarget}
       onDragEnd={dropFile}
     >
-      {variant === 'page' ? (
+      <div className={cn('flex min-h-0 min-w-0 flex-1 flex-col', className)}>
         <RepositoryPageHeader
-          className="shrink-0"
+          className={cn(
+            'shrink-0',
+            variant === 'embedded' &&
+              'mb-2 min-h-0 border-0 bg-transparent p-0 md:min-h-0 md:p-0',
+          )}
           refreshing={query.isFetching}
           toolbar={searchControl}
           actions={
@@ -998,61 +994,34 @@ export function MediaBrowser({
             </>
           }
         >
-          {data || manifestUnavailable ? (
-            <MediaBreadcrumb
-              title
-              label={libraryLabel}
-              path={directoryPath}
-              rootPath={rootPath}
-              onNavigate={navigate}
-              allowDrop={canMove}
-            />
-          ) : (
-            <Skeleton className="h-5 w-40" />
+          {showBreadcrumb &&
+            (variant === 'page' || directoryPath !== rootPath) &&
+            (data || manifestUnavailable ? (
+              <MediaBreadcrumb
+                compact={variant === 'embedded'}
+                label={libraryLabel}
+                path={directoryPath}
+                rootPath={rootPath}
+                onNavigate={navigate}
+                allowDrop={canMove}
+              />
+            ) : (
+              <Skeleton className="h-5 w-40" />
+            ))}
+          {!showBreadcrumb && directoryPath !== rootPath && (
+            <Button
+              aria-label={_t({ message: 'Parent folder' })}
+              className="sm:hidden"
+              size="icon"
+              variant="outline"
+              onClick={() => navigate(parentMediaPath(directoryPath, rootPath))}
+            >
+              <HugeiconsIcon aria-hidden="true" icon={ArrowUp} />
+            </Button>
           )}
         </RepositoryPageHeader>
-      ) : null}
-      <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
-        {variant === 'embedded' ? (
-          <div className="mb-4 flex min-w-0 flex-wrap items-center gap-2">
-            <div className="min-w-0 flex-1 overflow-hidden">
-              {showBreadcrumb ? (
-                <MediaBreadcrumb
-                  compact
-                  label={libraryLabel}
-                  path={directoryPath}
-                  rootPath={rootPath}
-                  onNavigate={navigate}
-                  allowDrop={canMove}
-                />
-              ) : null}
-              {!showBreadcrumb && directoryPath !== rootPath ? (
-                <Button
-                  aria-label={_t({ message: 'Parent folder' })}
-                  className="sm:hidden"
-                  size="icon"
-                  variant="outline"
-                  onClick={() =>
-                    navigate(parentMediaPath(directoryPath, rootPath))
-                  }
-                >
-                  <HugeiconsIcon aria-hidden="true" icon={ArrowUp} />
-                </Button>
-              ) : null}
-            </div>
-            <div className="flex w-full items-center gap-2 sm:w-auto">
-              {searchControl}
-              {viewControls}
-              {manageControls}
-              {repositoryActionControls}
-            </div>
-          </div>
-        ) : null}
         <section
-          className={cn(
-            'relative flex min-h-0 flex-1 flex-col',
-            variant === 'page' && 'p-4 md:p-6',
-          )}
+          className="relative flex min-h-0 flex-1 flex-col"
           onDragEnter={(event) => {
             if (acceptsFileDrop && event.dataTransfer.types.includes('Files')) {
               event.preventDefault()
@@ -1077,13 +1046,20 @@ export function MediaBrowser({
             if (acceptsFileDrop) void upload(event.dataTransfer.files)
           }}
         >
-          {variant === 'page' ? (
-            <div className="-mt-4 mb-4 md:hidden">{searchControl}</div>
-          ) : null}
+          <div
+            className={cn(
+              'md:hidden',
+              variant === 'page' ? 'px-4 pb-4' : 'pb-2',
+            )}
+          >
+            {searchControl}
+          </div>
           {variant === 'embedded' && !centerEmptyGrid ? (
-            <ScrollArea className="min-h-0 flex-1">
-              <div className="pr-4 pb-1">{mediaResults}</div>
-            </ScrollArea>
+            <ScrollArea className="min-h-0 flex-1">{mediaResults}</ScrollArea>
+          ) : variant === 'page' ? (
+            <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 md:p-6">
+              {mediaResults}
+            </div>
           ) : (
             mediaResults
           )}
