@@ -2,6 +2,11 @@
 
 Pages CMS lets editors manage a GitHub repository through a web interface. Content stays in Markdown, YAML, JSON and other project files. A `.pages.yml` file describes the collections, editable fields, media libraries and translations. Saving an edit creates a Git commit. Start with the [quick start](docs/public/quick-start.md) or the [configuration reference](docs/public/reference.md).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/collection-dark.png">
+  <img src=".github/images/collection-light.png" alt="The Articles collection in Pages CMS, showing article titles, thumbnails, authors, and dates.">
+</picture>
+
 Version 3 is in beta. The React app and Hono API run on Node.js and Cloudflare Workers. Vercel and Netlify adapters are experimental.
 
 ## Install
