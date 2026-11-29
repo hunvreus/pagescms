@@ -1,0 +1,106 @@
+name: OSS checks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oss-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate and bundle Workers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm validate
+
+  persistence:
+    name: SQLite and local D1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:integration
+
+  package:
+    name: Installed package and plugin isolation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Pack release candidates
+        run: |
+          mkdir -p "$RUNNER_TEMP/packages"
+          pnpm pack --pack-destination "$RUNNER_TEMP/packages"
+          pnpm --dir packages/create-pagescms pack --pack-destination "$RUNNER_TEMP/packages"
+      - name: Check packed starter
+        working-directory: ${{ runner.temp }}
+        run: npm exec --yes --package ./packages/create-pagescms-*.tgz -- create-pagescms new-project --target node
+      - run: pnpm test:package
+        env:
+          PAGESCMS_TEST_PACK_DIR: ${{ runner.temp }}/packages
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm-packages
+          path: ${{ runner.temp }}/packages/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  browser:
+    name: Browser and deployed-build request counts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      ADMIN_EMAILS: editor@example.com
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e --workers=2
+      - run: pnpm test:e2e:media-performance --workers=1 --retries=0
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: media-performance-${{ github.sha }}
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 30
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-failures
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

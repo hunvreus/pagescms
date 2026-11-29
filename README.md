@@ -1,140 +1,67 @@
 # Pages CMS
 
-[Pages CMS](https://pagescms.org) is an open source CMS for GitHub repositories. It is especially well suited for static sites and content-driven apps built with tools like Jekyll, Hugo, Next.js, Astro, VuePress, and similar stacks.
+An open-source CMS for GitHub. Edit Markdown, YAML, JSON and media in your browser. Saving content commits the changes to your repository.
 
-You can use the hosted version directly at [app.pagescms.org](https://app.pagescms.org), or run your own local development copy from this repository.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/collection-dark.png">
+  <img src=".github/images/collection-light.png" alt="Articles in Pages CMS, with thumbnails, authors and publication dates.">
+</picture>
 
-[![Screenshot of the Pages CMS editor](https://pagescms.org/media/screenshot.png)](https://demo.pagescms.org)
+## Get started
 
-*[Watch the demo ▶](https://demo.pagescms.org)*
+[Open Pages CMS](https://app.pagescms.org), connect your repository, and add a `.pages.yml` file to define what editors can change. Follow the [quick start](docs/public/quick-start.md) for a working example.
+
+## Self-hosting
+
+Run the setup wizard with Node.js 22.19 or newer.
+
+```sh
+npm create pagescms@latest -- my-cms
+```
+
+The wizard offers four deployment targets:
+
+- [Node.js](docs/public/self-hosting/node.md)
+- [Cloudflare Workers](docs/public/self-hosting/cloudflare.md)
+- [Vercel](docs/public/self-hosting/vercel.md) (experimental)
+- [Netlify](docs/public/self-hosting/netlify.md) (experimental)
+
+Follow the [self-hosting guide](docs/public/self-hosting/index.md) to run your instance. If you’re moving from 2.x, see the [collaborator migration guide](docs/development/postgresql-migration.md).
+
+## Development
+
+From the cloned repository, use Node.js 22.19 or newer and pnpm 10.
+
+```sh
+pnpm install
+cp .env.example .env.local
+pnpm setup:github-app
+```
+
+Choose **Local development** and set `BETTER_AUTH_SECRET` in `.env.local`. See [GitHub App setup](docs/development/authentication.md) for the webhook and credentials.
+
+```sh
+pnpm db:migrate
+pnpm dev
+```
+
+Open [localhost:3000](http://localhost:3000). Run `pnpm validate` to check your changes.
 
 ## Documentation
 
-Full documentation lives at [pagescms.org/docs](https://pagescms.org/docs).
-
-Useful starting points:
-
-- [Install locally](https://pagescms.org/docs/guides/installing/)
-- [Create the GitHub App](https://pagescms.org/docs/guides/installing/github-app/)
-- [Environment variables](https://pagescms.org/docs/development/environment-variables/)
-- [Upgrading to 2.x](https://pagescms.org/docs/guides/upgrading-to-2/)
-
-## Use online
-
-The easiest way to get started is the hosted version at [app.pagescms.org](https://app.pagescms.org).
-
-Use that if you want to:
-
-- try Pages CMS immediately,
-- edit content without running anything locally,
-- stay on the latest hosted version.
-
-## Local development
-
-### What you need
-
-- PostgreSQL
-- a GitHub App
-- a local `.env.local`
-- the Pages CMS repo checked out locally
-
-### Quick start
-
-1. Clone the repository:
-
-```bash
-git clone https://github.com/pagescms/pagescms.git
-cd pagescms
-```
-
-2. Start PostgreSQL locally:
-
-```bash
-docker run --name pagescms-db -e POSTGRES_USER=pagescms -e POSTGRES_PASSWORD=pagescms -e POSTGRES_DB=pagescms -p 5432:5432 -d postgres:16
-```
-
-3. Install dependencies:
-
-```bash
-npm install
-```
-
-4. Create `.env.local` with at least:
-
-```bash
-DATABASE_URL=postgresql://pagescms:pagescms@localhost:5432/pagescms
-BETTER_AUTH_SECRET=your-random-secret
-CRYPTO_KEY=your-random-secret
-```
-
-Optional but useful:
-
-```bash
-BASE_URL=https://cms.example.com
-ADMIN_EMAILS=admin@example.com
-```
-
-Notes:
-
-- In production, `BASE_URL` should be the single canonical URL for the app.
-- Do not mix a custom domain and a `*.netlify.app` URL for the same install.
-- `ADMIN_EMAILS` is a comma-separated allowlist for access to the admin panel.
-
-Generate secrets with:
-
-```bash
-openssl rand -base64 32
-```
-
-5. Create your GitHub App with the helper:
-
-```bash
-npm run setup:github-app -- --base-url http://localhost:3000
-```
-
-Useful options:
-
-- `--owner-type personal|org`
-- `--org <slug>`
-- `--app-name "Pages CMS (local)"`
-- `--env .env.local`
-- `--no-open`
-
-6. Run database migrations:
-
-```bash
-npm run db:migrate
-```
-
-If cache state is known stale or corrupted, clear it with:
-
-```bash
-npm run db:clear-cache
-```
-
-7. Start the app:
-
-```bash
-npm run dev
-```
-
-If you need GitHub webhooks to reach your local app, use a public tunnel URL as the helper `--base-url`.
-
-For more detail, see:
-
-- [Install locally](https://pagescms.org/docs/guides/installing/)
-- [Create the GitHub App](https://pagescms.org/docs/guides/installing/github-app/)
-- [Environment variables](https://pagescms.org/docs/development/environment-variables/)
-- [Caching](https://pagescms.org/docs/development/caching/)
+- [Pages CMS documentation](https://pagescms.org/docs/)
+- [Configuration reference](docs/public/reference.md)
+- [Developer guides](docs/index.md)
+- [Changelog](CHANGELOG.md)
 
 ## Support the project
 
-- [Contribute code](https://github.com/pagescms/pagescms/pulls)
-- [Report issues](https://github.com/pagescms/pagescms/issues)
-- [Sponsor me](https://github.com/sponsors/hunvreus)
-- [Star the project on GitHub](https://github.com/pagescms/pagescms)
-- [Join the Discord chat](https://pagescms.org/chat)
+- [Sponsor Pages CMS](https://github.com/sponsors/hunvreus)
+- [Report an issue](https://github.com/hunvreus/pagescms/issues)
+- [Contribute code](https://github.com/hunvreus/pagescms/pulls)
+- [Star the repository](https://github.com/hunvreus/pagescms)
+- [Join the Discord](https://pagescms.org/chat)
 
 ## License
 
-Everything in this repo is released under the [MIT License](LICENSE).
+[MIT](LICENSE).
