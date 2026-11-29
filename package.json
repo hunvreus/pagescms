@@ -285,6 +285,7 @@
     "@tiptap/extension-blockquote": "3.31.3",
     "@tiptap/extension-image": "3.31.3",
     "@tiptap/extension-link": "3.31.3",
+    "@tiptap/extension-list": "3.31.3",
     "@tiptap/extension-paragraph": "3.31.3",
     "@tiptap/extension-placeholder": "3.31.3",
     "@tiptap/extension-table": "3.31.3",

@@ -1,6 +1,8 @@
 import { Node } from '@tiptap/core'
-import { Tokenizer } from 'marked'
-import type { MarkedExtension } from 'marked'
+import type { Editor, JSONContent } from '@tiptap/core'
+import { Lexer, Tokenizer } from 'marked'
+import { ListItem } from '@tiptap/extension-list'
+import type { MarkedExtension, Token } from 'marked'
 
 export type PreserveRule = 'hugo-shortcodes' | { start: string; end: string }
 
@@ -22,6 +24,12 @@ export function templateSyntax(rules: readonly PreserveRule[] = []) {
       (a, b) =>
         b.start.length - a.start.length || Number(!!b.hugo) - Number(!!a.hugo),
     )
+
+  const openers = delimiters
+    .map(({ start }) => start.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|')
+  const opener = openers ? new RegExp(openers, 'g') : null
+  const lineOpener = openers ? new RegExp('\\n(?:' + openers + ')') : null
 
   function endOf(source: string, offset: number, rule: Delimiter) {
     const from = offset + rule.start.length
@@ -65,12 +73,9 @@ export function templateSyntax(rules: readonly PreserveRule[] = []) {
   }
 
   function next(source: string, from = 0) {
-    let offset = -1
-    for (const { start } of delimiters) {
-      const pos = source.indexOf(start, from)
-      if (pos >= 0 && (offset < 0 || pos < offset)) offset = pos
-    }
-    return offset
+    if (!opener) return -1
+    opener.lastIndex = from
+    return opener.exec(source)?.index ?? -1
   }
 
   function* matches(source: string) {
@@ -120,6 +125,7 @@ export function templateSyntax(rules: readonly PreserveRule[] = []) {
 
   return {
     enabled: !!delimiters.length,
+    lineOpener,
     mask,
     match,
     matches,
@@ -129,6 +135,79 @@ export function templateSyntax(rules: readonly PreserveRule[] = []) {
   }
 }
 type Syntax = ReturnType<typeof templateSyntax>
+
+type ParagraphPart = {
+  type: string
+  raw: string
+  text: string
+  tokens?: Token[]
+}
+function isParagraphPart(token: Token | undefined): token is ParagraphPart {
+  return (
+    token?.type === 'paragraph' ||
+    token?.type === 'text' ||
+    token?.type === 'templateBlock'
+  )
+}
+
+function inlineContent(part: ParagraphPart): Token[] {
+  if (part.type === 'templateBlock')
+    return [{ type: 'templateInline', raw: part.text, text: part.text }]
+  return part.tokens ?? [{ type: 'text', raw: part.text, text: part.text }]
+}
+
+// Marked needs to read a multiline template as a block so that Markdown inside
+// its arguments is opaque. Once lexed, a single newline beside prose is a soft
+// break. An actual blank line has its own space token and keeps the blocks apart.
+function joinTemplateParagraphs(tokens: Token[]) {
+  let count = 0
+  let previousWasTemplate = false
+  let singleNewline = false
+  for (const token of tokens) {
+    if (token.type === 'blockquote' && token.tokens)
+      joinTemplateParagraphs(token.tokens)
+    if (token.type === 'list') {
+      for (const item of token.items) joinTemplateParagraphs(item.tokens)
+    }
+    const previous = tokens[count - 1]
+    const isTemplate = token.type === 'templateBlock'
+    if (
+      (isTemplate || previousWasTemplate) &&
+      singleNewline &&
+      isParagraphPart(previous) &&
+      isParagraphPart(token)
+    ) {
+      const children = inlineContent(previous)
+      children.push({ type: 'text', raw: '\n', text: '\n' })
+      for (const child of inlineContent(token)) children.push(child)
+      tokens[count - 1] = {
+        type:
+          previous.type === 'text' || token.type === 'text'
+            ? 'text'
+            : 'paragraph',
+        raw: previous.raw + token.raw,
+        text: previous.text + '\n' + token.text,
+        tokens: children,
+      }
+    } else {
+      tokens[count++] = token
+    }
+    previousWasTemplate = isTemplate
+    singleNewline = token.raw.endsWith('\n') && !token.raw.endsWith('\n\n')
+  }
+  tokens.length = count
+}
+
+export class TemplateLexer<TParser = string, TRenderer = string> extends Lexer<
+  TParser,
+  TRenderer
+> {
+  override lex(source: string) {
+    const tokens = super.lex(source)
+    joinTemplateParagraphs(tokens)
+    return tokens
+  }
+}
 
 /** Let Marked parse normal labels and titles while template arguments in URLs are opaque. */
 export function templateLinks(syntax: Syntax): MarkedExtension {
@@ -140,7 +219,8 @@ export function templateLinks(syntax: Syntax): MarkedExtension {
         const input = end < 0 ? source : source.slice(0, end)
         if (syntax.next(input) < 0) return false
         const { masked, prefix, restore } = syntax.mask(input)
-        const [, label = '', url = ''] = this.rules.inline.link.exec(masked) ?? []
+        const [, label = '', url = ''] =
+          this.rules.inline.link.exec(masked) ?? []
         if (!url.includes(prefix)) return false
 
         // Marked tokenizes the label recursively, so give it the original label.
@@ -159,23 +239,102 @@ export function templateLinks(syntax: Syntax): MarkedExtension {
   }
 }
 
-// A compact Hugo opener can also be an HTML tag. Keep the Hugo meaning
-// without emitting active markup when the saved field is rendered directly.
+// These attributes are inert on figure, br, and unregistered HTML tags.
+// Tags that load resources or execute code still get the disambiguating space.
+const inertArguments =
+  /^(?:\s+(?:src|alt|title|caption|width|height|class)\s*=\s*(?:"[^"<>]*"|'[^'<>]*'))*\s*$/i
+
 function templateText(raw: string) {
   const compact = /^\{\{<\/?([a-z][^\s/>]*)/i.exec(raw)
   if (!compact) return raw
-  const name = compact.at(1) ?? ''
-  if (/^[a-z][a-z0-9]*$/i.test(name) && typeof document !== 'undefined') {
+  const name = (compact.at(1) ?? '').toLowerCase()
+  const args = raw.slice(compact[0].length, -3)
+  // Only plain tag names can be considered inert. A hyphenated name can
+  // invoke a registered custom element even when it has no attributes.
+  if (/^[a-z][a-z0-9]*$/.test(name) && typeof document !== 'undefined') {
     const probe = document.createElement('template')
+    // Parse the name as HTML because the HTML parser recognizes legacy aliases.
     probe.innerHTML = '<' + name + '>'
+    const unknown =
+      probe.content.firstElementChild instanceof HTMLUnknownElement
+    if (unknown && !/[=>]/.test(args)) return raw
     if (
-      probe.content.firstElementChild instanceof HTMLUnknownElement &&
-      !/[=>]/.test(raw.slice(compact[0].length, -3))
+      (unknown || name === 'figure' || name === 'br') &&
+      inertArguments.test(args)
     )
       return raw
   }
   return '{{< ' + raw.slice(3)
 }
+
+/** Tiptap writes mark boundaries around text, but closes them around inline atoms. */
+export function serializeEditorMarkdown(editor: Editor) {
+  if (!('templateInline' in editor.schema.nodes) || !editor.markdown)
+    return editor.getMarkdown()
+
+  const doc = editor.getJSON()
+  const marked: JSONContent[] = []
+  function collect(node: JSONContent) {
+    if (node.type === 'templateInline' && node.marks?.length) marked.push(node)
+    node.content?.forEach(collect)
+  }
+  collect(doc)
+  if (!marked.length) return editor.markdown.serialize(doc)
+
+  // Work on the JSON copy only. Plain text markers let the normal serializer
+  // keep a link together even when a shortcode is its first or only child.
+  const original = JSON.stringify(doc)
+  let prefix = 'PCMSTEMPLATE'
+  while (original.includes(prefix)) prefix += 'X'
+  const values = marked.map((node, index) => {
+    const source = templateText(String(node.attrs?.['source'] ?? ''))
+    node.type = 'text'
+    node.text = prefix + index + 'Z'
+    delete node.attrs
+    return source
+  })
+  return editor.markdown
+    .serialize(doc)
+    .replace(
+      new RegExp(prefix + '(\\d+)Z', 'g'),
+      (marker, id: string) => values[Number(id)] ?? marker,
+    )
+}
+
+// Tiptap indents nested blocks, but leaves continuation lines in the first
+// paragraph flush left. Use its actual list marker width for a multiline tag.
+export const TemplateListItem = ListItem.extend({
+  renderMarkdown(node, helpers, context) {
+    const render = ListItem.config.renderMarkdown!
+    const first = node.content?.[0]
+    if (
+      !first?.content?.some(
+        (child) =>
+          child.type === 'templateInline' &&
+          String(child.attrs?.['source']).includes('\n'),
+      )
+    )
+      return render(node, helpers, context)
+    const prefix = render(
+      { ...node, content: [] },
+      { ...helpers, renderChildren: () => '' },
+      context,
+    )
+    return render(
+      node,
+      {
+        ...helpers,
+        renderChildren(nodes, separator) {
+          const text = helpers.renderChildren(nodes, separator)
+          return Array.isArray(nodes) && nodes[0] === first
+            ? text.replace(/\n(?=[^\n])/g, '\n' + ' '.repeat(prefix.length))
+            : text
+        },
+      },
+      context,
+    )
+  },
+})
 
 export function templateExtensions(syntax: Syntax) {
   if (!syntax.enabled) return []
@@ -209,23 +368,33 @@ export function templateExtensions(syntax: Syntax) {
         level: block ? 'block' : 'inline',
         start: (src) => {
           if (!block) return syntax.next(src)
-          for (
-            let pos = syntax.next(src);
-            pos >= 0;
-            pos = syntax.next(src, pos + 1)
-          ) {
-            if (pos === 0 || src[pos - 1] === '\n') return pos
+          // Keep single-line tags in the surrounding paragraph. Multiline
+          // tags need block tokenization before Marked splits their contents.
+          if (!syntax.lineOpener?.test(src)) return -1
+          for (const { index, raw } of syntax.matches(src)) {
+            if (
+              src[index - 1] === '\n' &&
+              raw.includes('\n') &&
+              /^[ \t]*(?:\n|$)/.test(src.slice(index + raw.length))
+            )
+              return index
           }
           return -1
         },
         tokenize: (src) => {
           const raw = syntax.match(src)
-          if (!raw || (block && !/^[ \t]*(?:\n|$)/.test(src.slice(raw.length))))
-            return undefined
+          if (!raw) return undefined
+          if (block) {
+            const rest = src.slice(raw.length)
+            const endsLine = /^[ \t]*(?:\n|$)/.test(rest)
+            const endsParagraph = /^[ \t]*\n[ \t]*(?:\n|$)|^[ \t]*$/.test(rest)
+            if (!endsLine || (!endsParagraph && !raw.includes('\n')))
+              return undefined
+          }
           return { type: name, raw, text: raw }
         },
       },
-      parseMarkdown: (token) => ({ type: name, attrs: { source: token.raw } }),
+      parseMarkdown: (token) => ({ type: name, attrs: { source: token.text } }),
       renderMarkdown: (node) =>
         templateText(String(node.attrs?.['source'] ?? '')),
     })

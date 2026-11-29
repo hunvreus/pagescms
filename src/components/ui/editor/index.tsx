@@ -1,5 +1,7 @@
 import {
   prepareTemplateHtml,
+  serializeEditorMarkdown,
+  TemplateListItem,
   templateExtensions,
   templateSyntax,
 } from './preserve'
@@ -393,7 +395,9 @@ function ConfiguredEditor({
   )
   const editor = useEditor({
     extensions: [
+      TemplateListItem,
       StarterKit.configure({
+        listItem: false,
         blockquote: false,
         paragraph: false,
         link: false,
@@ -524,7 +528,7 @@ function ConfiguredEditor({
     onUpdate: ({ editor: nextEditor }) => {
       const nextValue =
         format === 'markdown'
-          ? normalizedMarkdown(nextEditor.getMarkdown())
+          ? normalizedMarkdown(serializeEditorMarkdown(nextEditor))
           : serializeEditorHtml(nextEditor, syntax)
               .replace(/<img\b[^>]*\bsrc="blob:[^"]*"[^>]*>/g, '')
               .replace(/\sdata-upload-id="[^"]*"/g, '')
@@ -598,7 +602,7 @@ function ConfiguredEditor({
 
     const current =
       format === 'markdown'
-        ? normalizedMarkdown(editor.getMarkdown())
+        ? normalizedMarkdown(serializeEditorMarkdown(editor))
         : serializeEditorHtml(editor, syntax)
     const hasChanged = externalValue !== current
 

@@ -60,12 +60,15 @@ export const ImageLink = Link.extend({
         linkTitle: token['title'] || null,
       })
     const content = helpers.parseInline(token.tokens || [])
-    return href
-      ? helpers.applyMark('link', content, {
-          href,
-          title: token['title'] || null,
-        })
-      : content
+    if (!href) return content
+    const attrs = { href, title: token['title'] || null }
+    // Tiptap applies parsed marks to text descendants only. A template is an
+    // inline leaf and needs the same link mark as the surrounding label.
+    for (const node of content) {
+      if (node.type === 'templateInline')
+        node.marks = [...(node.marks ?? []), { type: 'link', attrs }]
+    }
+    return helpers.applyMark('link', content, attrs)
   },
 })
 

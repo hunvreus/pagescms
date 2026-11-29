@@ -1,4 +1,4 @@
-import { templateLinks } from './preserve'
+import { TemplateLexer, templateLinks } from './preserve'
 import type { templateSyntax } from './preserve'
 import type { I18n } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
@@ -54,7 +54,12 @@ export function createMarkdownParser(
   syntax?: ReturnType<typeof templateSyntax>,
 ) {
   const parser = new Marked()
-  if (syntax?.enabled) parser.use(templateLinks(syntax))
+  if (syntax?.enabled) {
+    parser.Lexer = TemplateLexer
+    parser.lexer = (source, options = parser.defaults) =>
+      new TemplateLexer(options).lex(source)
+    parser.use(templateLinks(syntax))
+  }
   // Tiptap types this option as the global callable marked export, but its
   // manager uses the same lexer/use/parse methods supplied by a Marked instance.
   return Object.assign(parser, {
