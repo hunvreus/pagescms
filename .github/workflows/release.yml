@@ -2,7 +2,7 @@ name: Publish npm packages
 
 on:
   push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
 
 permissions:
   contents: read
@@ -22,7 +22,7 @@ jobs:
         run: |
           git merge-base --is-ancestor HEAD origin/main
           for manifest in package.json packages/create-pagescms/package.json; do
-            test "v$(jq -r .version "$manifest")" = "$GITHUB_REF_NAME"
+            test "$(jq -r .version "$manifest")" = "$GITHUB_REF_NAME"
           done
 
   checks:
@@ -47,7 +47,7 @@ jobs:
       - name: Publish the tested packages
         shell: bash
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          version="$GITHUB_REF_NAME"
           for name in pagescms create-pagescms; do
             archive="packages/$name-$version.tgz"
             integrity="sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
