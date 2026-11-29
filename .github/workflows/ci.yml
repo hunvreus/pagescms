@@ -2,14 +2,17 @@ name: OSS checks
 
 on:
   push:
+    branches: ['**']
+    tags-ignore: ['v[0-9]+.[0-9]+.[0-9]+']
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: oss-${{ github.workflow }}-${{ github.ref }}
+  group: oss-checks-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -54,7 +57,23 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
+      - name: Pack release candidates
+        run: |
+          mkdir -p "$RUNNER_TEMP/packages"
+          pnpm pack --pack-destination "$RUNNER_TEMP/packages"
+          pnpm --dir packages/create-pagescms pack --pack-destination "$RUNNER_TEMP/packages"
+      - name: Check packed starter
+        working-directory: ${{ runner.temp }}
+        run: npm exec --yes --package ./packages/create-pagescms-*.tgz -- create-pagescms new-project --target node
       - run: pnpm test:package
+        env:
+          PAGESCMS_TEST_PACK_DIR: ${{ runner.temp }}/packages
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm-packages
+          path: ${{ runner.temp }}/packages/*.tgz
+          if-no-files-found: error
+          retention-days: 7
 
   browser:
     name: Browser and deployed-build request counts

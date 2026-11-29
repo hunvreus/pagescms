@@ -72,3 +72,9 @@ Earlier deployment checks exercised core and plugin migrations on Turso and a re
 Run `pnpm typecheck`, `pnpm lint`, `pnpm build` and `pnpm test:package`. The package check installs packed core and plugin artifacts into a generated project. It exercises the Netlify and Vercel function entries, Node and local Cloudflare builds, migrations, signed local webhook handling, cold development startup, browser rendering and client/server isolation. `pnpm cf:typecheck` verifies generated Worker bindings; `pnpm cf:dry-run` builds and bundles locally without deployment.
 
 The package check opens and edits a deferred rich-text field in Node development, Node production, Cloudflare development and Cloudflare preview. Dependency caches are separated by runtime, build/serve command and mode, so another build cannot replace chunks used by an active development server. Fixture and package checks do not replace acceptance on a real repository and its deployed runtime.
+
+## Publishing a release
+
+Merge the tested changes into `main`. Both package manifests and the version in `packages/create-pagescms/create.mjs` must agree. Push a stable tag such as `v3.0.0` on the release commit. Branch pushes run CI. The tag runs CI, publishes the packed `pagescms` and `create-pagescms` artifacts to npm under `latest`, then creates the GitHub Release.
+
+Both npm packages use the GitHub Actions trusted publisher `hunvreus/pagescms`, workflow `release.yml`, with direct publishing enabled. If publishing is interrupted, rerun the failed jobs on the same Actions run to reuse its artifacts. The workflow accepts an already-published version only when its tarball integrity matches.

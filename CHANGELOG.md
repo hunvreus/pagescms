@@ -6,6 +6,8 @@ Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the 
 
 ### Added
 
+- Stable Git tags publish the core and starter packages to npm and create a GitHub Release after CI passes.
+
 - Markdown rich-text fields preserve GitHub alert markers when editing quoted content.
 
 - Rich-text fields can preserve Hugo shortcodes and custom template delimiters through visual edits in Markdown and HTML with `options.preserve`.

@@ -1,0 +1,76 @@
+name: Publish npm packages
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-tag:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Verify release commit and package versions
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          for manifest in package.json packages/create-pagescms/package.json; do
+            test "v$(jq -r .version "$manifest")" = "$GITHUB_REF_NAME"
+          done
+
+  checks:
+    needs: verify-tag
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: checks
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.22.2
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-packages
+          path: packages
+      - name: Publish the tested packages
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for name in pagescms create-pagescms; do
+            archive="packages/$name-$version.tgz"
+            integrity="sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
+            existing=$(curl -fsS --retry 3 "https://registry.npmjs.org/$name" |
+              jq -r --arg v "$version" '.versions[$v].dist.integrity // empty')
+            if [[ -n "$existing" ]]; then
+              if [[ "$existing" != "$integrity" ]]; then
+                echo "::error::$name@$version already exists with different contents."
+                exit 1
+              fi
+              echo "$name@$version is already published."
+            else
+              npm publish "$archive" --access public --tag latest --provenance --ignore-scripts
+            fi
+          done
+
+  release:
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

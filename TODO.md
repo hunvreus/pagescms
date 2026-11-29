@@ -2,7 +2,7 @@
 
 ## Release and cutover
 
-- Rehearse a clean install, GitHub App setup, sign-in, invitations and editing on public and private repositories. Include default and custom CLI output paths. Run the release workflow, provider-failure checks and tester acceptance before tagging stable.
+- Rehearse a clean install, GitHub App setup, sign-in, invitations and editing on public and private repositories. Include default and custom CLI output paths. Check the CI package artifacts, provider failures and tester acceptance before tagging stable.
 - Publish `pagescms` and `create-pagescms` 3.0.0 under the `latest` tag. Pin hosted to the published core package, regenerate its lockfile and verify a frozen install from npm. Run the package-consumer checks in CI and validate a packaged build on native Windows.
 - Run standalone and third-party plugin acceptance on Node and Workers. Cover mounted routes, auth and schema extensions, denied permissions, account lifecycle hooks and configuration editors with retained drafts and concurrent changes.
 - Rehearse the [2.x collaborator migration](docs/development/postgresql-migration.md), callbacks, webhooks, monitoring and rollback on a protected copy. Audit existing production account links and unverified admin identities.

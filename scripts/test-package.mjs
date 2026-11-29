@@ -115,13 +115,21 @@ async function verifyApiBoundary(base) {
   assert.equal(response.status, 403)
 }
 
-run(['pack', '--pack-destination', root], core)
+const corePackage = JSON.parse(
+  await readFile(join(core, 'package.json'), 'utf8'),
+)
+const tarball = `pagescms-${corePackage.version}.tgz`
+if (process.env.PAGESCMS_TEST_PACK_DIR) {
+  await cp(
+    join(process.env.PAGESCMS_TEST_PACK_DIR, tarball),
+    join(root, tarball),
+  )
+} else {
+  run(['pack', '--pack-destination', root], core)
+}
 run(
   ['pack', '--pack-destination', root],
   join(core, 'tests/fixtures/package-plugin'),
-)
-const corePackage = JSON.parse(
-  await readFile(join(core, 'package.json'), 'utf8'),
 )
 const starter = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
 await writeFile(
@@ -131,7 +139,7 @@ await writeFile(
       ...starter,
       dependencies: {
         ...starter.dependencies,
-        pagescms: `file:./pagescms-${corePackage.version}.tgz`,
+        pagescms: `file:./${tarball}`,
         'pagescms-proof-plugin': 'file:./pagescms-proof-plugin-0.0.1.tgz',
         '@lingui/core': corePackage.dependencies['@lingui/core'],
         '@lingui/react': corePackage.dependencies['@lingui/react'],
