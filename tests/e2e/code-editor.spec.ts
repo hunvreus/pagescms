@@ -144,7 +144,7 @@ test('configuration shows YAML diagnostics and blocks invalid saves', async ({
   await expect(
     page.getByRole('button', { name: 'Save', exact: true }),
   ).toBeDisabled()
-  await editor.press('ControlOrMeta+Shift+m')
+  await editor.press('ControlOrMeta+Shift+KeyM')
   await expect(page.locator('.cm-panel-lint')).toContainText(
     'unexpected end of the stream within a flow collection',
   )

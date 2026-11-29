@@ -460,7 +460,9 @@ test('a draft based on a missing file cannot overwrite a file that appeared late
   // With no original SHA, a collection entry is a create. A collision must
   // remain a failure, rather than silently turning creation into an update.
   await expect(
-    page.getByText('File changed since this edit was opened', { exact: true }),
+    page.getByText('The file changed since the supplied revision', {
+      exact: true,
+    }),
   ).toBeVisible()
   await page.getByRole('link', { name: 'Overview', exact: true }).click()
   await page

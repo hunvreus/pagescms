@@ -157,7 +157,7 @@ for (const [locale, label, heading, field] of [
 for (const [browserLocale, locale, heading] of [
   ['fr-FR', 'fr', 'Se connecter à Pages CMS'],
   ['de-AT', 'de', 'Bei Pages CMS anmelden'],
-  ['ja-JP', 'ja', 'Pages CMS にログイン'],
+  ['ja-JP', 'ja', 'Pages CMS にサインイン'],
 ])
   test.describe(browserLocale, () => {
     test.use({ locale: browserLocale })
