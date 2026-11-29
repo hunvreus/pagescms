@@ -1,26 +1,36 @@
 # Pages CMS
 
-Pages CMS lets editors manage a GitHub repository through a web interface. Content stays in Markdown, YAML, JSON and other project files. A `.pages.yml` file describes the collections, editable fields, media libraries and translations. Saving an edit creates a Git commit. Start with the [quick start](docs/public/quick-start.md) or the [configuration reference](docs/public/reference.md).
+An open-source CMS for GitHub. Edit Markdown, YAML, JSON and media in your browser. Saving content commits the changes to your repository.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/images/collection-dark.png">
-  <img src=".github/images/collection-light.png" alt="The Articles collection in Pages CMS, showing article titles, thumbnails, authors, and dates.">
+  <img src=".github/images/collection-light.png" alt="Articles in Pages CMS, with thumbnails, authors and publication dates.">
 </picture>
 
-The React app and Hono API run on Node.js and Cloudflare Workers. Vercel and Netlify adapters are experimental.
+## Get started
 
-## Install
+[Open Pages CMS](https://app.pagescms.org), connect your repository, and add a `.pages.yml` file to define what editors can change. Follow the [quick start](docs/public/quick-start.md) for a working example.
+
+## Self-hosting
+
+Run the setup wizard with Node.js 22.19 or newer.
 
 ```sh
 npm create pagescms@latest -- my-cms
-cd my-cms
 ```
 
-Choose a deployment target and follow the prompts to install dependencies, register your GitHub App and initialize the database. See the [self-hosting guide](docs/public/self-hosting/index.md).
+The wizard offers four deployment targets:
 
-## Develop from source
+- [Node.js](docs/public/self-hosting/node.md)
+- [Cloudflare Workers](docs/public/self-hosting/cloudflare.md)
+- [Vercel](docs/public/self-hosting/vercel.md) (experimental)
+- [Netlify](docs/public/self-hosting/netlify.md) (experimental)
 
-Use Node.js 22.19 or newer and pnpm 10. From a version 3 checkout:
+Follow the [self-hosting guide](docs/public/self-hosting/index.md) to run your instance. If you’re moving from 2.x, see the [collaborator migration guide](docs/development/postgresql-migration.md).
+
+## Development
+
+From the cloned repository, use Node.js 22.19 or newer and pnpm 10.
 
 ```sh
 pnpm install
@@ -28,38 +38,30 @@ cp .env.example .env.local
 pnpm setup:github-app
 ```
 
-Choose **Local development** and supply a public webhook URL that forwards to `http://localhost:3000/api/webhook/github`. Set `BETTER_AUTH_SECRET` in `.env.local` and turn off user access token expiration in your GitHub App settings. To use the instance-wide Admin page, set `ADMIN_EMAILS` to your verified sign-in email. See [authentication and GitHub App setup](docs/development/authentication.md).
+Choose **Local development** and set `BETTER_AUTH_SECRET` in `.env.local`. See [GitHub App setup](docs/development/authentication.md) for the webhook and credentials.
 
 ```sh
 pnpm db:migrate
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The default SQLite database is `.data/pagescms.db`. The readiness endpoint at `/api/health` checks the application and cache databases. See [database setup](docs/development/database.md) for separate cache storage or remote libSQL.
+Open [localhost:3000](http://localhost:3000). Run `pnpm validate` to check your changes.
 
-## Self-hosting and upgrades
+## Documentation
 
-The [environment variable reference](docs/public/self-hosting/environment-variables.md) covers deployment settings, including invitation limits.
+- [Pages CMS documentation](https://pagescms.org/docs/)
+- [Configuration reference](docs/public/reference.md)
+- [Developer guides](docs/index.md)
+- [Changelog](CHANGELOG.md)
 
-For a source checkout, `pnpm build` and `pnpm preview` build and serve the Node app. See the [Workers guide](docs/development/cloudflare.md) for the Cloudflare build and deployment commands.
+## Support the project
 
-Upgrading from 2.x keeps repository content and configuration in GitHub. Use a freshly migrated SQLite/D1 database and the [collaborator migration guide](docs/development/postgresql-migration.md) to transfer retained assignments from PostgreSQL. Port third-party custom fields using the [field migration guide](src/fields/custom/README.md#porting-a-version-2-field).
+- [Sponsor Pages CMS](https://github.com/sponsors/hunvreus)
+- [Report an issue](https://github.com/hunvreus/pagescms/issues)
+- [Contribute code](https://github.com/hunvreus/pagescms/pulls)
+- [Star the repository](https://github.com/hunvreus/pagescms)
+- [Join the Discord](https://pagescms.org/chat)
 
-## Development checks
+## License
 
-| Command                                           | What it checks                                                                                                                       |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `pnpm validate`                                   | Translations, formatting, lint, types, unit tests and Workers dry run                                                                |
-| `pnpm test:integration`                           | Persistence against isolated SQLite and local D1                                                                                     |
-| `pnpm test:e2e`                                   | Browser workflows with an isolated database and GitHub fixture. Install Chromium first with `pnpm exec playwright install chromium`. |
-| `pnpm test:package`                               | A packed core and sample plugin installed in a separate application, including Node and local Workers builds                         |
-| `pnpm reference:build` and `pnpm reference:check` | Generate and verify the public docs artifact and portable configuration reference                                                    |
-
-## Documentation and contributing
-
-- [Documentation index](docs/index.md) and [architecture](ARCHITECTURE.md)
-- [Plugin development](docs/development/plugins.md), [webhooks and caching](docs/development/webhooks-and-cache.md) and [testing](docs/development/testing.md)
-- [Compatibility](docs/development/parity.md), [changelog](CHANGELOG.md) and [open work](TODO.md)
-- [Contribution and public documentation guidelines](AGENTS.md#public-documentation-authoring)
-
-Edit public guides and navigation in `docs/public/`. The website combines the generated core and hosted documentation artifacts.
+[MIT](LICENSE).
