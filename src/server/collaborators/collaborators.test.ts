@@ -150,7 +150,10 @@ describe('inviteCollaborators', () => {
     ])
     registerAtomicExecutor(database, (statements) =>
       statements[0].sql.startsWith('WITH limits')
-        ? Promise.resolve([{ rowsAffected: 2, rows: [{}, {}] }])
+        ? Promise.resolve([
+            { rowsAffected: 0, rows: [] },
+            { rowsAffected: 2, rows: [] },
+          ])
         : execute(),
     )
     const send = vi.fn(async () => undefined)
@@ -213,7 +216,10 @@ describe('inviteCollaborators', () => {
     let membershipExists = false
     registerAtomicExecutor(database, async (statements) => {
       if (statements[0].sql.startsWith('WITH limits'))
-        return [{ rowsAffected: 2, rows: [{}, {}] }]
+        return [
+          { rowsAffected: 0, rows: [] },
+          { rowsAffected: 2, rows: [] },
+        ]
       if (statements[0].sql.startsWith('INSERT')) membershipExists = true
       if (statements[0].sql.startsWith('DELETE')) membershipExists = false
       return [{ rowsAffected: 1, rows: [{ id: 41 }] }]
