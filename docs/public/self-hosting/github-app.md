@@ -35,7 +35,7 @@ Credentials go to `.env.local` for local development and `.env.production.local`
 
 Use separate apps for development and production, and never point a development instance at the production app.
 
-In the GitHub App settings, turn off **Expire user authorization tokens**. This beta renews installation tokens automatically, but cannot renew an expired user token for someone who has signed in.
+In the GitHub App settings, turn off **Expire user authorization tokens**. Pages CMS automatically renews installation tokens. If a user token expires, the user must sign in again.
 
 ## What it requests
 

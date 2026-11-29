@@ -1,6 +1,6 @@
 {
   "name": "pagescms",
-  "version": "3.0.0-beta.0",
+  "version": "3.0.0",
   "description": "An open-source Git-based CMS for GitHub repositories.",
   "license": "MIT",
   "repository": {
@@ -10,7 +10,7 @@
   "homepage": "https://pagescms.org",
   "bugs": "https://github.com/hunvreus/pagescms/issues",
   "publishConfig": {
-    "tag": "beta"
+    "tag": "latest"
   },
   "packageManager": "pnpm@10.17.1",
   "engines": {

@@ -9,7 +9,7 @@ description: Deploy Pages CMS to Netlify with a hosted libSQL database.
 ## 1. Create a project
 
 ```bash
-npm create pagescms@beta -- my-cms --target netlify
+npm create pagescms@latest -- my-cms --target netlify
 cd my-cms
 npm install
 ```

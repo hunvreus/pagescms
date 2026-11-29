@@ -9,7 +9,7 @@ description: Deploy Pages CMS to Vercel with a hosted libSQL database.
 ## 1. Create a project
 
 ```bash
-npm create pagescms@beta -- my-cms --target vercel
+npm create pagescms@latest -- my-cms --target vercel
 cd my-cms
 npm install
 ```

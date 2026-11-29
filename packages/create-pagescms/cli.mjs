@@ -37,7 +37,7 @@ try {
   })
   if (values.help) {
     console.log(
-      'Usage: npm create pagescms@beta -- [directory] [--target node|cloudflare|netlify|vercel]',
+      'Usage: npm create pagescms@latest -- [directory] [--target node|cloudflare|netlify|vercel]',
     )
     process.exit(0)
   }

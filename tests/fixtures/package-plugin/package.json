@@ -7,7 +7,7 @@
     "import": "./index.mjs"
   },
   "peerDependencies": {
-    "pagescms": "3.0.0-beta.0",
+    "pagescms": "3.0.0",
     "react": "^19.2.8",
     "@lingui/core": "^6.11.0",
     "@lingui/react": "^6.11.0"

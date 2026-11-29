@@ -1,6 +1,6 @@
 ---
 title: Upgrading
-description: Move a self-hosted instance from Pages CMS 2.x to the 3.0 beta.
+description: Upgrade a self-hosted instance from Pages CMS 2.x to 3.x.
 ---
 
 ## From 2.x

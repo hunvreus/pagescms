@@ -8,7 +8,7 @@ You'll need Node.js 22.19 or newer and a GitHub account that can register a GitH
 ## 1. Create a project
 
 ```bash
-npm create pagescms@beta -- my-cms
+npm create pagescms@latest -- my-cms
 cd my-cms
 ```
 

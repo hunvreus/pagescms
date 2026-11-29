@@ -85,7 +85,7 @@ for (const [path, heading] of [
     page,
   }) => {
     await page.route('**/api/app/version', (route) =>
-      route.fulfill({ json: { latest: '3.0.0-beta.0' } }),
+      route.fulfill({ json: { latest: '3.0.0' } }),
     )
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(path)

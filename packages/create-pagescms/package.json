@@ -1,11 +1,11 @@
 {
   "name": "create-pagescms",
-  "version": "3.0.0-beta.0",
+  "version": "3.0.0",
   "description": "Create a self-hosted Pages CMS project",
   "type": "module",
   "license": "MIT",
   "publishConfig": {
-    "tag": "beta"
+    "tag": "latest"
   },
   "repository": {
     "type": "git",

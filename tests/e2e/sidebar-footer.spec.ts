@@ -5,7 +5,7 @@ test('desktop sidebar opens account and About menus and restores focus', async (
 }) => {
   await page.setViewportSize({ width: 1280, height: 1000 })
   await page.route('**/api/app/version', (route) =>
-    route.fulfill({ json: { latest: '3.0.0-beta.0' } }),
+    route.fulfill({ json: { latest: '3.0.0' } }),
   )
   await page.goto('/github/pagescms/fixture/main')
   await page.waitForLoadState('networkidle')
@@ -37,7 +37,7 @@ test('the mobile sidebar opens About from its logo and restores focus', async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 500 })
   await page.route('**/api/app/version', (route) =>
-    route.fulfill({ json: { latest: '3.0.0-beta.0' } }),
+    route.fulfill({ json: { latest: '3.0.0' } }),
   )
   await page.goto('/github/pagescms/fixture/main')
   await page.waitForLoadState('networkidle')

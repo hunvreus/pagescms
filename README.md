@@ -7,12 +7,12 @@ Pages CMS lets editors manage a GitHub repository through a web interface. Conte
   <img src=".github/images/collection-light.png" alt="The Articles collection in Pages CMS, showing article titles, thumbnails, authors, and dates.">
 </picture>
 
-Version 3 is in beta. The React app and Hono API run on Node.js and Cloudflare Workers. Vercel and Netlify adapters are experimental.
+The React app and Hono API run on Node.js and Cloudflare Workers. Vercel and Netlify adapters are experimental.
 
 ## Install
 
 ```sh
-npm create pagescms@beta -- my-cms
+npm create pagescms@latest -- my-cms
 cd my-cms
 ```
 
