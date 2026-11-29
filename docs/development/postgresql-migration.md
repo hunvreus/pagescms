@@ -4,9 +4,9 @@ Version 3 transfers collaborator assignments from the retained version 2 Postgre
 
 ## Retained data
 
-Keep each assignment's installation, owner and repository identifiers, owner/repository names, email and available display name. PostgreSQL reads run with `default_transaction_read_only=on`. Existing target users link by email; old user IDs are not reused. Accounts created after import bind to their assignments when the verified email matches.
+Keep each assignment's installation, owner and repository identifiers, owner/repository names, email and available display name. PostgreSQL reads run with `default_transaction_read_only=on` and `row_security=off` so a row-filtered export fails. The exporter stops if a bound user’s email differs from the assigned address. Confirm the intended recipient before converting that grant. Existing target users link by email; old user IDs are not reused. Accounts created after import bind to their assignments when the verified email matches.
 
-Legacy nonempty branch restrictions require an explicit permission migration. Both import paths reject those rows rather than granting repository-wide access. Resolve that scope before cutover.
+Legacy nonempty branch restrictions require an explicit permission migration. Both import paths reject those rows rather than granting repository-wide access. Resolve that scope before cutover. Both paths reject duplicate normalized repository ID and email pairs within a snapshot. Replaying an import upserts assignments and preserves rows absent from the input. Use a fresh destination for the final frozen snapshot to account for removals.
 
 ## Run the migration
 

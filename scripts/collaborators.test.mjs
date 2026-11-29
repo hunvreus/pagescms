@@ -257,6 +257,22 @@ describe('collaborator migration', () => {
       client.close()
     }
   })
+  it('rejects collisions on the destination membership key before writing', async () => {
+    const client = await database()
+    try {
+      const csv = stringifyCsv([
+        row,
+        { ...row, repo: 'renamed', email: row.email.toUpperCase() },
+      ])
+      await expect(importCollaborators(client, csv)).rejects.toThrow(
+        'CSV rows 2 and 3',
+      )
+      expect(() => collaboratorsSql(csv)).toThrow('CSV rows 2 and 3')
+      expect(parseCsv(await exportCollaborators(client))).toEqual([])
+    } finally {
+      client.close()
+    }
+  })
   it('rejects an assignment without a repository ID before writing any assignments', async () => {
     const client = await database()
     try {
@@ -277,10 +293,10 @@ describe('collaborator migration', () => {
       writeFileSync(
         join(directory, 'psql'),
         `#!/usr/bin/env node
-if (process.env.PGOPTIONS !== '-c default_transaction_read_only=on' || process.env.PGDATABASE !== 'database' || process.env.PGHOST !== 'source.example' || process.env.PGPASSWORD !== 'fake-secret') process.exit(2)
+if (!process.argv.includes('SET default_transaction_read_only = on') || !process.argv.includes('SET row_security = off') || process.env.PGDATABASE !== 'database' || process.env.PGHOST !== 'source.example' || process.env.PGPASSWORD !== 'fake-secret') process.exit(2)
 if (process.argv.some(arg => arg.includes('fake-secret'))) process.exit(3)
 if (process.env.FAIL_EXPORT) { console.error(process.env.PGPASSWORD); process.exit(1) }
-process.stdout.write(${JSON.stringify(csv)})
+process.stdout.write(process.env.TEST_CSV ?? ${JSON.stringify(csv)})
 `,
         { mode: 0o700 },
       )
@@ -297,9 +313,33 @@ process.stdout.write(${JSON.stringify(csv)})
           encoding: 'utf8',
           env: { ...env, ...overrides },
         })
-      const migrated = run(['--output=members.sql'], {}, 'migrate-2x')
+      const divergent = stringifyCsv([{ ...row, userId: 'legacy' }])
+        .trimEnd()
+        .split('\n')
+      const mismatch = run(
+        ['--output=unsafe.sql'],
+        {
+          TEST_CSV:
+            divergent[0] +
+            ',memberEmail\n' +
+            divergent[1] +
+            ',other@example.com\n',
+        },
+        'migrate-2x',
+      )
+      expect(mismatch.status).toBe(1)
+      expect(mismatch.stderr).toContain('confirm the recipient')
+      expect(
+        run(['--output=zero.sql'], { TEST_CSV: stringifyCsv([]) }, 'migrate-2x')
+          .status,
+      ).toBe(0)
+      expect(readFileSync(join(directory, 'zero.sql'), 'utf8')).toContain(
+        'zero',
+      )
+      expect(run(['--output=zero.sql'], {}, 'migrate-2x').status).toBe(1)
+      const migrated = run(['--output=valid.sql'], {}, 'migrate-2x')
       expect(migrated.status).toBe(0)
-      expect(readFileSync(join(directory, 'members.sql'), 'utf8')).toContain(
+      expect(readFileSync(join(directory, 'valid.sql'), 'utf8')).toContain(
         row.email,
       )
       writeFileSync(
@@ -337,5 +377,5 @@ process.stdout.write(${JSON.stringify(csv)})
     } finally {
       rmSync(directory, { recursive: true, force: true })
     }
-  })
+  }, 30_000)
 })

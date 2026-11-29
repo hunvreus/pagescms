@@ -29,7 +29,7 @@ npm run migrate:2x -- --output=collaborators.sql
 npx wrangler d1 execute DATABASE --remote --file=collaborators.sql
 ```
 
-Assignments link to accounts by email when people sign in again. The script imports everything in one transaction and stops, without writing anything, on an assignment it can't convert safely: a branch-restricted one, or one without a repository ID. Fix those rows in a working copy of the backup, or remove them and recreate them by hand.
+Assignments link to accounts by email when people sign in again. The script stops on branch restrictions, missing repository IDs, conflicting assignments and bound accounts whose email differs from the assignment. Confirm the intended scope and recipient before resolving a flagged row. Use a fresh destination for the final import. Repeating an import updates matching assignments and leaves earlier grants in place, including grants revoked since the first export.
 
 ### 3. Update configuration
 
@@ -41,4 +41,4 @@ Assignments link to accounts by email when people sign in again. The script impo
 
 ### 4. Switch over
 
-Sign in, save an edit, check a collaborator's access and push a change to GitHub to confirm webhooks arrive. Then move traffic to the new instance.
+Sign in, save an edit, check a collaborator's access and push a change to GitHub to confirm webhooks arrive. Before switching traffic, freeze 2.x changes to assignments, including webhook and sign-in updates. Import the final snapshot into the fresh destination and compare the assignments with the frozen source. Keep the old instance fenced during the handoff.

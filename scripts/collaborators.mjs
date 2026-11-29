@@ -35,7 +35,7 @@ export function stringifyCsv(rows) {
   )
 }
 
-export function parseCsv(input) {
+export function parseCsv(input, allowedColumns = columns) {
   const rows = []
   let row = [],
     cell = '',
@@ -77,7 +77,7 @@ export function parseCsv(input) {
   const headers = rows.shift()?.map((value) => value.trim()) ?? []
   if (new Set(headers).size !== headers.length)
     throw new Error('Duplicate CSV columns')
-  if (headers.some((name) => !columns.includes(name)))
+  if (headers.some((name) => !allowedColumns.includes(name)))
     throw new Error('Unexpected collaborator CSV column')
   for (const name of [
     'type',
@@ -120,6 +120,7 @@ export function collaboratorImportStatements(csv, users = [], options = {}) {
     !fallback
   )
     throw new Error('Default inviter was not found')
+  const membershipRows = new Map()
   const statements = rows.map((row, index) => {
     const number = (name, optional = false) => {
       const value = row[name]?.trim()
@@ -142,7 +143,15 @@ export function collaboratorImportStatements(csv, users = [], options = {}) {
       throw new Error(
         `Branch-scoped membership at CSV row ${index + 2} needs an explicit permissions migration; refusing to widen access.`,
       )
-    const linked = byEmail(row.email.trim())
+    const repoId = number('repoId')
+    const email = row.email.trim().toLowerCase()
+    const key = JSON.stringify([repoId, email])
+    if (membershipRows.has(key))
+      throw new Error(
+        `Duplicate repository ID and email at CSV rows ${membershipRows.get(key)} and ${index + 2}; resolve the assignments before importing.`,
+      )
+    membershipRows.set(key, index + 2)
+    const linked = byEmail(email)
     const inviter = byEmail(row.invitedByEmail?.trim()) ?? fallback
     return {
       sql: `INSERT INTO collaborator (type, installation_id, owner_id, repo_id, owner, repo, email, name, user_id, invited_by, created_at)
@@ -155,10 +164,10 @@ export function collaboratorImportStatements(csv, users = [], options = {}) {
         row.type.trim(),
         number('installationId'),
         number('ownerId'),
-        number('repoId'),
+        repoId,
         row.owner.trim(),
         row.repo.trim(),
-        row.email.trim().toLowerCase(),
+        email,
         row.name?.trim() || null,
         linked?.id ?? null,
         inviter?.id ?? null,
@@ -201,12 +210,12 @@ export async function importCollaborators(client, csv, options = {}) {
 
 export const postgresExportQuery = `COPY (
   SELECT c.type, c.installation_id AS "installationId", c.owner_id AS "ownerId", c.repo_id AS "repoId",
-    c.owner, c.repo, c.branch, c.email, member.name,
+    c.owner, c.repo, c.branch, c.email, member.name, member.email AS "memberEmail",
     c.user_id AS "userId", c.invited_by AS "invitedBy", inviter.email AS "invitedByEmail",
     NULL::bigint AS "createdAt"
-  FROM collaborator c
-  LEFT JOIN "user" member ON member.id = c.user_id
-  LEFT JOIN "user" inviter ON inviter.id = c.invited_by
+  FROM public.collaborator c
+  LEFT JOIN public."user" member ON member.id = c.user_id
+  LEFT JOIN public."user" inviter ON inviter.id = c.invited_by
   ORDER BY c.owner, c.repo, c.email
 ) TO STDOUT WITH (FORMAT CSV, HEADER TRUE)`
 
@@ -251,13 +260,17 @@ export async function exportPostgresCollaborators(url) {
       '--set=ON_ERROR_STOP=1',
       '--quiet',
       '--command',
+      'SET default_transaction_read_only = on',
+      '--command',
+      'SET row_security = off',
+      '--command',
       postgresExportQuery,
     ],
     {
       env: {
         ...process.env,
         ...connection,
-        PGOPTIONS: '-c default_transaction_read_only=on',
+        PGCLIENTENCODING: 'UTF8',
       },
       maxBuffer: 64 * 1024 * 1024,
       timeout: 60_000,
@@ -272,7 +285,17 @@ export async function exportPostgresCollaborators(url) {
       'PostgreSQL export failed. Check the source URL, read permission and retained v2 schema.',
     )
   })
-  return stringifyCsv(parseCsv(stdout))
+  const rows = parseCsv(stdout, [...columns, 'memberEmail'])
+  for (const [index, row] of rows.entries()) {
+    if (
+      row.userId &&
+      row.memberEmail?.trim().toLowerCase() !== row.email.trim().toLowerCase()
+    )
+      throw new Error(
+        `Bound user email differs from assignment at export row ${index + 2}; confirm the recipient before migrating.`,
+      )
+  }
+  return stringifyCsv(rows)
 }
 
 function sqlLiteral(value) {
@@ -321,6 +344,11 @@ async function main() {
       ?.slice(name.length + 3)
   const operation = process.argv[2]
   if (operation === 'migrate-2x') {
+    if (
+      process.argv.slice(3).some((arg) => !/^--output=.+/.test(arg)) ||
+      process.argv.length > 4
+    )
+      throw new Error('Expected migrate-2x [--output=<D1 SQL path>]')
     const source = process.env.COLLABORATORS_SOURCE_URL
     const output = argument('output')
     const url = process.env.DATABASE_URL
@@ -329,7 +357,14 @@ async function main() {
     if (!output && !url)
       throw new Error('Set DATABASE_URL or pass --output=<D1 SQL path>')
     const csv = await exportPostgresCollaborators(source)
-    if (!parseCsv(csv).length) {
+    const count = parseCsv(csv).length
+    if (!count) {
+      if (output)
+        await writeFile(
+          resolve(output),
+          '-- Snapshot contains zero collaborator assignments.\n',
+          { flag: 'wx', mode: 0o600 },
+        )
       console.log('No collaborator assignments to migrate')
       return
     }
@@ -338,7 +373,7 @@ async function main() {
         flag: 'wx',
         mode: 0o600,
       })
-      console.log('Prepared collaborator SQL for D1')
+      console.log(`Prepared ${count} collaborator assignments for D1`)
       return
     }
     const client = createClient({
@@ -360,10 +395,11 @@ async function main() {
     const input = argument('input')
     if (!input) throw new Error('--input=<CSV path> is required')
     const output = resolve(argument('output') ?? 'collaborators-import.sql')
-    const sql = collaboratorsSql(await readFile(resolve(input), 'utf8'))
+    const csv = await readFile(resolve(input), 'utf8')
+    const sql = collaboratorsSql(csv)
     await writeFile(output, sql, { encoding: 'utf8', flag: 'wx', mode: 0o600 })
     console.log(
-      `Prepared ${parseCsv(await readFile(resolve(input), 'utf8')).length} assignments in ${output}; no database changed`,
+      `Prepared ${parseCsv(csv).length} assignments in ${output}; no database changed`,
     )
     return
   }
