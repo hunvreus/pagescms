@@ -539,9 +539,9 @@ test('shares automatic action status updates between the table and persistent no
   page,
 }) => {
   const database = createDatabase({ url: process.env.E2E_DATABASE_URL! })
+  await page.clock.install()
   await page.goto(`${repository}/actions`)
   await page.waitForLoadState('networkidle')
-  await page.clock.install()
   const header = page.locator('[data-slot="repository-page-header"]')
   await header.getByRole('button', { name: 'Run', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Deploy site', exact: true }).click()
@@ -552,7 +552,9 @@ test('shares automatic action status updates between the table and persistent no
   const notification = page
     .locator('[data-sonner-toast]')
     .filter({ hasText: 'Deploy site' })
+  const table = page.getByRole('table', { name: 'Recent action runs' })
   await expect(notification).toContainText('is queued')
+  await expect(table.getByText('Queued', { exact: true })).toBeVisible()
   await page.waitForLoadState('networkidle')
   const [run] = await database
     .select()
@@ -570,13 +572,9 @@ test('shares automatic action status updates between the table and persistent no
     .update(actionRunTable)
     .set({ status: 'in_progress', workflowRunId: 123, checkedAt: new Date() })
     .where(eq(actionRunTable.id, run.id))
-  await page.clock.fastForward(15_000)
+  await page.clock.runFor(15_000)
   await expect(notification).toContainText('is running')
-  await expect(
-    page
-      .getByRole('table', { name: 'Recent action runs' })
-      .getByText('In progress', { exact: true }),
-  ).toBeVisible()
+  await expect(table.getByText('In progress', { exact: true })).toBeVisible()
   expect(statusRequests).toBe(1)
   await expect(header.getByLabel('Refreshing results')).toHaveCount(0)
   await page.getByRole('link', { name: 'Collaborators', exact: true }).click()
@@ -585,7 +583,7 @@ test('shares automatic action status updates between the table and persistent no
     .update(actionRunTable)
     .set({ status: 'completed', conclusion: 'success', checkedAt: new Date() })
     .where(eq(actionRunTable.id, run.id))
-  await page.clock.fastForward(15_000)
+  await page.clock.runFor(15_000)
   await expect(notification).toContainText('succeeded')
   const finalRequests = statusRequests
   await page.clock.fastForward(30_000)
