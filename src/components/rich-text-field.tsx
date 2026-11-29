@@ -1,13 +1,12 @@
+import { useUploadConflictDialog } from '#/features/media/upload-conflict-dialog'
 import { useLingui as useUiMessages } from '@lingui/react/macro'
-import {
-  bindMediaImage,
-  mediaAssetQueryOptions,
-} from '#/features/media/media-delivery'
+import { bindMediaImage } from '#/features/media/media-delivery'
 import { useQueryClient } from '@tanstack/react-query'
 import { authenticationQueryOptions } from '#/client/queries/session'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Textarea } from '#/components/ui/textarea'
+import { templateSyntax } from '#/components/ui/editor/preserve'
 import { Editor } from '#/components/ui/editor'
 import {
   richTextValueForEditor,
@@ -16,6 +15,7 @@ import {
 import { MediaPickerDialog } from '#/features/media/media-picker-dialog'
 import {
   MEDIA_UPLOAD_LIMIT,
+  MediaUploadError,
   uploadMediaFiles,
 } from '#/features/media/media-upload'
 import { mediaAssetUrl } from '#/lib/media-assets'
@@ -27,10 +27,11 @@ import {
 
 import type { ReferenceContext } from '#/components/structured-content-field'
 import type {
+  PreserveRule,
   EditorSnippet,
   MarkdownHtmlPolicy,
   ImagePickerResult,
-  ImageUploadResult,
+  ImageBatchUploadHandler,
 } from '#/components/ui/editor'
 import type { JsonObject, JsonValue } from '#/shared/json'
 
@@ -104,9 +105,26 @@ export default function RichTextField({
 }) {
   const { t: _t } = useUiMessages()
 
+  const conflict = useUploadConflictDialog()
   const queryClient = useQueryClient()
   const mounted = useRef(false)
   const options = fieldOptions(field)
+  const preserve = useMemo(() => {
+    if (!Array.isArray(options.preserve)) return undefined
+    return options.preserve.flatMap((rule): PreserveRule[] => {
+      if (rule === 'hugo-shortcodes') return [rule]
+      if (
+        rule &&
+        typeof rule === 'object' &&
+        !Array.isArray(rule) &&
+        typeof rule.start === 'string' &&
+        typeof rule.end === 'string'
+      )
+        return [{ start: rule.start, end: rule.end }]
+      return []
+    })
+  }, [options.preserve])
+  const syntax = useMemo(() => templateSyntax(preserve), [preserve])
   const markdownHtml = useMemo(() => htmlPolicy(options.html), [options.html])
   const format = options.format === 'html' ? 'html' : 'markdown'
   const source = typeof value === 'string' ? value : ''
@@ -140,55 +158,55 @@ export default function RichTextField({
     }
   }, [])
 
-  const editorValue = richTextValueForEditor(source, media, mediaContext)
+  const editorValue = richTextValueForEditor(
+    source,
+    media,
+    mediaContext,
+    syntax,
+  )
 
-  async function uploadImage(file: File): Promise<ImageUploadResult | null> {
-    if (!media || !mediaContext || !referenceContext) return null
-    const extensions = allowedRichTextImageExtensions(field, media)
-    if (!extensions.length)
-      throw new Error('No image types are allowed in this media library.')
-    const configuredPath =
-      typeof options.path === 'string' &&
-      (!media.input ||
-        options.path === media.input ||
-        options.path.startsWith(`${media.input}/`))
-        ? options.path
-        : media.input
+  const uploadImages: ImageBatchUploadHandler = async (
+    files,
+    { editor, settle },
+  ) => {
+    if (!mediaContext || !pickerExtensions?.length) return
     const account = queryClient.getQueryData(
       authenticationQueryOptions().queryKey,
     )?.user?.id
-    if (!account) return null
+    if (!account) return
     const isActive = () =>
+      mounted.current &&
+      !editor.isDestroyed &&
       queryClient.getQueryData(authenticationQueryOptions().queryKey)?.user
         ?.id === account
-    const [path] = await uploadMediaFiles({
-      isActive,
-      rename: parseUploadRename(options.rename),
-      coordinates: {
-        owner: referenceContext.owner,
-        repo: referenceContext.repo,
-        branch: referenceContext.branch,
-        name: media.name,
-      },
-      extensions,
-      files: [file],
-      limit: 1,
-      path: configuredPath,
-    })
-    if (!path || !mounted.current || !isActive()) return null
-    const lease = await queryClient
-      .fetchQuery(
-        mediaAssetQueryOptions(queryClient, {
-          ...mediaContext,
-          path,
-          variant: 'preview',
-        }),
-      )
-      .catch(() => null)
-    return {
-      src: mediaAssetUrl({ ...mediaContext, path }),
-      previewSrc: lease?.url ?? null,
-      alt: file.name,
+    try {
+      await uploadMediaFiles({
+        resolveConflict: conflict.resolveConflict,
+        queryClient,
+        isActive,
+        rename: parseUploadRename(options.rename),
+        coordinates: {
+          owner: mediaContext.owner,
+          repo: mediaContext.repo,
+          branch: mediaContext.branch,
+          name: mediaContext.name,
+        },
+        extensions: pickerExtensions,
+        files,
+        path: pickerPath,
+        onSkipped: (index) => settle(index, null),
+        onFailed: (_file, index, reason) => settle(index, new Error(reason)),
+        onUploaded: ({ path }, file, index) =>
+          settle(index, {
+            src: mediaAssetUrl({ ...mediaContext, path }),
+            alt: file.name,
+            // bindImage resolves the current preview for this stable media reference.
+            previewSrc: null,
+          }),
+      })
+    } catch (error) {
+      // The uploader reports each failed file before it summarizes the batch.
+      if (!(error instanceof MediaUploadError)) throw error
     }
   }
 
@@ -210,7 +228,8 @@ export default function RichTextField({
 
   return (
     <>
-      <div className="min-h-32 space-y-2" aria-disabled={disabled || undefined}>
+      {conflict.dialog}
+      <div className="min-h-32 space-y-2">
         {mode === 'editor' ? (
           <Editor
             bindImage={(image, imageSource) => {
@@ -242,29 +261,27 @@ export default function RichTextField({
             }}
             ariaLabel={label}
             disabled={disabled}
-            editorClassName={
-              disabled
-                ? 'cursor-not-allowed bg-input/50 opacity-50 dark:bg-input/80'
-                : undefined
-            }
             editorId={id}
             enableImagePasteDrop={Boolean(mediaContext) && canUseImages}
             enableImages={canUseImages}
             format={format}
+            preserve={preserve}
             markdownHtml={markdownHtml}
             snippets={editorSnippets(options.snippets)}
             imageFallback={mediaContext ? 'none' : 'prompt-url'}
             value={editorValue}
             onChange={(nextValue) =>
-              onChange(richTextValueForStorage(nextValue, media, mediaContext))
+              onChange(
+                richTextValueForStorage(nextValue, media, mediaContext, syntax),
+              )
             }
             onPendingUploadsChange={onPendingUploadsChange}
             onRequestImage={
               mediaContext && canUseImages ? requestImage : undefined
             }
             maxImageBytes={MEDIA_UPLOAD_LIMIT}
-            onUploadImage={
-              mediaContext && canUseImages ? uploadImage : undefined
+            onUploadImages={
+              mediaContext && canUseImages ? uploadImages : undefined
             }
           />
         ) : (

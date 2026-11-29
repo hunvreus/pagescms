@@ -1,12 +1,24 @@
+import { browserTranslator } from '#/i18n/errors'
+import { ApiAccountChangedError } from '#/client/api'
 import { userFacingError } from '#/lib/access-denial'
 import { toast, notifyError } from '#/lib/notifications'
 import {
+  readMedia,
   abortMediaUpload,
   confirmMediaUpload,
   createMedia,
   initiateMediaUpload,
 } from '#/client/api/media'
 
+import { mediaQueryOptions } from '#/client/queries/content'
+import type { QueryClient } from '@tanstack/react-query'
+import { MediaUploadConflict } from '#/shared/media-error'
+import { uploadInOrder } from './upload-conflicts'
+import type {
+  ConflictChoice,
+  ConflictPrompt,
+  UploadDirectory,
+} from './upload-conflicts'
 import type { MediaCoordinates } from './media-browser'
 import type { UploadRename } from '#/lib/media-upload-name'
 
@@ -62,6 +74,11 @@ async function confirmDirectUpload(
     try {
       return await confirmMediaUpload(data)
     } catch (error) {
+      if (
+        error instanceof MediaUploadConflict ||
+        error instanceof ApiAccountChangedError
+      )
+        throw error
       lastError = error
     }
   }
@@ -77,6 +94,7 @@ async function uploadDirectFile(
   checkAccount: () => void,
 ) {
   const { plan } = direct
+  let confirming = false
   let completedParts: Array<{ number: number; etag: string }> | undefined
   try {
     checkAccount()
@@ -124,7 +142,19 @@ async function uploadDirectFile(
       await Promise.all(workers)
       completedParts = completed
     }
+    confirming = true
+    return await confirmDirectUpload(
+      {
+        ...direct.coordinates,
+        path: direct.path,
+        ticket: plan.ticket,
+        ...(completedParts ? { parts: completedParts } : {}),
+      },
+      checkAccount,
+    )
   } catch (error) {
+    // A lost confirmation response can mean that storage already committed the file.
+    if (confirming && !(error instanceof MediaUploadConflict)) throw error
     try {
       checkAccount()
       await abortMediaUpload({
@@ -137,23 +167,15 @@ async function uploadDirectFile(
     }
     throw error
   }
-  return confirmDirectUpload(
-    {
-      ...direct.coordinates,
-      path: direct.path,
-      ticket: plan.ticket,
-      ...(completedParts ? { parts: completedParts } : {}),
-    },
-    checkAccount,
-  )
 }
 
 export class MediaUploadError extends Error {
   constructor(
     message: string,
     readonly paths: string[],
+    options?: ErrorOptions,
   ) {
-    super(message)
+    super(message, options)
     this.name = 'MediaUploadError'
   }
 }
@@ -166,6 +188,11 @@ export async function uploadMediaFiles({
   limit,
   path,
   rename,
+  directory,
+  queryClient,
+  onSkipped,
+  onFailed,
+  resolveConflict,
   onUploaded,
   isActive = () => true,
 }: {
@@ -176,6 +203,11 @@ export async function uploadMediaFiles({
   limit?: number
   path: string
   rename?: UploadRename
+  queryClient?: QueryClient
+  onSkipped?: (index: number) => void
+  onFailed?: (file: File, index: number, reason: string) => void
+  directory?: UploadDirectory
+  resolveConflict?: (prompt: ConflictPrompt) => Promise<ConflictChoice>
   isActive?: () => boolean
   onUploaded?: (
     result: Awaited<ReturnType<typeof createMedia>>,
@@ -185,6 +217,7 @@ export async function uploadMediaFiles({
 }) {
   const values = Array.from(files).slice(0, limit)
   const paths: string[] = []
+  const failures: { description: string; cause: unknown }[] = []
 
   if (!values.length) return paths
   const notification = isActive()
@@ -201,60 +234,80 @@ export async function uploadMediaFiles({
     if (notification !== undefined) toast.dismiss(notification)
   }
   try {
-    for (const [index, file] of values.entries()) {
-      checkAccount()
-      toast.loading(`Uploading ${index + 1} of ${values.length} files…`, {
-        id: notification,
-      })
-      validateMediaUpload(file, extensions)
-      const idempotencyKey = crypto.randomUUID()
-      const initiation = await initiateMediaUpload({
-        ...coordinates,
-        path,
-        filename: file.name,
-        size: file.size,
-        contentType: file.type || 'application/octet-stream',
-        idempotencyKey,
-        rename,
-      })
-      checkAccount()
-      if (initiation.kind === 'server') {
+    const cached =
+      queryClient?.getQueryData(
+        mediaQueryOptions({ ...coordinates, path }).queryKey,
+      ) ?? queryClient?.getQueryData(mediaQueryOptions(coordinates).queryKey)
+    await uploadInOrder(values, {
+      directory:
+        directory ?? (cached?.media.path === path ? cached : undefined),
+      skipped: onSkipped,
+      failed(file, index, cause) {
+        const reason = userFacingError(
+          cause,
+          'Could not upload media.',
+          browserTranslator(),
+        )
+        failures.push({
+          description: reason.includes(file.name)
+            ? reason
+            : `${file.name} — ${reason}`,
+          cause,
+        })
+        try {
+          onFailed?.(file, index, reason)
+        } catch (error) {
+          console.warn(
+            'Could not update the failed upload in the local view',
+            error,
+          )
+        }
+      },
+      rename,
+      resolveConflict,
+      checkActive: checkAccount,
+      loadDirectory: () => readMedia({ ...coordinates, path }),
+      start(file, index) {
+        toast.loading(`Uploading ${index + 1} of ${values.length} files…`, {
+          id: notification,
+        })
+        validateMediaUpload(file, extensions)
+      },
+      async write(file, target) {
+        const request = { ...coordinates, path, ...target }
+        const initiation = await initiateMediaUpload({
+          ...request,
+          size: file.size,
+          contentType: file.type || 'application/octet-stream',
+        })
+        checkAccount()
+        if (initiation.kind === 'direct')
+          return uploadDirectFile(
+            file,
+            { ...initiation, coordinates },
+            checkAccount,
+          )
         const content = await mediaFileBase64(file)
         checkAccount()
-        const result = await createMedia({
-          ...coordinates,
-          path,
-          filename: file.name,
-          content,
-          idempotencyKey,
-          rename,
-        })
+        return createMedia({ ...request, content })
+      },
+      uploaded(result, file, index) {
         paths.push(result.path)
         try {
           if (isActive()) onUploaded?.(result, file, index)
         } catch (error) {
           console.warn('Upload confirmed but local update failed', error)
         }
-        continue
-      }
+      },
+    })
 
-      const result = await uploadDirectFile(
-        file,
-        {
-          ...initiation,
-          coordinates,
-        },
-        checkAccount,
+    if (failures.length)
+      throw new MediaUploadError(
+        failures.map((failure) => failure.description).join('\n'),
+        paths,
+        { cause: failures.length === 1 ? failures[0].cause : undefined },
       )
-      paths.push(result.path)
-      try {
-        if (isActive()) onUploaded?.(result, file, index)
-      } catch (error) {
-        console.warn('Upload confirmed but local update failed', error)
-      }
-    }
-
-    if (isActive())
+    if (paths.length && isActive())
       toast.success(
         `${paths.length} ${paths.length === 1 ? 'file uploaded' : 'files uploaded'}`,
         { id: notification },
@@ -262,16 +315,28 @@ export async function uploadMediaFiles({
     else dismiss()
     return paths
   } catch (cause) {
-    const detail = userFacingError(cause, 'Could not upload media.')
+    const detail =
+      cause instanceof MediaUploadError
+        ? cause.message
+        : userFacingError(cause, 'Could not upload media.')
     if (isActive())
-      notifyError(cause, 'Could not upload media.', {
-        title: `${paths.length} of ${values.length} files uploaded`,
-        id: notification,
-        description: detail,
-        duration: Infinity,
-        closeButton: true,
-      })
+      notifyError(
+        cause instanceof MediaUploadError ? (cause.cause ?? cause) : cause,
+        'Could not upload media.',
+        {
+          title: `${paths.length} of ${values.length} files uploaded`,
+          id: notification,
+          description: detail,
+          classNames: {
+            description: 'max-h-48 overflow-auto whitespace-pre-line',
+          },
+          duration: Infinity,
+          closeButton: true,
+        },
+      )
     else dismiss()
-    throw new MediaUploadError(detail, paths)
+    throw cause instanceof MediaUploadError
+      ? cause
+      : new MediaUploadError(detail, paths)
   }
 }

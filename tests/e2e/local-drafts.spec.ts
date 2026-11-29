@@ -206,7 +206,16 @@ test('Duplicate from the open entry saves two copies with an unchanged primary f
     await page.getByRole('menuitem', { name: 'Duplicate', exact: true }).click()
     await expect(page).toHaveURL(/\/new\?.*draft=/)
     await expect(title).toHaveValue('Bonjour')
-    const body = page.getByRole('textbox', { name: 'Body', exact: true })
+    const sourceMode = ending === 'bonjour-1.fr.json'
+    if (sourceMode)
+      await page
+        .getByRole('radiogroup', { name: 'Body mode' })
+        .getByRole('radio', { name: 'Source', exact: true })
+        .click()
+    const body = page.getByRole('textbox', {
+      name: sourceMode ? 'Body source' : 'Body',
+      exact: true,
+    })
     let release!: () => void
     const gate = new Promise<void>((resolve) => {
       release = resolve
@@ -220,7 +229,10 @@ test('Duplicate from the open entry saves two copies with an unchanged primary f
       .click()
     try {
       await expect(title).toBeDisabled()
-      await expect(body).toHaveAttribute('contenteditable', 'false')
+      await expect(title).toHaveCSS('opacity', '0.5')
+      await expect(body).toBeDisabled()
+      if (!sourceMode)
+        await expect(body).toHaveAttribute('contenteditable', 'false')
       await expect(body).toHaveCSS('opacity', '0.5')
     } finally {
       release()

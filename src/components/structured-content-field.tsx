@@ -1,3 +1,4 @@
+import { useUploadConflictDialog } from '#/features/media/upload-conflict-dialog'
 import { deferredComponent } from '#/lib/deferred-component'
 import {
   Trans as UiTrans,
@@ -862,7 +863,12 @@ function BlockFieldControl({
             <ObjectFieldControl
               path={path}
               embedded
-              field={{ ...selected, readonly: disabled }}
+              disabled={disabled && field.readonly !== true}
+              field={
+                field.readonly === true
+                  ? { ...selected, readonly: true }
+                  : selected
+              }
               referenceContext={referenceContext}
               value={object}
               onChange={(next) =>
@@ -1152,11 +1158,10 @@ function ContentFieldControl({
       />
     )
   } else if (typeof field.component === 'string' && !CustomField) {
+    const component = field.component
     control = (
       <ErrorAlert>
-        <UiTrans>Field component “</UiTrans>
-        {field.component}
-        <UiTrans>” is not installed.</UiTrans>
+        <UiTrans>Field component “{component}” is not installed.</UiTrans>
       </ErrorAlert>
     )
   } else if (CustomField) {
@@ -1415,6 +1420,7 @@ function MediaFieldControl({
 }) {
   const { t: _t } = useUiMessages()
 
+  const conflict = useUploadConflictDialog()
   const queryClient = useQueryClient()
   const mounted = useRef(false)
   useEffect(() => {
@@ -1488,6 +1494,8 @@ function MediaFieldControl({
     setUploading(true)
     try {
       const uploaded = await uploadMediaFiles({
+        resolveConflict: conflict.resolveConflict,
+        queryClient,
         isActive,
         coordinates: {
           owner: context.owner,
@@ -1501,7 +1509,7 @@ function MediaFieldControl({
         limit: multiple ? Math.max(0, max - selected.length) : 1,
         path: configuredStartPath,
       })
-      if (!mounted.current || !isActive()) return
+      if (!uploaded.length || !mounted.current || !isActive()) return
       if (multiple)
         current.current.onChange(
           (settings.unique === true
@@ -1530,7 +1538,7 @@ function MediaFieldControl({
 
   return (
     <div
-      className="space-y-2"
+      className={disabled ? 'space-y-2 opacity-50' : 'space-y-2'}
       onDragOver={(event) => {
         if (!disabled && selected.length < max) event.preventDefault()
       }}
@@ -1540,6 +1548,7 @@ function MediaFieldControl({
         void upload(event.dataTransfer.files)
       }}
     >
+      {conflict.dialog}
       {selected.length ? (
         image ? (
           <DndContext

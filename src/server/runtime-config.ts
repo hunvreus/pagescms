@@ -1,5 +1,5 @@
 import { isRecord } from '#/shared/json'
-import { isLocale } from '#/i18n/locale'
+import { isLocale, locales } from '#/i18n/locale'
 import type { Locale } from '#/i18n/locale'
 import type { AnyD1Database } from 'drizzle-orm/d1'
 import type { DatabaseSource } from '#/server/db/client'
@@ -196,7 +196,7 @@ export function parseRuntimeConfiguration(
     optionalString(environment.PAGESCMS_DEFAULT_LANGUAGE) ?? 'en'
   if (!isLocale(defaultLanguage))
     throw new Error(
-      'PAGESCMS_DEFAULT_LANGUAGE must be one of: en, fr, es, pt-BR, zh-CN',
+      `PAGESCMS_DEFAULT_LANGUAGE must be one of: ${locales.join(', ')}`,
     )
   return {
     adminEmails: (optionalString(environment.ADMIN_EMAILS) ?? '')

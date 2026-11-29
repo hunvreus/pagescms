@@ -1,3 +1,5 @@
+import { ApiAccountChangedError } from '#/client/api'
+import { MediaUploadConflict } from '#/shared/media-error'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
@@ -364,4 +366,105 @@ it('rejects redirects for multipart uploads as well as form uploads', async () =
     expect.objectContaining({ method: 'PUT', redirect: 'error' }),
   )
   expect(mediaFunctions.abortMediaUpload).toHaveBeenCalledOnce()
+})
+
+it('releases the direct upload and prompts once when the destination is taken during transfer', async () => {
+  mediaFunctions.initiateMediaUpload.mockResolvedValue({
+    kind: 'direct',
+    path: 'images/photo.jpg',
+    plan: {
+      kind: 'post',
+      url: 'https://uploads.example.test',
+      fields: {},
+      ticket: 'ticket',
+    },
+  })
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+    new Response(null, { status: 204 }),
+  )
+  mediaFunctions.confirmMediaUpload.mockRejectedValueOnce(
+    new MediaUploadConflict('images/photo.jpg', 'other'),
+  )
+  const resolveConflict = vi.fn().mockResolvedValue({ action: 'skip' })
+  await expect(
+    uploadMediaFiles({
+      coordinates,
+      files: [new File(['photo'], 'photo.jpg')],
+      path: 'images',
+      directory: { entries: [], media: { capabilities: { replace: false } } },
+      resolveConflict,
+    }),
+  ).resolves.toEqual([])
+  expect(mediaFunctions.confirmMediaUpload).toHaveBeenCalledTimes(1)
+  expect(mediaFunctions.abortMediaUpload).toHaveBeenCalledTimes(1)
+  expect(resolveConflict).toHaveBeenCalledWith({
+    filename: 'photo.jpg',
+    canReplace: false,
+    moreConflicts: false,
+    changed: false,
+  })
+})
+
+it('reports failed filenames together after attempting later files', async () => {
+  mediaFunctions.initiateMediaUpload
+    .mockRejectedValueOnce(new Error('Access denied'))
+    .mockResolvedValueOnce({
+      kind: 'direct',
+      path: 'images/good.jpg',
+      plan: {
+        kind: 'post',
+        url: 'https://uploads.example.test',
+        fields: {},
+        ticket: 'ticket',
+      },
+    })
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+    new Response(null, { status: 204 }),
+  )
+  mediaFunctions.confirmMediaUpload.mockResolvedValueOnce({
+    path: 'images/good.jpg',
+    version: 'v1',
+  })
+  const onFailed = vi.fn()
+  const failure = await uploadMediaFiles({
+    coordinates,
+    path: 'images',
+    extensions: ['jpg'],
+    onFailed,
+    files: ['denied.jpg', 'bad.pdf', 'good.jpg'].map(
+      (name) => new File(['image'], name),
+    ),
+  }).catch((error) => error)
+  expect(failure).toBeInstanceOf(MediaUploadError)
+  expect(failure.paths).toEqual(['images/good.jpg'])
+  expect(
+    onFailed.mock.calls.map(([file, index]) => [file.name, index]),
+  ).toEqual([
+    ['denied.jpg', 0],
+    ['bad.pdf', 1],
+  ])
+  expect(notifications.error).toHaveBeenCalledExactlyOnceWith(
+    '1 of 3 files uploaded',
+    expect.objectContaining({
+      description:
+        'denied.jpg — Access denied\nbad.pdf uses a disallowed file extension',
+    }),
+  )
+})
+
+it('stops on a server-reported account change before client session data refreshes', async () => {
+  mediaFunctions.initiateMediaUpload.mockRejectedValueOnce(
+    new ApiAccountChangedError('Account changed'),
+  )
+  const onFailed = vi.fn()
+  await expect(
+    uploadMediaFiles({
+      coordinates,
+      path: 'images',
+      onFailed,
+      files: ['a.jpg', 'b.jpg'].map((name) => new File(['a'], name)),
+    }),
+  ).rejects.toThrow('Account changed')
+  expect(onFailed).not.toHaveBeenCalled()
+  expect(mediaFunctions.initiateMediaUpload).toHaveBeenCalledOnce()
 })

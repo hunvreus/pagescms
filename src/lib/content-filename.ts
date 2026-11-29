@@ -55,6 +55,19 @@ export function slugifyFilenameValue(value: string) {
     .replace(/^-+|-+$/g, '')
 }
 
+export function filenameTemplatePath(template: string) {
+  return template.startsWith('/') ? template.slice(1) : template
+}
+
+export function hasDatedFilename(template: unknown) {
+  return (
+    typeof template === 'string' &&
+    template
+      .slice(template.lastIndexOf('/') + 1)
+      .startsWith('{year}-{month}-{day}')
+  )
+}
+
 export function filenamePathIssue(path: string, allowSubfolders: boolean) {
   const segments = path.split('/')
   if (
@@ -79,7 +92,7 @@ export function generateContentFilename(
 ) {
   const pad = (value: number) => String(value).padStart(2, '0')
   const primary = getContentPrimaryField(schema)
-  const dated = pattern
+  const dated = filenameTemplatePath(pattern)
     .replace(/\{year\}/g, String(now.getUTCFullYear()))
     .replace(/\{month\}/g, pad(now.getUTCMonth() + 1))
     .replace(/\{day\}/g, pad(now.getUTCDate()))

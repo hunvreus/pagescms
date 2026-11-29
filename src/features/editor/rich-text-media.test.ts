@@ -1,3 +1,4 @@
+import { templateSyntax } from '#/components/ui/editor/preserve'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -116,4 +117,18 @@ describe('rich-text media paths', () => {
     expect(richTextValueForEditor(value, media, context)).toBe(value)
     expect(richTextValueForStorage(value, media, context)).toBe(value)
   })
+})
+
+it('rewrites ordinary images while preserving template arguments, templated destinations and fenced code', () => {
+  const syntax = templateSyntax(['hugo-shortcodes'])
+  const source = [
+    '{{< note image="![Keep](/images/inside.png)" >}}',
+    '![Dynamic](/images/{{< filename >}}.png)',
+    '```md\n{{< note >}}\n![Example](/images/code.png)\n```',
+    '![Photo](/images/photo.png)',
+  ].join('\n\n')
+  const preview = richTextValueForEditor(source, media, context, syntax)
+  expect(preview.split('![Photo]')[0]).toBe(source.split('![Photo]')[0])
+  expect(preview).toContain('/api/media-preview/')
+  expect(richTextValueForStorage(preview, media, context, syntax)).toBe(source)
 })

@@ -1,3 +1,4 @@
+import { useUploadConflictDialog } from '#/features/media/upload-conflict-dialog'
 import {
   Trans as UiTrans,
   useLingui as useUiMessages,
@@ -42,6 +43,7 @@ export function OverviewMediaUpload({
 }) {
   const { t: _t } = useUiMessages()
 
+  const conflict = useUploadConflictDialog()
   const client = useQueryClient()
   const mutation = useMediaMutation<string[]>()
   const input = useRef<HTMLInputElement>(null)
@@ -89,12 +91,18 @@ export function OverviewMediaUpload({
           const { uploadMediaFiles } =
             await import('#/features/media/media-upload')
           return uploadMediaFiles({
+            resolveConflict: conflict.resolveConflict,
+            queryClient: client,
             notificationId: id,
             coordinates,
             extensions: extensions.length ? extensions : undefined,
             files,
             path,
             isActive: active,
+            onFailed: (_file, index) =>
+              completeMediaUpload(client, account, id, index),
+            onSkipped: (index) =>
+              completeMediaUpload(client, account, id, index),
             onUploaded: (result, file, index) => {
               if (!active()) return
               uploaded += 1
@@ -123,6 +131,7 @@ export function OverviewMediaUpload({
 
   return (
     <>
+      {conflict.dialog}
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
@@ -154,8 +163,7 @@ export function OverviewMediaUpload({
           </Button>
         </TooltipTrigger>
         <TooltipContent>
-          <UiTrans>Upload files to </UiTrans>
-          {label}
+          <UiTrans>Upload files to {label}</UiTrans>
         </TooltipContent>
       </Tooltip>
       <input

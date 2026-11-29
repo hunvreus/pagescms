@@ -1,5 +1,6 @@
 import { configurationStoreFor } from '#/server/cache/configuration-access'
 import { UserError } from '#/server/http'
+import { MediaNotFoundError } from '#/shared/media-error'
 import type { MediaVariant } from '#/lib/media-variants'
 import {
   findRepositoryIdentity,
@@ -37,7 +38,6 @@ import {
   mediaUrlExpiry,
   resolveMediaProvider,
   MediaRevisionMismatchError,
-  MediaNotFoundError,
 } from './provider'
 
 import type { CommitIdentity, CommitTemplates } from '#/lib/commit-message'
@@ -64,6 +64,8 @@ type MediaInput = {
   branch: string
   name: string
   mediaProviderResolver?: MediaProviderResolver
+  authorizeReplace?: (path: string) => Promise<void>
+  expectedVersion?: string
   rename?: UploadRename
   idempotencyKey?: string
 }
@@ -338,6 +340,9 @@ export async function loadMediaDirectory(
       output: typeof schema.output === 'string' ? schema.output : null,
       extensions: Array.isArray(schema.extensions) ? schema.extensions : [],
       actions: schemaActions(schema),
+      ...(schema.rename !== undefined
+        ? { rename: parseUploadRename(schema.rename) }
+        : {}),
       provider: manifest.provider,
       capabilities: storage.capabilities,
     },
@@ -533,11 +538,21 @@ export async function uploadMedia(
     throw new UserError('Media file exceeds the 20 MB limit')
   }
   const { path, storage, metadata, invalidate } = await mediaUploadTarget(input)
-  const result = await storage.write({
-    path,
-    content: input.content,
-    metadata,
-  })
+  const file = { path, content: input.content }
+  const result = await storage
+    .write({
+      ...file,
+      ...(input.expectedVersion
+        ? { expectedVersion: input.expectedVersion }
+        : {}),
+      metadata: metadata(input.expectedVersion ? 'update' : 'create'),
+    })
+    .catch((error: unknown) => {
+      if (!input.expectedVersion || !(error instanceof MediaNotFoundError))
+        throw error
+      // Retry once as create-only. A new occupant must get its own conflict prompt.
+      return storage.write({ ...file, metadata: metadata('create') })
+    })
   await invalidate([path], result.revision)
   return result
 }
@@ -564,6 +579,11 @@ async function mediaUploadTarget(
   if (!allowedExtension(schema, path)) {
     throw new UserError('This file extension is not allowed')
   }
+  if (input.expectedVersion) {
+    if (!storage.capabilities.replace || !input.authorizeReplace)
+      throw new UserError('Replacing files is unavailable')
+    await input.authorizeReplace(path)
+  }
   const commit = commitOptions(schema)
   const identity = resolveCommitIdentity({
     configuration: configuration.object,
@@ -573,13 +593,13 @@ async function mediaUploadTarget(
     path,
     storage,
     invalidate,
-    metadata: {
+    metadata: (action: 'create' | 'update') => ({
       message: resolveCommitMessage({
         configuration: configuration.object,
         templatesOverride: commit.templates,
-        action: 'create',
+        action,
         tokens: buildCommitTokens({
-          action: 'create',
+          action,
           owner: input.owner,
           repo: input.repo,
           branch: input.branch,
@@ -593,7 +613,7 @@ async function mediaUploadTarget(
       ...(committer(identity, input.user)
         ? { actor: committer(identity, input.user) }
         : {}),
-    },
+    }),
   }
 }
 
@@ -609,16 +629,17 @@ export async function prepareMediaUpload(
   const { path, storage, metadata } = await mediaUploadTarget(input)
   return {
     path,
-    direct: storage.directUpload
-      ? (reservationId: string) =>
-          storage.directUpload!.initiate({
-            path,
-            size: input.size,
-            contentType: input.contentType,
-            metadata,
-            reservationId,
-          })
-      : null,
+    direct:
+      storage.directUpload && !input.expectedVersion
+        ? (reservationId: string) =>
+            storage.directUpload!.initiate({
+              path,
+              size: input.size,
+              contentType: input.contentType,
+              metadata: metadata('create'),
+              reservationId,
+            })
+        : null,
   }
 }
 

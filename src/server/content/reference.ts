@@ -10,7 +10,10 @@ import {
 } from '#/shared/configuration-content'
 import { transformMediaFieldValues } from '#/lib/media-field-values'
 import { contentFormats, parseContent } from '#/shared/content-serialization'
-import { getContentPrimaryField } from '#/lib/content-filename'
+import {
+  getContentPrimaryField,
+  hasDatedFilename,
+} from '#/lib/content-filename'
 import { transformContentFields } from '#/lib/content-field-values'
 import { normalizeGitPath } from '#/shared/git-path'
 import { admittedConfigurationScope } from '#/server/cache/configuration'
@@ -287,11 +290,7 @@ export async function loadReferenceOptions(input: {
           continue
         }
       }
-      if (
-        !('date' in fields) &&
-        typeof schema.filename === 'string' &&
-        schema.filename.startsWith('{year}-{month}-{day}')
-      ) {
+      if (!('date' in fields) && hasDatedFilename(schema.filename)) {
         const date = /^\d{4}-\d{2}-\d{2}/.exec(entry.name)?.[0]
         if (date) fields.date = date
       }

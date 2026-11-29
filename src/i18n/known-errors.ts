@@ -4,6 +4,56 @@ import type { ErrorTranslation } from './errors'
 
 export const errors: readonly ErrorTranslation[] = [
   {
+    source: 'File not found',
+    message: msg({ message: 'File not found' }),
+  },
+  {
+    source: 'Collection not found',
+    message: msg({ message: 'Collection not found' }),
+  },
+  {
+    source: 'Replacing files is unavailable',
+    message: msg({ message: 'Replacing files is unavailable' }),
+  },
+  {
+    source: 'Invalid media file version',
+    message: msg({ message: 'Invalid media file version' }),
+  },
+  {
+    source: 'GitHub returned a different directory tree',
+    message: msg({ message: 'GitHub returned a different directory tree' }),
+  },
+  {
+    source: 'GitHub returned an incomplete collection snapshot',
+    message: msg({
+      message: 'GitHub returned an incomplete collection snapshot',
+    }),
+  },
+  {
+    source: "'large' is only supported on collections.",
+    message: msg({ message: "'large' is only supported on collections." }),
+  },
+  {
+    source: "'create' is only supported on collections.",
+    message: msg({ message: "'create' is only supported on collections." }),
+  },
+  {
+    source: 'Media file already exists at {path}',
+    message: msg({ message: 'Media file already exists at {path}' }),
+    pattern: /^Media file already exists at ([\s\S]+)$/,
+    values: ['path'],
+  },
+  {
+    source: 'Media object not found: {path}',
+    message: msg({ message: 'Media object not found: {path}' }),
+    pattern: /^Media object not found: ([\s\S]+)$/,
+    values: ['path'],
+  },
+  {
+    source: 'Media object missing from storage',
+    message: msg({ message: 'Media object missing from storage' }),
+  },
+  {
     source: 'The repository identity changed. Reload before continuing.',
     message: msg({
       message: 'The repository identity changed. Reload before continuing.',

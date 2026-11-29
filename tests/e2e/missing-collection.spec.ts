@@ -62,22 +62,26 @@ for (const example of [
     title: 'About',
   },
   { collection: 'dated-posts', title: 'Hello' },
+  { collection: 'archive-posts', title: 'Hello' },
 ]) {
   test(`creates and reopens a French entry using the ${example.collection} filename template`, async ({
     page,
   }) => {
     const collection = `/github/pagescms/fixture/main/collection/${example.collection}?locale=fr`
     await page.goto(collection)
-    const dated = example.collection === 'dated-posts'
+    const relativeArchive = example.collection === 'dated-posts'
+    const archive = example.collection !== 'bundles'
     const newEntry = page.getByRole('link', {
-      name: dated ? 'Add a dated post' : 'New entry',
+      name: relativeArchive ? 'Add a dated post' : 'New entry',
       exact: true,
     })
-    if (dated) {
+    if (archive) {
       await page.getByRole('link', { name: 'news', exact: true }).click()
       await expect(newEntry).toHaveAttribute(
         'href',
-        /parent=hugo%2Fposts%2Fnews/,
+        relativeArchive
+          ? /parent=hugo%2Fposts%2Fnews/
+          : /parent=hugo%2Farchive%2Fnews/,
       )
     }
     await newEntry.click()
@@ -87,17 +91,20 @@ for (const example of [
       .click()
     await expect(page.getByText('File created', { exact: true })).toBeVisible()
     await page.goto(collection)
-    if (dated) {
-      await page.getByRole('link', { name: 'news', exact: true }).click()
+    if (archive) {
+      if (relativeArchive)
+        await page.getByRole('link', { name: 'news', exact: true }).click()
       await page.getByRole('link', { name: /^\d{4}$/ }).click()
       await page.getByRole('link', { name: /^(0[1-9]|1[0-2])$/ }).click()
     }
     const entry = page.getByRole('link', { name: example.title, exact: true })
     await expect(entry).toHaveAttribute(
       'href',
-      dated
+      relativeArchive
         ? /\/hugo\/posts\/news\/\d{4}\/\d{2}\/hello\.fr\.md\?/
-        : /\/hugo\/pages\/about\/_index\.fr\.md\?/,
+        : archive
+          ? /\/hugo\/archive\/\d{4}\/\d{2}\/\d{4}-\d{2}-\d{2}-hello\.fr\.md\?/
+          : /\/hugo\/pages\/about\/_index\.fr\.md\?/,
     )
     await entry.click()
     await expect(page.getByLabel('Title', { exact: true })).toHaveValue(

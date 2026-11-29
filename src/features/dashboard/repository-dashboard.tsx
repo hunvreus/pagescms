@@ -93,6 +93,7 @@ function RepositoryDashboardContent({
         initialRepositoryAccount(accounts, user.githubUsername, recentOwner),
     )
   }, [accounts, user.githubUsername, user.id])
+  const email = user.email
 
   return (
     <>
@@ -157,11 +158,11 @@ function RepositoryDashboardContent({
               <UiTrans>No projects yet</UiTrans>
             </EmptyTitle>
             <EmptyDescription>
-              <UiTrans>Ask a project owner to invite</UiTrans>{' '}
-              <span className="font-medium text-foreground break-all">
-                {user.email}
-              </span>{' '}
               <UiTrans>
+                Ask a project owner to invite{' '}
+                <span className="font-medium text-foreground break-all">
+                  {email}
+                </span>{' '}
                 to a repository. Projects will appear here once you have access.
               </UiTrans>
             </EmptyDescription>

@@ -134,6 +134,7 @@ export function CachePage({
       clear: 'clear-configuration',
     },
   ]
+  const sha = data.configuration?.sha?.slice(0, 7)
   return (
     <RepositoryAdminPage
       title={_t({ message: 'Cache' })}
@@ -207,8 +208,7 @@ export function CachePage({
                             data.configuration?.sha ? (
                               <span title={data.configuration.sha}>
                                 {' '}
-                                <UiTrans>(SHA: </UiTrans>
-                                {data.configuration.sha.slice(0, 7)})
+                                <UiTrans>(SHA: {sha})</UiTrans>
                               </span>
                             ) : null}
                           </Badge>
@@ -232,8 +232,7 @@ export function CachePage({
                       data.configuration?.sha ? (
                         <span title={data.configuration.sha}>
                           {' '}
-                          <UiTrans>(SHA: </UiTrans>
-                          {data.configuration.sha.slice(0, 7)})
+                          <UiTrans>(SHA: {sha})</UiTrans>
                         </span>
                       ) : null}
                     </Badge>

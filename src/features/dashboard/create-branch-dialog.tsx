@@ -130,8 +130,7 @@ export function CreateBranchDialog({
             <UiTrans>Create branch</UiTrans>
           </DialogTitle>
           <DialogDescription>
-            <UiTrans>Create a branch from “</UiTrans>
-            {branch}”.
+            <UiTrans>Create a branch from “{branch}”.</UiTrans>
           </DialogDescription>
         </DialogHeader>
         <form

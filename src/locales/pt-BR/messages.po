@@ -352,9 +352,21 @@ msgstr "''update'' deve ser uma string."
 msgid "''view'' must be an object with ''fields'', ''primary'', ''sort'', ''search'' and ''default'' attributes."
 msgstr "''view'' deve ser um objeto com atributos ''fields'', ''primary'', ''sort'', ''search'' e ''default''."
 
+#: known-errors.ts
+msgid "'create' is only supported on collections."
+msgstr "A opção “create” só pode ser usada em coleções."
+
+#: known-errors.ts
+msgid "'large' is only supported on collections."
+msgstr "A opção “large” só pode ser usada em coleções."
+
 #: ../components/structured-content-field.tsx
-msgid "” is not installed."
-msgstr "”não está instalado."
+#~ msgid "” is not installed."
+#~ msgstr "”não está instalado."
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "“{filename}” already exists"
+msgstr "“{filename}” já existe"
 
 #: known-errors.ts
 msgid "“{value0}” became stale"
@@ -386,7 +398,7 @@ msgstr "“{value0}” precisa de atenção"
 
 #: known-errors.ts
 msgid "“{value0}” succeeded"
-msgstr "“{value0}” bem sucedido"
+msgstr "“{value0}” concluído com sucesso"
 
 #: known-errors.ts
 msgid "“{value0}” timed out"
@@ -401,8 +413,12 @@ msgid "“{value0}” was skipped"
 msgstr "“{value0}” foi ignorado"
 
 #: ../features/admin/cache-page.tsx
-msgid "(SHA: "
-msgstr "(SHA: "
+#~ msgid "(SHA: "
+#~ msgstr "(SHA: "
+
+#: ../features/admin/cache-page.tsx
+msgid "(SHA: {sha})"
+msgstr "(SHA: {sha})"
 
 #. placeholder {0}: data.metrics.configurations
 #: ../features/admin/admin-page.tsx
@@ -451,6 +467,78 @@ msgstr "Avatar de {0}"
 msgid "{action} {0}"
 msgstr "{action} {0}"
 
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} added {subject}"
+msgstr "{actor} adicionou {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} added {subject} to {collection}"
+msgstr "{actor} adicionou {subject} em {collection}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} deleted {subject}"
+msgstr "{actor} excluiu {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} deleted {subject} from {collection}"
+msgstr "{actor} excluiu {subject} de {collection}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} edited {subject}"
+msgstr "{actor} editou {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} edited {subject} in {collection}"
+msgstr "{actor} editou {subject} em {collection}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} invited {subject}"
+msgstr "{actor} convidou {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} invited {subject} in {collection}"
+msgstr "{actor} convidou {subject} em {collection}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} ran {subject}"
+msgstr "{actor} executou {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} ran {subject} in {collection}"
+msgstr "{actor} executou {subject} em {collection}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} removed {subject}"
+msgstr "{actor} removeu {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} removed {subject} from {collection}"
+msgstr "{actor} removeu {subject} de {collection}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} renamed {subject}"
+msgstr "{actor} renomeou {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} renamed {subject} in {collection}"
+msgstr "{actor} renomeou {subject} em {collection}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} updated {subject}"
+msgstr "{actor} atualizou {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} updated {subject} in {collection}"
+msgstr "{actor} atualizou {subject} em {collection}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} uploaded {subject}"
+msgstr "{actor} enviou {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} uploaded {subject} to {collection}"
+msgstr "{actor} enviou {subject} para {collection}"
+
 #: ../features/drafts/draft-merge-dialog.tsx
 msgid "{count, plural, one {# field to review. Choose what to keep.} other {# fields to review. Choose what to keep.}}"
 msgstr "{count, plural, one {# campo para revisar. Escolha o que manter.} other {# campos para revisar. Escolha o que manter.}}"
@@ -463,18 +551,22 @@ msgstr "{count, plural, one {# arquivo enviado} other {# arquivos enviados}}"
 msgid "{count, plural, one {This entry was saved while you were editing. # field needs your review. Choose what to keep, then save your changes.} other {This entry was saved while you were editing. # fields need your review. Choose what to keep, then save your changes.}}"
 msgstr "{count, plural, one {Esta entrada foi salva durante sua edição. Revise # campo. Escolha o que manter e salve as alterações.} other {Esta entrada foi salva durante sua edição. Revise # campos. Escolha o que manter e salve as alterações.}}"
 
+#: ../features/media/media-browser.tsx
+msgid "{first}–{last} of {total}"
+msgstr "{first}–{last} de {total}"
+
 #: ../components/structured-content-field.tsx
 msgid "{label} mode"
 msgstr "Modo {label}"
 
 #: ../components/rich-text-field.tsx
 msgid "{label} source"
-msgstr "{label} fonte"
+msgstr "Código-fonte de {label}"
 
 #. placeholder {0}: locales.find((item) => item.code === locale)?.label ?? locale
 #: ../features/editor/field-locale-menu.tsx
 msgid "{label}: {0} language"
-msgstr "{label}: {0} idioma"
+msgstr "{label}: idioma {0}"
 
 #: ../components/repository-shell.tsx
 msgid "{owner}'s avatar"
@@ -574,7 +666,7 @@ msgstr "{value0} deve ser um objeto"
 
 #: known-errors.ts
 msgid "{value0} must be an object keyed by locale"
-msgstr "{value0} deve ser um objeto codificado por localidade"
+msgstr "{value0} deve ser um objeto indexado por localidade"
 
 #: known-errors.ts
 msgid "{value0} must be text"
@@ -606,7 +698,7 @@ msgstr "{value0} requer pelo menos {value1} seleções"
 
 #: known-errors.ts
 msgid "{value0} sign-in is temporarily unavailable. Try again."
-msgstr "{value0} o login está temporariamente indisponível. Tente novamente."
+msgstr "O login com {value0} está temporariamente indisponível. Tente novamente."
 
 #: known-errors.ts
 msgid "{value0} uses a disallowed file extension"
@@ -622,11 +714,11 @@ msgstr "{value0}: {value1}"
 
 #: known-errors.ts
 msgid "A database URL or D1 binding is required"
-msgstr "É necessária uma URL de banco de dados ou ligação D1"
+msgstr "É necessária uma URL de banco de dados ou uma vinculação D1"
 
 #: known-errors.ts
 msgid "A destination has a local draft. Keep or discard it before renaming."
-msgstr "Um destino tem um calado local. Guarde-o ou descarte-o antes de renomeá-lo."
+msgstr "Um destino tem um rascunho local. Mantenha-o ou descarte-o antes de renomear."
 
 #: known-errors.ts
 msgid "A GitHub access token is required"
@@ -634,15 +726,15 @@ msgstr "É necessário um token de acesso do GitHub"
 
 #: known-errors.ts
 msgid "A localized container already includes its children; remove descendant localized flags"
-msgstr "Um contêiner localizado já inclui seus filhos; remover sinalizadores localizados descendentes"
+msgstr "Um contêiner localizado já inclui seus filhos; remova as marcações de localização dos descendentes"
 
 #: known-errors.ts
 msgid "Aborted upload path does not match its request"
-msgstr "O caminho de upload abortado não corresponde à solicitação"
+msgstr "O caminho do upload cancelado não corresponde à solicitação"
 
 #: ../features/dashboard/about-dialog.tsx
 msgid "About Pages CMS"
-msgstr "Sobre páginas CMS"
+msgstr "Sobre o Pages CMS"
 
 #: ../features/repository/repository-route-state.tsx
 #: known-errors.ts
@@ -699,11 +791,11 @@ msgstr "Ação necessária"
 
 #: known-errors.ts
 msgid "Action run not found"
-msgstr "Ação executada não encontrada"
+msgstr "Execução da ação não encontrada"
 
 #: ../features/admin/actions-page.tsx
 msgid "Action runs pagination"
-msgstr "Ação executa paginação"
+msgstr "Paginação das execuções de ações"
 
 #: ../components/repository-shell.tsx
 #: ../features/admin/actions-page.tsx
@@ -755,16 +847,16 @@ msgstr "Adicione um arquivo <0>.pages.yml</0> em <1>{0}</1> para escolher o cont
 #. placeholder {0}: node.label
 #: ../features/repository/overview-shortcuts.tsx
 msgid "Add an entry to {0}"
-msgstr "Adicione uma entrada a {0}"
+msgstr "Adicionar uma entrada a {0}"
 
 #: ../features/collections/collection-table.tsx
 msgid "Add child"
-msgstr "Adicionar filho"
+msgstr "Adicionar item filho"
 
 #. placeholder {0}: entry.name
 #: ../features/collections/collection-table.tsx
 msgid "Add child to {0}"
-msgstr "Adicionar filho a {0}"
+msgstr "Adicionar item filho a {0}"
 
 #: ../components/ui/editor/index.tsx
 msgid "Add column"
@@ -788,8 +880,8 @@ msgid "Add rule"
 msgstr "Adicionar regra"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "added"
-msgstr "adicionado"
+#~ msgid "added"
+#~ msgstr "adicionado"
 
 #: ../components/repository-shell.tsx
 #: ../features/account/account-menu.tsx
@@ -837,11 +929,11 @@ msgstr "Todas as ações"
 
 #: ../features/dashboard/branch-manager.tsx
 msgid "All branches"
-msgstr "Todas as filiais"
+msgstr "Todos os branches"
 
 #: ../components/repository-shell.tsx
 msgid "All branches…"
-msgstr "Todas as filiais…"
+msgstr "Todos os branches…"
 
 #: ../components/repository-shell.tsx
 msgid "All projects"
@@ -864,7 +956,7 @@ msgstr "Todas as sessões revogadas"
 
 #: ../components/ui/editor/index.tsx
 msgid "ALT"
-msgstr "Alt."
+msgstr "ALT"
 
 #: known-errors.ts
 msgid "An entry already exists at {value0}"
@@ -878,22 +970,30 @@ msgstr "Ocorreu um erro de autenticação inesperado."
 msgid "Application database is required"
 msgstr "O banco de dados do aplicativo é obrigatório"
 
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Apply to All"
+msgstr "Aplicar a todos"
+
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "Ask a project owner to invite"
-msgstr "Peça ao proprietário do projeto para convidar"
+#~ msgid "Ask a project owner to invite"
+#~ msgstr "Peça ao proprietário do projeto para convidar"
 
 #. placeholder {0}: email ?? _t({ message: 'your signed-in email address' })
 #: ../features/dashboard/repository-selector.tsx
 msgid "Ask a project owner to invite {0} to a repository."
 msgstr "Peça ao proprietário do projeto para convidar {0} para um repositório."
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Ask a project owner to invite <0>{email}</0> to a repository. Projects will appear here once you have access."
+msgstr "Peça ao proprietário do projeto para convidar <0>{email}</0> para um repositório. Os projetos aparecerão aqui assim que você tiver acesso."
+
 #: ../features/account/content-editing-preferences.tsx
 msgid "Ask every time"
-msgstr "Pergunte sempre"
+msgstr "Perguntar sempre"
 
 #: ../features/dashboard/repository-dashboard.tsx
 msgid "Ask your administrator to configure the GitHub App."
-msgstr "Peça ao seu administrador para configurar o aplicativo GitHub."
+msgstr "Peça ao seu administrador para configurar o GitHub App."
 
 #: known-errors.ts
 msgid "Authentication required"
@@ -927,7 +1027,7 @@ msgstr "Voltar aos projetos"
 
 #: ../routes/auth.error.tsx
 msgid "Back to sign in"
-msgstr "Voltar para fazer login"
+msgstr "Voltar ao login"
 
 #: known-errors.ts
 msgid "BETTER_AUTH_SECRET must contain at least 32 characters"
@@ -947,7 +1047,7 @@ msgstr "Os blocos devem ter um atributo ''fields'' ou herdar um de um componente
 
 #: ../components/ui/editor/index.tsx
 msgid "Bold"
-msgstr "Ousado"
+msgstr "Negrito"
 
 #: ../features/media/media-mutations.ts
 msgid "Both files were kept. Copy saved to {destination}."
@@ -955,27 +1055,31 @@ msgstr "Ambos os arquivos foram mantidos. Cópia salva em {destination}."
 
 #: known-errors.ts
 msgid "Branch “{value0}” created"
-msgstr "Filial “{value0}” criada"
+msgstr "Branch “{value0}” criado"
 
 #: ../features/dashboard/create-branch-dialog.tsx
 msgid "Branch name"
-msgstr "Nome da filial"
+msgstr "Nome do branch"
 
 #: ../routes/github.$owner.$repo.$branch.tsx
 msgid "Branch not found"
-msgstr "Filial não encontrada"
+msgstr "Branch não encontrado"
 
 #: ../components/repository-shell.tsx
-msgid "Branch: "
-msgstr "Filial: "
+#~ msgid "Branch: "
+#~ msgstr "Branch: "
+
+#: ../components/repository-shell.tsx
+msgid "Branch: {branch}"
+msgstr "Branch: {branch}"
 
 #: ../features/dashboard/branch-manager.tsx
 msgid "Branches"
-msgstr "Filiais"
+msgstr "Branches"
 
 #: ../components/ui/breadcrumb.tsx
 msgid "breadcrumb"
-msgstr "pão ralado"
+msgstr "trilha de navegação"
 
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Bulk import"
@@ -1078,7 +1182,7 @@ msgstr "Cancelado"
 
 #: known-errors.ts
 msgid "Cannot {value0} media property {value1}"
-msgstr "Não é possível {value0} propriedade de mídia {value1}"
+msgstr "Não é possível executar {value0} na propriedade de mídia {value1}"
 
 #: known-errors.ts
 msgid "Cannot encode an empty route segment"
@@ -1087,11 +1191,11 @@ msgstr "Não é possível codificar um segmento de rota vazio"
 #. placeholder {0}: renaming?.name
 #: ../features/collections/collection-page.tsx
 msgid "Change the filename for {0}."
-msgstr "Altere o nome do arquivo para {0}."
+msgstr "Altere o nome do arquivo de {0}."
 
 #: ../components/content-entry-editor.tsx
 msgid "Change the filename for this entry. Saving creates a commit."
-msgstr "Altere o nome do arquivo para esta entrada. Salvar cria um commit."
+msgstr "Altere o nome do arquivo desta entrada. Salvar cria um commit."
 
 #: ../features/media/media-browser.tsx
 #~ msgid "Check your connection and try again."
@@ -1115,7 +1219,7 @@ msgstr "Escolha uma pasta para este arquivo."
 
 #: ../features/editor/commit-message-dialog.tsx
 msgid "Choose a message for this content save."
-msgstr "Escolha uma mensagem para salvar este conteúdo."
+msgstr "Escolha uma mensagem para este salvamento de conteúdo."
 
 #. placeholder {0}: data.collection.path
 #: ../features/collections/collection-page.tsx
@@ -1156,7 +1260,7 @@ msgstr "Escolha uma lista completa."
 
 #: known-errors.ts
 msgid "Choose one picture at a time."
-msgstr "Escolha uma foto de cada vez."
+msgstr "Escolha uma imagem de cada vez."
 
 #: ../features/account/language-field.tsx
 msgid "Choose the language used by the app. Content languages stay unchanged."
@@ -1184,12 +1288,12 @@ msgstr "Limpar"
 #. placeholder {0}: row.title.toLowerCase()
 #: ../features/admin/cache-page.tsx
 msgid "Clear {0} cache"
-msgstr "Limpar cache {0}"
+msgstr "Limpar cache de {0}"
 
 #. placeholder {0}: row.title.toLowerCase()
 #: ../features/admin/cache-page.tsx
 msgid "Clear {0} cache?"
-msgstr "Limpar cache {0}?"
+msgstr "Limpar cache de {0}?"
 
 #: ../features/admin/admin-loading.tsx
 #: ../features/admin/admin-page.tsx
@@ -1285,11 +1389,11 @@ msgstr "Coleção {value0} não encontrada"
 
 #: known-errors.ts
 msgid "Collection action context is invalid"
-msgstr "O contexto da ação de coleta é inválido"
+msgstr "O contexto da ação da coleção é inválido"
 
 #: known-errors.ts
 msgid "Collection actions must define a ''scope'' of ''collection'' or ''entry''."
-msgstr "As ações de coleta devem definir um ''scope'' de ''collection'' ou ''entry''."
+msgstr "As ações de coleção devem definir um ''scope'' de ''collection'' ou ''entry''."
 
 #: known-errors.ts
 msgid "Collection filename template is missing"
@@ -1298,6 +1402,10 @@ msgstr "O modelo de nome de arquivo da coleção está ausente"
 #: ../features/collections/collection-header.tsx
 msgid "Collection language"
 msgstr "Idioma da coleção"
+
+#: known-errors.ts
+msgid "Collection not found"
+msgstr "Coleção não encontrada"
 
 #: known-errors.ts
 msgid "Collection path is outside its configured root"
@@ -1318,7 +1426,7 @@ msgstr "Paleta de Comandos"
 
 #: ../features/editor/commit-message-dialog.tsx
 msgid "Commit message (optional)"
-msgstr "Mensagem de confirmação (opcional)"
+msgstr "Mensagem do commit (opcional)"
 
 #: known-errors.ts
 msgid "Commit message must be at most 4096 characters"
@@ -1330,15 +1438,15 @@ msgstr "Concluído"
 
 #: known-errors.ts
 msgid "Completed content operations cannot be replayed."
-msgstr "As operações de conteúdo concluídas não podem ser reproduzidas."
+msgstr "As operações de conteúdo concluídas não podem ser executadas novamente."
 
 #: known-errors.ts
 msgid "Completed media operations cannot be replayed."
-msgstr "As operações de mídia concluídas não podem ser reproduzidas."
+msgstr "As operações de mídia concluídas não podem ser executadas novamente."
 
 #: known-errors.ts
 msgid "Completed operations cannot be replayed."
-msgstr "As operações concluídas não podem ser reproduzidas."
+msgstr "As operações concluídas não podem ser executadas novamente."
 
 #: known-errors.ts
 msgid "Completed upload path does not match its request"
@@ -1346,7 +1454,7 @@ msgstr "O caminho de upload concluído não corresponde à solicitação"
 
 #: known-errors.ts
 msgid "Component key must be alphanumeric with dashes and underscores."
-msgstr "A chave do componente deve ser alfanumérica com traços e sublinhados."
+msgstr "A chave do componente deve conter apenas letras, números, hífens e sublinhados."
 
 #: ../components/repository-shell.tsx
 #: ../features/admin/admin-loading.tsx
@@ -1383,7 +1491,7 @@ msgstr "As definições de configuração são inválidas"
 
 #: ../features/admin/configuration-setup.tsx
 msgid "Configuration setup"
-msgstr "Configuração"
+msgstr "Configuração inicial"
 
 #: known-errors.ts
 msgid "Configuration source exceeds the 1 MB limit"
@@ -1489,7 +1597,7 @@ msgstr "Converter em traduções"
 
 #: ../features/editor/start-translation-dialog.tsx
 msgid "Copy {source} content"
-msgstr "Copiar conteúdo {source}"
+msgstr "Copiar conteúdo de {source}"
 
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/editor/locale-context.tsx
@@ -1572,7 +1680,7 @@ msgstr "Não foi possível criar a identidade do repositório"
 
 #: ../features/dashboard/create-branch-dialog.tsx
 msgid "Could not create the branch."
-msgstr "Não foi possível criar a ramificação."
+msgstr "Não foi possível criar o branch."
 
 #: ../features/dashboard/repository-templates.tsx
 msgid "Could not create the repository."
@@ -1616,7 +1724,7 @@ msgstr "Não foi possível carregar as configurações da conta"
 #: ../features/dashboard/branch-manager.tsx
 #: ../features/dashboard/create-branch-dialog.tsx
 msgid "Could not load branches."
-msgstr "Não foi possível carregar ramificações."
+msgstr "Não foi possível carregar os branches."
 
 #: ../features/admin/cache-files.tsx
 msgid "Could not load cached files."
@@ -1662,7 +1770,7 @@ msgstr "Não foi possível carregar mais atividades."
 
 #: ../features/dashboard/create-branch-dialog.tsx
 #~ msgid "Could not load or create branches."
-#~ msgstr "Não foi possível carregar ou criar ramificações."
+#~ msgstr "Não foi possível carregar ou criar branches."
 
 #: ../features/account/content-editing-preferences.tsx
 msgid "Could not load preferences"
@@ -1875,11 +1983,11 @@ msgstr "Não foi possível iniciar esta tradução."
 
 #: known-errors.ts
 msgid "Could not update “{value0}”. Check Actions for its status."
-msgstr "Não foi possível atualizar “{value0}”. Verifique Ações para seu status."
+msgstr "Não foi possível atualizar “{value0}”. Verifique o status em Ações."
 
 #: known-errors.ts
 msgid "Could not update action runs. Refresh Actions to try again."
-msgstr "Não foi possível atualizar as execuções de ação. Atualize as ações para tentar novamente."
+msgstr "Não foi possível atualizar as execuções de ações. Atualize Ações para tentar novamente."
 
 #: ../features/admin/configuration-page.tsx
 msgid "Could not update configuration. Your local draft is retained."
@@ -1918,15 +2026,19 @@ msgstr "Crie {0} em uma de suas contas GitHub."
 
 #: ../routes/github.$owner.$repo.index.tsx
 msgid "Create a branch and add a .pages.yml file to configure this repository."
-msgstr "Crie uma ramificação e adicione um arquivo .pages.yml para configurar este repositório."
+msgstr "Crie um branch e adicione um arquivo .pages.yml para configurar este repositório."
 
 #: ../features/dashboard/create-branch-dialog.tsx
-msgid "Create a branch from “"
-msgstr "Crie uma ramificação de “"
+#~ msgid "Create a branch from “"
+#~ msgstr "Criar um branch a partir de “"
+
+#: ../features/dashboard/create-branch-dialog.tsx
+msgid "Create a branch from “{branch}”."
+msgstr "Criar um branch a partir de “{branch}”."
 
 #: ../features/collections/collection-page.tsx
 msgid "Create a folder"
-msgstr "Crie uma pasta"
+msgstr "Criar uma pasta"
 
 #: ../features/media/media-browser.tsx
 msgid "Create a folder under {directoryPath}."
@@ -1934,11 +2046,11 @@ msgstr "Crie uma pasta em {directoryPath}."
 
 #: ../features/dashboard/create-branch-dialog.tsx
 msgid "Create branch"
-msgstr "Criar filial"
+msgstr "Criar branch"
 
 #: ../components/repository-shell.tsx
 msgid "Create branch…"
-msgstr "Criar filial…"
+msgstr "Criar branch…"
 
 #: ../features/dashboard/repository-templates.tsx
 msgid "Create copy"
@@ -1977,11 +2089,11 @@ msgstr "CRYPTO_KEY deve ser uma chave de 32 bytes codificada em base64"
 
 #: known-errors.ts
 msgid "Custom after must be a directory, not the content file"
-msgstr "Custom after deve ser um diretório, não o arquivo de conteúdo"
+msgstr "O after personalizado deve ser um diretório, não o arquivo de conteúdo"
 
 #: known-errors.ts
 msgid "Custom after must be an exact ancestor directory of the content path"
-msgstr "Custom after deve ser um diretório ancestral exato do caminho do conteúdo"
+msgstr "O after personalizado deve ser um diretório ancestral exato do caminho do conteúdo"
 
 #: known-errors.ts
 msgid "Custom filenames are disabled for this collection"
@@ -2002,11 +2114,11 @@ msgstr "Escuro"
 
 #: known-errors.ts
 msgid "DATABASE binding is required with CACHE_DATABASE"
-msgstr "A ligação DATABASE é necessária com CACHE_DATABASE"
+msgstr "A vinculação DATABASE é necessária com CACHE_DATABASE"
 
 #: known-errors.ts
 msgid "DATABASE D1 binding is required"
-msgstr "A ligação DATABASE D1 é necessária"
+msgstr "A vinculação DATABASE D1 é necessária"
 
 #: known-errors.ts
 msgid "Database readiness check timed out"
@@ -2046,8 +2158,8 @@ msgid "Delete your account?"
 msgstr "Excluir sua conta?"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "deleted"
-msgstr "excluído"
+#~ msgid "deleted"
+#~ msgstr "excluído"
 
 #: known-errors.ts
 msgid "Deleting this content is disabled"
@@ -2127,7 +2239,7 @@ msgstr "Clique duas vezes para editar HTML"
 
 #: ../components/ui/editor/html-policy.ts
 msgid "Double-click to edit source"
-msgstr "Clique duas vezes para editar a fonte"
+msgstr "Clique duas vezes para editar o código-fonte"
 
 #: ../features/drafts/draft-save-button.tsx
 msgid "Download"
@@ -2162,11 +2274,11 @@ msgstr "Rascunhos"
 
 #: ../features/collections/collection-page.tsx
 msgid "drafts or 2026/launches"
-msgstr "rascunhos ou 2026/lançamentos"
+msgstr "drafts ou 2026/launches"
 
 #: ../features/media/media-browser.tsx
-msgid "Drop files to upload"
-msgstr "Solte arquivos para fazer upload"
+msgid "Drop files into “{folder}”"
+msgstr "Solte os arquivos em “{folder}”"
 
 #: ../components/file-editor-menu.tsx
 #: ../features/collections/collection-table.tsx
@@ -2175,7 +2287,7 @@ msgstr "Duplicar"
 
 #: known-errors.ts
 msgid "Duplicate {value0} name \"{value1}\". Also defined at {value2}."
-msgstr "Nome {value0} duplicado \"{value1}\". Também definido em {value2}."
+msgstr "Nome de {value0} duplicado \"{value1}\". Também definido em {value2}."
 
 #: ../features/collections/collection-table.tsx
 #: ../features/repository/overview-shortcuts.tsx
@@ -2204,11 +2316,11 @@ msgstr "Editar HTML"
 
 #: ../components/ui/editor/html-policy.ts
 msgid "Edit source"
-msgstr "Editar fonte"
+msgstr "Editar código-fonte"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "edited"
-msgstr "editado"
+#~ msgid "edited"
+#~ msgstr "editado"
 
 #: ../components/structured-content-field.tsx
 msgid "Editor"
@@ -2334,7 +2446,7 @@ msgstr "As entradas que você visitar aparecerão aqui."
 
 #: known-errors.ts
 msgid "Entry action context is invalid"
-msgstr "O contexto da ação de entrada é inválido"
+msgstr "O contexto da ação da entrada é inválido"
 
 #: ../components/content-entry-skeleton.tsx
 #: ../components/file-editor-menu.tsx
@@ -2348,25 +2460,25 @@ msgstr "A entrada excede o limite de 5 MB"
 
 #: known-errors.ts
 msgid "Entry extension does not match its content schema"
-msgstr "A extensão de entrada não corresponde ao esquema de conteúdo"
+msgstr "A extensão da entrada não corresponde ao esquema de conteúdo"
 
 #: ../components/content-entry-skeleton.tsx
 #: ../components/file-editor-history.tsx
 #: ../features/admin/configuration-skeleton.tsx
 msgid "Entry history"
-msgstr "Histórico de entrada"
+msgstr "Histórico da entrada"
 
 #: known-errors.ts
 msgid "Entry path does not match its configured locale path"
-msgstr "O caminho de entrada não corresponde ao caminho de localidade configurado"
+msgstr "O caminho da entrada não corresponde ao caminho de localidade configurado"
 
 #: known-errors.ts
 msgid "Entry path is outside its configured content root"
-msgstr "O caminho de entrada está fora da raiz de conteúdo configurada"
+msgstr "O caminho da entrada está fora da raiz de conteúdo configurada"
 
 #: ../components/content-entry-editor.tsx
 msgid "Entry source"
-msgstr "Fonte de entrada"
+msgstr "Código-fonte da entrada"
 
 #: ../features/editor/locale-context.tsx
 msgid "Errors"
@@ -2402,11 +2514,11 @@ msgstr "Espera-se que {value0} seja um arquivo"
 
 #: known-errors.ts
 msgid "Expected a JSON object"
-msgstr "Esperava um objeto JSON"
+msgstr "Um objeto JSON era esperado"
 
 #: known-errors.ts
 msgid "Expected a list at the root of this content file"
-msgstr "Esperava uma lista na raiz deste arquivo de conteúdo"
+msgstr "Uma lista era esperada na raiz deste arquivo de conteúdo"
 
 #: known-errors.ts
 msgid "Failed to read image file."
@@ -2418,11 +2530,15 @@ msgstr "Falha"
 
 #: ../features/dashboard/create-branch-dialog.tsx
 msgid "feature/new-branch"
-msgstr "recurso/nova ramificação"
+msgstr "feature/new-branch"
 
 #: ../components/structured-content-field.tsx
-msgid "Field component “"
-msgstr "Componente de campo “"
+#~ msgid "Field component “"
+#~ msgstr "Componente de campo “"
+
+#: ../components/structured-content-field.tsx
+msgid "Field component “{component}” is not installed."
+msgstr "O componente de campo “{component}” não está instalado."
 
 #: known-errors.ts
 msgid "Field must have exactly one of ''type'' or ''component''."
@@ -2468,6 +2584,10 @@ msgstr "Arquivo excluído. Um rascunho local mais recente foi mantido para downl
 #: ../features/media/media-mutations.ts
 msgid "File moved"
 msgstr "Arquivo movido"
+
+#: known-errors.ts
+msgid "File not found"
+msgstr "Arquivo não encontrado"
 
 #: ../features/content/content-mutations.ts
 #: ../features/media/media-mutations.ts
@@ -2554,15 +2674,15 @@ msgstr "Caminho da pasta"
 
 #: known-errors.ts
 msgid "Folder position collection requires a collection; use parent for a fixed file"
-msgstr "A coleta de posições de pasta requer uma coleção; use pai para um arquivo fixo"
+msgstr "A posição de pasta collection requer uma coleção; use parent para um arquivo fixo"
 
 #: known-errors.ts
 msgid "Folder position must be root, collection, parent or custom"
-msgstr "A posição da pasta deve ser raiz, coleção, pai ou personalizada"
+msgstr "A posição da pasta deve ser root, collection, parent ou custom"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "from"
-msgstr "de"
+#~ msgid "from"
+#~ msgstr "de"
 
 #: known-errors.ts
 msgid "Frontmatter content must contain an object"
@@ -2591,7 +2711,7 @@ msgstr "O caminho do Git não pode conter caracteres de controle"
 
 #: known-errors.ts
 msgid "Git path cannot escape the repository root"
-msgstr "O caminho do Git não pode escapar da raiz do repositório"
+msgstr "O caminho do Git não pode sair da raiz do repositório"
 
 #: ../features/admin/admin-loading.tsx
 msgid "GitHub"
@@ -2603,7 +2723,7 @@ msgstr "Conta GitHub desconectada"
 
 #: known-errors.ts
 msgid "GitHub App credentials are required for collaborator access"
-msgstr "As credenciais do aplicativo GitHub são necessárias para acesso de colaborador"
+msgstr "As credenciais do GitHub App são necessárias para acesso de colaborador"
 
 #: ../features/dashboard/repository-dashboard.tsx
 msgid "GitHub App unavailable"
@@ -2637,6 +2757,14 @@ msgstr "As credenciais do GitHub OAuth devem ser fornecidas juntas"
 #: known-errors.ts
 msgid "GitHub profile request failed ({value0})"
 msgstr "Falha na solicitação de perfil do GitHub ({value0})"
+
+#: known-errors.ts
+msgid "GitHub returned a different directory tree"
+msgstr "O GitHub retornou uma árvore de diretórios diferente"
+
+#: known-errors.ts
+msgid "GitHub returned an incomplete collection snapshot"
+msgstr "O GitHub retornou um snapshot incompleto da coleção"
 
 #: known-errors.ts
 msgid "GitHub returned an incomplete Git tree; this folder cannot be listed completely"
@@ -2716,7 +2844,7 @@ msgstr "GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY e CRYPTO_KEY devem ser fornecidos 
 
 #: known-errors.ts
 msgid "GITHUB_APP_NAME must be a GitHub App slug"
-msgstr "GITHUB_APP_NAME deve ser um slug do aplicativo GitHub"
+msgstr "GITHUB_APP_NAME deve ser um slug do GitHub App"
 
 #: known-errors.ts
 msgid "GITHUB_APP_PRIVATE_KEY must be a PEM private key"
@@ -2772,7 +2900,7 @@ msgstr "Ajuda"
 #: ../features/admin/configuration-page.tsx
 #: ../features/admin/configuration-skeleton.tsx
 msgid "History and entry actions"
-msgstr "Histórico e ações de entrada"
+msgstr "Histórico e ações da entrada"
 
 #: ../components/file-editor-history.tsx
 msgid "History entries"
@@ -2784,7 +2912,7 @@ msgstr "A página do histórico precisa ser um número inteiro positivo"
 
 #: known-errors.ts
 msgid "i18n.locales must be unique, including letter case"
-msgstr "i18n.locales deve ser exclusivo, incluindo letras maiúsculas"
+msgstr "Os valores de i18n.locales devem ser únicos, sem diferenciar maiúsculas de minúsculas"
 
 #: known-errors.ts
 msgid "i18n.locales must contain between 1 and 50 locales"
@@ -2792,19 +2920,19 @@ msgstr "i18n.locales deve conter entre 1 e 50 localidades"
 
 #: known-errors.ts
 msgid "i18n.path applies only to the files scheme"
-msgstr "i18n.path se aplica apenas ao esquema de arquivos"
+msgstr "i18n.path se aplica apenas ao esquema files"
 
 #: known-errors.ts
 msgid "i18n.path.default must be omit or explicit"
-msgstr "i18n.path.default deve ser omitido ou explícito"
+msgstr "i18n.path.default deve ser omit ou explicit"
 
 #: known-errors.ts
 msgid "i18n.path.type must be filename or folder"
-msgstr "i18n.path.type deve ser o nome do arquivo ou pasta"
+msgstr "i18n.path.type deve ser filename ou folder"
 
 #: known-errors.ts
 msgid "i18n.scheme must be files or fields"
-msgstr "i18n.scheme deve ser arquivos ou campos"
+msgstr "i18n.scheme deve ser files ou fields"
 
 #~ msgid "If you were invited, sign in with the email address that received the invitation."
 #~ msgstr "Se você foi convidado, faça login com o endereço de e-mail que recebeu o convite."
@@ -2840,8 +2968,8 @@ msgstr "Importar"
 #~ msgstr "Importar e-mails"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "in"
-msgstr "em"
+#~ msgid "in"
+#~ msgstr "em"
 
 #: ../features/admin/action-run-status.tsx
 msgid "In progress"
@@ -2849,7 +2977,7 @@ msgstr "Em andamento"
 
 #: ../features/dashboard/repository-dashboard.tsx
 msgid "Install GitHub App"
-msgstr "Instale o aplicativo GitHub"
+msgstr "Instale o GitHub App"
 
 #: ../features/settings/user-settings.tsx
 msgid "Install on another account"
@@ -2857,11 +2985,11 @@ msgstr "Instalar em outra conta"
 
 #: ../features/dashboard/repository-dashboard.tsx
 msgid "Install the GitHub App"
-msgstr "Instale o aplicativo GitHub"
+msgstr "Instale o GitHub App"
 
 #: ../features/dashboard/repository-dashboard.tsx
 msgid "Install the GitHub App on your personal account or an organization, then choose which repositories it can access."
-msgstr "Instale o aplicativo GitHub em sua conta pessoal ou em uma organização e escolha quais repositórios ele pode acessar."
+msgstr "Instale o GitHub App em sua conta pessoal ou em uma organização e escolha quais repositórios ele pode acessar."
 
 #: ../features/settings/settings-navigation.ts
 #: ../features/settings/user-settings.tsx
@@ -2882,7 +3010,7 @@ msgstr "Contexto de ação inválido"
 
 #: known-errors.ts
 msgid "Invalid action dispatch"
-msgstr "Envio de ação inválido"
+msgstr "Disparo de ação inválido"
 
 #: known-errors.ts
 msgid "Invalid action management request"
@@ -2922,7 +3050,7 @@ msgstr "Criação de branch inválida"
 
 #: known-errors.ts
 msgid "Invalid branch name"
-msgstr "Nome de filial inválido"
+msgstr "Nome de branch inválido"
 
 #: known-errors.ts
 msgid "Invalid cache action"
@@ -2958,7 +3086,7 @@ msgstr "Solicitação de colaborador inválida"
 
 #: known-errors.ts
 msgid "Invalid collection request"
-msgstr "Solicitação de coleta inválida"
+msgstr "Solicitação de coleção inválida"
 
 #: known-errors.ts
 msgid "Invalid configuration request"
@@ -2990,7 +3118,7 @@ msgstr "Exclusão de entrada inválida"
 
 #: known-errors.ts
 msgid "Invalid entry move"
-msgstr "Movimento de entrada inválido"
+msgstr "Movimentação de entrada inválida"
 
 #: known-errors.ts
 msgid "Invalid entry payload"
@@ -3030,7 +3158,7 @@ msgstr "Carga útil do webhook do GitHub inválida"
 
 #: known-errors.ts
 msgid "Invalid immediate tree entry"
-msgstr "Entrada de árvore imediata inválida"
+msgstr "Entrada de árvore direta inválida"
 
 #: known-errors.ts
 msgid "Invalid invitation token"
@@ -3055,6 +3183,10 @@ msgstr "Provedor de entrega de mídia inválido"
 #: known-errors.ts
 msgid "Invalid media delivery request"
 msgstr "Solicitação de entrega de mídia inválida"
+
+#: known-errors.ts
+msgid "Invalid media file version"
+msgstr "Versão inválida do arquivo de mídia"
 
 #: known-errors.ts
 msgid "Invalid media folder creation"
@@ -3214,15 +3346,15 @@ msgstr "Convidar colaborador"
 
 #: ../features/admin/collaborators-page.tsx
 msgid "Invite collaborators"
-msgstr "Convide colaboradores"
+msgstr "Convidar colaboradores"
 
 #: ../features/admin/collaborators-page.tsx
 msgid "Invite one or more people to edit this repository."
 msgstr "Convide uma ou mais pessoas para editar este repositório."
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "invited"
-msgstr "convidado"
+#~ msgid "invited"
+#~ msgstr "convidado"
 
 #: ../components/ui/editor/index.tsx
 msgid "Italic"
@@ -3245,9 +3377,17 @@ msgstr "Itens"
 msgid "Joined"
 msgstr "Ingressou"
 
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Keep Both"
+msgstr "Manter ambos"
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Keep both to give the upload a numbered name, or skip this file."
+msgstr "Mantenha ambos para adicionar um número ao nome do arquivo enviado ou pule este arquivo."
+
 #: ../features/admin/actions-page.tsx
 msgid "Keep running"
-msgstr "Continue correndo"
+msgstr "Continuar executando"
 
 #: known-errors.ts
 msgid "Keep the current language suffix or folder when renaming a translation"
@@ -3264,7 +3404,7 @@ msgstr "Último commit"
 #. placeholder {0}: formatDistanceToNow(new Date(data.configuration.lastCheckedAt), { addSuffix: true }, dateI18n.locale)
 #: ../features/admin/cache-page.tsx
 msgid "Last checked {0}"
-msgstr "Última verificação {0}"
+msgstr "Última verificação: {0}"
 
 #: ../features/admin/admin-loading.tsx
 msgid "Last opened"
@@ -3290,7 +3430,7 @@ msgstr "Deixe em branco para usar a mensagem configurada"
 
 #: ../features/account/theme-preference.tsx
 msgid "Light"
-msgstr "Luz"
+msgstr "Claro"
 
 #: ../features/account/theme-preference.tsx
 msgid "Light, dark, or system. Applies only to this browser."
@@ -3298,7 +3438,7 @@ msgstr "Claro, escuro ou sistema. Aplica-se apenas a este navegador."
 
 #: ../components/ui/editor/index.tsx
 msgid "Link"
-msgstr "Ligação"
+msgstr "Link"
 
 #: ../features/media/media-browser.tsx
 msgid "List view"
@@ -3331,11 +3471,11 @@ msgstr "Carregando atividade"
 #: ../components/repository-shell.tsx
 #: ../features/dashboard/branch-manager.tsx
 msgid "Loading branches"
-msgstr "Carregando filiais"
+msgstr "Carregando branches"
 
 #: ../components/repository-shell.tsx
 msgid "Loading branches…"
-msgstr "Carregando filiais…"
+msgstr "Carregando branches…"
 
 #: ../features/admin/cache-skeleton.tsx
 msgid "Loading cache"
@@ -3399,7 +3539,7 @@ msgstr "Carregando opções…"
 
 #: ../features/repository/overview-loading.tsx
 msgid "Loading overview"
-msgstr "Visão geral do carregamento"
+msgstr "Carregando visão geral"
 
 #: ../features/repository/repository-shell-loading.tsx
 msgid "Loading page"
@@ -3466,11 +3606,11 @@ msgstr "Os códigos de localidade se sobrepõem ao separador de nome de arquivo;
 
 #: known-errors.ts
 msgid "Locale folder anchor is outside the entry path"
-msgstr "A âncora da pasta local está fora do caminho de entrada"
+msgstr "A âncora da pasta de localidade está fora do caminho da entrada"
 
 #: known-errors.ts
 msgid "localized is only valid with i18n.scheme: fields"
-msgstr "localizado só é válido com i18n.scheme: campos"
+msgstr "localized só é válido com i18n.scheme: fields"
 
 #: ../features/settings/user-settings.tsx
 msgid "Manage"
@@ -3527,6 +3667,10 @@ msgid "Media entries must be objects"
 msgstr "As entradas de mídia devem ser objetos"
 
 #: known-errors.ts
+msgid "Media file already exists at {path}"
+msgstr "Já existe um arquivo de mídia em {path}"
+
+#: known-errors.ts
 msgid "Media file exceeds the 20 MB limit"
 msgstr "O arquivo de mídia excede o limite de 20 MB"
 
@@ -3549,6 +3693,14 @@ msgstr "A mídia não está configurada para este campo. Configure uma bibliotec
 #: ../components/structured-content-field.tsx
 msgid "Media is not configured."
 msgstr "A mídia não está configurada."
+
+#: known-errors.ts
+msgid "Media object missing from storage"
+msgstr "O objeto de mídia não foi encontrado no armazenamento"
+
+#: known-errors.ts
+msgid "Media object not found: {path}"
+msgstr "Objeto de mídia não encontrado: {path}"
 
 #: ../features/media/media-browser.tsx
 msgid "Media pagination"
@@ -3617,7 +3769,7 @@ msgstr "Mover {filename}"
 
 #: ../features/collections/collection-page.tsx
 msgid "Move and continue"
-msgstr "Mova-se e continue"
+msgstr "Mover e continuar"
 
 #: ../features/collections/collection-page.tsx
 msgid "Move this entry first?"
@@ -3650,7 +3802,7 @@ msgstr "O nome deve conter entre 1 e 120 caracteres."
 
 #: ../components/collaborator-invite-input.tsx
 msgid "name@example.com"
-msgstr "nome@exemplo.com"
+msgstr "name@example.com"
 
 #: ../features/admin/action-run-status.tsx
 msgid "Neutral"
@@ -3697,7 +3849,7 @@ msgstr "Não"
 
 #: ../features/admin/actions-page.tsx
 msgid "No action runs yet."
-msgstr "Nenhuma ação é executada ainda."
+msgstr "Nenhuma execução de ação ainda."
 
 #: ../features/admin/actions-page.tsx
 msgid "No actions configured."
@@ -3713,7 +3865,7 @@ msgstr "Nenhuma atividade ainda. As alterações do projeto aparecerão aqui."
 
 #: ../features/dashboard/branch-manager.tsx
 msgid "No branches found."
-msgstr "Nenhuma filial encontrada."
+msgstr "Nenhum branch encontrado."
 
 #: ../features/admin/cache-files.tsx
 msgid "No cached files."
@@ -3741,7 +3893,7 @@ msgstr "Nenhum arquivo selecionado."
 
 #: ../features/settings/user-settings.tsx
 msgid "No GitHub App installations found."
-msgstr "Nenhuma instalação do aplicativo GitHub encontrada."
+msgstr "Nenhuma instalação do GitHub App encontrada."
 
 #: ../components/file-editor-history.tsx
 msgid "No history found."
@@ -3761,7 +3913,7 @@ msgstr "Nenhum item."
 
 #: ../features/admin/actions-page.tsx
 msgid "No matching action runs."
-msgstr "Nenhuma ação correspondente é executada."
+msgstr "Nenhuma execução de ação correspondente."
 
 #: ../features/admin/allowlist-table.tsx
 #~ msgid "No matching allowlist rules."
@@ -3870,8 +4022,8 @@ msgid "OAuth authorization URL missing"
 msgstr "URL de autorização OAuth ausente"
 
 #: ../features/media/media-browser.tsx
-msgid "of"
-msgstr "de"
+#~ msgid "of"
+#~ msgstr "de"
 
 #: known-errors.ts
 msgid "Only GitHub users can manage the cache"
@@ -3899,19 +4051,19 @@ msgstr "Abrir {0}"
 #: ../features/dashboard/repository-dashboard.tsx
 #: ../features/dashboard/repository-loading.tsx
 msgid "Open a project"
-msgstr "Abra um projeto"
+msgstr "Abrir um projeto"
 
 #: ../components/settings-layout.tsx
 msgid "Open account navigation"
-msgstr "Navegação de conta aberta"
+msgstr "Abrir navegação da conta"
 
 #: ../components/settings-layout.tsx
 msgid "Open admin navigation"
-msgstr "Abra a navegação do administrador"
+msgstr "Abrir navegação de administração"
 
 #: ../features/dashboard/about-dialog.tsx
 msgid "Open source CMS for static sites. Edit directly on GitHub with a clean interface."
-msgstr "CMS de código aberto para sites estáticos. Edite diretamente no GitHub com uma interface limpa."
+msgstr "CMS de código aberto para sites estáticos. Edite diretamente no GitHub com uma interface simples."
 
 #: ../features/account/account-copy.ts
 msgid "Optional. Helps others recognize you."
@@ -3964,11 +4116,11 @@ msgstr "Página não encontrada"
 
 #: ../routes/__root.tsx
 msgid "Pages CMS social card"
-msgstr "Cartão social CMS de páginas"
+msgstr "Cartão social do Pages CMS"
 
 #: known-errors.ts
 msgid "PAGESCMS_REQUIRE_ACCESS_POLICY must be true or false"
-msgstr "PAGESCMS_REQUIRE_ACCESS_POLICY deve ser verdadeiro ou falso"
+msgstr "PAGESCMS_REQUIRE_ACCESS_POLICY deve ser true ou false"
 
 #: ../features/dashboard/about-dialog.tsx
 msgid "pagescms.org"
@@ -4043,7 +4195,7 @@ msgstr "Pressione '/' para comandos"
 #. placeholder {0}: template.name
 #: ../features/dashboard/repository-template-preview.tsx
 msgid "Preview for {0}"
-msgstr "Antevisão para {0}"
+msgstr "Pré-visualização de {0}"
 
 #: ../components/ui/pagination.tsx
 #: ../features/admin/actions-page.tsx
@@ -4055,8 +4207,12 @@ msgid "Previous"
 msgstr "Anterior"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "Previously "
-msgstr "Anteriormente "
+#~ msgid "Previously "
+#~ msgstr "Anteriormente "
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "Previously {previousPath}"
+msgstr "Anteriormente: {previousPath}"
 
 #: ../features/account/profile-settings.tsx
 #: ../features/settings/settings-navigation.ts
@@ -4091,8 +4247,8 @@ msgid "Quote"
 msgstr "Citação"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "ran"
-msgstr "correu"
+#~ msgid "ran"
+#~ msgstr "executou"
 
 #: known-errors.ts
 msgid "Random upload names require an idempotency key"
@@ -4112,7 +4268,7 @@ msgstr "Pronto para salvar"
 
 #: ../features/admin/actions-page.tsx
 msgid "Recent action runs"
-msgstr "Ações recentes"
+msgstr "Execuções de ações recentes"
 
 #: ../components/repository-shell.tsx
 #: ../features/dashboard/recent-repository-list.tsx
@@ -4154,7 +4310,7 @@ msgstr "Atualizar"
 #: ../features/admin/actions-page.tsx
 #: ../features/admin/actions-skeleton.tsx
 msgid "Refresh action runs"
-msgstr "A ação de atualização é executada"
+msgstr "Atualizar execuções de ações"
 
 #: ../components/repository-page-header.tsx
 msgid "Refreshing page"
@@ -4162,7 +4318,7 @@ msgstr "Atualizando página"
 
 #: ../components/search-input.tsx
 msgid "Refreshing results"
-msgstr "Resultados refrescantes"
+msgstr "Atualizando resultados"
 
 #: ../features/drafts/use-draft-merge.tsx
 #: ../features/settings/account-settings-contribution.tsx
@@ -4171,7 +4327,7 @@ msgstr "Recarregar página"
 
 #: ../features/editor/start-translation-dialog.tsx
 msgid "Remember this choice and skip this prompt"
-msgstr "Lembre-se desta escolha e pule esta solicitação"
+msgstr "Lembrar esta escolha e não perguntar novamente"
 
 #: ../components/structured-content-field.tsx
 #: ../components/ui/combobox.tsx
@@ -4286,8 +4442,8 @@ msgid "Remove this sign-in rule?"
 msgstr "Remover esta regra de login?"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "removed"
-msgstr "removido"
+#~ msgid "removed"
+#~ msgstr "removido"
 
 #: ../features/drafts/draft-field-preview.tsx
 msgid "Removed"
@@ -4316,8 +4472,8 @@ msgid "Rename translations"
 msgstr "Renomear traduções"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "renamed"
-msgstr "renomeado"
+#~ msgid "renamed"
+#~ msgstr "renomeado"
 
 #: known-errors.ts
 msgid "Renaming this content is disabled"
@@ -4333,6 +4489,10 @@ msgstr "Renomeando…"
 msgid "Reorder item"
 msgstr "Reordenar item"
 
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Replace"
+msgstr "Substituir"
+
 #. placeholder {0}: locales.find((item) => item.code === locale)?.label
 #. placeholder {1}: locales.find((item) => item.code === source)?.label
 #: ../features/editor/field-locale-menu.tsx
@@ -4341,7 +4501,7 @@ msgstr "Substitua {label} em {0} pelo valor de {1}. Isso inclui alterações nã
 
 #: ../features/editor/locale-context.tsx
 msgid "Replace existing translations"
-msgstr "Substitua as traduções existentes"
+msgstr "Substituir traduções existentes"
 
 #: ../features/editor/field-locale-menu.tsx
 msgid "Replace this field’s translation?"
@@ -4350,6 +4510,10 @@ msgstr "Substituir a tradução deste campo?"
 #: ../features/editor/field-locale-menu.tsx
 msgid "Replace translation"
 msgstr "Substituir tradução"
+
+#: known-errors.ts
+msgid "Replacing files is unavailable"
+msgstr "Não é possível substituir arquivos"
 
 #: ../features/admin/admin-loading.tsx
 #: ../features/admin/admin-page.tsx
@@ -4442,7 +4606,7 @@ msgstr "Tentar novamente"
 
 #: ../components/media-thumbnail.tsx
 msgid "Retry image"
-msgstr "Tentar novamente a imagem"
+msgstr "Recarregar imagem"
 
 #: ../features/editor/file-locale-menu.tsx
 #~ msgid "Retry translations"
@@ -4451,11 +4615,11 @@ msgstr "Tentar novamente a imagem"
 #. js-lingui-explicit-id
 #: ../routes/__root.tsx
 msgid "core.fallback.a3d070bc45"
-msgstr "Voltar para casa"
+msgstr "Voltar ao início"
 
 #: ../features/drafts/use-draft-merge.tsx
 msgid "Review changes"
-msgstr "Revise as alterações"
+msgstr "Revisar alterações"
 
 #: ../features/admin/admin-loading.tsx
 #: ../features/admin/admin-page.tsx
@@ -4492,12 +4656,12 @@ msgstr "Regra"
 #: ../features/admin/actions-page.tsx
 #: ../features/admin/actions-skeleton.tsx
 msgid "Run"
-msgstr "Corre"
+msgstr "Executar"
 
 #. placeholder {0}: action.label
 #: ../components/repository-action-buttons.tsx
 msgid "Run {0}"
-msgstr "Corre {0}"
+msgstr "Executar {0}"
 
 #. placeholder {0}: pendingAction?.label ?? 'action'
 #. placeholder {0}: selected.label
@@ -4513,11 +4677,11 @@ msgstr "Executar ação"
 
 #: ../features/admin/actions-page.tsx
 msgid "Run action again"
-msgstr "Execute a ação novamente"
+msgstr "Executar a ação novamente"
 
 #: ../features/admin/actions-page.tsx
 msgid "Run again"
-msgstr "Corra novamente"
+msgstr "Executar novamente"
 
 #: known-errors.ts
 msgid "Runtime environment is invalid"
@@ -4561,7 +4725,7 @@ msgstr "Pesquisar {id}"
 #: ../features/admin/actions-page.tsx
 #: ../features/admin/actions-skeleton.tsx
 msgid "Search action runs"
-msgstr "A ação de pesquisa é executada"
+msgstr "Pesquisar execuções de ações"
 
 #: ../features/admin/admin-loading.tsx
 #: ../features/admin/sign-in-allowlist.tsx
@@ -4579,15 +4743,15 @@ msgstr "A pesquisa e os filtros se aplicam às últimas 100 execuções."
 
 #: ../features/dashboard/branch-manager.tsx
 msgid "Search and switch branches."
-msgstr "Pesquise e troque de ramificação."
+msgstr "Pesquise e troque de branch."
 
 #: ../features/dashboard/branch-manager.tsx
 msgid "Search branches"
-msgstr "Pesquisar filiais"
+msgstr "Pesquisar branches"
 
 #: ../features/dashboard/branch-manager.tsx
 msgid "Search branches…"
-msgstr "Pesquisar filiais…"
+msgstr "Pesquisar branches…"
 
 #: ../features/dashboard/repository-loading.tsx
 #: ../features/dashboard/repository-selector.tsx
@@ -4609,17 +4773,17 @@ msgstr "Pesquisar colaboradores…"
 #: ../features/collections/collection-header.tsx
 #: ../features/collections/collection-skeleton.tsx
 msgid "Search collection"
-msgstr "Coleção de pesquisa"
+msgstr "Pesquisar coleção"
 
 #: ../features/collections/collection-header.tsx
 #: ../features/collections/collection-skeleton.tsx
 msgid "Search entries…"
-msgstr "Entradas de pesquisa…"
+msgstr "Pesquisar entradas…"
 
 #: ../components/ui/command.tsx
 #: known-errors.ts
 msgid "Search for a command to run..."
-msgstr "Procure um comando para executar..."
+msgstr "Pesquisar um comando para executar..."
 
 #: ../features/media/media-browser.tsx
 msgid "Search media…"
@@ -4627,7 +4791,7 @@ msgstr "Pesquisar mídia…"
 
 #: ../components/structured-content-field.tsx
 msgid "Search references…"
-msgstr "Referências de pesquisa…"
+msgstr "Pesquisar referências…"
 
 #: ../features/admin/admin-page.tsx
 msgid "Search repositories"
@@ -4646,7 +4810,7 @@ msgstr "Pesquisar regras…"
 #: ../features/admin/actions-page.tsx
 #: ../features/admin/actions-skeleton.tsx
 msgid "Search runs…"
-msgstr "A pesquisa é executada…"
+msgstr "Pesquisar execuções…"
 
 #: ../features/admin/admin-page.tsx
 msgid "Search users"
@@ -4659,7 +4823,7 @@ msgstr "Ver todos os arquivos"
 #: ../components/structured-content-field.tsx
 #: ../features/media/media-picker-dialog.tsx
 msgid "Select"
-msgstr "Selecione"
+msgstr "Selecionar"
 
 #: ../features/media/media-picker-dialog.tsx
 #: known-errors.ts
@@ -4671,7 +4835,7 @@ msgstr "Selecione a mídia existente ou carregue novos arquivos."
 #: ../features/admin/actions-page.tsx
 #: known-errors.ts
 msgid "Select…"
-msgstr "Selecione…"
+msgstr "Selecionar…"
 
 #: ../features/admin/collaborators-page.tsx
 msgid "Send invitations"
@@ -4717,7 +4881,7 @@ msgstr "Mostrar mais rascunhos"
 
 #: ../features/repository/overview-local-files.tsx
 msgid "Show more recently visited entries"
-msgstr "Mostrar entradas visitadas mais recentemente"
+msgstr "Mostrar mais entradas visitadas recentemente"
 
 #: ../features/editor/entry-page-header.tsx
 #~ msgid "Show parent folders"
@@ -4740,11 +4904,11 @@ msgstr "Barra lateral"
 #: ../routes/index.tsx
 #: ../routes/sign-in.tsx
 msgid "Sign in"
-msgstr "Faça login"
+msgstr "Entrar"
 
 #: ../features/account/delete-account.tsx
 msgid "Sign in again"
-msgstr "Faça login novamente"
+msgstr "Entrar novamente"
 
 #: known-errors.ts
 msgid "Sign in again before deleting your account."
@@ -4752,7 +4916,7 @@ msgstr "Faça login novamente antes de excluir sua conta."
 
 #: ../components/otp-verification-form.tsx
 msgid "Sign in another way"
-msgstr "Assinar de outra forma"
+msgstr "Entrar de outra forma"
 
 #: known-errors.ts
 msgid "Sign in before modifying content."
@@ -4776,15 +4940,15 @@ msgstr "Faça login para continuar."
 
 #: ../components/sign-in-form.tsx
 msgid "Sign in to Pages CMS"
-msgstr "Faça login no Pages CMS"
+msgstr "Entrar no Pages CMS"
 
 #: ../components/sign-in-form.tsx
 msgid "Sign in with GitHub"
-msgstr "Faça login com GitHub"
+msgstr "Entrar com GitHub"
 
 #: ../components/sign-in-form.tsx
 msgid "Sign in with Google"
-msgstr "Faça login com o Google"
+msgstr "Entrar com Google"
 
 #: ../features/account/account-menu.tsx
 msgid "Sign out"
@@ -4826,6 +4990,10 @@ msgstr "Código de seis dígitos"
 #: ../features/media/media-browser.tsx
 msgid "Size"
 msgstr "Tamanho"
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Skip"
+msgstr "Pular"
 
 #: ../features/admin/action-run-status.tsx
 msgid "Skipped"
@@ -4874,7 +5042,7 @@ msgstr "Iniciar tradução {language}"
 
 #: ../features/editor/start-translation-dialog.tsx
 msgid "Start a blank draft or copy the content you are viewing, including unsaved changes. An existing local draft will be resumed. Nothing is published until you save."
-msgstr "Comece um rascunho em branco ou copie o conteúdo que você está visualizando, incluindo alterações não salvas. Um projeto local existente será retomado. Nada é publicado até que você salve."
+msgstr "Comece um rascunho em branco ou copie o conteúdo que você está visualizando, incluindo alterações não salvas. Um rascunho local existente será retomado. Nada é publicado até que você salve."
 
 #: ../features/account/content-editing-preferences.tsx
 msgid "Start blank"
@@ -4904,15 +5072,19 @@ msgstr "Falha na inicialização"
 #: ../features/admin/collaborators-skeleton.tsx
 #: known-errors.ts
 msgid "Status"
-msgstr "Estado"
+msgstr "Status"
 
 #: ../features/collections/collection-skeleton.tsx
 msgid "Still loading entries…"
 msgstr "Carregando entradas…"
 
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Stop"
+msgstr "Parar"
+
 #: known-errors.ts
 msgid "Stopped tracking “{value0}”"
-msgstr "Parou de rastrear “{value0}”"
+msgstr "Rastreamento de “{value0}” interrompido"
 
 #: ../components/ui/editor/index.tsx
 msgid "Strikethrough"
@@ -4937,7 +5109,7 @@ msgstr "Sistema"
 #: ../components/ui/editor/index.tsx
 #: ../components/ui/editor/slash-command/suggestion.tsx
 msgid "Table"
-msgstr "Mesa"
+msgstr "Tabela"
 
 #: ../components/ui/editor/index.tsx
 #: ../components/ui/editor/slash-command/suggestion.tsx
@@ -4958,7 +5130,7 @@ msgstr "A conta está faltando."
 
 #: known-errors.ts
 msgid "The branch changed. Review and confirm the rename again."
-msgstr "A filial mudou. Revise e confirme a renomeação novamente."
+msgstr "O branch mudou. Revise e confirme a renomeação novamente."
 
 #: ../features/admin/cache-copy.ts
 msgid "The cached configuration is fetched again when needed after clearing."
@@ -4978,7 +5150,7 @@ msgstr "A configuração do conteúdo foi alterada. Seu rascunho local será man
 
 #: known-errors.ts
 msgid "The default locale must belong to i18n.locales; specify a local default when overriding the list"
-msgstr "A localidade padrão deve pertencer a i18n.locales; especifique um padrão local ao substituir a lista"
+msgstr "A localidade padrão deve pertencer a i18n.locales; especifique um padrão local ao sobrescrever a lista"
 
 #: ../components/operation-error.tsx
 msgid "The displayed results may be out of date."
@@ -4994,11 +5166,15 @@ msgstr "A entrada mudou; atualize antes de renomear"
 
 #: known-errors.ts
 msgid "The fields scheme requires a structured content format"
-msgstr "O esquema de campos requer um formato de conteúdo estruturado"
+msgstr "O esquema fields requer um formato de conteúdo estruturado"
 
 #: known-errors.ts
 msgid "The file changed since the supplied revision"
 msgstr "O arquivo foi alterado desde a revisão fornecida"
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "The file changed while you were uploading. Choose what to do with this version."
+msgstr "O arquivo mudou durante o envio. Escolha o que fazer com esta versão."
 
 #: known-errors.ts
 msgid "The file is already in this folder"
@@ -5026,7 +5202,7 @@ msgstr "O nome do arquivo ou pasta está em conflito com um nome de localidade r
 
 #: known-errors.ts
 msgid "The files scheme requires i18n.path"
-msgstr "O esquema de arquivos requer i18n.path"
+msgstr "O esquema files requer i18n.path"
 
 #. js-lingui-explicit-id
 #: known-errors.ts
@@ -5072,7 +5248,7 @@ msgstr "A conta do perfil está faltando"
 
 #: known-errors.ts
 msgid "The raw Markdown body cannot be localized within one file; use separate files or a structured rich-text field"
-msgstr "O corpo bruto do Markdown não pode ser localizado em um arquivo; use arquivos separados ou um campo de rich text estruturado"
+msgstr "O corpo Markdown bruto não pode ser localizado em um único arquivo; use arquivos separados ou um campo de rich text estruturado"
 
 #: known-errors.ts
 msgid "The repository at this address changed. Reload before continuing."
@@ -5148,7 +5324,7 @@ msgstr "Este branch pode ter sido removido ou renomeado."
 
 #: ../features/repository/configuration-required.tsx
 msgid "This branch’s configuration needs fixing. Ask a project manager to fix it."
-msgstr "A configuração desta filial precisa de correção. Peça a um gerente de projeto para consertar."
+msgstr "A configuração deste branch precisa ser corrigida. Peça a um gerente de projeto para corrigi-la."
 
 #: known-errors.ts
 msgid "This browser could not prepare your picture."
@@ -5224,7 +5400,7 @@ msgstr "Esta operação já está em andamento."
 
 #: ../features/repository/repository-route-state.tsx
 msgid "This page does not exist in this project. It may have been removed or renamed."
-msgstr "Esta página não existe neste projeto. Ele pode ter sido removido ou renomeado."
+msgstr "Esta página não existe neste projeto. Ela pode ter sido removida ou renomeada."
 
 #: known-errors.ts
 msgid "This picture could not be read."
@@ -5256,12 +5432,12 @@ msgstr "Todas as sessões deste usuário serão encerradas e suas credenciais de
 
 #: ../components/structured-content-field.tsx
 msgid "This value must be an object keyed by language. Its existing value has been retained."
-msgstr "Este valor deve ser um objeto codificado por idioma. Seu valor existente foi mantido."
+msgstr "Este valor deve ser um objeto indexado por idioma. Seu valor existente foi mantido."
 
 #. placeholder {0}: deleting?.name
 #: ../features/collections/collection-page.tsx
 msgid "This will delete {0} from the repository. This action cannot be undone here. If this entry has a local draft, it will also be discarded."
-msgstr "Isso excluirá {0} do repositório. Esta ação não pode ser desfeita aqui. Se esta entrada tiver rascunho local, ela também será descartada."
+msgstr "Isso excluirá {0} do repositório. Esta ação não pode ser desfeita aqui. Se esta entrada tiver um rascunho local, ele também será descartado."
 
 #: ../components/repository-action-buttons.tsx
 #: known-errors.ts
@@ -5277,12 +5453,12 @@ msgid "Timed out"
 msgstr "Tempo limite esgotado"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "to"
-msgstr "para"
+#~ msgid "to"
+#~ msgstr "para"
 
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "to a repository. Projects will appear here once you have access."
-msgstr "para um repositório. Os projetos aparecerão aqui assim que você tiver acesso."
+#~ msgid "to a repository. Projects will appear here once you have access."
+#~ msgstr "para um repositório. Os projetos aparecerão aqui assim que você tiver acesso."
 
 #: ../components/ui/sidebar.tsx
 msgid "Toggle Sidebar"
@@ -5354,7 +5530,7 @@ msgstr "Desconhecido"
 
 #: known-errors.ts
 msgid "Unknown content locale"
-msgstr "Local de conteúdo desconhecido"
+msgstr "Localidade de conteúdo desconhecida"
 
 #: ../components/file-editor-history.tsx
 msgid "Unknown date"
@@ -5386,33 +5562,41 @@ msgid "Update to {latestVersion}"
 msgstr "Atualizar para {latestVersion}"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "updated"
-msgstr "atualizado"
+#~ msgid "updated"
+#~ msgstr "atualizado"
 
 #: ../components/structured-content-field.tsx
 #: ../features/media/media-browser.tsx
 msgid "Upload"
-msgstr "Carregar"
+msgstr "Enviar"
 
 #: ../features/repository/overview-media-upload.tsx
 msgid "Upload {label}"
-msgstr "Carregar {label}"
+msgstr "Enviar {label}"
 
 #: ../features/media/media-browser.tsx
 msgid "Upload a file or create a folder to get started."
-msgstr "Carregue um arquivo ou crie uma pasta para começar."
+msgstr "Envie um arquivo ou crie uma pasta para começar."
+
+#: ../components/ui/editor/index.tsx
+msgid "Upload failed"
+msgstr "Falha no envio"
 
 #: ../features/repository/overview-media-upload.tsx
-msgid "Upload files to "
-msgstr "Carregar arquivos para "
+#~ msgid "Upload files to "
+#~ msgstr "Enviar arquivos para "
+
+#: ../features/repository/overview-media-upload.tsx
+msgid "Upload files to {label}"
+msgstr "Enviar arquivos para {label}"
 
 #: ../features/account/profile-picture.tsx
 msgid "Upload or drop a picture"
-msgstr "Carregar ou soltar uma foto"
+msgstr "Enviar ou soltar uma foto"
 
 #: ../features/account/profile-picture.tsx
 msgid "Upload profile picture"
-msgstr "Carregar foto do perfil"
+msgstr "Enviar foto do perfil"
 
 #: known-errors.ts
 msgid "Upload response omitted the ETag for {value0}"
@@ -5423,13 +5607,13 @@ msgid "Upload stopped because the signed-in account changed."
 msgstr "O upload foi interrompido porque a conta conectada foi alterada."
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "uploaded"
-msgstr "carregado"
+#~ msgid "uploaded"
+#~ msgstr "enviado"
 
 #: ../features/media/media-browser.tsx
 #: known-errors.ts
 msgid "Uploading…"
-msgstr "Fazendo upload…"
+msgstr "Enviando…"
 
 #: ../features/drafts/draft-merge-dialog.tsx
 msgid "Use all my changes"
@@ -5437,7 +5621,7 @@ msgstr "Usar todas as minhas alterações"
 
 #: ../features/drafts/draft-merge-dialog.tsx
 msgid "Use latest saved version"
-msgstr "Use a última versão salva"
+msgstr "Usar a última versão salva"
 
 #: ../features/drafts/draft-merge-dialog.tsx
 msgid "Use my changes"
@@ -5471,11 +5655,11 @@ msgstr "A identidade do repositório verificada é necessária para {value0}/{va
 
 #: ../components/otp-verification-form.tsx
 msgid "Verify code"
-msgstr "Verifique o código"
+msgstr "Verificar código"
 
 #: ../components/otp-verification-form.tsx
 msgid "Verify your login"
-msgstr "Verifique seu login"
+msgstr "Verificar login"
 
 #: ../features/dashboard/about-dialog.tsx
 msgid "Version"
@@ -5487,7 +5671,7 @@ msgstr "Ver"
 
 #: ../components/structured-content-field.tsx
 msgid "View {path} on GitHub"
-msgstr "Veja {path} no GitHub"
+msgstr "Ver {path} no GitHub"
 
 #: ../components/file-editor-menu.tsx
 #: ../components/repository-shell.tsx
@@ -5500,7 +5684,7 @@ msgstr "Ver no GitHub"
 #. placeholder {0}: timestamp.toLocaleString(dateI18n.locale, { timeZone: 'UTC', timeZoneName: 'short' })
 #: ../features/repository/overview-file-item.tsx
 msgid "Visited {0}"
-msgstr "Visitado {0}"
+msgstr "Visitado em {0}"
 
 #: ../features/admin/action-run-status.tsx
 msgid "Waiting"
@@ -5542,7 +5726,7 @@ msgstr "Você pode alterar isso em Conta → Edição de conteúdo."
 
 #: known-errors.ts
 msgid "You can only cancel your own action runs"
-msgstr "Você só pode cancelar suas próprias ações"
+msgstr "Você só pode cancelar as execuções de ações iniciadas por você"
 
 #: ../features/repository/repository-route-state.tsx
 #: known-errors.ts
@@ -5583,7 +5767,7 @@ msgstr "Seu rascunho foi mantido. Tente salvar novamente para revisar as altera�
 
 #: ../features/drafts/draft-save-button.tsx
 msgid "Your local draft needs attention. Open Draft for details."
-msgstr "Seu rascunho local precisa de atenção. Abra Rascunho para obter detalhes."
+msgstr "Seu rascunho local precisa de atenção. Abra Rascunho para ver os detalhes."
 
 #: ../features/account/profile-picture.tsx
 msgid "Your picture will be replaced with your default avatar."
@@ -5603,4 +5787,4 @@ msgstr "Sua conta conectada foi alterada. Recarregue e tente novamente."
 
 #: ../features/dashboard/repository-selector.tsx
 msgid "your signed-in email address"
-msgstr "seu endereço de e-mail conectado"
+msgstr "o endereço de e-mail da sua conta conectada"

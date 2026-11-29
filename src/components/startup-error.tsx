@@ -18,6 +18,18 @@ const messages = {
       'Some application files could not be loaded. Check your connection and reload the page.',
     reload: 'Reload page',
   },
+  de: {
+    title: 'Die App konnte nicht gestartet werden',
+    description:
+      'Einige Dateien der App konnten nicht geladen werden. Prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.',
+    reload: 'Seite neu laden',
+  },
+  ja: {
+    title: 'アプリを起動できませんでした',
+    description:
+      'アプリに必要なファイルを読み込めませんでした。ネットワーク接続を確認してページを再読み込みしてください。',
+    reload: 'ページを再読み込み',
+  },
   fr: {
     title: 'Impossible de démarrer l’application',
     description:

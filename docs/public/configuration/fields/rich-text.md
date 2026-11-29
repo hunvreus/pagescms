@@ -30,6 +30,43 @@ intro: 'Welcome to **our** site.'
 | `rename`     | Rename uploads: `false`, `safe` (or `true`) or `random`.                                           |
 | `snippets`   | Reusable content editors insert with `/`. See [Snippets](#snippets).                               |
 | `html`       | Which HTML elements to keep, unwrap or drop. See [HTML elements](#html-elements).                  |
+| `preserve`   | Template syntax to keep verbatim during visual edits. See [Template syntax](#template-syntax).     |
+
+## GitHub alerts
+
+Markdown fields recognize GitHub alerts automatically. Start a quote with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` on its own line:
+
+```markdown
+> [!TIP]
+> Save your changes before switching branches.
+```
+
+Use **Source** to set the alert type. Its body stays editable in the visual editor. For a literal marker inside a quote, write `> \[!NOTE\]` in Source.
+
+## Template syntax
+
+If your site uses Hugo shortcodes in a rich-text field, enable the preset on that field:
+
+```yaml
+- name: body
+  type: rich-text
+  options:
+    preserve:
+      - hugo-shortcodes
+```
+
+The visual editor keeps shortcode tags such as `{{< embed … >}}` and `{{% note %}}` intact, including line breaks, URLs and quoted arguments. You can edit the prose between opening and closing tags. Switch to **Source** to edit the tags themselves. This works in Markdown and HTML fields.
+
+For other template syntax, specify the literal opening and closing strings. For Liquid, configure both pairs to preserve output expressions such as `{{ page.title }}` and control tags such as `{% if page.featured %}` and `{% endif %}`. The prose between tags stays editable:
+
+```yaml
+options:
+  preserve:
+    - { start: '{{', end: '}}' }
+    - { start: '{%', end: '%}' }
+```
+
+The longest opening string matches first. A custom pair ends at its first closing string, even inside quotes. Choose the Hugo preset for quoted shortcode arguments. Use Source for nested custom expressions or templates that contain HTML markup.
 
 ## Snippets
 

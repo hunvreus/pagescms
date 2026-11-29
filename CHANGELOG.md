@@ -6,6 +6,12 @@ Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the 
 
 ### Added
 
+- Markdown rich-text fields preserve GitHub alert markers when editing quoted content.
+
+- Rich-text fields can preserve Hugo shortcodes and custom template delimiters through visual edits in Markdown and HTML with `options.preserve`.
+
+- Resolve media upload conflicts as each file uploads. Keep both files, replace the existing version with permission, skip a file, or stop the batch. Pasting or dropping multiple images into rich text follows the same rules. If an upload fails, the remaining files still run.
+
 - Duplicate a collection entry into a new editable draft from its row menu or the open entry. Collection creates add a numeric suffix when the filename already exists.
 
 - Set `large: true` on a collection to load large GitHub folders in batches and reuse unchanged file contents during refreshes.
@@ -14,11 +20,11 @@ Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the 
 
 - Collections can set `create.label` to customize the New entry button.
 
-- Move media files from the file menu or by dropping them onto an ancestor folder in the breadcrumb. A notification tracks each move from start to finish.
+- Move media files from the file menu or by dropping them onto an ancestor folder in the breadcrumb. A notification tracks each move from start to finish. Dragging files from the desktop highlights the visible media pane and names the receiving folder.
 
 - `operations: false` disables creating, renaming, and deleting content in a collection or file.
 
-- Collection filename templates support subfolders for Hugo page bundles and date-based archives.
+- Collection filename templates support subfolders for Hugo page bundles and date-based archives. A leading `/` starts the template at the collection root when creating an entry from a subfolder.
 
 - An Admin allowlist for restricting sign-up and sign-in by email, domain, or regular expression.
 
@@ -30,7 +36,7 @@ Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the 
 - Experimental Vercel and Netlify project templates and deployment guides use remote libSQL and the standard plugin build and migrations.
 - **Plugins.** Deployments register custom fields, server routes, sign-in and email providers, repository pages and account settings in `pagescms.config.ts`, with their own database migrations. Pages CMS can be installed as a package and managed with the `pagescms` CLI.
 - `pagescms migrate --remote` applies core and registered plugin migrations to remote Cloudflare D1, including a separate cache database when configured.
-- **Interface languages:** English, French, Spanish, Brazilian Portuguese and Simplified Chinese.
+- **Interface languages:** English, French, Spanish, Brazilian Portuguese, Simplified Chinese, German and Japanese.
 - Google sign-in, alongside GitHub and email codes.
 - Rich-text `snippets` and `html` options to insert prepared content and choose which HTML elements stay editable.
 - `icon` on collections, files and media libraries; `view.foldersFirst`; `list: true` on single files; `commit.allowCustomMessage`; and an `overview` placement for top-level actions.
@@ -72,6 +78,8 @@ Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the 
 - Account display name changes are saved explicitly; profile pictures and preferences save on change.
 
 ### Fixed
+
+- Rich-text Markdown preserves literal numbered prefixes such as `1\) First point` through visual edits and saves.
 
 - Media folders refresh against the current GitHub revision after external moves. A move or rename that finds a missing or conflicting file also refreshes the affected folders.
 

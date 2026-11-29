@@ -8,6 +8,8 @@ import {
 } from './provider'
 
 import type { GitHubApi } from '#/server/github/api'
+import { GitHubApiError } from '#/server/github/api'
+import { MediaNotFoundError } from '#/shared/media-error'
 
 const now = new Date('2026-08-28T00:00:00.000Z')
 
@@ -47,6 +49,44 @@ describe('media URL expiry', () => {
 })
 
 describe('GitHub media storage', () => {
+  it.each([404, 409, 422])(
+    'confirms an absent replacement target after GitHub returns %i',
+    async (status) => {
+      const path = 'images/a.png'
+      const list = vi.fn().mockResolvedValue([])
+      const api = {
+        putFile: vi
+          .fn()
+          .mockRejectedValue(
+            new GitHubApiError('Conditional update failed', status),
+          ),
+        getFiles: vi.fn().mockResolvedValue([]),
+      } as unknown as GitHubApi
+      const storage = createGitHubMediaStorage({
+        api,
+        owner: 'o',
+        repo: 'r',
+        branch: 'b',
+        list,
+      })
+      const write = () =>
+        storage.write({
+          path,
+          content: 'eA==',
+          expectedVersion: 'old-sha',
+          metadata: { message: 'Update' },
+        })
+      await expect(write()).rejects.toBeInstanceOf(MediaNotFoundError)
+      expect(list).toHaveBeenCalledWith('images', true)
+      list.mockResolvedValue([{ type: 'dir', path, sha: 'tree-sha' }])
+      await expect(write()).rejects.toMatchObject({
+        name: 'MediaUploadConflict',
+        path,
+        version: null,
+      })
+    },
+  )
+
   it('separates stable manifest metadata from delivery origins', async () => {
     const list = vi.fn().mockResolvedValue([
       {
@@ -118,6 +158,7 @@ describe('GitHub media storage', () => {
     expect(storage.capabilities).toEqual({
       createDirectory: true,
       directUpload: false,
+      replace: true,
       upload: true,
       move: true,
       rename: true,

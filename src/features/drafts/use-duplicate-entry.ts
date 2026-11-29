@@ -11,7 +11,10 @@ import { assertOperationAccount } from '#/features/pending-writes/account-operat
 import { canonicalEntryPath } from '#/lib/i18n'
 import { notifyError } from '#/lib/notifications'
 import { externalRepositoryId } from '#/lib/repository-identity'
-import { findContentSchema } from '#/shared/configuration-content'
+import {
+  collectionDirectoryPath,
+  findContentSchema,
+} from '#/shared/configuration-content'
 import { getGitParentPath } from '#/shared/git-path'
 import { duplicateEntryDraft } from './collection-creation'
 
@@ -59,7 +62,9 @@ export function useDuplicateEntry(
         const canonical = canonicalEntryPath(schema, path)
         const template =
           typeof schema.filename === 'string' ? schema.filename : ''
-        let parent = getGitParentPath(canonical)
+        let parent = template.startsWith('/')
+          ? collectionDirectoryPath(schema)
+          : getGitParentPath(canonical)
         // The create form reapplies the template's folders beneath the selected parent.
         const depth = template.split('/').length - 1
         for (let i = 0; i < depth && parent !== schema.path; i++) {

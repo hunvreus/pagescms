@@ -1,4 +1,7 @@
-import { getContentPrimaryField } from '#/lib/content-filename'
+import {
+  getContentPrimaryField,
+  hasDatedFilename,
+} from '#/lib/content-filename'
 import type { JsonObject, JsonValue } from '#/shared/json'
 
 export interface CollectionColumn {
@@ -114,8 +117,7 @@ export function collectionViewModel({
     columns.push(column('name', syntheticField('name')!))
   }
 
-  const usesDatedFilenames =
-    typeof filename === 'string' && filename.startsWith('{year}-{month}-{day}')
+  const usesDatedFilenames = hasDatedFilename(filename)
   if (
     usesDatedFilenames &&
     !requested.length &&

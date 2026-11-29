@@ -601,8 +601,7 @@ function RepositorySwitcher({
             <DropdownMenuSub open={branchesOpen} onOpenChange={setBranchesOpen}>
               <DropdownMenuSubTrigger>
                 <span className="truncate">
-                  <UiTrans>Branch: </UiTrans>
-                  {branch}
+                  <UiTrans>Branch: {branch}</UiTrans>
                 </span>
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="min-w-56 max-w-80">

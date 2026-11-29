@@ -1,3 +1,5 @@
+import { serializeTemplateHtml } from './preserve'
+import type { templateSyntax } from './preserve'
 import { DOMSerializer } from '@tiptap/pm/model'
 import type { Editor } from '@tiptap/core'
 
@@ -11,7 +13,10 @@ export function initializeEditorDocument(editor: Editor) {
 }
 
 /** Serialize in an inactive document so image references cannot initiate downloads. */
-export function serializeEditorHtml(editor: Editor) {
+export function serializeEditorHtml(
+  editor: Editor,
+  syntax?: ReturnType<typeof templateSyntax>,
+) {
   const inert = document.implementation.createHTMLDocument()
   const container = inert.createElement('div')
   container.appendChild(
@@ -20,5 +25,5 @@ export function serializeEditorHtml(editor: Editor) {
       { document: inert },
     ),
   )
-  return container.innerHTML
+  return syntax ? serializeTemplateHtml(container, syntax) : container.innerHTML
 }

@@ -81,6 +81,12 @@ export const LinkedImageParagraph = Paragraph.extend({
     }
     return Paragraph.config.parseMarkdown?.(token, helpers) ?? []
   },
+  renderMarkdown(node, helpers, context) {
+    const markdown =
+      Paragraph.config.renderMarkdown?.(node, helpers, context) ?? ''
+    // A literal paragraph prefix becomes a list marker when Markdown is reopened.
+    return markdown.replace(/^( {0,3}\d{1,9})([.)])(?=[ \t]|$)/, '$1\\$2')
+  },
 })
 
 export const UploadableImage = Image.extend<

@@ -5,7 +5,7 @@ description: Compact .pages.yml format guide bundled with the application and it
 
 # Pages CMS configuration reference
 
-`.pages.yml` is YAML at the repository root. It describes editing existing repository files; it does not configure the site's build or deployment. Paths are repository-relative, without a leading slash. Do not change content storage shapes or rename files just to fit a configuration. The application validates with Zod; this guide explains the format and defaults, and is not a JSON Schema. Hosted extensions can add properties that core does not accept.
+`.pages.yml` is YAML at the repository root. It describes editing existing repository files; it does not configure the site's build or deployment. Content `path` and media `input` are repository-relative. In a collection’s `filename` template, a leading `/` starts at the collection’s configured `path`. Do not change content storage shapes or rename files just to fit a configuration. The application validates with Zod; this guide explains the format and defaults, and is not a JSON Schema. Hosted extensions can add properties that core does not accept.
 
 ## Minimal example
 
@@ -42,7 +42,7 @@ Collection and file names must be unique across all groups in a configuration. M
 
 Set `large: true` on a collection whose GitHub folders time out. It enables batched reads and preserves search and sort across all entries.
 
-A collection's default filename is `{year}-{month}-{day}-{primary}.md`; explicit `json`, `yaml`, and `toml` formats default to `.json`, `.yml`, and `.toml` instead. There is no `extension` key: the extension comes from the filename template or fixed path. Set a different `filename` only when needed to match the repository convention (for example `"{primary}.md"` or `"{primary}.json"`). The object form is `{template: "{primary}.md", field: true | false | create}` to control filename editing. Templates may include subfolders relative to the selected collection folder, such as `{primary}/_index.md` or `{year}/{month}/{primary}.md`. Field values are slugified within a segment. Use a flat template with `subfolders: false`. Manual filenames and renames accept one filename. `{primary}` is the primary field's slug; do not invent a primary field that the samples do not contain.
+A collection's default filename is `{year}-{month}-{day}-{primary}.md`; explicit `json`, `yaml`, and `toml` formats default to `.json`, `.yml`, and `.toml` instead. There is no `extension` key: the extension comes from the filename template or fixed path. Set a different `filename` only when needed to match the repository convention (for example `"{primary}.md"` or `"{primary}.json"`). The object form is `{template: "{primary}.md", field: true | false | create}` to control filename editing. Templates may include subfolders. `{primary}/_index.md` starts in the selected folder. A leading slash in `/{year}/{month}/{primary}.md` starts at the collection’s configured `path` regardless of the selected folder. Field values are slugified within a segment. Use a flat template with `subfolders: false`. Manual filenames and renames accept one filename. `{primary}` is the primary field's slug; do not invent a primary field that the samples do not contain.
 
 `format` is inferred: with nonempty `fields`, `.json` uses `json`, `.yaml`/`.yml` uses `yaml`, `.toml` uses `toml`, and other extensions use `yaml-frontmatter`. Without fields, supported code extensions use `code`, CSV uses `datagrid`, otherwise `raw`. Explicit frontmatter formats also include `json-frontmatter` and `toml-frontmatter`. Omit `format` when inference already gives the intended result. A Markdown frontmatter file has one special `body` field for the raw body; it is not stored in frontmatter.
 
@@ -54,6 +54,7 @@ Collections can set `view.fields`, `view.primary`, sorting and layout; preserve 
 
 Built-in types: `string`, `text`, `number`, `boolean`, `date`, `image`, `file`, `rich-text`, `code`, `object`, `block`, `select`, `reference`, `uuid`. Preserve the union of observed fields across representative samples; omission in one file does not imply the field is unused.
 
+- On `rich-text` fields, set `options.preserve: [hugo-shortcodes]` for Hugo shortcode tags. For simple Liquid output expressions and control tags, use `{ start: "{{", end: "}}" }` and `{ start: "{%", end: "%}" }`. Markdown fields preserve GitHub alert markers automatically.
 - `string`: short string; `text`: multiline string; `rich-text`: Markdown string. `code` edits source with `options.format` and preserves its string value.
 - `number` and `boolean` preserve numeric and boolean values. `date` supports date/time strings through field options.
 - `image` and `file` save paths/URLs, not preview URLs.

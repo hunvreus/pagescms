@@ -176,3 +176,86 @@ test('rich-text uploads over 1 MB with spaces in their filenames survive save/re
     1,
   )
 })
+
+test('literal numbered paragraphs survive two visual saves and reloads', async ({
+  page,
+}) => {
+  await page.goto(entry)
+  await page.getByRole('radio', { name: 'Source', exact: true }).click()
+  const markdown = [
+    '1\\) First point',
+    '12\\. Another point',
+    '1. Real list',
+    '```\n1) code\n```',
+    'Tail',
+  ].join('\n\n')
+  await page
+    .getByRole('textbox', { name: 'Body source', exact: true })
+    .fill(markdown)
+  await page.getByRole('radio', { name: 'Editor', exact: true }).click()
+  const body = page.getByRole('textbox', { name: 'Body', exact: true })
+  for (let pass = 1; pass <= 2; pass++) {
+    await body.locator('p').last().click()
+    await page.keyboard.press('End')
+    await page.keyboard.type('!')
+    await saveAndReload(page)
+    await expect(body.locator(':scope > p').first()).toHaveText(
+      '1) First point',
+    )
+    await expect(body.locator(':scope > p').nth(1)).toHaveText(
+      '12. Another point',
+    )
+    await expect(body.locator('ol > li')).toHaveText('Real list')
+    await expect(body.locator('pre code')).toHaveText('1) code')
+    await expect(body.locator('p').last()).toHaveText('Tail' + '!'.repeat(pass))
+  }
+})
+
+for (const format of ['markdown', 'html'] as const) {
+  test(`preserves template source through two saved ${format} edits`, async ({
+    page,
+  }) => {
+    const html = format === 'html'
+    const embed =
+      '{{< embed\nurl="https://example.org/photos/"\nimage="https://example.org/media/example%20photo.jpg"\ntitle="Photo >}} gallery"\ndescription="A collection of photos."\n>}}'
+    const inline =
+      'Before [[% *literal* %]] {{% note %}}editable{{% /note %}} {% if user %}Hello {{ user.name }}{% endif %}'
+    const link = `<a href='{{< ref "about.md?a=1&amp;b=2" >}}'>About</a>`
+    const source = html
+      ? `<p>${embed}</p><p>${inline} ${link}</p><p>Tail</p>`
+      : [
+          embed,
+          inline,
+          '> [!TIP]\n> **Read** this.',
+          '> \\[!NOTE\\]\n> Literal.',
+          'Tail',
+        ].join('\n\n')
+    await page.goto(
+      html ? '/github/pagescms/fixture/main/file/html-editor' : entry,
+    )
+    const mode = (name: string) =>
+      page.getByRole('radio', { name, exact: true })
+    const raw = page.getByRole('textbox', {
+      name: html ? 'HTML body source' : 'Body source',
+      exact: true,
+    })
+    await mode('Source').click()
+    await raw.fill(source)
+    for (let edit = 1; edit <= 2; edit++) {
+      await mode('Editor').click()
+      const body = page.getByRole('textbox', {
+        name: html ? 'HTML body' : 'Body',
+        exact: true,
+      })
+      await expect(body.locator('[data-editor-template]')).toHaveCount(7)
+      await body.locator('p').last().click()
+      await page.keyboard.press('End')
+      await page.keyboard.type('!')
+      await saveAndReload(page)
+      await mode('Source').click()
+      await expect(raw).toHaveValue(
+        source.replace('Tail', 'Tail' + '!'.repeat(edit)),
+      )
+    }
+  })
+}

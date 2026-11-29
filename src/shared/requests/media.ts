@@ -69,6 +69,13 @@ export function parseMediaFolderCreate(input: unknown) {
   }
 }
 
+function uploadVersion(value: unknown) {
+  if (value === undefined) return {}
+  if (typeof value !== 'string' || !/^[A-Za-z0-9._:-]{1,200}$/.test(value))
+    throw new Error('Invalid media file version')
+  return { expectedVersion: value }
+}
+
 export function parseMediaUpload(input: unknown) {
   const media = parseMediaRequest(input)
   const value = input as Record<string, unknown>
@@ -85,6 +92,7 @@ export function parseMediaUpload(input: unknown) {
     ...media,
     filename: value.filename,
     content: value.content,
+    ...uploadVersion(value.expectedVersion),
     rename: parseUploadRename(value.rename),
     idempotencyKey: value.idempotencyKey,
     ...(media.path ? { parent: media.path } : {}),
@@ -112,6 +120,7 @@ export function parseMediaUploadInitiation(input: unknown) {
     ...media,
     filename: value.filename,
     size: value.size,
+    ...uploadVersion(value.expectedVersion),
     rename: parseUploadRename(value.rename),
     contentType: value.contentType,
     idempotencyKey: value.idempotencyKey,

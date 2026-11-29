@@ -4,7 +4,10 @@ import { configurationStoreFor } from '#/server/cache/configuration-access'
 import { canonicalEntryPath } from '#/lib/i18n'
 import { projectLocale } from '#/lib/i18n-values'
 import { localizedDirectory } from './localized-directory'
-import { getContentPrimaryField } from '#/lib/content-filename'
+import {
+  getContentPrimaryField,
+  hasDatedFilename,
+} from '#/lib/content-filename'
 import { allowsCustomCommitMessage } from '#/lib/commit-message'
 import {
   collectionDirectoryPath,
@@ -237,8 +240,7 @@ export async function loadCollection({
         if (
           isRecord(parsed) &&
           !('date' in parsed) &&
-          typeof schema.filename === 'string' &&
-          schema.filename.startsWith('{year}-{month}-{day}')
+          hasDatedFilename(schema.filename)
         ) {
           const date = dateFromFilename(entry.name)
           if (date) parsed.date = date

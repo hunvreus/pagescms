@@ -280,6 +280,7 @@ test('supports the full-page media browsing and mutation workflow', async ({
   expect(sourceBoxWhileDragging).toEqual(sourceBox)
   await expect(source).toHaveCSS('opacity', '1')
   await expect(destination).toHaveAttribute('data-drop-active', 'true')
+  await expect(page.locator('[data-media-upload-overlay]')).toHaveCount(0)
   await page.mouse.up()
   await expect(page.getByText('renamed.svg', { exact: true })).toHaveCount(0)
   await expect(
@@ -478,6 +479,7 @@ for (const view of ['Grid', 'List']) {
       })
       if (isRoot) {
         await expect(target.locator('[data-drop-active]')).toBeVisible()
+        await expect(page.locator('[data-media-upload-overlay]')).toHaveCount(0)
         await page.screenshot({ path: testInfo.outputPath('drag-preview.png') })
       }
       await page.mouse.up()
@@ -528,6 +530,23 @@ test('uses the same media browser inside the rich-text image picker', async ({
     picker.locator('[data-slot="scroll-area-viewport"]'),
   ).toBeVisible()
   await expect(picker.getByRole('radio', { name: 'Grid view' })).toBeChecked()
+  const viewport = picker.locator('[data-slot="scroll-area-viewport"]')
+  const transfer = await page.evaluateHandle(() => {
+    const data = new DataTransfer()
+    data.items.add(new File(['image'], 'external.png'))
+    return data
+  })
+  await viewport.dispatchEvent('dragenter', { dataTransfer: transfer })
+  const overlay = picker.locator('[data-media-upload-overlay]')
+  await expect(overlay.getByRole('status')).toHaveText(
+    'Drop files into “Media”',
+  )
+  const pickerBounds = (await viewport.boundingBox())!
+  const overlayBounds = (await overlay.boundingBox())!
+  expect(overlayBounds.y).toBeCloseTo(pickerBounds.y + 8, 0)
+  expect(overlayBounds.height).toBeCloseTo(pickerBounds.height - 16, 0)
+  await viewport.dispatchEvent('dragleave', { dataTransfer: transfer })
+  await expect(overlay).toHaveCount(0)
   const fileActions = picker.getByRole('button', {
     name: 'Actions for hero.svg',
   })
@@ -550,3 +569,196 @@ test('uses the same media browser inside the rich-text image picker', async ({
   await expect(picker).toHaveCount(0)
   await expect(body.locator('img')).toHaveCount(1)
 })
+
+test('resolves mixed upload collisions in order and preserves the approved revision', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/main/media/default')
+  await expect(page.getByText('hero.svg', { exact: true })).toBeVisible()
+  const writes: Array<{ filename: string; expectedVersion?: string }> = []
+  page.on('request', (request) => {
+    if (
+      request.method() === 'POST' &&
+      new URL(request.url()).pathname === '/api/media/files'
+    )
+      writes.push(request.postDataJSON())
+  })
+  const file = (name: string) => ({
+    name,
+    mimeType: 'image/svg+xml',
+    buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'),
+  })
+  const input = page.locator('input[type="file"]')
+  await input.setInputFiles(
+    ['before.svg', 'hero.svg', 'hero.svg', 'hero.svg'].map(file),
+  )
+  const dialog = page.getByRole('dialog', { name: '“hero.svg” already exists' })
+  await expect(dialog).toBeVisible()
+  expect(writes.map((w) => w.filename)).toEqual(['before.svg'])
+  await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
+  await dialog.getByRole('checkbox', { name: 'Apply to All' }).check()
+  await dialog.getByRole('button', { name: 'Keep Both' }).click()
+  await expect(page.getByText('hero-2.svg', { exact: true })).toBeVisible()
+  await input.setInputFiles(file('hero.svg'))
+  await expect(dialog.getByRole('checkbox')).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'Replace' }).click()
+  await expect.poll(() => writes.at(-1)?.expectedVersion).toBeTruthy()
+  await expect(page.getByText('1 file uploaded', { exact: true })).toBeVisible()
+})
+
+test('an upload-only role can skip or stop a conflict without replacing the file', async ({
+  page,
+}) => {
+  await page.route('**/api/media?**', async (route) => {
+    const response = await route.fetch()
+    const body = await response.json()
+    body.media.capabilities.replace = false
+    await route.fulfill({ response, json: body })
+  })
+  await page.goto('/github/pagescms/fixture/main/media/default')
+  await expect(page.getByText('hero.svg', { exact: true })).toBeVisible()
+  const writes: string[] = []
+  page.on('request', (request) => {
+    if (
+      request.method() === 'POST' &&
+      new URL(request.url()).pathname === '/api/media/files'
+    )
+      writes.push(request.postDataJSON().filename)
+  })
+  await page.locator('input[type="file"]').setInputFiles(
+    ['saved-first.svg', 'hero.svg', 'after-stop.svg'].map((name) => ({
+      name,
+      mimeType: 'image/svg+xml',
+      buffer: Buffer.from('<svg/>'),
+    })),
+  )
+  const dialog = page.getByRole('dialog', { name: '“hero.svg” already exists' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Replace' })).toHaveCount(0)
+  await expect(dialog.getByRole('checkbox')).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'Stop' }).click()
+  await expect(page.getByText('1 file uploaded', { exact: true })).toBeVisible()
+  expect(writes).toEqual(['saved-first.svg'])
+})
+
+for (const gesture of ['paste', 'drop'] as const) {
+  test(`a rich-text ${gesture} handles all image conflicts as one batch`, async ({
+    page,
+  }) => {
+    await page.goto(
+      '/github/pagescms/fixture/main/collection/posts/entry/content/posts/hello.md',
+    )
+    const editor = page.getByRole('textbox', { name: 'Body', exact: true })
+    await editor.click()
+    const first = `before-${gesture}.svg`
+    const last = `after-${gesture}.svg`
+    const attempts: string[] = []
+    page.on('request', (request) => {
+      if (
+        new URL(request.url()).pathname === '/api/media/uploads' &&
+        request.method() === 'POST'
+      )
+        attempts.push(request.postDataJSON().filename)
+    })
+    await editor.evaluate(
+      (element, { gesture: eventType, names }) => {
+        const data = new DataTransfer()
+        for (const name of names)
+          data.items.add(
+            new File(['<svg xmlns="http://www.w3.org/2000/svg"/>'], name, {
+              type: 'image/svg+xml',
+            }),
+          )
+        const rect = element.getBoundingClientRect()
+        const event =
+          eventType === 'paste'
+            ? new ClipboardEvent('paste', {
+                bubbles: true,
+                cancelable: true,
+                clipboardData: data,
+              })
+            : new DragEvent('drop', {
+                bubbles: true,
+                cancelable: true,
+                dataTransfer: data,
+                clientX: rect.left + 8,
+                clientY: rect.top + 8,
+              })
+        element.dispatchEvent(event)
+      },
+      { gesture, names: [first, 'hero.svg', 'hero.svg', last] },
+    )
+    const dialog = page.getByRole('dialog', {
+      name: '“hero.svg” already exists',
+    })
+    const all = dialog.getByRole('checkbox', { name: 'Apply to All' })
+    await expect(all).toBeVisible()
+    if (gesture === 'paste') {
+      await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
+      await expect(all).toHaveCount(0)
+      await dialog.getByRole('button', { name: 'Stop', exact: true }).click()
+    } else {
+      await all.check()
+      await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
+    }
+    await expect(dialog).toHaveCount(0)
+    await expect(editor.locator(`img[alt="${first}"]`)).toBeVisible()
+    await expect(editor.locator('img[alt="hero.svg"]')).toHaveCount(0)
+    await expect(editor.locator('img[src^="blob:"]')).toHaveCount(0)
+    await page.getByRole('radio', { name: 'Source', exact: true }).click()
+    const source = page.getByRole('textbox', {
+      name: 'Body source',
+      exact: true,
+    })
+    await expect(source).toContainText(first)
+    await expect(source).not.toContainText('hero.svg')
+    if (gesture === 'paste') {
+      expect(attempts).not.toContain(last)
+      await expect(source).not.toContainText(last)
+    } else {
+      expect(attempts).toContain(last)
+      await expect(source).toContainText(last)
+    }
+  })
+}
+
+for (const view of ['List', 'Grid']) {
+  test(`desktop upload overlay stays inside the visible pane in ${view} view`, async ({
+    page,
+  }) => {
+    await page.goto(
+      '/github/pagescms/fixture/main/media/default?path=public%2Fimages%2Fpagination-test',
+    )
+    await page.getByRole('radio', { name: `${view} view` }).click()
+    await expect(
+      page.getByRole('button', { name: 'Next', exact: true }),
+    ).toBeEnabled()
+    const pane = page
+      .locator('section')
+      .filter({ has: page.getByRole('region', { name: 'Media', exact: true }) })
+      .last()
+    const dataTransfer = await page.evaluateHandle(() => {
+      const data = new DataTransfer()
+      data.items.add(new File(['external'], 'upload.txt'))
+      return data
+    })
+    await pane.dispatchEvent('dragenter', { dataTransfer })
+    const overlay = pane.locator('[data-media-upload-overlay]')
+    const message = overlay.getByRole('status')
+    await expect(message).toHaveText('Drop files into “pagination-test”')
+    const header = page.locator('[data-slot="repository-page-header"]')
+    for (const offset of [0, 500]) {
+      await page.evaluate((y) => window.scrollTo(0, y), offset)
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(offset)
+      const box = (await overlay.boundingBox())!
+      const label = (await message.boundingBox())!
+      const toolbar = (await header.boundingBox())!
+      expect(box.y).toBeCloseTo(toolbar.y + toolbar.height + 8, 0)
+      expect(box.y + box.height).toBeCloseTo(page.viewportSize()!.height - 8, 0)
+      expect(box.x).toBeCloseTo(toolbar.x + 8, 0)
+      expect(label.y + label.height / 2).toBeCloseTo(box.y + box.height / 2, 0)
+    }
+    await pane.dispatchEvent('dragleave', { dataTransfer })
+    await expect(overlay).toHaveCount(0)
+  })
+}

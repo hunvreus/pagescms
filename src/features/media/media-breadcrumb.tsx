@@ -19,7 +19,7 @@ function FolderDropTarget({
     <span
       ref={setNodeRef}
       data-drop-active={isOver || undefined}
-      className="block truncate rounded-sm px-0.5 data-[drop-active]:bg-accent data-[drop-active]:ring-2 data-[drop-active]:ring-inset data-[drop-active]:ring-primary"
+      className="block truncate rounded-sm px-0.5 data-[drop-active]:bg-ring/10 data-[drop-active]:ring-2 data-[drop-active]:ring-inset data-[drop-active]:ring-ring"
     >
       {children}
     </span>

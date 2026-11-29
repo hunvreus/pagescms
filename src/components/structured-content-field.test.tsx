@@ -289,6 +289,26 @@ describe('field validation presentation', () => {
     },
   )
 
+  it('disables the active block’s editable fields when its form is locked', () => {
+    const html = renderToStaticMarkup(
+      <TestI18n>
+        <StructuredContentField
+          inheritedReadonly
+          field={{
+            name: 'section',
+            type: 'block',
+            blocks: [
+              { name: 'hero', fields: [{ name: 'title', type: 'string' }] },
+            ],
+          }}
+          value={{ _block: 'hero', title: 'Example' }}
+          onChange={() => undefined}
+        />
+      </TestI18n>,
+    )
+    expect(html).toMatch(/<input[^>]*disabled=""/)
+  })
+
   it('keeps readonly inputs focusable and textarea native constraints intact', () => {
     const html = renderToStaticMarkup(
       <TestI18n>

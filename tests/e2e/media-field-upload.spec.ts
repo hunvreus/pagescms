@@ -56,3 +56,44 @@ test('a completed file upload preserves newer selections and other edited fields
     '2026-10-04',
   )
 })
+
+test('skipping every upload preserves existing repeated selections in a unique field', async ({
+  page,
+}) => {
+  await page.route('**/api/files?**', async (route) => {
+    const response = await route.fetch()
+    const data = await response.json()
+    const field = data.fields.find(
+      (item: { name: string }) => item.name === 'files',
+    )
+    field.options.unique = true
+    data.content.files = [
+      'public/images/parity-a.txt',
+      'public/images/parity-a.txt',
+    ]
+    await route.fulfill({ response, json: data })
+  })
+  await page.goto('/github/pagescms/fixture/main/file/field-parity')
+  const original = page.getByRole('button', {
+    name: 'Remove public/images/parity-a.txt',
+    exact: true,
+  })
+  await expect(original).toHaveCount(2)
+  const file = {
+    name: 'hero.svg',
+    mimeType: 'image/svg+xml',
+    buffer: Buffer.from('<svg/>'),
+  }
+  await page.locator('input[type="file"]').setInputFiles([file, file])
+  const dialog = page.getByRole('dialog', { name: '“hero.svg” already exists' })
+  await dialog.getByRole('checkbox', { name: 'Apply to All' }).check()
+  await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(
+    page.getByText('Uploading 2 of 2 files…', { exact: true }),
+  ).toHaveCount(0)
+  await expect(original).toHaveCount(2)
+  await expect(
+    page.getByRole('button', { name: 'Save', exact: true }),
+  ).toBeDisabled()
+})

@@ -39,6 +39,7 @@ export type MediaOperationInput = {
 }
 
 type MediaUploadFields = {
+  expectedVersion?: string
   filename: string
   parent?: string
   rename?: UploadRename
@@ -93,6 +94,9 @@ export async function mediaAccessRequest(
     'filename' in data
       ? JSON.stringify({
           filename: data.filename,
+          ...(data.expectedVersion
+            ? { expectedVersion: data.expectedVersion }
+            : {}),
           parent: 'parent' in data ? data.parent : null,
           rename: 'rename' in data ? data.rename : null,
           contentType: 'contentType' in data ? data.contentType : null,
@@ -149,8 +153,8 @@ export async function readMediaDirectory(
   }
   return services.access.execute(
     await mediaAccessRequest(data, 'media.read', services, user),
-    async () => {
-      return loadMediaDirectory({
+    async (grant) => {
+      const result = await loadMediaDirectory({
         database: services.cacheDatabase,
         identityDatabase: services.database,
         mediaProviderResolver: services.mediaProviderResolver,
@@ -158,6 +162,15 @@ export async function readMediaDirectory(
         user,
         ...data,
       })
+      if (grant?.deniedOperations?.includes('media.replace'))
+        return {
+          ...result,
+          media: {
+            ...result.media,
+            capabilities: { ...result.media.capabilities, replace: false },
+          },
+        }
+      return result
     },
   )
 }
@@ -202,12 +215,23 @@ export async function readMediaDelivery(
   })
 }
 
+function authorizeReplace(services: ServiceContext, request: AccessRequest) {
+  return async (path: string) => {
+    await services.access.authorize({
+      ...request,
+      operation: 'media.replace',
+      target: { ...request.target, path },
+    })
+  }
+}
+
 export async function uploadMediaFile(
   services: ServiceContext,
   user: ServiceUser,
   data: MediaOperationInput & {
     filename: string
     content: string
+    expectedVersion?: string
     rename?: UploadRename
     idempotencyKey: string
     parent?: string
@@ -223,12 +247,19 @@ export async function uploadMediaFile(
     user,
     data,
     services.mediaProviderResolver ? 'multi' : 'single',
-    async () =>
-      services.access.executeQuota(
-        await mediaAccessRequest(data, 'media.write', services, user),
+    async () => {
+      const request = await mediaAccessRequest(
+        data,
+        'media.write',
+        services,
+        user,
+      )
+      return services.access.executeQuota(
+        request,
         data.idempotencyKey,
         async () => {
           return uploadMedia({
+            authorizeReplace: authorizeReplace(services, request),
             database: services.cacheDatabase,
             identityDatabase: services.database,
             mediaProviderResolver: services.mediaProviderResolver,
@@ -237,7 +268,8 @@ export async function uploadMediaFile(
             ...data,
           })
         },
-      ),
+      )
+    },
   )
 }
 
@@ -286,6 +318,7 @@ export async function initiateMediaUpload(
       )
       await services.access.authorize(request)
       const prepared = await prepareMediaUpload({
+        authorizeReplace: authorizeReplace(services, request),
         database: services.cacheDatabase,
         identityDatabase: services.database,
         mediaProviderResolver: services.mediaProviderResolver,

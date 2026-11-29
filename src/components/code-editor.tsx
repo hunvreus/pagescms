@@ -130,8 +130,9 @@ export function CodeEditor({
       onCreateEditor={setView}
       className={cn(
         'pagescms-code-editor min-h-32 overflow-hidden rounded-md border border-input bg-background text-sm transition-colors focus-within:border-ring [&_.cm-editor]:outline-none [&_.cm-scroller]:scrollbar',
-        disabled && 'opacity-65',
         className,
+        disabled &&
+          'cursor-not-allowed bg-input/50 opacity-50 dark:bg-input/80',
       )}
       extensions={extensions}
       minHeight="8rem"

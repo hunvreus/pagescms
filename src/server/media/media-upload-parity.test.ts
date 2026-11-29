@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { prepareMediaUpload, uploadMedia } from './media'
+import { MediaNotFoundError, MediaUploadConflict } from '#/shared/media-error'
 import type { Database } from '#/server/db/client'
 import type { RepositoryAccessService } from '#/server/access/repository'
 
@@ -19,7 +20,10 @@ vi.mock('#/server/cache/repository', () => ({
   updateRepositoryCacheAfterMutation: vi.fn(),
 }))
 vi.mock('./provider', () => ({
-  createGitHubMediaStorage: () => ({ write: mocks.write }),
+  createGitHubMediaStorage: () => ({
+    capabilities: { replace: true },
+    write: mocks.write,
+  }),
   createDirectMediaDelivery: () => ({}),
   resolveMediaProvider: ({
     fallbackStorage,
@@ -102,4 +106,67 @@ describe('media upload policy parity', () => {
     )
     expect(prepared.path).toMatch(/^assets\/[a-f0-9]{24}\.png$/)
   })
+})
+
+it('checks Replace for the confined destination on the actual upload before writing', async () => {
+  const authorizeReplace = vi
+    .fn()
+    .mockRejectedValueOnce(new Error('Access denied'))
+    .mockResolvedValue(undefined)
+  const replacement = {
+    ...input,
+    expectedVersion: 'listed-sha',
+    authorizeReplace,
+  }
+  await expect(uploadMedia(replacement)).rejects.toThrow('Access denied')
+  expect(authorizeReplace).toHaveBeenCalledWith('assets/my-photo.png')
+  expect(mocks.write).not.toHaveBeenCalled()
+  await uploadMedia(replacement)
+  expect(mocks.write).toHaveBeenCalledWith(
+    expect.objectContaining({
+      path: 'assets/my-photo.png',
+      expectedVersion: 'listed-sha',
+    }),
+  )
+})
+
+it('creates once without a revision when the approved file disappeared', async () => {
+  const path = 'assets/my-photo.png'
+  mocks.write.mockRejectedValueOnce(new MediaNotFoundError(path))
+  const authorizeReplace = vi.fn(async () => {})
+  const result = await uploadMedia({
+    ...input,
+    expectedVersion: 'old-sha',
+    authorizeReplace,
+  })
+  expect(result.path).toBe(path)
+  expect(authorizeReplace).toHaveBeenCalledExactlyOnceWith(path)
+  const [replace, create] = mocks.write.mock.calls.map(([request]) => request)
+  expect(replace).toMatchObject({
+    path,
+    expectedVersion: 'old-sha',
+    content: input.content,
+  })
+  expect(create).toMatchObject({ path, content: input.content })
+  expect(create).not.toHaveProperty('expectedVersion')
+  expect(create.metadata.message).not.toBe(replace.metadata.message)
+  expect(mocks.invalidate).toHaveBeenCalledTimes(1)
+})
+
+it('returns the new occupant for review when a create-only retry loses the name', async () => {
+  const path = 'assets/my-photo.png'
+  const winner = new MediaUploadConflict(path, 'new-owner-sha')
+  mocks.write
+    .mockRejectedValueOnce(new MediaNotFoundError(path))
+    .mockRejectedValueOnce(winner)
+  await expect(
+    uploadMedia({
+      ...input,
+      expectedVersion: 'old-sha',
+      authorizeReplace: vi.fn(),
+    }),
+  ).rejects.toBe(winner)
+  expect(mocks.write).toHaveBeenCalledTimes(2)
+  expect(mocks.write.mock.calls[1][0]).not.toHaveProperty('expectedVersion')
+  expect(mocks.invalidate).not.toHaveBeenCalled()
 })

@@ -377,9 +377,21 @@ msgstr "''update'' must be a string."
 msgid "''view'' must be an object with ''fields'', ''primary'', ''sort'', ''search'' and ''default'' attributes."
 msgstr "''view'' must be an object with ''fields'', ''primary'', ''sort'', ''search'' and ''default'' attributes."
 
+#: known-errors.ts
+msgid "'create' is only supported on collections."
+msgstr "'create' is only supported on collections."
+
+#: known-errors.ts
+msgid "'large' is only supported on collections."
+msgstr "'large' is only supported on collections."
+
 #: ../components/structured-content-field.tsx
-msgid "” is not installed."
-msgstr "” is not installed."
+#~ msgid "” is not installed."
+#~ msgstr "” is not installed."
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "“{filename}” already exists"
+msgstr "“{filename}” already exists"
 
 #: known-errors.ts
 msgid "“{value0}” became stale"
@@ -426,8 +438,12 @@ msgid "“{value0}” was skipped"
 msgstr "“{value0}” was skipped"
 
 #: ../features/admin/cache-page.tsx
-msgid "(SHA: "
-msgstr "(SHA: "
+#~ msgid "(SHA: "
+#~ msgstr "(SHA: "
+
+#: ../features/admin/cache-page.tsx
+msgid "(SHA: {sha})"
+msgstr "(SHA: {sha})"
 
 #. placeholder {0}: data.metrics.configurations
 #: ../features/admin/admin-page.tsx
@@ -476,6 +492,78 @@ msgstr "{0}'s avatar"
 msgid "{action} {0}"
 msgstr "{action} {0}"
 
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} added {subject}"
+msgstr "{actor} added {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} added {subject} to {collection}"
+msgstr "{actor} added {subject} to {collection}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} deleted {subject}"
+msgstr "{actor} deleted {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} deleted {subject} from {collection}"
+msgstr "{actor} deleted {subject} from {collection}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} edited {subject}"
+msgstr "{actor} edited {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} edited {subject} in {collection}"
+msgstr "{actor} edited {subject} in {collection}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} invited {subject}"
+msgstr "{actor} invited {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} invited {subject} in {collection}"
+msgstr "{actor} invited {subject} in {collection}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} ran {subject}"
+msgstr "{actor} ran {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} ran {subject} in {collection}"
+msgstr "{actor} ran {subject} in {collection}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} removed {subject}"
+msgstr "{actor} removed {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} removed {subject} from {collection}"
+msgstr "{actor} removed {subject} from {collection}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} renamed {subject}"
+msgstr "{actor} renamed {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} renamed {subject} in {collection}"
+msgstr "{actor} renamed {subject} in {collection}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} updated {subject}"
+msgstr "{actor} updated {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} updated {subject} in {collection}"
+msgstr "{actor} updated {subject} in {collection}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} uploaded {subject}"
+msgstr "{actor} uploaded {subject}"
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "{actor} uploaded {subject} to {collection}"
+msgstr "{actor} uploaded {subject} to {collection}"
+
 #: ../features/drafts/draft-merge-dialog.tsx
 msgid "{count, plural, one {# field to review. Choose what to keep.} other {# fields to review. Choose what to keep.}}"
 msgstr "{count, plural, one {# field to review. Choose what to keep.} other {# fields to review. Choose what to keep.}}"
@@ -487,6 +575,10 @@ msgstr "{count, plural, one {# file uploaded} other {# files uploaded}}"
 #: ../features/drafts/draft-merge-dialog.tsx
 msgid "{count, plural, one {This entry was saved while you were editing. # field needs your review. Choose what to keep, then save your changes.} other {This entry was saved while you were editing. # fields need your review. Choose what to keep, then save your changes.}}"
 msgstr "{count, plural, one {This entry was saved while you were editing. # field needs your review. Choose what to keep, then save your changes.} other {This entry was saved while you were editing. # fields need your review. Choose what to keep, then save your changes.}}"
+
+#: ../features/media/media-browser.tsx
+msgid "{first}–{last} of {total}"
+msgstr "{first}–{last} of {total}"
 
 #: ../components/structured-content-field.tsx
 msgid "{label} mode"
@@ -822,8 +914,8 @@ msgid "Add rule"
 msgstr "Add rule"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "added"
-msgstr "added"
+#~ msgid "added"
+#~ msgstr "added"
 
 #: ../components/repository-shell.tsx
 #: ../features/account/account-menu.tsx
@@ -912,14 +1004,22 @@ msgstr "An unexpected authentication error occurred."
 msgid "Application database is required"
 msgstr "Application database is required"
 
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Apply to All"
+msgstr "Apply to All"
+
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "Ask a project owner to invite"
-msgstr "Ask a project owner to invite"
+#~ msgid "Ask a project owner to invite"
+#~ msgstr "Ask a project owner to invite"
 
 #. placeholder {0}: email ?? _t({ message: 'your signed-in email address' })
 #: ../features/dashboard/repository-selector.tsx
 msgid "Ask a project owner to invite {0} to a repository."
 msgstr "Ask a project owner to invite {0} to a repository."
+
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Ask a project owner to invite <0>{email}</0> to a repository. Projects will appear here once you have access."
+msgstr "Ask a project owner to invite <0>{email}</0> to a repository. Projects will appear here once you have access."
 
 #: ../features/account/content-editing-preferences.tsx
 msgid "Ask every time"
@@ -1004,8 +1104,12 @@ msgid "Branch not found"
 msgstr "Branch not found"
 
 #: ../components/repository-shell.tsx
-msgid "Branch: "
-msgstr "Branch: "
+#~ msgid "Branch: "
+#~ msgstr "Branch: "
+
+#: ../components/repository-shell.tsx
+msgid "Branch: {branch}"
+msgstr "Branch: {branch}"
 
 #: ../features/dashboard/branch-manager.tsx
 msgid "Branches"
@@ -1348,6 +1452,10 @@ msgstr "Collection filename template is missing"
 #: ../features/collections/collection-header.tsx
 msgid "Collection language"
 msgstr "Collection language"
+
+#: known-errors.ts
+msgid "Collection not found"
+msgstr "Collection not found"
 
 #: known-errors.ts
 msgid "Collection path is outside its configured root"
@@ -1999,8 +2107,12 @@ msgid "Create a branch and add a .pages.yml file to configure this repository."
 msgstr "Create a branch and add a .pages.yml file to configure this repository."
 
 #: ../features/dashboard/create-branch-dialog.tsx
-msgid "Create a branch from “"
-msgstr "Create a branch from “"
+#~ msgid "Create a branch from “"
+#~ msgstr "Create a branch from “"
+
+#: ../features/dashboard/create-branch-dialog.tsx
+msgid "Create a branch from “{branch}”."
+msgstr "Create a branch from “{branch}”."
 
 #: ../features/collections/collection-page.tsx
 msgid "Create a folder"
@@ -2132,8 +2244,8 @@ msgid "Delete your account?"
 msgstr "Delete your account?"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "deleted"
-msgstr "deleted"
+#~ msgid "deleted"
+#~ msgstr "deleted"
 
 #: known-errors.ts
 msgid "Deleting this content is disabled"
@@ -2251,8 +2363,8 @@ msgid "drafts or 2026/launches"
 msgstr "drafts or 2026/launches"
 
 #: ../features/media/media-browser.tsx
-msgid "Drop files to upload"
-msgstr "Drop files to upload"
+msgid "Drop files into “{folder}”"
+msgstr "Drop files into “{folder}”"
 
 #: ../components/file-editor-menu.tsx
 #: ../features/collections/collection-table.tsx
@@ -2293,8 +2405,8 @@ msgid "Edit source"
 msgstr "Edit source"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "edited"
-msgstr "edited"
+#~ msgid "edited"
+#~ msgstr "edited"
 
 #: ../components/structured-content-field.tsx
 msgid "Editor"
@@ -2511,8 +2623,12 @@ msgid "feature/new-branch"
 msgstr "feature/new-branch"
 
 #: ../components/structured-content-field.tsx
-msgid "Field component “"
-msgstr "Field component “"
+#~ msgid "Field component “"
+#~ msgstr "Field component “"
+
+#: ../components/structured-content-field.tsx
+msgid "Field component “{component}” is not installed."
+msgstr "Field component “{component}” is not installed."
 
 #: known-errors.ts
 msgid "Field must have exactly one of ''type'' or ''component''."
@@ -2558,6 +2674,10 @@ msgstr "File deleted. A newer local draft was retained for download."
 #: ../features/media/media-mutations.ts
 msgid "File moved"
 msgstr "File moved"
+
+#: known-errors.ts
+msgid "File not found"
+msgstr "File not found"
 
 #: ../features/content/content-mutations.ts
 #: ../features/media/media-mutations.ts
@@ -2651,8 +2771,8 @@ msgid "Folder position must be root, collection, parent or custom"
 msgstr "Folder position must be root, collection, parent or custom"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "from"
-msgstr "from"
+#~ msgid "from"
+#~ msgstr "from"
 
 #: ../features/collections/collection-page.tsx
 #~ msgid "from the repository. This action cannot be undone here. If this entry has a local draft, it will also be discarded."
@@ -2731,6 +2851,14 @@ msgstr "GitHub OAuth credentials must be provided together"
 #: known-errors.ts
 msgid "GitHub profile request failed ({value0})"
 msgstr "GitHub profile request failed ({value0})"
+
+#: known-errors.ts
+msgid "GitHub returned a different directory tree"
+msgstr "GitHub returned a different directory tree"
+
+#: known-errors.ts
+msgid "GitHub returned an incomplete collection snapshot"
+msgstr "GitHub returned an incomplete collection snapshot"
 
 #: known-errors.ts
 msgid "GitHub returned an incomplete Git tree; this folder cannot be listed completely"
@@ -2939,8 +3067,8 @@ msgstr "Import"
 #~ msgstr "Import emails"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "in"
-msgstr "in"
+#~ msgid "in"
+#~ msgstr "in"
 
 #: ../features/admin/action-run-status.tsx
 msgid "In progress"
@@ -3156,6 +3284,10 @@ msgid "Invalid media delivery request"
 msgstr "Invalid media delivery request"
 
 #: known-errors.ts
+msgid "Invalid media file version"
+msgstr "Invalid media file version"
+
+#: known-errors.ts
 msgid "Invalid media folder creation"
 msgstr "Invalid media folder creation"
 
@@ -3324,8 +3456,8 @@ msgid "Invite one or more people to edit this repository."
 msgstr "Invite one or more people to edit this repository."
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "invited"
-msgstr "invited"
+#~ msgid "invited"
+#~ msgstr "invited"
 
 #: ../components/ui/editor/index.tsx
 msgid "Italic"
@@ -3347,6 +3479,14 @@ msgstr "Items"
 #: ../features/admin/admin-loading.tsx
 msgid "Joined"
 msgstr "Joined"
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Keep Both"
+msgstr "Keep Both"
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Keep both to give the upload a numbered name, or skip this file."
+msgstr "Keep both to give the upload a numbered name, or skip this file."
 
 #: ../features/admin/actions-page.tsx
 msgid "Keep running"
@@ -3648,6 +3788,10 @@ msgid "Media entries must be objects"
 msgstr "Media entries must be objects"
 
 #: known-errors.ts
+msgid "Media file already exists at {path}"
+msgstr "Media file already exists at {path}"
+
+#: known-errors.ts
 msgid "Media file exceeds the 20 MB limit"
 msgstr "Media file exceeds the 20 MB limit"
 
@@ -3670,6 +3814,14 @@ msgstr "Media is not configured for this field. Configure a media library to sel
 #: ../components/structured-content-field.tsx
 msgid "Media is not configured."
 msgstr "Media is not configured."
+
+#: known-errors.ts
+msgid "Media object missing from storage"
+msgstr "Media object missing from storage"
+
+#: known-errors.ts
+msgid "Media object not found: {path}"
+msgstr "Media object not found: {path}"
 
 #: ../features/media/media-browser.tsx
 msgid "Media pagination"
@@ -3991,8 +4143,8 @@ msgid "OAuth authorization URL missing"
 msgstr "OAuth authorization URL missing"
 
 #: ../features/media/media-browser.tsx
-msgid "of"
-msgstr "of"
+#~ msgid "of"
+#~ msgstr "of"
 
 #: ../features/admin/actions-page.tsx
 #~ msgid "of "
@@ -4184,8 +4336,12 @@ msgid "Previous"
 msgstr "Previous"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "Previously "
-msgstr "Previously "
+#~ msgid "Previously "
+#~ msgstr "Previously "
+
+#: ../features/activity/activity-feed-item.tsx
+msgid "Previously {previousPath}"
+msgstr "Previously {previousPath}"
 
 #: ../features/account/profile-settings.tsx
 #: ../features/settings/settings-navigation.ts
@@ -4224,8 +4380,8 @@ msgid "Quote"
 msgstr "Quote"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "ran"
-msgstr "ran"
+#~ msgid "ran"
+#~ msgstr "ran"
 
 #: known-errors.ts
 msgid "Random upload names require an idempotency key"
@@ -4423,8 +4579,8 @@ msgid "Remove this sign-in rule?"
 msgstr "Remove this sign-in rule?"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "removed"
-msgstr "removed"
+#~ msgid "removed"
+#~ msgstr "removed"
 
 #: ../features/drafts/draft-field-preview.tsx
 msgid "Removed"
@@ -4453,8 +4609,8 @@ msgid "Rename translations"
 msgstr "Rename translations"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "renamed"
-msgstr "renamed"
+#~ msgid "renamed"
+#~ msgstr "renamed"
 
 #: known-errors.ts
 msgid "Renaming this content is disabled"
@@ -4469,6 +4625,10 @@ msgstr "Renaming…"
 #: ../components/structured-content-field.tsx
 msgid "Reorder item"
 msgstr "Reorder item"
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Replace"
+msgstr "Replace"
 
 #: ../features/editor/field-locale-menu.tsx
 #~ msgid "Replace "
@@ -4491,6 +4651,10 @@ msgstr "Replace this field’s translation?"
 #: ../features/editor/field-locale-menu.tsx
 msgid "Replace translation"
 msgstr "Replace translation"
+
+#: known-errors.ts
+msgid "Replacing files is unavailable"
+msgstr "Replacing files is unavailable"
 
 #: ../features/admin/admin-loading.tsx
 #: ../features/admin/admin-page.tsx
@@ -4985,6 +5149,10 @@ msgstr "Six-digit code"
 msgid "Size"
 msgstr "Size"
 
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Skip"
+msgstr "Skip"
+
 #: ../features/admin/action-run-status.tsx
 msgid "Skipped"
 msgstr "Skipped"
@@ -5071,6 +5239,10 @@ msgstr "Status"
 #: ../features/collections/collection-skeleton.tsx
 msgid "Still loading entries…"
 msgstr "Still loading entries…"
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Stop"
+msgstr "Stop"
 
 #: known-errors.ts
 msgid "Stopped tracking “{value0}”"
@@ -5161,6 +5333,10 @@ msgstr "The fields scheme requires a structured content format"
 #: known-errors.ts
 msgid "The file changed since the supplied revision"
 msgstr "The file changed since the supplied revision"
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "The file changed while you were uploading. Choose what to do with this version."
+msgstr "The file changed while you were uploading. Choose what to do with this version."
 
 #: known-errors.ts
 msgid "The file is already in this folder"
@@ -5455,16 +5631,16 @@ msgid "Timed out"
 msgstr "Timed out"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "to"
-msgstr "to"
+#~ msgid "to"
+#~ msgstr "to"
 
 #: ../features/editor/file-locale-menu.tsx
 #~ msgid "to "
 #~ msgstr "to "
 
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "to a repository. Projects will appear here once you have access."
-msgstr "to a repository. Projects will appear here once you have access."
+#~ msgid "to a repository. Projects will appear here once you have access."
+#~ msgstr "to a repository. Projects will appear here once you have access."
 
 #: ../features/account/invite-page.tsx
 #~ msgid "to accept this invitation."
@@ -5584,8 +5760,8 @@ msgid "Update to {latestVersion}"
 msgstr "Update to {latestVersion}"
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "updated"
-msgstr "updated"
+#~ msgid "updated"
+#~ msgstr "updated"
 
 #: ../components/structured-content-field.tsx
 #: ../features/media/media-browser.tsx
@@ -5600,9 +5776,17 @@ msgstr "Upload {label}"
 msgid "Upload a file or create a folder to get started."
 msgstr "Upload a file or create a folder to get started."
 
+#: ../components/ui/editor/index.tsx
+msgid "Upload failed"
+msgstr "Upload failed"
+
 #: ../features/repository/overview-media-upload.tsx
-msgid "Upload files to "
-msgstr "Upload files to "
+#~ msgid "Upload files to "
+#~ msgstr "Upload files to "
+
+#: ../features/repository/overview-media-upload.tsx
+msgid "Upload files to {label}"
+msgstr "Upload files to {label}"
 
 #: ../features/account/profile-picture.tsx
 msgid "Upload or drop a picture"
@@ -5621,8 +5805,8 @@ msgid "Upload stopped because the signed-in account changed."
 msgstr "Upload stopped because the signed-in account changed."
 
 #: ../features/activity/activity-feed-item.tsx
-msgid "uploaded"
-msgstr "uploaded"
+#~ msgid "uploaded"
+#~ msgstr "uploaded"
 
 #: ../features/media/media-browser.tsx
 #: known-errors.ts

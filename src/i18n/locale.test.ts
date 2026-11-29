@@ -15,7 +15,7 @@ describe('UI language negotiation', () => {
       [],
       {},
       { accountId: '', language: 'fr' },
-      { accountId: 'one', language: 'de' },
+      { accountId: 'one', language: 'nl' },
     ])
       expect(() => parseLanguageUpdate(value)).toThrow()
   })
@@ -23,6 +23,8 @@ describe('UI language negotiation', () => {
 
 it('negotiates supported languages without mapping traditional Chinese to simplified Chinese', () => {
   expect(preferredLocale(undefined, undefined, 'es-MX,es;q=0.9')).toBe('es')
+  expect(preferredLocale(undefined, undefined, 'de-AT,de;q=0.8')).toBe('de')
+  expect(preferredLocale(undefined, undefined, 'ja-JP')).toBe('ja')
   expect(preferredLocale(undefined, undefined, 'pt-BR')).toBe('pt-BR')
   expect(preferredLocale(undefined, undefined, 'zh-Hans-CN')).toBe('zh-CN')
   expect(preferredLocale(undefined, undefined, 'zh-TW,en;q=0.8')).toBe('en')

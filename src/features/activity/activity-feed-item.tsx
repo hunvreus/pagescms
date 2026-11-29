@@ -1,4 +1,4 @@
-import { msg } from '@lingui/core/macro'
+import type { ReactNode } from 'react'
 import {
   useLingui as useUiMessages,
   Trans as UiTrans,
@@ -31,18 +31,6 @@ import {
 import { relativeAge } from '#/features/drafts/relative-age'
 import type { ActivityItem } from '#/lib/activity'
 import type { ConfigurationNavigationItem } from '#/shared/configuration-navigation'
-
-const actions = {
-  added: msg({ message: 'added' }),
-  edited: msg({ message: 'edited' }),
-  uploaded: msg({ message: 'uploaded' }),
-  deleted: msg({ message: 'deleted' }),
-  renamed: msg({ message: 'renamed' }),
-  invited: msg({ message: 'invited' }),
-  removed: msg({ message: 'removed' }),
-  updated: msg({ message: 'updated' }),
-  run: msg({ message: 'ran' }),
-}
 
 const actionIcons = {
   added: Plus,
@@ -102,6 +90,7 @@ export function ActivityFeedItem({
           ? Users
           : FileText
   const when = new Date(item.occurredAt)
+  const previousPath = item.previousPath
   const subjectIcon =
     item.area === 'media' ? (
       <MediaFileIcon path={item.path} className="mt-1 size-4 shrink-0" />
@@ -112,6 +101,41 @@ export function ActivityFeedItem({
         className="mt-1 size-4 shrink-0"
       />
     )
+  const actorElement = <span className="font-medium">{actor}</span>
+  const subjectElement = href ? (
+    <Link
+      to={href}
+      className="group/subject inline-flex max-w-full items-start gap-1 rounded-sm align-top font-medium focus-visible:outline-ring"
+    >
+      {subjectIcon}
+      <span className="min-w-0 break-words group-hover/subject:underline">
+        {subject}
+      </span>
+    </Link>
+  ) : (
+    <span className="inline-flex max-w-full items-start gap-1 align-top font-medium">
+      {subjectIcon}
+      <span className="min-w-0 break-words">{subject}</span>
+    </span>
+  )
+  const collectionElement = scoped ? (
+    <Badge variant="secondary" className="max-w-full align-middle font-normal">
+      <ContentIcon
+        name={resource?.icon}
+        fallback={item.area === 'collection' ? FileStack : FolderOpen}
+        className="shrink-0"
+        data-icon="inline-start"
+      />
+      <span className="min-w-0 break-words">
+        {(resource?.defaultLabel === 'media'
+          ? _t({ message: 'Media' })
+          : resource?.label) ||
+          (item.area === 'collection'
+            ? _t({ message: 'Collection' })
+            : _t({ message: 'Media' }))}
+      </span>
+    </Badge>
+  ) : null
   return (
     <li className="group/activity relative flex items-start gap-3 pb-5 last:pb-0">
       <span
@@ -133,59 +157,12 @@ export function ActivityFeedItem({
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-4">
           <p className="min-w-0 text-sm leading-6 break-words">
-            <span className="font-medium">{actor}</span>{' '}
-            <span className="text-muted-foreground">
-              {dateI18n._(actions[item.kind])}
-            </span>{' '}
-            {href ? (
-              <Link
-                to={href}
-                className="group/subject inline-flex max-w-full items-start gap-1 rounded-sm align-top font-medium focus-visible:outline-ring"
-              >
-                {subjectIcon}
-                <span className="min-w-0 break-words group-hover/subject:underline">
-                  {subject}
-                </span>
-              </Link>
-            ) : (
-              <span className="inline-flex max-w-full items-start gap-1 align-top font-medium">
-                {subjectIcon}
-                <span className="min-w-0 break-words">{subject}</span>
-              </span>
-            )}
-            {scoped ? (
-              <>
-                {' '}
-                <span className="text-muted-foreground">
-                  {item.kind === 'added' || item.kind === 'uploaded'
-                    ? _t({ message: 'to' })
-                    : item.kind === 'deleted'
-                      ? _t({ message: 'from' })
-                      : _t({ message: 'in' })}
-                </span>{' '}
-                <Badge
-                  variant="secondary"
-                  className="max-w-full align-middle font-normal"
-                >
-                  <ContentIcon
-                    name={resource?.icon}
-                    fallback={
-                      item.area === 'collection' ? FileStack : FolderOpen
-                    }
-                    className="shrink-0"
-                    data-icon="inline-start"
-                  />
-                  <span className="min-w-0 break-words">
-                    {(resource?.defaultLabel === 'media'
-                      ? _t({ message: 'Media' })
-                      : resource?.label) ||
-                      (item.area === 'collection'
-                        ? _t({ message: 'Collection' })
-                        : _t({ message: 'Media' }))}
-                  </span>
-                </Badge>
-              </>
-            ) : null}
+            <ActivitySentence
+              kind={item.kind}
+              actor={actorElement}
+              subject={subjectElement}
+              collection={collectionElement}
+            />
           </p>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -205,13 +182,139 @@ export function ActivityFeedItem({
             </TooltipContent>
           </Tooltip>
         </div>
-        {item.previousPath ? (
+        {previousPath ? (
           <p className="mt-1 text-xs leading-5 break-words text-muted-foreground">
-            <UiTrans>Previously </UiTrans>
-            {item.previousPath}
+            <UiTrans>Previously {previousPath}</UiTrans>
           </p>
         ) : null}
       </div>
     </li>
   )
+}
+
+function ActivitySentence({
+  kind,
+  actor,
+  subject,
+  collection,
+}: {
+  kind: ActivityItem['kind']
+  actor: ReactNode
+  subject: ReactNode
+  collection: ReactNode
+}) {
+  if (collection) {
+    switch (kind) {
+      case 'added':
+        return (
+          <UiTrans>
+            {actor} added {subject} to {collection}
+          </UiTrans>
+        )
+      case 'uploaded':
+        return (
+          <UiTrans>
+            {actor} uploaded {subject} to {collection}
+          </UiTrans>
+        )
+      case 'deleted':
+        return (
+          <UiTrans>
+            {actor} deleted {subject} from {collection}
+          </UiTrans>
+        )
+      case 'edited':
+        return (
+          <UiTrans>
+            {actor} edited {subject} in {collection}
+          </UiTrans>
+        )
+      case 'renamed':
+        return (
+          <UiTrans>
+            {actor} renamed {subject} in {collection}
+          </UiTrans>
+        )
+      case 'invited':
+        return (
+          <UiTrans>
+            {actor} invited {subject} in {collection}
+          </UiTrans>
+        )
+      case 'removed':
+        return (
+          <UiTrans>
+            {actor} removed {subject} from {collection}
+          </UiTrans>
+        )
+      case 'updated':
+        return (
+          <UiTrans>
+            {actor} updated {subject} in {collection}
+          </UiTrans>
+        )
+      case 'run':
+        return (
+          <UiTrans>
+            {actor} ran {subject} in {collection}
+          </UiTrans>
+        )
+    }
+  }
+  switch (kind) {
+    case 'added':
+      return (
+        <UiTrans>
+          {actor} added {subject}
+        </UiTrans>
+      )
+    case 'uploaded':
+      return (
+        <UiTrans>
+          {actor} uploaded {subject}
+        </UiTrans>
+      )
+    case 'deleted':
+      return (
+        <UiTrans>
+          {actor} deleted {subject}
+        </UiTrans>
+      )
+    case 'edited':
+      return (
+        <UiTrans>
+          {actor} edited {subject}
+        </UiTrans>
+      )
+    case 'renamed':
+      return (
+        <UiTrans>
+          {actor} renamed {subject}
+        </UiTrans>
+      )
+    case 'invited':
+      return (
+        <UiTrans>
+          {actor} invited {subject}
+        </UiTrans>
+      )
+    case 'removed':
+      return (
+        <UiTrans>
+          {actor} removed {subject}
+        </UiTrans>
+      )
+    case 'updated':
+      return (
+        <UiTrans>
+          {actor} updated {subject}
+        </UiTrans>
+      )
+    case 'run':
+      return (
+        <UiTrans>
+          {actor} ran {subject}
+        </UiTrans>
+      )
+  }
 }

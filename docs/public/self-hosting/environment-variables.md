@@ -46,7 +46,7 @@ Other email providers need a [plugin](/docs/extending/plugins/).
 | `CACHE_DATABASE_URL`, `CACHE_DATABASE_AUTH_TOKEN` | Optional separate database for the rebuildable repository cache                                                            |
 | `PAGESCMS_REQUIRE_ACCESS_POLICY`                  | Set to `true` to require an access-policy plugin at startup. Default `false`.                                              |
 | `ADMIN_EMAILS`                                    | Comma-separated verified sign-in emails for instance-wide Admin access. Unset: no instance administrators.                 |
-| `PAGESCMS_DEFAULT_LANGUAGE`                       | Fallback interface and email language: `en` (default), `fr`, `es`, `pt-BR`, or `zh-CN`.                                    |
+| `PAGESCMS_DEFAULT_LANGUAGE`                       | Fallback interface and email language: `en` (default), `fr`, `es`, `pt-BR`, `zh-CN`, `de`, or `ja`.                        |
 | `SESSION_CACHE_SECONDS`                           | How long a session is trusted before it's rechecked. Default `60`. A revoked session can keep working for up to this long. |
 
 The instance default applies when there is no supported user, cookie, or browser language. Email to a recipient without a saved preference also uses it. Set this variable to the previous Admin default when upgrading; the database value is no longer read.

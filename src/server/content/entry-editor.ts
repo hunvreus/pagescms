@@ -29,6 +29,7 @@ import {
 import { schemaActions } from '#/lib/actions'
 import {
   filenamePathIssue,
+  filenameTemplatePath,
   generateContentFilename,
   getContentPrimaryField,
 } from '#/lib/content-filename'
@@ -981,7 +982,14 @@ async function createAtAvailablePath<T>(
   filename: string,
   write: (path: string) => Promise<T>,
 ) {
-  const { schema, parent, api } = context
+  const { schema, api } = context
+  const template =
+    input.filename === undefined && typeof schema.filename === 'string'
+      ? schema.filename
+      : ''
+  const parent = template.startsWith('/')
+    ? collectionDirectoryPath(schema)
+    : context.parent
   const locale = input.locale ?? contentI18n(schema)?.default ?? ''
   const physicalPath = (name: string) =>
     entryPath(
@@ -999,13 +1007,13 @@ async function createAtAvailablePath<T>(
 
   // Keep a bundle's fixed index filename when its template names the enclosing folder.
   const parts = filename.split('/')
-  const template =
-    input.filename === undefined ? String(schema.filename).split('/') : []
+  const templateParts = filenameTemplatePath(template).split('/')
   const last = parts.length - 1
-  const bundle = template
+  const bundle = templateParts
     .map((part) => /\{(?:primary|slug|fields\.[^}]+)\}/.test(part))
     .lastIndexOf(true)
-  const index = bundle >= 0 && !template[last]?.includes('{') ? bundle : last
+  const index =
+    bundle >= 0 && !templateParts[last]?.includes('{') ? bundle : last
   const segment = parts[index]
   const dot = index === last ? segment.lastIndexOf('.') : -1
   const stem = dot > 0 ? segment.slice(0, dot) : segment

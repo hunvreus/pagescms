@@ -1,6 +1,8 @@
+import { MediaUploadConflict } from '#/shared/media-error'
 import { CONTENT_CONFLICT } from '#/shared/content-conflict'
 
 export class ApiNotFoundError extends Error {}
+export class ApiAccountChangedError extends Error {}
 
 let currentAccount: () => string | undefined = () => undefined
 export function bindApiAccount(getAccount: () => string | undefined) {
@@ -44,9 +46,17 @@ export async function readApi<T>(url: string, init?: RequestInit): Promise<T> {
     if (response.status === 400) throw new Error('Invalid request')
     if (response.status === 409) {
       if (typeof body === 'object' && body !== null && 'code' in body) {
+        if (
+          body.code === 'media_upload_conflict' &&
+          'path' in body &&
+          typeof body.path === 'string' &&
+          'version' in body &&
+          (body.version === null || typeof body.version === 'string')
+        )
+          throw new MediaUploadConflict(body.path, body.version)
         if (body.code === 'content_conflict') throw new Error(CONTENT_CONFLICT)
         if (body.code === 'account_changed')
-          throw new Error(
+          throw new ApiAccountChangedError(
             'Your signed-in account changed. Reload and try again.',
           )
       }

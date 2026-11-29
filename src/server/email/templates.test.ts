@@ -84,7 +84,7 @@ describe('email templates', () => {
     )
   })
 
-  it.each(['en', 'fr', 'es', 'pt-BR', 'zh-CN'] as const)(
+  it.each(['en', 'de', 'ja', 'fr', 'es', 'pt-BR', 'zh-CN'] as const)(
     'renders every core email in %s',
     (locale) => {
       const messages = [

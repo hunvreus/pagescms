@@ -44,7 +44,7 @@ describe('parseRuntimeConfiguration', () => {
         .defaultLanguage,
     ).toBe('fr')
     expect(() =>
-      parseRuntimeConfiguration({ ...base, PAGESCMS_DEFAULT_LANGUAGE: 'de' }),
+      parseRuntimeConfiguration({ ...base, PAGESCMS_DEFAULT_LANGUAGE: 'nl' }),
     ).toThrow('PAGESCMS_DEFAULT_LANGUAGE')
   })
 

@@ -20,6 +20,46 @@ export const emailText = {
     open: (repo: string) => `Open "${repo}"`,
     copy: 'Or copy and paste this URL into your browser:',
   },
+  de: {
+    recipient: 'Diese E-Mail ist bestimmt für',
+    ignore:
+      'Falls Sie dies nicht angefordert haben, können Sie diese E-Mail ignorieren.',
+    contact:
+      'Falls Ihnen diese Aktivität unbekannt ist, wenden Sie sich an Ihre Administration.',
+    signSubject: (code: string) => `Ihr Anmeldecode lautet ${code}`,
+    signHeading: 'Bei Pages CMS anmelden',
+    signInstruction: 'Geben Sie diesen Bestätigungscode ein, um fortzufahren:',
+    expiry: 'Dieser Code ist 5 Minuten gültig.',
+    inviteSubject: (repo: string) => `Einladung zu „${repo}“`,
+    inviteBody: (person: string, repo: string) =>
+      `${person} hat Sie zum Projekt „${repo}“ in Pages CMS eingeladen.`,
+    join: (repo: string) => `„${repo}“ beitreten`,
+    addedSubject: (repo: string) => `Sie haben jetzt Zugriff auf „${repo}“`,
+    addedHeading: (repo: string) => `Sie haben jetzt Zugriff auf „${repo}“`,
+    addedBody: (person: string, repo: string) =>
+      `${person} hat Sie zum Projekt „${repo}“ in Pages CMS hinzugefügt. Sie haben bereits Zugriff und müssen keine Einladung annehmen.`,
+    open: (repo: string) => `„${repo}“ öffnen`,
+    copy: 'Oder kopieren Sie diese Adresse in Ihren Browser:',
+  },
+  ja: {
+    recipient: 'このメールの宛先',
+    ignore: 'このメールに心当たりがない場合は、無視してください。',
+    contact: 'この操作に心当たりがない場合は、管理者にお問い合わせください。',
+    signSubject: (code: string) => `ログインコードは ${code} です`,
+    signHeading: 'Pages CMS にログイン',
+    signInstruction: '次の確認コードを入力してください。',
+    expiry: 'このコードの有効期限は5分です。',
+    inviteSubject: (repo: string) => `「${repo}」への招待`,
+    inviteBody: (person: string, repo: string) =>
+      `${person} さんから Pages CMS のプロジェクト「${repo}」への招待が届きました。`,
+    join: (repo: string) => `「${repo}」に参加`,
+    addedSubject: (repo: string) => `「${repo}」に追加されました`,
+    addedHeading: (repo: string) => `「${repo}」に追加されました`,
+    addedBody: (person: string, repo: string) =>
+      `${person} さんがあなたを Pages CMS のプロジェクト「${repo}」に追加しました。すでにアクセスできるため、招待の承認は不要です。`,
+    open: (repo: string) => `「${repo}」を開く`,
+    copy: 'または、次の URL をブラウザーに貼り付けてください。',
+  },
   fr: {
     recipient: 'Ce message est destiné à',
     ignore: 'Si vous ne l’avez pas demandé, vous pouvez ignorer ce message.',

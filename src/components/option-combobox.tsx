@@ -107,7 +107,10 @@ export function OptionCombobox({
       }}
     >
       {multiple ? (
-        <ComboboxChips ref={anchor} className="w-full">
+        <ComboboxChips
+          ref={anchor}
+          className="w-full has-disabled:cursor-not-allowed has-disabled:bg-input/50 has-disabled:opacity-50 dark:has-disabled:bg-input/80"
+        >
           <ComboboxValue>
             {selected.map((option) => (
               <ComboboxChip
@@ -134,6 +137,7 @@ export function OptionCombobox({
         </ComboboxChips>
       ) : (
         <ComboboxInput
+          disabled={disabled && !readOnly}
           id={id}
           aria-label={label}
           aria-invalid={invalid || undefined}

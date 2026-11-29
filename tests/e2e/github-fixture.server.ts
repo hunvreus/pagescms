@@ -131,6 +131,7 @@ content:
         label: Body
         type: rich-text
         options:
+          preserve: [hugo-shortcodes, { start: "[[%", end: "%]]" }, { start: "{{", end: "}}" }, { start: "{%", end: "%}" }]
           snippets:
             - label: Alert
               source: |
@@ -150,6 +151,7 @@ content:
         type: rich-text
         options:
           format: html
+          preserve: [hugo-shortcodes, { start: "[[%", end: "%]]" }, { start: "{{", end: "}}" }, { start: "{%", end: "%}" }]
           snippets:
             - label: Alert
               source: |
@@ -379,6 +381,12 @@ content:
     filename: '{year}/{month}/{primary}.md'
     i18n: {scheme: files, path: {type: filename, position: suffix}}
     fields: [{name: title, label: Title, type: string}]
+  - name: archive-posts
+    type: collection
+    path: hugo/archive
+    filename: '/{year}/{month}/{year}-{month}-{day}-{primary}.md'
+    i18n: {scheme: files, path: {type: filename, position: suffix}}
+    fields: [{name: title, label: Title, type: string}]
   - name: generic-pages
     type: collection
     path: content/generic
@@ -406,6 +414,7 @@ content:
 
 const initialFiles = new Map([
   ['hugo/posts/news/.gitkeep', { sha: 'empty-news', content: '' }],
+  ['hugo/archive/news/.gitkeep', { sha: 'empty-archive-news', content: '' }],
   [
     'content/translations/hello.json',
     {

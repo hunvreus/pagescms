@@ -234,7 +234,7 @@ export const MediaGridEntry = memo(function MediaGridEntry({
       className={cn(
         dnd.canDrag && 'cursor-grab',
         dnd.isDragging && 'cursor-grabbing',
-        dnd.isOver && 'rounded-lg ring-2 ring-primary',
+        dnd.isOver && 'rounded-lg bg-ring/10 ring-2 ring-ring',
       )}
       {...dnd.listeners}
     >
@@ -246,7 +246,10 @@ export const MediaGridEntry = memo(function MediaGridEntry({
       >
         {entry.type === 'dir' ? (
           <button
-            className="block w-full cursor-pointer rounded-md text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className={cn(
+              'block w-full cursor-pointer rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+              !dnd.isOver && 'hover:bg-muted',
+            )}
             type="button"
             disabled={Boolean(pending)}
             onClick={() => onNavigate(entry.path)}
@@ -349,12 +352,13 @@ export const MediaTableRow = memo(function MediaTableRow({
     <TableRow
       data-media-path={entry.path}
       data-state={selected ? 'selected' : undefined}
+      data-drop-active={dnd.isOver || undefined}
       ref={dnd.setNodeRef}
       className={cn(
         entry.type === 'dir' && 'cursor-pointer',
         dnd.canDrag && 'cursor-grab',
         dnd.isDragging && 'cursor-grabbing',
-        dnd.isOver && 'ring-2 ring-inset ring-primary',
+        dnd.isOver && 'bg-ring/10 ring-2 ring-inset ring-ring hover:bg-ring/10',
       )}
       {...dnd.listeners}
     >

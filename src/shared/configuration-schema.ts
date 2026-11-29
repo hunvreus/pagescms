@@ -1,5 +1,5 @@
 import { isRecord } from '#/shared/json'
-import { filenamePathIssue } from '#/lib/content-filename'
+import { filenamePathIssue, filenameTemplatePath } from '#/lib/content-filename'
 import { ICON_NAME_PATTERN } from '#/lib/icon-name'
 import { configurationNameIssues } from '#/shared/configuration-names'
 import { RepositoryI18nSchema, ContentI18nSchema } from '#/lib/i18n-schema'
@@ -521,6 +521,19 @@ const generateFieldObjectSchema = (
           .optional(),
         options: z
           .object({
+            preserve: z
+              .array(
+                z.union([
+                  z.literal('hugo-shortcodes'),
+                  z
+                    .object({
+                      start: z.string().min(1),
+                      end: z.string().min(1),
+                    })
+                    .strict(),
+                ]),
+              )
+              .optional(),
             snippets: z
               .array(
                 z
@@ -888,7 +901,10 @@ const ContentLeafSchema = z
       })
     if (type !== 'collection' || filename == null) return
     const template = typeof filename === 'string' ? filename : filename.template
-    const issue = filenamePathIssue(template, subfolders !== false)
+    const issue = filenamePathIssue(
+      filenameTemplatePath(template),
+      subfolders !== false,
+    )
     if (issue)
       ctx.addIssue({
         code: 'custom',

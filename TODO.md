@@ -37,7 +37,7 @@
 - Profile large sortable object lists. Measure per-keystroke dirty checks, row updates and variable-height virtualization while preserving edit state.
 - Port third-party custom editors and test keyboard, read-only and collection-display behavior with real content.
 - Design remote select/reference option sources and optional object-preserving writes. Define authentication, search, pagination, offline labels and validation.
-- Add shortcode and MDX-expression adapters, evaluate embed registration and extend editable links to mixed block content. Preserve unsupported syntax in source editing.
+- Add MDX-expression adapters, evaluate embed registration and extend editable links to mixed block content. Preserve unsupported syntax in source editing.
 - Explore translation comparison views and independently named translation groups. Benchmark content previews separately from translation editing.
 - Define document sessions and evaluate Yjs with Durable Objects or WebSockets for collaborative editing.
 

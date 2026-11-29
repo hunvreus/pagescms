@@ -49,7 +49,11 @@ describe('content filenames', () => {
 
   it.each([
     '',
-    '/absolute.md',
+    '/',
+    '//post.md',
+    '/C:/post.md',
+    '/../post.md',
+    '/{missing}/post.md',
     'end/',
     './post.md',
     'a/../post.md',

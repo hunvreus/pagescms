@@ -49,8 +49,9 @@ A container with nested opaque syntax becomes a source item as a whole; nested
 selectors do not filter its interior, although root strip/drop rules apply.
 Unsafe source exports as code. This is not general MDX support: complex expressions
 (such as object-valued props) are not reliably preserved and must stay in source mode.
-Shortcodes, MDX expressions, embed presets,
-custom extension registration, and custom CSS are not included yet.
+Markdown blockquotes recognize GitHub’s five alert markers on the opening line. Editing the quoted body preserves the marker. Escaped markers remain literal.
+
+Rich-text fields pass `options.preserve` to the shared editor. The Hugo preset recognizes inline and standalone shortcode tags, including multiline arguments. Literal delimiter pairs stop at the first closing delimiter. The visual editor displays matched text as a single item and Source mode lets users edit it. The [field reference](/docs/configuration/fields/rich-text/#template-syntax) includes configuration examples.
 
 The CMS adapter preserves permanent media URLs and save state independently of
 the editor's HTML policy. Save/reopen browser tests cover existing and newly added blocks, new collection entries and subsequent edits, and HTML fields. Server tests also round-trip all core field types in nested objects, object lists, blocks, and custom block keys across JSON, YAML, TOML, and frontmatter formats, with content merging enabled and disabled. JSON and YAML root lists are covered too.

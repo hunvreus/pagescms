@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url'
 import { formatter } from '@lingui/format-po'
 
 export default {
-  locales: ['en', 'fr', 'es', 'pt-BR', 'zh-CN'],
+  locales: ['en', 'de', 'ja', 'fr', 'es', 'pt-BR', 'zh-CN'],
   sourceLocale: 'en',
   fallbackLocales: { default: 'en' },
   catalogs: [

@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest'
 import { messages as english } from '../locales/en/messages.po'
+import { messages as german } from '../locales/de/messages.po'
+import { messages as japanese } from '../locales/ja/messages.po'
 import { messages as french } from '../locales/fr/messages.po'
 import { messages as spanish } from '../locales/es/messages.po'
 import { messages as portuguese } from '../locales/pt-BR/messages.po'
@@ -30,6 +32,8 @@ function argumentsIn(value: unknown): string[] {
   return [...names].sort()
 }
 it.each([
+  ['German', german],
+  ['Japanese', japanese],
   ['French', french],
   ['Spanish', spanish],
   ['Portuguese', portuguese],

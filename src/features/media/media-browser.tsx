@@ -1,3 +1,4 @@
+import { useUploadConflictDialog } from '#/features/media/upload-conflict-dialog'
 import {
   useLingui as useUiMessages,
   Trans as UiTrans,
@@ -232,6 +233,7 @@ export function MediaBrowser({
 }: MediaBrowserProps) {
   const { t: _t, i18n: mediaI18n } = useUiMessages()
 
+  const conflict = useUploadConflictDialog()
   const fieldPrefix = useId()
   const queryClient = useQueryClient()
   const resultsRef = useRef<HTMLDivElement>(null)
@@ -268,6 +270,7 @@ export function MediaBrowser({
   const [renameValue, setRenameValue] = useState('')
   const [deleteEntry, setDeleteEntry] = useState<MediaEntry | null>(null)
   const [draggingFiles, setDraggingFiles] = useState(false)
+  const fileDragDepth = useRef(0)
   const [moveEntry, setMoveEntry] = useState<MediaEntry | null>(null)
   const uploadInputRef = useRef<HTMLInputElement>(null)
   const sensors = useSensors(useSensor(PointerSensor, pointerSensorOptions))
@@ -290,6 +293,15 @@ export function MediaBrowser({
   const directoryPath = query.isPlaceholderData
     ? (currentPath ?? rootPath)
     : (data?.media.path ?? currentPath ?? rootPath)
+  const libraryLabel =
+    data?.media.defaultLabel ||
+    (!data && !configuredLabel && coordinates.name === 'default')
+      ? _t({ message: 'Media' })
+      : (data?.media.label ?? configuredLabel ?? coordinates.name)
+  const folder =
+    directoryPath === rootPath
+      ? libraryLabel
+      : directoryPath.split('/').at(-1) || libraryLabel
   currentView.current = JSON.stringify([
     coordinates.owner.toLowerCase(),
     coordinates.repo.toLowerCase(),
@@ -358,6 +370,9 @@ export function MediaBrowser({
     pagination.scope === pageScope ? pagination.page : 0,
     pageCount - 1,
   )
+  const first = page * 100 + 1
+  const last = Math.min((page + 1) * 100, visible.length)
+  const total = visible.length
   const pageEntries = visible.slice(page * 100, (page + 1) * 100)
   const changePage = (next: number) => {
     setPagination({ scope: pageScope, page: next })
@@ -368,6 +383,7 @@ export function MediaBrowser({
   const canCreateDirectory =
     manage && Boolean(data?.media.capabilities.createDirectory)
   const canUpload = manage && Boolean(data?.media.capabilities.upload)
+  const acceptsFileDrop = canUpload && !uploading && !folderPending
   const canMove =
     manage && Boolean(data?.media.capabilities.move) && !folderPending
   const canRename = manage && Boolean(data?.media.capabilities.rename)
@@ -453,12 +469,18 @@ export function MediaBrowser({
         files: values,
         run: () =>
           uploadMediaFiles({
+            resolveConflict: conflict.resolveConflict,
+            directory: !folderPending ? data : undefined,
             notificationId: id,
             coordinates: repositoryRequest(coordinates),
             extensions,
             isActive: active,
             files: values,
             path: directoryPath,
+            onFailed: (_file, index) =>
+              completeMediaUpload(queryClient, account, id, index),
+            onSkipped: (index) =>
+              completeMediaUpload(queryClient, account, id, index),
             onUploaded: (result, file, index) => {
               if (!active()) return
               patchMedia(
@@ -473,7 +495,7 @@ export function MediaBrowser({
         confirmed: (paths, isActive) => {
           if (!isActive()) return
           refreshMedia(queryClient, coordinates, [directoryPath])
-          if (sameView(origin)) {
+          if (paths.length && sameView(origin)) {
             if (onSelectMany) onSelectMany(paths)
             else if (onSelect) paths.forEach(onSelect)
           }
@@ -930,8 +952,9 @@ export function MediaBrowser({
           className="mt-4 flex items-center justify-between gap-2"
         >
           <span className="text-sm text-muted-foreground">
-            {page * 100 + 1}–{Math.min((page + 1) * 100, visible.length)}{' '}
-            <UiTrans>of</UiTrans> {visible.length}
+            <UiTrans>
+              {first}–{last} of {total}
+            </UiTrans>
           </span>
           <div className="flex gap-2">
             <Button
@@ -978,12 +1001,7 @@ export function MediaBrowser({
           {data || manifestUnavailable ? (
             <MediaBreadcrumb
               title
-              label={
-                data?.media.defaultLabel ||
-                (!data && !configuredLabel && coordinates.name === 'default')
-                  ? _t({ message: 'Media' })
-                  : (data?.media.label ?? configuredLabel ?? coordinates.name)
-              }
+              label={libraryLabel}
               path={directoryPath}
               rootPath={rootPath}
               onNavigate={navigate}
@@ -994,50 +1012,14 @@ export function MediaBrowser({
           )}
         </RepositoryPageHeader>
       ) : null}
-      <section
-        className={cn(
-          'relative',
-          variant === 'page'
-            ? 'flex min-h-0 flex-1 flex-col gap-4 p-4 md:p-6'
-            : 'flex min-h-0 flex-1 flex-col gap-4',
-          className,
-        )}
-        onDragEnter={(event) => {
-          if (canUpload && event.dataTransfer.types.includes('Files')) {
-            event.preventDefault()
-            setDraggingFiles(true)
-          }
-        }}
-        onDragOver={(event) => {
-          if (canUpload && event.dataTransfer.types.includes('Files'))
-            event.preventDefault()
-        }}
-        onDragLeave={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node))
-            setDraggingFiles(false)
-        }}
-        onDrop={(event) => {
-          // No dragleave follows a drop, so always clear the overlay here.
-          setDraggingFiles(false)
-          if (!canUpload || !event.dataTransfer.files.length) return
-          event.preventDefault()
-          void upload(event.dataTransfer.files)
-        }}
-      >
-        {variant === 'page' ? (
-          <div className="-mt-4 md:hidden">{searchControl}</div>
-        ) : null}
+      <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
         {variant === 'embedded' ? (
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <div className="mb-4 flex min-w-0 flex-wrap items-center gap-2">
             <div className="min-w-0 flex-1 overflow-hidden">
               {showBreadcrumb ? (
                 <MediaBreadcrumb
                   compact
-                  label={
-                    data?.media.defaultLabel
-                      ? _t({ message: 'Media' })
-                      : (data?.media.label ?? rootPath)
-                  }
+                  label={libraryLabel}
                   path={directoryPath}
                   rootPath={rootPath}
                   onNavigate={navigate}
@@ -1066,20 +1048,72 @@ export function MediaBrowser({
             </div>
           </div>
         ) : null}
-        {variant === 'embedded' && !centerEmptyGrid ? (
-          <ScrollArea className="min-h-0 flex-1">
-            <div className="pr-4 pb-1">{mediaResults}</div>
-          </ScrollArea>
-        ) : (
-          mediaResults
-        )}
-        {draggingFiles ? (
-          <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl border-2 border-dashed border-primary bg-background/90 text-sm font-medium">
-            <UiTrans>Drop files to upload</UiTrans>
-          </div>
-        ) : null}
-      </section>
+        <section
+          className={cn(
+            'relative flex min-h-0 flex-1 flex-col',
+            variant === 'page' && 'p-4 md:p-6',
+          )}
+          onDragEnter={(event) => {
+            if (acceptsFileDrop && event.dataTransfer.types.includes('Files')) {
+              event.preventDefault()
+              fileDragDepth.current++
+              setDraggingFiles(true)
+            }
+          }}
+          onDragOver={(event) => {
+            if (event.dataTransfer.types.includes('Files'))
+              event.preventDefault()
+          }}
+          onDragLeave={() => {
+            // Moving over children enters the new target before leaving the old one.
+            if (fileDragDepth.current > 0 && --fileDragDepth.current === 0)
+              setDraggingFiles(false)
+          }}
+          onDrop={(event) => {
+            fileDragDepth.current = 0
+            setDraggingFiles(false)
+            if (!event.dataTransfer.types.includes('Files')) return
+            event.preventDefault()
+            if (acceptsFileDrop) void upload(event.dataTransfer.files)
+          }}
+        >
+          {variant === 'page' ? (
+            <div className="-mt-4 mb-4 md:hidden">{searchControl}</div>
+          ) : null}
+          {variant === 'embedded' && !centerEmptyGrid ? (
+            <ScrollArea className="min-h-0 flex-1">
+              <div className="pr-4 pb-1">{mediaResults}</div>
+            </ScrollArea>
+          ) : (
+            mediaResults
+          )}
+          {draggingFiles && acceptsFileDrop ? (
+            <div className="pointer-events-none absolute inset-0 z-10">
+              <div
+                className={cn(
+                  'flex h-full max-h-full p-2',
+                  variant === 'page' &&
+                    'sticky top-12 h-[calc(100dvh-3rem)] md:top-16 md:h-[calc(100dvh-4rem)]',
+                )}
+              >
+                <div
+                  data-media-upload-overlay
+                  className="grid min-w-0 flex-1 place-items-center rounded-xl border-2 border-ring bg-ring/10 p-4"
+                >
+                  <div
+                    role="status"
+                    className="max-w-full rounded-full bg-ring px-3 py-1 wrap-anywhere text-center text-[13px] leading-[18px] font-medium text-neutral-950"
+                  >
+                    <UiTrans>Drop files into “{folder}”</UiTrans>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </section>
+      </div>
 
+      {conflict.dialog}
       <MediaDragOverlay />
       {moveEntry && (
         <MediaMoveDialog

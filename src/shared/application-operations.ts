@@ -18,6 +18,7 @@ export const APPLICATION_OPERATIONS = [
   'entry.history',
   'media.read',
   'media.write',
+  'media.replace',
   'media.rename',
   'media.delete',
   'reference.read',

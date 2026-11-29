@@ -2,6 +2,7 @@ import { mediaAssetUrl } from '#/lib/media-assets'
 import { mediaInputPath, mediaOutputPath } from '#/lib/media-field-values'
 import { rewriteMarkdownImages } from '#/lib/markdown-images'
 
+import type { templateSyntax } from '#/components/ui/editor/preserve'
 import type { FieldMediaSchema } from '#/lib/media-field-values'
 
 export interface RichTextMediaContext {
@@ -57,8 +58,19 @@ function persistedPath(
 function transformImageSources(
   content: string,
   transform: (source: string) => string,
-  decodedDestinations = false,
-) {
+  decodedDestinations: boolean,
+  syntax?: ReturnType<typeof templateSyntax>,
+): string {
+  if (syntax?.enabled) {
+    return syntax.transformAround(content, (masked, marker) =>
+      transformImageSources(
+        masked,
+        (source) =>
+          marker && source.includes(marker) ? source : transform(source),
+        decodedDestinations,
+      ),
+    )
+  }
   const markdown = rewriteMarkdownImages(content, (source, wrapped) => {
     // Bare Markdown destinations cannot contain spaces or closing parentheses.
     const transformed = transform(source)
@@ -95,10 +107,14 @@ export function richTextValueForEditor(
   content: string,
   media: FieldMediaSchema | undefined,
   context: RichTextMediaContext | undefined,
+  syntax?: ReturnType<typeof templateSyntax>,
 ) {
   if (!media || !context) return content
-  return transformImageSources(content, (source) =>
-    previewPath(source, media, context),
+  return transformImageSources(
+    content,
+    (source) => previewPath(source, media, context),
+    false,
+    syntax,
   )
 }
 
@@ -106,11 +122,13 @@ export function richTextValueForStorage(
   content: string,
   media: FieldMediaSchema | undefined,
   context: RichTextMediaContext | undefined,
+  syntax?: ReturnType<typeof templateSyntax>,
 ) {
   if (!media || !context) return content
   return transformImageSources(
     content,
     (source) => persistedPath(source, media, context),
     true,
+    syntax,
   )
 }

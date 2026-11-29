@@ -5,7 +5,11 @@ import type { ApiEnvironment } from '#/server/routes/shared'
 import { CollaboratorRequestError } from '#/server/collaborators/collaborators'
 import { matchPluginHandler } from '#/plugins/compose.server'
 import { CONTENT_CONFLICT } from '#/shared/content-conflict'
-import { MediaNotFoundError, MEDIA_COPY_CONFLICT } from '#/shared/media-error'
+import {
+  MediaNotFoundError,
+  MediaUploadConflict,
+  MEDIA_COPY_CONFLICT,
+} from '#/shared/media-error'
 import { fieldValidationIssues } from '#/shared/field-validation-error'
 import {
   UserError,
@@ -60,6 +64,15 @@ api.onError((error, context) => {
     return Response.json(
       { code: 'operation_error', message: error.message },
       { status: error.status },
+    )
+  if (error instanceof MediaUploadConflict)
+    return Response.json(
+      {
+        code: 'media_upload_conflict',
+        path: error.path,
+        version: error.version,
+      },
+      { status: 409 },
     )
   if (error.message === CONTENT_CONFLICT)
     return Response.json({ code: 'content_conflict' }, { status: 409 })

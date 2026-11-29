@@ -7,6 +7,8 @@ import type { Locale } from './locale'
 export async function activateLocale(i18n: I18n, locale: Locale) {
   const loaders = {
     en: () => import('../locales/en/messages.po'),
+    de: () => import('../locales/de/messages.po'),
+    ja: () => import('../locales/ja/messages.po'),
     fr: () => import('../locales/fr/messages.po'),
     es: () => import('../locales/es/messages.po'),
     'pt-BR': () => import('../locales/pt-BR/messages.po'),

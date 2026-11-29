@@ -11,7 +11,7 @@ filename: '{year}-{month}-{day}-{primary}.md'
 
 A post titled "Hello world" created on 1 March 2026 becomes `2026-03-01-hello-world.md`. With `format: json`, `yaml` or `toml`, the default extension is `.json`, `.yml` or `.toml` instead.
 
-The template is relative to the folder where you select **New entry**. Use `/` in the template to create subfolders. Field values are slugified, so a title such as `News / Updates` contributes the single segment `news-updates`. Changing the template affects future entries.
+By default, the template starts in the folder where you select **New entry**. Start the template with `/` to use the collection’s configured `path` from any folder. Slashes between segments create subfolders. Field values are slugified, so a title such as `News / Updates` contributes the single segment `news-updates`. Changing the template affects future entries.
 
 ## Common templates
 
@@ -25,9 +25,16 @@ The template is relative to the folder where you select **New entry**. Use `/` i
 
 For a Hugo section, set `filename: '{primary}/_index.md'` and `view: {layout: tree, node: _index.md}`. With French selected and filename-suffix localization, creating “About” in `content/pages` writes `content/pages/about/_index.fr.md`. Open the About row in the tree to edit it.
 
-For date folders, use `filename: '{year}/{month}/{primary}.md'`. Creating “Hello” in November 2026 from `content/posts/news` writes `content/posts/news/2026/11/hello.md`, or `hello.fr.md` in the same folder with a French locale suffix.
+For a date archive, anchor the template at the collection root so editors can create a post from any year or month folder.
 
-Use a flat template for collections with `subfolders: false`. Each generated path segment must be non-empty. Absolute paths, backslashes, and `.` or `..` segments are invalid.
+```yaml
+path: content/posts
+filename: '/{year}/{month}/{year}-{month}-{day}-{primary}.md'
+```
+
+With this template, creating “Hello” on 27 November 2026 from `content/posts/2026` writes `content/posts/2026/11/2026-11-27-hello.fr.md` when French filename-suffix localization is active.
+
+Use a flat template for collections with `subfolders: false`. Each generated path segment must be non-empty. A second leading slash, backslashes, and `.` or `..` segments are invalid.
 
 ## Tokens
 

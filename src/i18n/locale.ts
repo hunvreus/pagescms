@@ -1,7 +1,9 @@
-export const locales = ['en', 'fr', 'es', 'pt-BR', 'zh-CN'] as const
+export const locales = ['en', 'de', 'ja', 'fr', 'es', 'pt-BR', 'zh-CN'] as const
 export type Locale = (typeof locales)[number]
 export const localeLabels: Record<Locale, string> = {
   en: 'English',
+  de: 'Deutsch',
+  ja: '日本語',
   fr: 'Français',
   es: 'Español',
   'pt-BR': 'Português (Brasil)',
@@ -43,7 +45,7 @@ export function preferredLocale(
     )
       return 'zh-CN'
     const primary = tag.split('-')[0]
-    if (primary === 'en' || primary === 'fr' || primary === 'es') return primary
+    if (isLocale(primary)) return primary
   }
   return undefined
 }

@@ -86,6 +86,9 @@ it('prefers specific diagnostics and safely interpolates the actual compiled cat
   for (const message of [
     'author.name is required',
     'Content allows at most 2 items',
+    "'large' is only supported on collections.",
+    "'create' is only supported on collections.",
+    'Replacing files is unavailable',
     'Item 2 must be an object',
     "Property 'example' isn't valid and will be ignored.",
   ]) {
@@ -93,6 +96,9 @@ it('prefers specific diagnostics and safely interpolates the actual compiled cat
     expect(result).not.toBe(message)
     expect(result).not.toMatch(/\{value\d+\}|^Content |^Item /)
   }
+  expect(
+    localizeErrorMessage(i18n, 'Media file already exists at images/cover.png'),
+  ).toContain('existe déjà à cet emplacement : images/cover.png')
   expect(localizeErrorMessage(i18n, '1 file uploaded')).toBe(
     '1 fichier importé',
   )

@@ -1,5 +1,5 @@
 import { formatDistanceToNow as distance } from 'date-fns'
-import { enUS, fr, es, ptBR, zhCN } from 'date-fns/locale'
+import { enUS, de, ja, fr, es, ptBR, zhCN } from 'date-fns/locale'
 
 export function formatDistanceToNow(
   value: Date | number,
@@ -10,7 +10,7 @@ export function formatDistanceToNow(
     ...options,
     locale:
       (
-        { en: enUS, fr, es, 'pt-BR': ptBR, 'zh-CN': zhCN } as Record<
+        { en: enUS, de, ja, fr, es, 'pt-BR': ptBR, 'zh-CN': zhCN } as Record<
           string,
           typeof enUS
         >

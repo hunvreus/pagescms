@@ -48,6 +48,12 @@ describe('ConfigurationSchema', () => {
     ['{primary}/_index.md', true, true],
     [{ template: '{year}/{month}/{primary}.md', field: 'create' }, true, true],
     ['{primary}.md', false, true],
+    ['/{primary}.md', false, true],
+    [{ template: '/{year}/{month}/{primary}.md', field: 'create' }, true, true],
+    ['/{year}/{primary}.md', false, false],
+    ['/../post.md', true, false],
+    ['//post.md', true, false],
+    ['/', true, false],
     ['{primary}/_index.md', false, false],
     [{ template: 'a/../post.md' }, true, false],
   ] as const)(
@@ -598,3 +604,27 @@ it.each(['object', 'array'])(
       expect(ConfigurationSchema.safeParse(config(icon)).success).toBe(false)
   },
 )
+
+it('validates rich-text preserve presets and literal delimiters', () => {
+  function accepts(preserve: unknown) {
+    return ConfigurationSchema.safeParse({
+      content: [
+        {
+          name: 'page',
+          type: 'file',
+          path: 'page.md',
+          fields: [{ name: 'body', type: 'rich-text', options: { preserve } }],
+        },
+      ],
+    }).success
+  }
+  expect(accepts(['hugo-shortcodes', { start: '{{', end: '}}' }])).toBe(true)
+  for (const value of [
+    'hugo-shortcodes',
+    ['mdx'],
+    [{ start: '', end: '}}' }],
+    [{ start: '{{' }],
+  ]) {
+    expect(accepts(value)).toBe(false)
+  }
+})

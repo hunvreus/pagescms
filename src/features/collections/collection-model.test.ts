@@ -118,10 +118,14 @@ describe('collectionViewModel', () => {
     })
   })
 
-  it('adds and defaults to descending date for dated filenames', () => {
+  it.each([
+    '{year}-{month}-{day}-{primary}.md',
+    '/{year}-{month}-{day}-{primary}.md',
+    '/{year}/{month}/{year}-{month}-{day}-{primary}.md',
+  ])('adds and defaults to descending date for %s', (filename) => {
     const model = collectionViewModel({
       fields: [{ name: 'title', type: 'string' }],
-      filename: '{year}-{month}-{day}-{primary}.md',
+      filename,
       view: {},
     })
 

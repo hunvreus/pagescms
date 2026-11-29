@@ -54,6 +54,9 @@ test('code fields use CodeMirror, preserve edits and undo, and respect readonly'
   await expect(page.locator('.cm-gutters')).toHaveCount(0)
   const locked = page.getByRole('textbox', { name: 'Locked code', exact: true })
   await expect(locked).toHaveAttribute('contenteditable', 'false')
+  await expect(
+    page.locator('.pagescms-code-editor').filter({ has: locked }),
+  ).toHaveCSS('opacity', '0.5')
   await editor.fill('const answer: number = 123')
   await editor.press('End')
   await editor.press('Enter')

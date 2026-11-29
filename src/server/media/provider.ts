@@ -1,4 +1,9 @@
 import type { MediaVariant } from '#/lib/media-variants'
+import { MediaNotFoundError, MediaUploadConflict } from '#/shared/media-error'
+import {
+  isFileAlreadyExistsError,
+  isRepositoryProviderError,
+} from '../repository/provider'
 import { getFileExtension } from '#/lib/file-types'
 import { decodeBase64Bytes } from '#/lib/media-assets'
 
@@ -75,6 +80,7 @@ export interface MediaMutationResult {
 
 export interface MediaStorageCapabilities {
   createDirectory: boolean
+  replace?: boolean
   directUpload: boolean
   upload: boolean
   move: boolean
@@ -140,9 +146,11 @@ export interface MediaStorage {
   ) => Promise<MediaOrigin[]>
   read: (path: string) => Promise<MediaStoredFile>
   preview?: (path: string, ifNoneMatch?: string) => Promise<MediaPreviewFile>
+  /** Create exclusively, or replace the expected version. Signal a confirmed missing target with MediaNotFoundError. */
   write: (input: {
     path: string
     content: string
+    expectedVersion?: string
     metadata: MediaMutationMetadata
   }) => Promise<MediaMutationResult>
   createDirectory: (input: {
@@ -181,7 +189,7 @@ export interface MediaDelivery {
   }) => Promise<MediaPreviewFile | null>
 }
 
-export { MediaNotFoundError } from '#/shared/media-error'
+export { MediaNotFoundError }
 export class MediaRevisionMismatchError extends Error {
   constructor() {
     super('The media file changed; refresh its delivery URL')
@@ -229,6 +237,8 @@ function isStorageCapabilities(
   const capabilities = value as Record<string, unknown>
   return (
     typeof capabilities.createDirectory === 'boolean' &&
+    (capabilities.replace === undefined ||
+      typeof capabilities.replace === 'boolean') &&
     typeof capabilities.directUpload === 'boolean' &&
     typeof capabilities.upload === 'boolean' &&
     typeof capabilities.move === 'boolean' &&
@@ -409,6 +419,7 @@ export function createGitHubMediaStorage({
     capabilities: {
       createDirectory: true,
       directUpload: false,
+      replace: true,
       upload: true,
       move: true,
       rename: true,
@@ -541,16 +552,47 @@ export function createGitHubMediaStorage({
           },
         }
       : {}),
-    async write({ path, content, metadata }) {
-      const result = await api.putFile({
-        owner,
-        repo,
-        branch,
-        path,
-        content,
-        message: metadata.message,
-        ...(metadata.actor ? { committer: metadata.actor } : {}),
-      })
+    async write({ path, content, expectedVersion, metadata }) {
+      const result = await api
+        .putFile({
+          owner,
+          repo,
+          branch,
+          path,
+          content,
+          ...(expectedVersion ? { sha: expectedVersion } : {}),
+          message: metadata.message,
+          ...(metadata.actor ? { committer: metadata.actor } : {}),
+        })
+        .catch(async (error: unknown) => {
+          if (
+            !isFileAlreadyExistsError(error) &&
+            !isRepositoryProviderError(error, 409) &&
+            !(expectedVersion && isRepositoryProviderError(error, 404, 422))
+          )
+            throw error
+          const matches = await api.getFiles(owner, repo, branch, [path], false)
+          const current = matches.at(0)
+          if (expectedVersion && !current) {
+            // The blob lookup also omits directories. Confirm the path is free
+            // before treating this failed conditional update as a missing file.
+            const parent = path.split('/').slice(0, -1).join('/')
+            const entry = (await list(parent, true)).find(
+              (item) => item.path === path,
+            )
+            if (!entry) throw new MediaNotFoundError(path)
+            if (entry.type === 'dir') throw new MediaUploadConflict(path, null)
+            if (entry.sha !== expectedVersion)
+              throw new MediaUploadConflict(path, entry.sha)
+            throw error
+          }
+          if (
+            (!current && !isFileAlreadyExistsError(error)) ||
+            (expectedVersion && current?.sha === expectedVersion)
+          )
+            throw error
+          throw new MediaUploadConflict(path, current?.sha ?? null)
+        })
       const bytes = decodeBase64Bytes(content)
       let text: string | null = null
       try {
