@@ -49,7 +49,7 @@ jobs:
         run: |
           version="$GITHUB_REF_NAME"
           for name in pagescms create-pagescms; do
-            archive="packages/$name-$version.tgz"
+            archive="./packages/$name-$version.tgz"
             integrity="sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
             existing=$(curl -fsS --retry 3 "https://registry.npmjs.org/$name" |
               jq -r --arg v "$version" '.versions[$v].dist.integrity // empty')
