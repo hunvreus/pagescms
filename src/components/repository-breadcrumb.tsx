@@ -57,6 +57,7 @@ export function RepositoryBreadcrumb({
   }, [canCollapse])
 
   const collapsed = canCollapse && overflow
+  const textStyle = title ? 'text-lg font-medium' : 'text-sm font-normal'
   return (
     <Breadcrumb className="min-w-0 flex-1">
       <div ref={viewport} className="relative min-w-0">
@@ -68,8 +69,8 @@ export function RepositoryBreadcrumb({
             <div
               ref={expanded}
               className={cn(
-                'flex w-max items-center gap-1.5 whitespace-nowrap text-sm',
-                title && 'text-lg font-medium',
+                'flex w-max items-center gap-1.5 whitespace-nowrap',
+                textStyle,
               )}
             >
               {items.map((item, index) => (
@@ -87,10 +88,7 @@ export function RepositoryBreadcrumb({
           </div>
         )}
         <BreadcrumbList
-          className={cn(
-            'flex-nowrap whitespace-nowrap',
-            title && 'text-lg font-medium',
-          )}
+          className={cn('flex-nowrap whitespace-nowrap', textStyle)}
         >
           {items.map((item, index) => {
             const last = index === items.length - 1

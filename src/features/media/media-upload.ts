@@ -330,8 +330,6 @@ export async function uploadMediaFiles({
           classNames: {
             description: 'max-h-48 overflow-auto whitespace-pre-line',
           },
-          duration: Infinity,
-          closeButton: true,
         },
       )
     else dismiss()

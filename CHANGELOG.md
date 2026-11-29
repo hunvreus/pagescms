@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.0.0 - Unreleased
+## 3.0.0 - 2026-11-29
 
 Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the application, its runtime and its database are new. See the [upgrade guide](https://pagescms.org/docs/self-hosting/upgrading/).
 
@@ -22,7 +22,7 @@ Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the 
 
 - Collections can set `create.label` to customize the New entry button.
 
-- Move media files from the file menu or by dropping them onto an ancestor folder in the breadcrumb. A notification tracks each move from start to finish. Dragging files from the desktop highlights the visible media pane and names the receiving folder.
+- Move media files from the file menu or by dropping them onto an ancestor folder in the breadcrumb. A notification tracks each move from start to finish. The Media page and file picker share the same toolbar and file views. Dragging files from the desktop highlights the visible media pane and names the receiving folder. Inside a picker folder, the home icon returns to the library root.
 
 - `operations: false` disables creating, renaming, and deleting content in a collection or file.
 
@@ -80,6 +80,9 @@ Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the 
 - Account display name changes are saved explicitly; profile pictures and preferences save on change.
 
 ### Fixed
+
+- Upload errors in the Media page and file picker dismiss automatically.
+- The Configuration editor shows the Draft control beside Save.
 
 - Rich-text Markdown preserves literal numbered prefixes such as `1\) First point` through visual edits and saves.
 
