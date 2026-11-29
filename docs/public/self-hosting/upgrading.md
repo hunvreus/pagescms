@@ -29,7 +29,7 @@ npm run migrate:2x -- --output=collaborators.sql
 npx wrangler d1 execute DATABASE --remote --file=collaborators.sql
 ```
 
-Assignments link to accounts by email when people sign in again. The script stops on branch restrictions, missing repository IDs, conflicting assignments and bound accounts whose email differs from the assignment. Confirm the intended scope and recipient before resolving a flagged row. Use a fresh destination for the final import. Repeating an import updates matching assignments and leaves earlier grants in place, including grants revoked since the first export.
+People sign in again on 3.x. Their verified email links them to the imported assignments, including assignments without a linked 2.x account. Existing sessions and invitation links work only on 2.x. The script stops on branch restrictions, missing repository IDs, conflicting assignments and bound accounts whose email differs from the assignment. Confirm the intended scope and recipient before resolving a flagged row. Use a fresh destination for the final import. Repeating an import updates matching assignments and leaves earlier grants in place, including grants revoked since the first export.
 
 ### 3. Update configuration
 
@@ -37,7 +37,7 @@ Assignments link to accounts by email when people sign in again. The script stop
 - Move translations to root `i18n` and field-level `localized`. See [Localization](/docs/configuration/localization/).
 - Replace Lucide icon names with [Hugeicons](https://hugeicons.com) names.
 - Port custom fields to plugins. See [porting a version 2 field](/docs/extending/field-api/#porting-a-version-2-field).
-- If the domain changed, update the GitHub App's callback, setup and webhook URLs.
+- Record the existing provider URLs for rollback. At the switch, check the paths even if you keep the same domain. On the existing GitHub App, use the 3.x origin with `/api/auth/callback/github` for sign-in, `/` for post-install setup and `/api/webhook/github` for webhooks. If you offer Google sign-in, register `/api/auth/callback/google` on the same origin.
 
 ### 4. Switch over
 

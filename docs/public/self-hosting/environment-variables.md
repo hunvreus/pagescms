@@ -65,6 +65,8 @@ On Cloudflare Workers, the database is the `DATABASE` D1 binding, with an option
 
 Administrators can manage sign-in rules under **Admin → Sign-in access**. Add email addresses, domains, or regular expressions; an empty list permits all users to sign up and sign in. Rules apply to email-code, GitHub, and Google sign-ins. Changing a rule affects new sign-ins; existing sessions remain active until revoked. Include an administrator's email or domain before restricting the list: `ADMIN_EMAILS` grants Admin access but does not bypass sign-in rules.
 
+The Admin dashboard shows 10 sign-in rules, users or repositories per page in each list. Use the corresponding search field to find a specific entry.
+
 ## Cache tuning
 
 The defaults suit most instances. Times are in minutes unless the name ends in `_MS`.
