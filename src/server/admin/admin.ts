@@ -24,7 +24,7 @@ export async function loadAdminDashboard(
     ? " WHERE instr(lower(owner || '/' || repo), ?) > 0"
     : ''
   const repoArgs = repoQuery ? [repoQuery.toLowerCase()] : []
-  const [counts, cacheCounts, users, repoCount, repositories] =
+  const [counts, cachePresence, users, repoCount, repositories] =
     await Promise.all([
       first<{ users: number; matching: number }>(
         database,
@@ -33,11 +33,10 @@ export async function loadAdminDashboard(
       ),
       first<{
         configurations: number
-        cachedFiles: number
-        cacheMetadata: number
+        content: number
       }>(
         cacheDatabase,
-        'SELECT (SELECT count(*) FROM config) AS configurations, (SELECT count(*) FROM cache_file) AS cachedFiles, (SELECT count(*) FROM cache_file_meta) AS cacheMetadata',
+        'SELECT EXISTS(SELECT 1 FROM config) AS configurations, (EXISTS(SELECT 1 FROM cache_file) OR EXISTS(SELECT 1 FROM cache_file_meta)) AS content',
         [],
       ),
       all<{
@@ -76,9 +75,8 @@ export async function loadAdminDashboard(
   return {
     metrics: {
       users: Number(counts?.users ?? 0),
-      configurations: Number(cacheCounts?.configurations ?? 0),
-      cachedFiles: Number(cacheCounts?.cachedFiles ?? 0),
-      cacheMetadata: Number(cacheCounts?.cacheMetadata ?? 0),
+      hasConfigurations: Boolean(cachePresence?.configurations),
+      hasContent: Boolean(cachePresence?.content),
     },
     query: input.query,
     pageSize: USERS_PER_PAGE,

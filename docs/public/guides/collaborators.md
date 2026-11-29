@@ -11,6 +11,8 @@ Collaborators edit content and media in one repository. They don't need a GitHub
 2. Choose **Invite collaborator** and enter one or more email addresses.
 3. Send the invitations.
 
+By default, you can invite up to 50 people at once. Each UTC day, the limits are 100 invitations per sender across projects and 200 per repository across senders. Self-hosted operators can [change these limits](/docs/self-hosting/environment-variables/#collaborator-invitations).
+
 Each person gets an email with a link to the project. They must sign in with the address that received the invitation. Access lasts until you remove it.
 
 Before inviting your team, invite yourself at a second address and make a test edit to check what a collaborator sees.
@@ -21,6 +23,8 @@ Collaborators can edit, create, rename and delete the content and media that `.p
 
 - Turn off create, rename or delete for specific content with [`operations`](/docs/configuration/content/#operations).
 - On hosted Pro projects, assign [roles](/docs/guides/roles/) to limit them to specific branches, collections, files, media and actions.
+
+Collaborator writes also exclude the repository’s `.github/` directory and Git metadata, even if the project configuration includes those paths.
 
 ## Remove access
 

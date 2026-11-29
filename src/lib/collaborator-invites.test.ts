@@ -62,6 +62,11 @@ describe('collaborator emails', () => {
       ),
     ).toContain('valid email')
     expect(
+      collaboratorInviteFieldError(
+        new Error('The invitation batch limit is 50.'),
+      ),
+    ).toBe('The invitation batch limit is 50.')
+    expect(
       collaboratorInviteFieldError(new Error('Permission denied')),
     ).toBeUndefined()
   })

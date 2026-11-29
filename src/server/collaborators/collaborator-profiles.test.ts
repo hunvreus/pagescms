@@ -76,10 +76,143 @@ async function fixture() {
       githubApiFactory,
       installationLookup,
     )
-  return { database, list }
+  return { database, client, list }
 }
 
 describe('collaborator profiles', () => {
+  it.each([
+    ['user:manager', 100, 'your daily limit of 100'],
+    ['repo:10', 200, 'this repository’s daily limit of 200'],
+  ] as const)(
+    'checks both daily invite budgets before creating a membership (%s)',
+    async (key, maximum, scope) => {
+      const { database, client } = await fixture()
+      const day = Math.floor(Date.now() / 86_400_000) * 86_400_000
+      const id = 'collaborator-invite:' + key
+      await client.execute({
+        sql: 'INSERT INTO auth_email_rate VALUES (?, ?, ?)',
+        args: [id, maximum, day],
+      })
+      const send = vi.fn()
+      const input = {
+        database,
+        baseUrl: 'http://localhost',
+        user: manager,
+        owner: 'pages-cms',
+        repo: 'site',
+        emails: ['invite@example.test'],
+        emailProvider: { send },
+        githubApiFactory,
+        installationLookup,
+      }
+      await expect(
+        inviteCollaborators({
+          ...input,
+          emails: Array.from({ length: 51 }, (_, i) => `user${i}@example.test`),
+        }),
+      ).rejects.toMatchObject({ status: 400 })
+      await expect(inviteCollaborators(input)).rejects.toMatchObject({
+        status: 429,
+        message: expect.stringContaining(scope + '. It resets at 00:00 UTC.'),
+      })
+      const otherKey =
+        'collaborator-invite:' + (maximum === 100 ? 'repo:10' : 'user:manager')
+      await client.execute({
+        sql: 'INSERT INTO auth_email_rate VALUES (?, ?, ?)',
+        args: [otherKey, 200, day],
+      })
+      await expect(inviteCollaborators(input)).rejects.toMatchObject({
+        status: 429,
+        message: expect.stringContaining('both daily limits'),
+      })
+      await client.execute({
+        sql: 'DELETE FROM auth_email_rate WHERE key = ?',
+        args: [otherKey],
+      })
+      expect(send).not.toHaveBeenCalled()
+      expect(await database.select().from(collaboratorTable)).toHaveLength(0)
+      expect(
+        (await client.execute('SELECT key FROM auth_email_rate')).rows,
+      ).toHaveLength(1)
+      await client.execute({
+        sql: 'UPDATE auth_email_rate SET started_at = ? WHERE key = ?',
+        args: [day - 86_400_000, id],
+      })
+      await expect(inviteCollaborators(input)).resolves.toHaveLength(1)
+      expect(send).toHaveBeenCalledOnce()
+      await client.execute({
+        sql: 'UPDATE auth_email_rate SET count = ? WHERE key = ?',
+        args: [maximum - 1, id],
+      })
+      const race = await Promise.allSettled(
+        ['first', 'second'].map((name) =>
+          inviteCollaborators({ ...input, emails: [name + '@example.test'] }),
+        ),
+      )
+      expect(
+        race.filter((result) => result.status === 'fulfilled'),
+      ).toHaveLength(1)
+      expect(
+        race.find((result) => result.status === 'rejected')?.reason,
+      ).toMatchObject({ status: 429 })
+      expect(send).toHaveBeenCalledTimes(2)
+    },
+  )
+
+  it('enforces deployment limits even before the first daily reservation', async () => {
+    const { database, client } = await fixture()
+    const send = vi.fn()
+    const input = {
+      database,
+      user: manager,
+      owner: 'pages-cms',
+      repo: 'site',
+      baseUrl: 'http://localhost',
+      githubApiFactory,
+      installationLookup,
+      emailProvider: { send },
+      emails: ['one@example.test', 'two@example.test'],
+    }
+    await expect(
+      inviteCollaborators({
+        ...input,
+        inviteLimits: { batch: 1, senderDaily: 5, repositoryDaily: 5 },
+      }),
+    ).rejects.toMatchObject({
+      status: 400,
+      message: 'The invitation batch limit is 1.',
+    })
+    await expect(
+      inviteCollaborators({
+        ...input,
+        inviteLimits: { batch: 2, senderDaily: 1, repositoryDaily: 1 },
+      }),
+    ).rejects.toMatchObject({
+      status: 429,
+      message: expect.stringContaining('(1 per sender and 1 per repository)'),
+    })
+    expect(
+      (await client.execute('SELECT key FROM auth_email_rate')).rows,
+    ).toHaveLength(0)
+    expect(send).not.toHaveBeenCalled()
+    await expect(
+      inviteCollaborators({
+        ...input,
+        inviteLimits: { batch: 2, senderDaily: 3, repositoryDaily: 2 },
+      }),
+    ).resolves.toHaveLength(2)
+    await expect(
+      inviteCollaborators({
+        ...input,
+        emails: ['three@example.test'],
+        inviteLimits: { batch: 2, senderDaily: 3, repositoryDaily: 2 },
+      }),
+    ).rejects.toMatchObject({
+      status: 429,
+      message: expect.stringContaining('this repository’s daily limit of 2.'),
+    })
+  })
+
   it('uses the configured language for invitations without a recipient preference', async () => {
     const { database } = await fixture()
     const send = vi.fn(async (_message: EmailMessage) => {})

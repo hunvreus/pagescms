@@ -12,6 +12,7 @@
 ## Performance and caching
 
 - Compare warm reads, ordinary saves, node collections, colocated media, large pushes and concurrent instances on matched workloads. Record upstream requests, database writes and p50/p95 latency. Use the results to prioritize repeated identity lookups, branch admission and directory reads while preserving collaborator authorization and provider invalidation.
+- Evaluate resumable cold rebuilds for large collections on Workers Free. Pin a rebuild to one commit, save progress across requests and publish the complete listing atomically. Measure CPU, subrequests and final parsing on the reported collection before choosing a batch size.
 - Measure authenticated navigation and editor readiness on staging and Vercel with public and private repositories, cold starts, large branch lists and GitHub image delivery. Measure Workers Free CPU on cold and warm requests, including the configuration webhook.
 - Set CI render-time budgets from repeated production-build benchmarks. Extend fixture coverage beyond media to collection loading, large entry editing, search and save.
 - Measure the payload and CPU cost of retrieving unchanged GitHub collections via GraphQL, additional reads for parent-positioned locale folders and cold configuration parsing under isolate churn. Include configurations above the two-million-character in-memory cache limit.
@@ -23,7 +24,6 @@
 
 - Measure time to the first usable media view on deployed public and private repositories. Profile transfer, sorting and persistence before claiming support for 100,000-file folders.
 - Run the media provider conformance suite against a disposable live S3-compatible bucket.
-- Design optional file replacement for the media browser, image fields and rich-text uploads. Cover batch collisions, permissions and concurrent writes with the hosted storage provider.
 - Investigate folder renames for media and colocated entries, including content references, collisions, partial failures and concurrent edits. Define when an entry must be saved before adding colocated media.
 - Evaluate operator-defined upload limits below the 20 MB per-file maximum. Improve HTTP 413 handling for Git media uploads and large collection responses on [Vercel and Netlify](docs/development/testing.md#vercel-and-netlify).
 - Evaluate image optimization and provider-specific delivery URL transformations. Before enabling a processor, design durable version-keyed derivatives and measure cost and latency.
@@ -42,6 +42,8 @@
 - Define document sessions and evaluate Yjs with Durable Objects or WebSockets for collaborative editing.
 
 ## Authentication, storage and extensions
+
+- After this release, revisit plugin extensions to core pages when a second page needs them. For Collaborators, core would own the list, invite form and endpoint, while hosted supplies role fields and saves assignments before membership activation. Keep full-page replacement explicit.
 
 - Support expiring GitHub App user tokens. Renew before expiry, save rotated credentials atomically across concurrent requests and request sign-in if renewal fails. Also review recovery for installation tokens revoked before expiry.
 - Design read-only workspaces for GitHub users with read access and no push access. Cover discovery, editing controls and server-side enforcement.

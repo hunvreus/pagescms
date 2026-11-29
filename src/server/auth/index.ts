@@ -113,15 +113,13 @@ export function createPagesCmsAuth({
           throw new APIError('BAD_REQUEST', {
             message: 'Invalid sign-in email',
           })
-        if (!(await emailCanSignIn(database, parsed.data.email)))
-          throw new APIError('FORBIDDEN', {
-            message: 'This email address is not allowed to sign in.',
-          })
         await consumeLoginEmail(
           database,
           parsed.data.email,
           configuration.secret,
         )
+        if (!(await emailCanSignIn(database, parsed.data.email)))
+          return ctx.json({ success: true })
       }),
     },
     user: {

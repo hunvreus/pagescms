@@ -56,6 +56,11 @@ it('persists preferences across database clients and preserves independent concu
       githubUsername: null,
     })
     expect(await loadServiceUser(db, 'missing')).toBeNull()
+    await client.execute(
+      "INSERT INTO sign_in_allowlist (id,type,value,created_at) VALUES ('rule','email','two@example.com',0)",
+    )
+    expect(await loadServiceUser(db, 'one')).toBeNull()
+    expect(await loadServiceUser(db, 'two')).toMatchObject({ id: 'two' })
     await Promise.all([
       updateAccountLanguage(db, 'one', 'fr'),
       updateAccountPreferences(db, 'one', { newTranslations: 'copy' }),

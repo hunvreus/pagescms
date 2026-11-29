@@ -34,6 +34,8 @@ Open [localhost:3000](http://localhost:3000). The default SQLite database is `.d
 
 ## Self-hosting and upgrades
 
+The [environment variable reference](docs/public/self-hosting/environment-variables.md) covers deployment settings, including invitation limits.
+
 For a source checkout, `pnpm build` and `pnpm preview` build and serve the Node app. See the [Workers guide](docs/development/cloudflare.md) for the Cloudflare build and deployment commands.
 
 Upgrading from 2.x keeps repository content and configuration in GitHub. Use a freshly migrated SQLite/D1 database and the [collaborator migration guide](docs/development/postgresql-migration.md) to transfer retained assignments from PostgreSQL. Port third-party custom fields using the [field migration guide](src/fields/custom/README.md#porting-a-version-2-field).

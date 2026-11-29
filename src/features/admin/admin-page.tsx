@@ -1,4 +1,3 @@
-import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import {
   Trans as UiTrans,
@@ -11,7 +10,6 @@ import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, getRouteApi, useRouter } from '@tanstack/react-router'
 import { formatDistanceToNow } from '#/i18n/dates'
 import { Button } from '#/components/ui/button'
-import { Badge } from '#/components/ui/badge'
 import { SearchInput } from '#/components/search-input'
 import {
   Tooltip,
@@ -177,25 +175,13 @@ export function AdminPage() {
       target: 'content' as const,
       title: _t({ message: 'Content' }),
       description: _t({ message: 'Cached files and directory listings.' }),
-      counts: [
-        `${data.metrics.cachedFiles} files`,
-        `${data.metrics.cacheMetadata} directories`,
-      ],
-      empty: data.metrics.cachedFiles + data.metrics.cacheMetadata === 0,
+      empty: !data.metrics.hasContent,
     },
     {
       target: 'configuration' as const,
       title: _t({ message: 'Configuration' }),
       description: _t({ message: 'Cached repository configurations.' }),
-      counts: [
-        _t({
-          message: plural(data.metrics.configurations, {
-            one: '# configuration',
-            other: '# configurations',
-          }),
-        }),
-      ],
-      empty: data.metrics.configurations === 0,
+      empty: !data.metrics.hasConfigurations,
     },
   ]
   function clear(target: CacheTarget) {
@@ -534,15 +520,6 @@ export function AdminPage() {
               <div>
                 <h3 className="flex flex-wrap items-center gap-2 text-sm font-medium">
                   {row.title}
-                  {row.counts.map((value) => (
-                    <Badge
-                      key={value}
-                      variant="secondary"
-                      className="text-muted-foreground"
-                    >
-                      {value}
-                    </Badge>
-                  ))}
                 </h3>
                 <p className="mt-0.5 text-sm text-muted-foreground">
                   {row.description}

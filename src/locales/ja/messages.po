@@ -421,8 +421,8 @@ msgstr "（SHA：{sha}）"
 
 #. placeholder {0}: data.metrics.configurations
 #: ../features/admin/admin-page.tsx
-msgid "{0, plural, one {# configuration} other {# configurations}}"
-msgstr "{0, plural, other {# 件の設定}}"
+#~ msgid "{0, plural, one {# configuration} other {# configurations}}"
+#~ msgstr "{0, plural, other {# 件の設定}}"
 
 #. placeholder {0}: data.directoryCount
 #: ../features/admin/cache-page.tsx
@@ -2623,6 +2623,10 @@ msgstr "GitHub に一時的に接続できません。"
 #: known-errors.ts
 msgid "core.error.oauth-credential-decrypt"
 msgstr "GitHub の認証情報を復号できませんでした。GitHub に再接続してください。"
+
+#: known-errors.ts
+msgid "GitHub credentials have expired. Reconnect GitHub."
+msgstr "GitHub の認証情報の有効期限が切れました。GitHub に再接続してください。"
 
 #: known-errors.ts
 msgid "GitHub installation was not found"
@@ -4993,6 +4997,10 @@ msgstr "ファイル名またはフォルダーが予約済みのロケール名
 msgid "The files scheme requires i18n.path"
 msgstr "files 方式では i18n.path が必要です"
 
+#: known-errors.ts
+msgid "The invitation batch limit is {limit}."
+msgstr "一度に招待できる人数の上限は {limit} 人です。"
+
 #. js-lingui-explicit-id
 #: known-errors.ts
 msgid "core.error.invitation-revoked"
@@ -5082,6 +5090,18 @@ msgstr "これらの変更はプロジェクトに保存されていません。
 #: ../features/content/use-entry-actions.tsx
 msgid "These files will be renamed together in one commit."
 msgstr "これらのファイルは 1 つのコミットでまとめて名前が変更されます。"
+
+#: known-errors.ts
+msgid "These invitations would exceed both daily limits ({sender} per sender and {repository} per repository). They reset at 00:00 UTC."
+msgstr "この招待を送ると、1 日あたりの上限（送信者ごとに {sender} 件、リポジトリごとに {repository} 件）を両方とも超えます。上限は UTC 00:00 にリセットされます。"
+
+#: known-errors.ts
+msgid "These invitations would exceed this repository’s daily limit of {limit}. It resets at 00:00 UTC."
+msgstr "この招待を送ると、このリポジトリの 1 日あたりの上限（{limit} 件）を超えます。上限は UTC 00:00 にリセットされます。"
+
+#: known-errors.ts
+msgid "These invitations would exceed your daily limit of {limit}. It resets at 00:00 UTC."
+msgstr "この招待を送ると、あなたの 1 日あたりの上限（{limit} 件）を超えます。上限は UTC 00:00 にリセットされます。"
 
 #: known-errors.ts
 msgid "This account was deleted. Its local drafts cannot be saved."

@@ -2,7 +2,13 @@ import { normalizeGitPath } from '#/shared/git-path'
 import type { GitHubApi } from '#/server/github/api'
 
 function editablePath(path: string) {
-  if (normalizeGitPath(path) === '.pages.yml') {
+  const normalized = normalizeGitPath(path).toLowerCase()
+  if (
+    normalized === '.pages.yml' ||
+    normalized.split('/').includes('.git') ||
+    normalized === '.github' ||
+    normalized.startsWith('.github/')
+  ) {
     throw new Error('Collaborators cannot change repository configuration')
   }
 }

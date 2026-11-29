@@ -21,8 +21,31 @@ describe('parseRuntimeConfiguration', () => {
     }
   })
 
+  it('reads independent positive invite limits from the deployment environment', () => {
+    const overrides = {
+      PAGESCMS_INVITE_BATCH_LIMIT: '8',
+      PAGESCMS_INVITE_SENDER_DAILY_LIMIT: '3',
+      PAGESCMS_INVITE_REPOSITORY_DAILY_LIMIT: '1',
+    }
+    expect(
+      parseRuntimeConfiguration({ ...base, ...overrides }).inviteLimits,
+    ).toEqual({
+      batch: 8,
+      senderDaily: 3,
+      repositoryDaily: 1,
+    })
+    for (const key of Object.keys(overrides)) {
+      for (const invalid of ['0', '-4', '2.5', 'invalid']) {
+        expect(() =>
+          parseRuntimeConfiguration({ ...base, [key]: invalid }),
+        ).toThrow(key)
+      }
+    }
+  })
+
   it('uses DATABASE_URL and defaults deployments to self-hosted', () => {
     expect(parseRuntimeConfiguration(base)).toEqual({
+      inviteLimits: { batch: 50, senderDaily: 100, repositoryDaily: 200 },
       adminEmails: [],
       defaultLanguage: 'en',
       auth: {

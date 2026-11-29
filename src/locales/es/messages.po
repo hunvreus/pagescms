@@ -422,8 +422,8 @@ msgstr "(SHA: {sha})"
 
 #. placeholder {0}: data.metrics.configurations
 #: ../features/admin/admin-page.tsx
-msgid "{0, plural, one {# configuration} other {# configurations}}"
-msgstr "{0, plural, one {# configuración} other {# configuraciones}}"
+#~ msgid "{0, plural, one {# configuration} other {# configurations}}"
+#~ msgstr "{0, plural, one {# configuración} other {# configuraciones}}"
 
 #. placeholder {0}: data.directoryCount
 #: ../features/admin/cache-page.tsx
@@ -2745,6 +2745,10 @@ msgstr "La conexión de GitHub no está disponible temporalmente."
 #: known-errors.ts
 msgid "core.error.oauth-credential-decrypt"
 msgstr "No se pudieron descifrar las credenciales de GitHub. Vuelva a conectar GitHub."
+
+#: known-errors.ts
+msgid "GitHub credentials have expired. Reconnect GitHub."
+msgstr "Las credenciales de GitHub han caducado. Vuelve a conectar GitHub."
 
 #: known-errors.ts
 msgid "GitHub installation was not found"
@@ -5204,6 +5208,10 @@ msgstr "El nombre del archivo o la carpeta entra en conflicto con un nombre de c
 msgid "The files scheme requires i18n.path"
 msgstr "El esquema files requiere i18n.path"
 
+#: known-errors.ts
+msgid "The invitation batch limit is {limit}."
+msgstr "El límite de destinatarios por envío es {limit}."
+
 #. js-lingui-explicit-id
 #: known-errors.ts
 msgid "core.error.invitation-revoked"
@@ -5293,6 +5301,18 @@ msgstr "Estos cambios no se han guardado en su proyecto."
 #: ../features/content/use-entry-actions.tsx
 msgid "These files will be renamed together in one commit."
 msgstr "Estos archivos cambiarán de nombre juntos en un solo commit."
+
+#: known-errors.ts
+msgid "These invitations would exceed both daily limits ({sender} per sender and {repository} per repository). They reset at 00:00 UTC."
+msgstr "Estas invitaciones superarían ambos límites diarios ({sender} por remitente y {repository} por repositorio). Los límites se restablecen a las 00:00 UTC."
+
+#: known-errors.ts
+msgid "These invitations would exceed this repository’s daily limit of {limit}. It resets at 00:00 UTC."
+msgstr "Estas invitaciones superarían el límite diario de {limit} para este repositorio. Se restablece a las 00:00 UTC."
+
+#: known-errors.ts
+msgid "These invitations would exceed your daily limit of {limit}. It resets at 00:00 UTC."
+msgstr "Estas invitaciones superarían tu límite diario de {limit}. Se restablece a las 00:00 UTC."
 
 #: known-errors.ts
 msgid "This account was deleted. Its local drafts cannot be saved."

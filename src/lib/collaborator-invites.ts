@@ -46,6 +46,7 @@ export function collaboratorInviteFieldError(
 ): string | undefined {
   if (!(error instanceof Error)) return
   if (
+    /^The invitation batch limit is \d+\.$/.test(error.message) ||
     error.message === 'Enter at least one email address' ||
     error.message === 'Enter a valid email address for each person' ||
     error.message.endsWith(' is already a collaborator')

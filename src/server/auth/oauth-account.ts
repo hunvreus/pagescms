@@ -28,6 +28,7 @@ export function createGitHubAccountReader(
     const account = await first<{
       id: string
       accessToken: string | null
+      expiresAt: number | null
       repositoryId?: number | null
       repositorySource?: string
       repositoryExternalId?: string | null
@@ -44,7 +45,7 @@ export function createGitHubAccountReader(
       configCheckedAt?: number
     }>(
       database,
-      `SELECT account.id, account.access_token AS accessToken${
+      `SELECT account.id, account.access_token AS accessToken, account.access_token_expires_at AS expiresAt${
         repository
           ? `,
         r.id AS repositoryId, r.source AS repositorySource,
@@ -111,6 +112,8 @@ export function createGitHubAccountReader(
         accessToken: null,
         ...(repositoryIdentity && { repositoryIdentity }),
       }
+    if (account.expiresAt != null && account.expiresAt <= Date.now())
+      throw new Error('GitHub credentials have expired. Reconnect GitHub.')
     let accessToken: string
     try {
       accessToken = await decryptOAuthToken(account.accessToken, secret)

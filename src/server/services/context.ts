@@ -1,3 +1,4 @@
+import { emailCanSignIn } from '#/server/auth/sign-in-allowlist'
 import { first } from '#/server/db/sql'
 
 import type { Database } from '#/server/db/client'
@@ -55,7 +56,7 @@ export async function requireSessionServiceUser(
 
 /**
  * Reads the account from the application database for bearer-credential callers.
- * Returns null when the account no longer exists.
+ * Returns null when the account is missing or its email is no longer allowed.
  */
 export async function loadServiceUser(
   database: Database,
@@ -73,7 +74,7 @@ export async function loadServiceUser(
     'SELECT id, name, email, email_verified, image, github_username FROM user WHERE id = ?',
     [userId],
   )
-  return user
+  return user && (await emailCanSignIn(database, user.email))
     ? serviceUserFromSession({
         ...user,
         emailVerified: Boolean(user.email_verified),

@@ -422,8 +422,8 @@ msgstr "（SHA：{sha}）"
 
 #. placeholder {0}: data.metrics.configurations
 #: ../features/admin/admin-page.tsx
-msgid "{0, plural, one {# configuration} other {# configurations}}"
-msgstr "{0, plural, other {# 个配置}}"
+#~ msgid "{0, plural, one {# configuration} other {# configurations}}"
+#~ msgstr "{0, plural, other {# 个配置}}"
 
 #. placeholder {0}: data.directoryCount
 #: ../features/admin/cache-page.tsx
@@ -2745,6 +2745,10 @@ msgstr "GitHub 连接暂时不可用。"
 #: known-errors.ts
 msgid "core.error.oauth-credential-decrypt"
 msgstr "GitHub 凭据无法解密。重新连接 GitHub。"
+
+#: known-errors.ts
+msgid "GitHub credentials have expired. Reconnect GitHub."
+msgstr "GitHub 凭据已过期。请重新连接 GitHub。"
 
 #: known-errors.ts
 msgid "GitHub installation was not found"
@@ -5204,6 +5208,10 @@ msgstr "文件名或文件夹与保留的语言区域名称冲突"
 msgid "The files scheme requires i18n.path"
 msgstr "files 方案需要 i18n.path"
 
+#: known-errors.ts
+msgid "The invitation batch limit is {limit}."
+msgstr "每批邀请的上限为 {limit} 人。"
+
 #. js-lingui-explicit-id
 #: known-errors.ts
 msgid "core.error.invitation-revoked"
@@ -5293,6 +5301,18 @@ msgstr "这些更改尚未保存到您的项目中。"
 #: ../features/content/use-entry-actions.tsx
 msgid "These files will be renamed together in one commit."
 msgstr "这些文件将在一次提交中一起重命名。"
+
+#: known-errors.ts
+msgid "These invitations would exceed both daily limits ({sender} per sender and {repository} per repository). They reset at 00:00 UTC."
+msgstr "发送这些邀请将同时超出两项每日限额（每位发送者 {sender} 个，每个仓库 {repository} 个）。限额于每天 00:00 UTC 重置。"
+
+#: known-errors.ts
+msgid "These invitations would exceed this repository’s daily limit of {limit}. It resets at 00:00 UTC."
+msgstr "发送这些邀请将超出此仓库每天 {limit} 个邀请的限额。限额于每天 00:00 UTC 重置。"
+
+#: known-errors.ts
+msgid "These invitations would exceed your daily limit of {limit}. It resets at 00:00 UTC."
+msgstr "发送这些邀请将超出你每天 {limit} 个邀请的限额。限额于每天 00:00 UTC 重置。"
 
 #: known-errors.ts
 msgid "This account was deleted. Its local drafts cannot be saved."

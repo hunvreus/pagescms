@@ -99,6 +99,7 @@ export async function addCollaborators(
         emailProvider: services.emailProvider,
         baseUrl: services.configuration.auth.baseUrl,
         defaultLanguage: services.configuration.defaultLanguage,
+        inviteLimits: services.configuration.inviteLimits,
         user: manager(user),
         owner: data.owner,
         repo: data.repo,

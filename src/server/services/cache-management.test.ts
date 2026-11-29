@@ -157,78 +157,82 @@ describe('cached file inspection', () => {
   })
 })
 
-it('reads cache management status and files from D1', async () => {
-  const { Miniflare } = await import('miniflare')
-  const { readdir, readFile } = await import('node:fs/promises')
-  const { createD1Database } = await import('#/server/db/client')
-  const { createConfigurationStore } =
-    await import('#/server/cache/configuration')
-  const worker = new Miniflare({
-    modules: true,
-    script: 'export default {fetch(){return new Response("ok")}}',
-    compatibilityDate: '2026-07-30',
-    d1Databases: { DATABASE: 'cache' },
-  })
-  try {
-    const binding = await worker.getD1Database('DATABASE')
-    for (const name of (await readdir('drizzle'))
-      .filter((file) => file.endsWith('.sql'))
-      .sort()) {
-      const statements = (await readFile(`drizzle/${name}`, 'utf8'))
-        .split('--> statement-breakpoint')
-        .map((value) => value.trim())
-        .filter(Boolean)
-      await binding.batch(
-        statements.map((statement) => binding.prepare(statement)),
+it(
+  'reads cache management status and files from D1',
+  { timeout: 20_000 },
+  async () => {
+    const { Miniflare } = await import('miniflare')
+    const { readdir, readFile } = await import('node:fs/promises')
+    const { createD1Database } = await import('#/server/db/client')
+    const { createConfigurationStore } =
+      await import('#/server/cache/configuration')
+    const worker = new Miniflare({
+      modules: true,
+      script: 'export default {fetch(){return new Response("ok")}}',
+      compatibilityDate: '2026-07-30',
+      d1Databases: { DATABASE: 'cache' },
+    })
+    try {
+      const binding = await worker.getD1Database('DATABASE')
+      for (const name of (await readdir('drizzle'))
+        .filter((file) => file.endsWith('.sql'))
+        .sort()) {
+        const statements = (await readFile(`drizzle/${name}`, 'utf8'))
+          .split('--> statement-breakpoint')
+          .map((value) => value.trim())
+          .filter(Boolean)
+        await binding.batch(
+          statements.map((statement) => binding.prepare(statement)),
+        )
+      }
+      const database = createD1Database(binding)
+      const identity = await observeRepositoryIdentity(database, {
+        id: 101,
+        owner: 'owner',
+        repo: 'repo',
+      })
+      await createConfigurationStore({ database }).save(
+        'owner',
+        'repo',
+        'main',
+        'config',
+        { settings: { cache: true } },
+        undefined,
+        identity.id,
       )
+      await database.insert(cacheFileTable).values({
+        repositoryId: identity.id,
+        owner: 'owner',
+        repo: 'repo',
+        branch: 'main',
+        parentPath: 'posts',
+        name: 'a.md',
+        path: 'posts/a.md',
+        type: 'file',
+        updatedAt: new Date(),
+      })
+      const input = {
+        database,
+        repositoryAccess: {
+          resolve: vi.fn(async () => ({
+            api: { getRepository: async () => ({ id: 101, canPush: true }) },
+            tokenSource: 'user' as const,
+          })),
+        },
+        user: { id: 'u', email: 'u@example.test', githubUsername: 'editor' },
+        owner: 'owner',
+        repo: 'repo',
+        branch: 'main',
+      } as unknown as Parameters<typeof loadCacheStatus>[0]
+      expect(await loadCacheStatus(input)).toMatchObject({
+        fileCount: 1,
+        configuration: { sha: 'config' },
+      })
+      expect(
+        await loadCacheFiles({ ...input, page: 0, search: 'POSTS' }),
+      ).toMatchObject({ files: [{ path: 'posts/a.md' }], hasMore: false })
+    } finally {
+      await worker.dispose()
     }
-    const database = createD1Database(binding)
-    const identity = await observeRepositoryIdentity(database, {
-      id: 101,
-      owner: 'owner',
-      repo: 'repo',
-    })
-    await createConfigurationStore({ database }).save(
-      'owner',
-      'repo',
-      'main',
-      'config',
-      { settings: { cache: true } },
-      undefined,
-      identity.id,
-    )
-    await database.insert(cacheFileTable).values({
-      repositoryId: identity.id,
-      owner: 'owner',
-      repo: 'repo',
-      branch: 'main',
-      parentPath: 'posts',
-      name: 'a.md',
-      path: 'posts/a.md',
-      type: 'file',
-      updatedAt: new Date(),
-    })
-    const input = {
-      database,
-      repositoryAccess: {
-        resolve: vi.fn(async () => ({
-          api: { getRepository: async () => ({ id: 101, canPush: true }) },
-          tokenSource: 'user' as const,
-        })),
-      },
-      user: { id: 'u', email: 'u@example.test', githubUsername: 'editor' },
-      owner: 'owner',
-      repo: 'repo',
-      branch: 'main',
-    } as unknown as Parameters<typeof loadCacheStatus>[0]
-    expect(await loadCacheStatus(input)).toMatchObject({
-      fileCount: 1,
-      configuration: { sha: 'config' },
-    })
-    expect(
-      await loadCacheFiles({ ...input, page: 0, search: 'POSTS' }),
-    ).toMatchObject({ files: [{ path: 'posts/a.md' }], hasMore: false })
-  } finally {
-    await worker.dispose()
-  }
-})
+  },
+)

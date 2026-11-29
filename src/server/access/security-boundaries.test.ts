@@ -69,6 +69,8 @@ describe('collaborator configuration confinement', () => {
     ).rejects.toThrow('cannot change')
     for (const [path, newPath] of [
       ['.pages.yml', 'old.yml'],
+      ['.github/workflows/release.yml', 'old.yml'],
+      ['new.md', '.git/config'],
       ['new.yml', '.pages.yml'],
     ]) {
       await expect(

@@ -53,6 +53,11 @@ export function createRequestServicesForRequest(
   return createRequestServices(
     {
       ADMIN_EMAILS: process.env.ADMIN_EMAILS,
+      PAGESCMS_INVITE_BATCH_LIMIT: process.env.PAGESCMS_INVITE_BATCH_LIMIT,
+      PAGESCMS_INVITE_SENDER_DAILY_LIMIT:
+        process.env.PAGESCMS_INVITE_SENDER_DAILY_LIMIT,
+      PAGESCMS_INVITE_REPOSITORY_DAILY_LIMIT:
+        process.env.PAGESCMS_INVITE_REPOSITORY_DAILY_LIMIT,
       BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
       BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
       DATABASE_URL: url,

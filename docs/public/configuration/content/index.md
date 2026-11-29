@@ -30,6 +30,8 @@ Every file in `path` with the matching extension is an entry. New entries are cr
 
 If a GitHub folder times out while loading many entries, set `large: true` on that collection. Pages CMS reads the folder at one commit and loads its files in batches. The first load can take longer. Subsequent refreshes reuse cached text for unchanged files. Sorting, search and pagination work across the full collection.
 
+On self-hosted Cloudflare Workers, a cold rebuild must fit within one request’s CPU and subrequest limits. Large folders can exceed the Workers Free limits. The number of files that fit depends on file sizes and parsing cost. Use Workers Paid or the Node runtime if cold loads exceed those limits. [Cloudflare Workers limits](https://developers.cloudflare.com/workers/platform/limits/)
+
 ## Files
 
 Add a file to `.pages.yml` to edit it individually:
@@ -85,28 +87,28 @@ content:
 
 ## Keys
 
-| Key          | Applies to       | Description                                                                                                                         |
-| ------------ | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `name`       | All              | **Required.** Unique ID: letters, numbers, `-` and `_`. Must be unique across all collections and files, including those in groups. |
-| `type`       | All              | **Required.** `collection`, `file` or `group`.                                                                                      |
-| `label`      | All              | Name shown in the sidebar. Defaults to `name`.                                                                                      |
-| `icon`       | Collection, file | A [Hugeicons](https://hugeicons.com) name, such as `News01`, for the sidebar.                                                       |
-| `path`       | Collection, file | **Required.** Folder (collection) or file path (file), relative to the repository root, without leading or trailing `/`.            |
-| `fields`     | Collection, file | The [fields](/docs/configuration/fields/) to edit.                                                                                  |
-| `format`     | Collection, file | How files are parsed. Inferred from the extension; see [File formats](/docs/configuration/content/formats/).                        |
-| `delimiters` | Collection, file | Custom front matter delimiters, such as `+++` or `["<!--", "-->"]`.                                                                 |
-| `filename`   | Collection       | Template for new filenames. See [Filenames](/docs/configuration/content/filename/).                                                 |
-| `view`       | Collection       | Columns, sorting, search and tree layout. See [Collection views](/docs/configuration/content/view/).                                |
-| `subfolders` | Collection       | Set `false` to ignore files in subfolders.                                                                                          |
-| `exclude`    | Collection       | Filenames to ignore, such as `[README.md]`.                                                                                         |
-| `list`       | File             | Set `true` when the file is a top-level array.                                                                                      |
-| `large` | Collection | Set `true` to load large GitHub folders in batches. Defaults to `false`. |
-| `create.label` | Collection | Text for the **New entry** button, for example `create: { label: Add a newsletter }`. |
-| `operations` | Collection, file | Turn off create, rename or delete. See [below](#operations).                                                                        |
-| `i18n`       | Collection, file | Translation storage. See [Localization](/docs/configuration/localization/).                                                         |
-| `commit`     | Collection, file | Commit messages and identity for this content. See [Settings](/docs/configuration/settings/#commit-messages).                       |
-| `actions`    | Collection, file | Action buttons. See [Actions](/docs/configuration/actions/).                                                                        |
-| `items`      | Group            | **Required.** The collections, files and groups inside it.                                                                          |
+| Key            | Applies to       | Description                                                                                                                         |
+| -------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `name`         | All              | **Required.** Unique ID: letters, numbers, `-` and `_`. Must be unique across all collections and files, including those in groups. |
+| `type`         | All              | **Required.** `collection`, `file` or `group`.                                                                                      |
+| `label`        | All              | Name shown in the sidebar. Defaults to `name`.                                                                                      |
+| `icon`         | Collection, file | A [Hugeicons](https://hugeicons.com) name, such as `News01`, for the sidebar.                                                       |
+| `path`         | Collection, file | **Required.** Folder (collection) or file path (file), relative to the repository root, without leading or trailing `/`.            |
+| `fields`       | Collection, file | The [fields](/docs/configuration/fields/) to edit.                                                                                  |
+| `format`       | Collection, file | How files are parsed. Inferred from the extension; see [File formats](/docs/configuration/content/formats/).                        |
+| `delimiters`   | Collection, file | Custom front matter delimiters, such as `+++` or `["<!--", "-->"]`.                                                                 |
+| `filename`     | Collection       | Template for new filenames. See [Filenames](/docs/configuration/content/filename/).                                                 |
+| `view`         | Collection       | Columns, sorting, search and tree layout. See [Collection views](/docs/configuration/content/view/).                                |
+| `subfolders`   | Collection       | Set `false` to ignore files in subfolders.                                                                                          |
+| `exclude`      | Collection       | Filenames to ignore, such as `[README.md]`.                                                                                         |
+| `list`         | File             | Set `true` when the file is a top-level array.                                                                                      |
+| `large`        | Collection       | Set `true` to load large GitHub folders in batches. Defaults to `false`.                                                            |
+| `create.label` | Collection       | Text for the **New entry** button, for example `create: { label: Add a newsletter }`.                                               |
+| `operations`   | Collection, file | Turn off create, rename or delete. See [below](#operations).                                                                        |
+| `i18n`         | Collection, file | Translation storage. See [Localization](/docs/configuration/localization/).                                                         |
+| `commit`       | Collection, file | Commit messages and identity for this content. See [Settings](/docs/configuration/settings/#commit-messages).                       |
+| `actions`      | Collection, file | Action buttons. See [Actions](/docs/configuration/actions/).                                                                        |
+| `items`        | Group            | **Required.** The collections, files and groups inside it.                                                                          |
 
 ## Operations
 

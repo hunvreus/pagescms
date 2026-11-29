@@ -148,7 +148,7 @@ Your workflow receives one JSON string in `inputs.payload`:
     ENVIRONMENT: ${{ fromJSON(inputs.payload).inputs.environment }}
 ```
 
-Treat payload values as user input. Pass them through `env` as above rather than interpolating them directly into shell commands.
+Treat the entire payload as user input, including filenames, form values, and the triggering user’s name. In a shell step, pass expressions through `env` and quote the shell variable as shown above. GitHub substitutes expressions placed directly in `run` before the shell executes the script.
 
 ## Who can run actions
 

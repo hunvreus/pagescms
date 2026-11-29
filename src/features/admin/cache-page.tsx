@@ -134,7 +134,7 @@ export function CachePage({
       clear: 'clear-configuration',
     },
   ]
-  const sha = data.configuration?.sha?.slice(0, 7)
+  const sha = data.configuration?.sha.slice(0, 7)
   return (
     <RepositoryAdminPage
       title={_t({ message: 'Cache' })}

@@ -38,6 +38,16 @@ Optional. Collaborators without a GitHub account need at least one.
 
 Other email providers need a [plugin](/docs/extending/plugins/).
 
+## Collaborator invitations
+
+These optional deployment settings accept positive integers. Daily counts reset at 00:00 UTC. Each batch must fit within both remaining daily allowances.
+
+| Variable                                 | Default | What it limits                                      |
+| ---------------------------------------- | ------: | --------------------------------------------------- |
+| `PAGESCMS_INVITE_BATCH_LIMIT`            |      50 | Recipients in one invitation batch                  |
+| `PAGESCMS_INVITE_SENDER_DAILY_LIMIT`     |     100 | Invitations per sender across repositories each day |
+| `PAGESCMS_INVITE_REPOSITORY_DAILY_LIMIT` |     200 | Invitations per repository across senders each day  |
+
 ## Database and administration
 
 | Variable                                          | Description                                                                                                                |

@@ -231,3 +231,43 @@ test('pasting recipients creates normalized removable chips and deduplicates the
   await expect(dialog).toBeVisible()
   await expect(page.locator('[data-sonner-toast]')).toHaveCount(0)
 })
+
+test('shows the invite batch limit inline and a daily quota rejection in a toast', async ({
+  page,
+}) => {
+  await page.goto(`${repository}/collaborators`)
+  await page
+    .getByRole('button', { name: 'Invite collaborator', exact: true })
+    .click()
+  const dialog = page.getByRole('dialog', { name: 'Invite collaborators' })
+  const input = dialog.getByLabel('Email addresses', { exact: true })
+  const send = dialog.getByRole('button', { name: 'Send invitations' })
+  const batchLimit = Number(process.env.PAGESCMS_INVITE_BATCH_LIMIT ?? 50)
+  await input.fill(
+    Array.from(
+      { length: batchLimit + 1 },
+      (_, i) => `person${i}@example.test`,
+    ).join(', '),
+  )
+  await input.press('Enter')
+  await send.click()
+  await expect(dialog.getByRole('alert')).toHaveText(
+    `The invitation batch limit is ${batchLimit}.`,
+  )
+  await expect(page.locator('[data-sonner-toast]')).toHaveCount(0)
+
+  const message =
+    'These invitations would exceed your daily limit of 100. It resets at 00:00 UTC.'
+  await page.route('**/api/collaborators', (route) =>
+    route.fulfill({ status: 429, json: { code: 'operation_error', message } }),
+  )
+  await page.reload()
+  await page
+    .getByRole('button', { name: 'Invite collaborator', exact: true })
+    .click()
+  await input.fill('person@example.test')
+  await input.press('Enter')
+  await send.click()
+  await expect(page.locator('[data-sonner-toast]')).toContainText(message)
+  await expect(dialog.getByRole('alert')).toHaveCount(0)
+})

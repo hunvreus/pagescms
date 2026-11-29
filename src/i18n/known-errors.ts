@@ -4,6 +4,51 @@ import type { ErrorTranslation } from './errors'
 
 export const errors: readonly ErrorTranslation[] = [
   {
+    source: 'GitHub credentials have expired. Reconnect GitHub.',
+    message: msg({
+      message: 'GitHub credentials have expired. Reconnect GitHub.',
+    }),
+  },
+  {
+    source: 'The invitation batch limit is {limit}.',
+    message: msg({ message: 'The invitation batch limit is {limit}.' }),
+    pattern: /^The invitation batch limit is (\d+)\.$/,
+    values: ['limit'],
+  },
+  {
+    source:
+      'These invitations would exceed your daily limit of {limit}. It resets at 00:00 UTC.',
+    message: msg({
+      message:
+        'These invitations would exceed your daily limit of {limit}. It resets at 00:00 UTC.',
+    }),
+    pattern:
+      /^These invitations would exceed your daily limit of (\d+)\. It resets at 00:00 UTC\.$/,
+    values: ['limit'],
+  },
+  {
+    source:
+      'These invitations would exceed this repository’s daily limit of {limit}. It resets at 00:00 UTC.',
+    message: msg({
+      message:
+        'These invitations would exceed this repository’s daily limit of {limit}. It resets at 00:00 UTC.',
+    }),
+    pattern:
+      /^These invitations would exceed this repository’s daily limit of (\d+)\. It resets at 00:00 UTC\.$/,
+    values: ['limit'],
+  },
+  {
+    source:
+      'These invitations would exceed both daily limits ({sender} per sender and {repository} per repository). They reset at 00:00 UTC.',
+    message: msg({
+      message:
+        'These invitations would exceed both daily limits ({sender} per sender and {repository} per repository). They reset at 00:00 UTC.',
+    }),
+    pattern:
+      /^These invitations would exceed both daily limits \((\d+) per sender and (\d+) per repository\)\. They reset at 00:00 UTC\.$/,
+    values: ['sender', 'repository'],
+  },
+  {
     source: 'File not found',
     message: msg({ message: 'File not found' }),
   },

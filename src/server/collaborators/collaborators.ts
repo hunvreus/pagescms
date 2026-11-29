@@ -1,3 +1,5 @@
+import { defaultInviteLimits } from '#/server/runtime-config'
+import type { InviteLimits } from '#/server/runtime-config'
 import { recordActivity } from '#/server/activity/store'
 import { preferredLocale } from '#/i18n/locale'
 import type { Locale } from '#/i18n/locale'
@@ -22,7 +24,7 @@ import type { RepositoryUser } from '../repository/repositories'
 export class CollaboratorRequestError extends Error {
   constructor(
     message: string,
-    readonly status: 400 | 403 | 404 | 409 | 503 = 400,
+    readonly status: 400 | 403 | 404 | 409 | 429 | 503 = 400,
   ) {
     super(message)
     this.name = 'CollaboratorRequestError'
@@ -188,6 +190,7 @@ export async function inviteCollaborators(input: {
   database: Database
   emailProvider?: EmailProvider
   baseUrl: string
+  inviteLimits?: InviteLimits
   defaultLanguage?: Locale
   user: Manager
   owner: string
@@ -226,6 +229,12 @@ export async function inviteCollaborators(input: {
   const emails = [...new Set(input.emails.map(normalizeEmail))]
   if (!emails.length)
     throw new CollaboratorRequestError('At least one email address is required')
+  const { batch, senderDaily, repositoryDaily } =
+    input.inviteLimits ?? defaultInviteLimits
+  if (emails.length > batch)
+    throw new CollaboratorRequestError(
+      `The invitation batch limit is ${batch}.`,
+    )
   const existingCollaborator = (email: string) =>
     first<Pick<typeof collaboratorTable.$inferSelect, 'id'>>(
       input.database,
@@ -252,6 +261,45 @@ export async function inviteCollaborators(input: {
           503,
         )
     }
+  }
+  // Reserve both budgets in one SQLite statement, before any membership or
+  // email side effects. One row per actor/repository is reused each UTC day.
+  const day = Math.floor(Date.now() / 86_400_000) * 86_400_000
+  const senderKey = `collaborator-invite:user:${input.user.id}`
+  const limits = `WITH limits(key, maximum) AS (VALUES (?, ?), (?, ?)),
+    exceeded AS MATERIALIZED (
+      SELECT limits.key FROM limits LEFT JOIN auth_email_rate r ON r.key = limits.key AND r.started_at = ?
+      WHERE coalesce(r.count, 0) + ? > limits.maximum
+    )`
+  const limitArgs = [
+    senderKey,
+    senderDaily,
+    `collaborator-invite:repo:${access.repository.id}`,
+    repositoryDaily,
+    day,
+    emails.length,
+  ]
+  // Read the reason and reserve against the same snapshot, including concurrent invites.
+  const [exceeded] = await executeAtomic(input.database, [
+    { sql: `${limits} SELECT key FROM exceeded`, args: limitArgs },
+    {
+      sql: `${limits}
+      INSERT INTO auth_email_rate (key,count,started_at)
+        SELECT key,?,? FROM limits WHERE NOT EXISTS (SELECT 1 FROM exceeded)
+      ON CONFLICT(key) DO UPDATE SET
+        count = CASE WHEN auth_email_rate.started_at = excluded.started_at
+          THEN auth_email_rate.count + excluded.count ELSE excluded.count END,
+        started_at = excluded.started_at`,
+      args: [...limitArgs, emails.length, day],
+    },
+  ])
+  if (exceeded.rows.length) {
+    let message = `These invitations would exceed this repository’s daily limit of ${repositoryDaily}. It resets at 00:00 UTC.`
+    if (exceeded.rows.length === 2)
+      message = `These invitations would exceed both daily limits (${senderDaily} per sender and ${repositoryDaily} per repository). They reset at 00:00 UTC.`
+    else if ((exceeded.rows[0] as { key: string }).key === senderKey)
+      message = `These invitations would exceed your daily limit of ${senderDaily}. It resets at 00:00 UTC.`
+    throw new CollaboratorRequestError(message, 429)
   }
   const actor = await managerProfile(input.database, input.user)
   const fallback = input.defaultLanguage ?? 'en'

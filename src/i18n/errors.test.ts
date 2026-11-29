@@ -121,6 +121,15 @@ it('translates workflow results, plural invitations and alias diagnostics as who
   ])
   const i18n = setupI18n({ locale: 'fr', messages: { fr: messages } })
   registerErrorTranslations(i18n, errors)
+  expect(localizeErrorMessage(i18n, 'The invitation batch limit is 7.')).toBe(
+    'La limite par envoi est de 7 destinataires.',
+  )
+  const quota = localizeErrorMessage(
+    i18n,
+    'These invitations would exceed both daily limits (17 per sender and 23 per repository). They reset at 00:00 UTC.',
+  )
+  expect(quota).toContain('17 par expéditeur et 23 par dépôt')
+  expect(quota).toContain('00:00 UTC')
   for (const message of [
     '“Build site” succeeded',
     '“Build site” timed out',

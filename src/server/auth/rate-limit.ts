@@ -45,8 +45,8 @@ export async function consumeLoginEmail(
       ],
     },
     {
-      sql: 'DELETE FROM auth_email_rate WHERE started_at<?',
-      args: [now - WINDOW_MS],
+      sql: "DELETE FROM auth_email_rate WHERE started_at<? AND (started_at<? OR key NOT GLOB 'collaborator-invite:*')",
+      args: [now - WINDOW_MS, now - 86_400_000],
     },
   ])
   if (!result.rows.length)

@@ -73,6 +73,12 @@ it('rejects stored tokens that are not in the Pages CMS format', async () => {
     await expect(
       createGitHubAccountReader(database, secret)('u'),
     ).rejects.toThrow('Reconnect GitHub')
+    await client.execute(
+      "UPDATE account SET access_token_expires_at = 0 WHERE id = 'a'",
+    )
+    await expect(
+      createGitHubAccountReader(database, secret)('u'),
+    ).rejects.toThrow('have expired')
     await expect(
       context.internalAdapter.findAccountByUserId('u'),
     ).rejects.toThrow()

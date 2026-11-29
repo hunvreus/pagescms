@@ -153,10 +153,14 @@ it('restricts email and OAuth sign-in and future sessions without revoking exist
         value: 'other@example.test',
       }),
     )
-    expect(
-      (await post('email-otp/send-verification-otp', 'person@example.test'))
-        .status,
-    ).toBe(403)
+    code = ''
+    const denied = await post(
+      'email-otp/send-verification-otp',
+      'person@example.test',
+    )
+    expect(denied.status).toBe(200)
+    expect(await denied.json()).toEqual({ success: true })
+    expect(code).toBe('')
     expect(
       (await post('sign-in/email-otp', 'person@example.test', pendingCode)).ok,
     ).toBe(false)

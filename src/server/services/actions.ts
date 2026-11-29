@@ -6,6 +6,7 @@ import {
   manageRepositoryAction,
 } from '#/server/actions/actions'
 import { resolveRepositoryPrincipal } from '#/server/access/repository-policy'
+import { containsControlCharacter, normalizeGitPath } from '#/shared/git-path'
 import { repositoryTenant } from '#/server/services/context'
 
 import type { AccessRequest } from '#/server/access/policy'
@@ -141,7 +142,7 @@ export async function runRepositoryAction(
   data: ActionCoordinates & {
     actionName: string
     inputs: Record<string, unknown>
-    context: {
+    context?: {
       type: ActionContextType
       name: string | null
       path: string | null
@@ -160,6 +161,14 @@ export async function runRepositoryAction(
       ? undefined
       : accessRequest.principal.repositoryIdentity?.externalId
   return services.access.execute(accessRequest, async (grant) => {
+    const context = data.context ?? {
+      type: 'repository' as const,
+      name: null,
+      path: null,
+      data: {},
+    }
+    if (context.name && containsControlCharacter(context.name))
+      throw new Error('Invalid action context')
     return dispatchRepositoryAction({
       allowCollaboratorExecution:
         grant?.delegatedOperations?.includes('action.run') === true,
@@ -168,6 +177,10 @@ export async function runRepositoryAction(
       repositoryAccess: services.repositoryAccess,
       user,
       ...data,
+      context: {
+        ...context,
+        path: context.path === null ? null : normalizeGitPath(context.path),
+      },
       repoId: admittedRepoId ?? data.repoId,
     })
   })

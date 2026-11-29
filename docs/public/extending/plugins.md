@@ -39,6 +39,10 @@ Include only the entry points your plugin uses. The build checks that plugin IDs
 
 Keep credentials in environment variables, and server-only helpers in `*.server.ts` files so they never reach the browser bundle.
 
+## Pages and UI extensions
+
+Use `repositoryPages` to add a repository admin page at an unused path. Core also exposes hooks on specific screens. For example, `ui.accountSettings` adds a settings section, and `ui.repositoryCollaborators` supplies the entire Collaborators page. Core keeps the route and manager access check. Register server routes separately for any operations your page needs.
+
 ## Routes
 
 Server routes are mounted under `/api/plugins/<id>/` and each declares an access level. Hiding a button in the interface doesn't protect its route: always enforce access in the route itself.

@@ -45,7 +45,7 @@ const forbidden = [
   /disabled for this/,
   /^Only GitHub users/,
   /^Collaborators cannot change repository configuration$/,
-  /^GitHub credentials could not be decrypted\. Reconnect GitHub\.$/,
+  /^GitHub credentials (?:could not be decrypted|have expired)\. Reconnect GitHub\.$/,
   /^You can only/,
 ]
 const invalid = [
