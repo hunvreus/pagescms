@@ -221,11 +221,17 @@ for (const format of ['markdown', 'html'] as const) {
     const inline =
       'Before [[% *literal* %]] {{% note %}}editable{{% /note %}} {% if user %}Hello {{ user.name }}{% endif %}'
     const link = `<a href='{{< ref "about.md?a=1&amp;b=2" >}}'>About</a>`
+    const image = `<img src='{{< asset "a.png" >}}' alt="Alt">`
+    const compact = '{{<highlight go>}}code{{</highlight>}} {{</* note */>}}'
     const source = html
-      ? `<p>${embed}</p><p>${inline} ${link}</p><p>Tail</p>`
+      ? `<p>${embed}</p><p>${inline} ${link}</p><p>${compact}</p>${image}<p>Tail</p>`
       : [
           embed,
           inline,
+          '{{<highlight go>}}fmt.Println(1){{</highlight>}}',
+          '{{</* note */>}}',
+          '[Docs]({{< ref "docs/intro.md" >}}) and [Intro]({{<relref "docs/intro.md">}}#intro)',
+          '![Alt]({{< asset "a.png" >}})',
           '> [!TIP]\n> **Read** this.',
           '> \\[!NOTE\\]\n> Literal.',
           'Tail',
@@ -247,7 +253,7 @@ for (const format of ['markdown', 'html'] as const) {
         name: html ? 'HTML body' : 'Body',
         exact: true,
       })
-      await expect(body.locator('[data-editor-template]')).toHaveCount(7)
+      await expect(body.locator('[data-editor-template]')).toHaveCount(10)
       await body.locator('p').last().click()
       await page.keyboard.press('End')
       await page.keyboard.type('!')

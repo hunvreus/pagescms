@@ -57,6 +57,8 @@ If your site uses Hugo shortcodes in a rich-text field, enable the preset on tha
 
 The visual editor keeps shortcode tags such as `{{< embed … >}}` and `{{% note %}}` intact, including line breaks, URLs and quoted arguments. You can edit the prose between opening and closing tags. Switch to **Source** to edit the tags themselves. This works in Markdown and HTML fields.
 
+Shortcodes can supply Markdown link and image destinations, including `[Docs]({{< ref "docs/intro.md" >}})`. Compact tags such as `{{<highlight go>}}` and escaped tags such as `{{</* note */>}}` are supported. In text, the editor inserts a space after `{{<` when compact syntax could be read as an HTML element or attribute assignment.
+
 For other template syntax, specify the literal opening and closing strings. For Liquid, configure both pairs to preserve output expressions such as `{{ page.title }}` and control tags such as `{% if page.featured %}` and `{% endif %}`. The prose between tags stays editable:
 
 ```yaml
@@ -66,7 +68,7 @@ options:
     - { start: '{%', end: '%}' }
 ```
 
-The longest opening string matches first. A custom pair ends at its first closing string, even inside quotes. Choose the Hugo preset for quoted shortcode arguments. Use Source for nested custom expressions or templates that contain HTML markup.
+The longest opening string matches first. A custom pair ends at its first closing string, even inside quotes. Choose the Hugo preset for quoted shortcode arguments. Use **Source** for nested custom expressions, Liquid raw blocks, or templates containing HTML markup. The visual editor can insert blank lines around standalone shortcode tags. Use **Source** when a paired shortcode needs exact whitespace.
 
 ## Snippets
 

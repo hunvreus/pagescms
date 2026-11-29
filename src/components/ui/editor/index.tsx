@@ -35,7 +35,7 @@ import Underline from '@tiptap/extension-underline'
 import {
   ImageLink,
   LinkedImageParagraph,
-  UploadableImage,
+  imageWithTemplates,
   imageLinkHref,
 } from './image'
 import { Table } from '@tiptap/extension-table'
@@ -357,7 +357,7 @@ function ConfiguredEditor({
   const [imageAltText, setImageAltText] = useState('')
   const bubbleMenuRef = useRef<HTMLDivElement>(null)
   const linkInputRef = useRef<HTMLInputElement>(null)
-  const syntax = useMemo(() => templateSyntax(preserve), [preserve])
+  const [syntax] = useState(() => templateSyntax(preserve))
   const normalizedMarkdown = (text: string) =>
     syntax.transformAround(text, normalizeMarkdown)
   const lastEmittedValueRef = useRef<string>(
@@ -383,7 +383,7 @@ function ConfiguredEditor({
     () => createMarkdownHtmlExtensions(markdownHtml, _i18n),
     [markdownHtml, _i18n],
   )
-  const markdownParser = useMemo(() => createMarkdownParser(), [])
+  const markdownParser = useMemo(() => createMarkdownParser(syntax), [syntax])
   const [initialContent] = useState(() =>
     format === 'html'
       ? prepareTemplateHtml(value || '<p></p>', syntax, (raw) =>
@@ -408,7 +408,7 @@ function ConfiguredEditor({
           target: null,
         },
       }),
-      UploadableImage.configure({
+      imageWithTemplates(syntax).configure({
         bindImage: (image, source) => bindImageRef.current?.(image, source),
       }),
       MarkdownBlockquote,

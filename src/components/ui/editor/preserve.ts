@@ -1,4 +1,6 @@
 import { Node } from '@tiptap/core'
+import { Tokenizer } from 'marked'
+import type { MarkedExtension } from 'marked'
 
 export type PreserveRule = 'hugo-shortcodes' | { start: string; end: string }
 
@@ -27,6 +29,11 @@ export function templateSyntax(rules: readonly PreserveRule[] = []) {
       const end = source.indexOf(rule.end, from)
       return end < 0 ? -1 : end + rule.end.length
     }
+    if (source.startsWith('/*', from)) {
+      const closing = '*/' + rule.end
+      const end = source.indexOf(closing, from + 2)
+      return end < 0 ? -1 : end + closing.length
+    }
     let quote = ''
     for (let i = from; i < source.length; i++) {
       const ch = source.charAt(i)
@@ -47,7 +54,12 @@ export function templateSyntax(rules: readonly PreserveRule[] = []) {
       if (end < 0) continue
       const raw = source.slice(offset, end)
       // HTML elements belong to the editor's HTML policy, including inside templates.
-      if (!/<(?:[a-z!/?]|$)/i.test(raw)) return raw
+      const compact = rule.hugo && /^\{\{<[^\s]/.test(raw)
+      if (compact && !/^\{\{<(?:\/?[a-z0-9_]|\/\*)/i.test(raw)) continue
+      const checked = rule.hugo
+        ? raw.slice(rule.start.length, -rule.end.length)
+        : raw
+      if (!/<(?:[a-z!/?]|$)/i.test(checked)) return raw
     }
     return ''
   }
@@ -83,11 +95,7 @@ export function templateSyntax(rules: readonly PreserveRule[] = []) {
     return result + surrounding(source.slice(pos))
   }
 
-  function transformAround(
-    source: string,
-    transform: (text: string, marker?: string) => string,
-  ) {
-    if (next(source) < 0) return transform(source)
+  function mask(source: string) {
     let prefix = 'PCMSPRESERVED'
     while (source.includes(prefix)) prefix += 'X'
     const values: string[] = []
@@ -95,14 +103,24 @@ export function templateSyntax(rules: readonly PreserveRule[] = []) {
       source,
       (raw) => prefix + (values.push(raw) - 1) + 'Z',
     )
-    return transform(masked, prefix).replace(
-      new RegExp(prefix + '(\\d+)Z', 'g'),
-      (key, id: string) => values[Number(id)] ?? key,
-    )
+    const pattern = new RegExp(prefix + '(\\d+)Z', 'g')
+    const restore = (text: string) =>
+      text.replace(pattern, (key, id: string) => values[Number(id)] ?? key)
+    return { masked, prefix, restore }
+  }
+
+  function transformAround(
+    source: string,
+    transform: (text: string, marker?: string) => string,
+  ) {
+    if (next(source) < 0) return transform(source)
+    const { masked, prefix, restore } = mask(source)
+    return restore(transform(masked, prefix))
   }
 
   return {
     enabled: !!delimiters.length,
+    mask,
     match,
     matches,
     next,
@@ -111,6 +129,53 @@ export function templateSyntax(rules: readonly PreserveRule[] = []) {
   }
 }
 type Syntax = ReturnType<typeof templateSyntax>
+
+/** Let Marked parse normal labels and titles while template arguments in URLs are opaque. */
+export function templateLinks(syntax: Syntax): MarkedExtension {
+  return {
+    tokenizer: {
+      link(source) {
+        if (!/^!?\[/.test(source) || !source.includes('](')) return false
+        const end = source.indexOf('\n\n')
+        const input = end < 0 ? source : source.slice(0, end)
+        if (syntax.next(input) < 0) return false
+        const { masked, prefix, restore } = syntax.mask(input)
+        const [, label = '', url = ''] = this.rules.inline.link.exec(masked) ?? []
+        if (!url.includes(prefix)) return false
+
+        // Marked tokenizes the label recursively, so give it the original label.
+        const labelEnd = (input.startsWith('!') ? 2 : 1) + label.length
+        const token = Tokenizer.prototype.link.call(
+          this,
+          restore(masked.slice(0, labelEnd)) + masked.slice(labelEnd),
+        )
+        if (!token) return false
+        token.href = restore(token.href)
+        token.raw = restore(token.raw)
+        if (token.title) token.title = restore(token.title)
+        return token
+      },
+    },
+  }
+}
+
+// A compact Hugo opener can also be an HTML tag. Keep the Hugo meaning
+// without emitting active markup when the saved field is rendered directly.
+function templateText(raw: string) {
+  const compact = /^\{\{<\/?([a-z][^\s/>]*)/i.exec(raw)
+  if (!compact) return raw
+  const name = compact.at(1) ?? ''
+  if (/^[a-z][a-z0-9]*$/i.test(name) && typeof document !== 'undefined') {
+    const probe = document.createElement('template')
+    probe.innerHTML = '<' + name + '>'
+    if (
+      probe.content.firstElementChild instanceof HTMLUnknownElement &&
+      !/[=>]/.test(raw.slice(compact[0].length, -3))
+    )
+      return raw
+  }
+  return '{{< ' + raw.slice(3)
+}
 
 export function templateExtensions(syntax: Syntax) {
   if (!syntax.enabled) return []
@@ -161,7 +226,8 @@ export function templateExtensions(syntax: Syntax) {
         },
       },
       parseMarkdown: (token) => ({ type: name, attrs: { source: token.raw } }),
-      renderMarkdown: (node) => String(node.attrs?.['source'] ?? ''),
+      renderMarkdown: (node) =>
+        templateText(String(node.attrs?.['source'] ?? '')),
     })
   })
 }
@@ -226,27 +292,34 @@ export function serializeTemplateHtml(container: HTMLElement, syntax: Syntax) {
     'pre[data-editor-template], code[data-editor-template]',
   )) {
     const raw = atom.textContent
-    if (raw && syntax.match(raw) === raw) atom.replaceWith(marker(raw))
+    if (raw && syntax.match(raw) === raw)
+      atom.replaceWith(marker(templateText(raw)))
   }
-  // A shortcode may contain quoted Hugo arguments in a link destination.
-  for (const anchor of container.querySelectorAll('a[href]')) {
-    const href = anchor.getAttribute('href')!
-    if (syntax.next(href) < 0) continue
-    const quote = href.includes('"') && !href.includes("'") ? "'" : '"'
+  // Restore template URLs after DOM serialization so Hugo argument quotes survive.
+  for (const element of container.querySelectorAll('a[href], img[src]')) {
+    const attribute = element.tagName === 'IMG' ? 'src' : 'href'
+    const url = element.getAttribute(attribute)!
+    if (syntax.next(url) < 0) continue
+    const quote = url.includes('"') && !url.includes("'") ? "'" : '"'
     const encoded = syntax.replace(
-      href,
+      url,
       // Keep our own attribute escapes stable when the field is reopened.
       (raw) => raw.replace(/&(?!amp;|quot;|#39;)/g, '&amp;'),
       escapeHtml,
     )
     const safe = encoded.replaceAll(quote, quote === '"' ? '&quot;' : '&#39;')
-    anchor.setAttribute('href', marker(quote + safe + quote))
+    element.setAttribute(attribute, marker(quote + safe + quote))
   }
   return container.innerHTML.replace(
-    new RegExp('href="(' + prefix + '\\d+Z)"|(' + prefix + ')(\\d+)Z', 'g'),
-    (original, attr: string | undefined, _prefix: string, index: string) => {
-      if (attr) return 'href=' + values[Number(attr.slice(prefix.length, -1))]
-      return values[Number(index)] ?? original
-    },
+    new RegExp(`\\b(href|src)="${prefix}(\\d+)Z"|${prefix}(\\d+)Z`, 'g'),
+    (
+      original,
+      attribute: string | undefined,
+      attrId: string,
+      textId: string,
+    ) =>
+      attribute
+        ? attribute + '=' + values[Number(attrId)]
+        : (values[Number(textId)] ?? original),
   )
 }

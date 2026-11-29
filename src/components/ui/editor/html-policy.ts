@@ -1,3 +1,5 @@
+import { templateLinks } from './preserve'
+import type { templateSyntax } from './preserve'
 import type { I18n } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 import DOMPurify from 'dompurify'
@@ -48,8 +50,11 @@ export function selectClickedText(view: EditorView, event: MouseEvent) {
   return true
 }
 
-export function createMarkdownParser() {
+export function createMarkdownParser(
+  syntax?: ReturnType<typeof templateSyntax>,
+) {
   const parser = new Marked()
+  if (syntax?.enabled) parser.use(templateLinks(syntax))
   // Tiptap types this option as the global callable marked export, but its
   // manager uses the same lexer/use/parse methods supplied by a Marked instance.
   return Object.assign(parser, {

@@ -1,3 +1,5 @@
+import type { JSONContent } from '@tiptap/core'
+import type { templateSyntax } from './preserve'
 import { getRenderedAttributes, mergeAttributes } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
 import type { ImageOptions } from '@tiptap/extension-image'
@@ -245,45 +247,60 @@ export const UploadableImage = Image.extend<
       alt: token.text,
     })
   },
-  renderMarkdown(node) {
-    const attrs = node.attrs ?? {}
-    // Pending uploads must never leak a browser-local URL into saved content.
-    if (String(attrs['src'] ?? '').startsWith('blob:')) return ''
-    const src = markdownDestination(String(attrs['src'] ?? ''))
-    const alt = String(attrs['alt'] ?? '')
-      .replace(/\\/g, '\\\\')
-      .replace(/(\[|\])/g, '\\$1')
-    const quote = (value: unknown) =>
-      String(value ?? '')
-        .replace(/\\/g, '\\\\')
-        .replace(/"/g, '\\"')
-    const image = attrs['title']
-      ? `![${alt}](${src} "${quote(attrs['title'])}")`
-      : `![${alt}](${src})`
-    const href = imageLinkHref(attrs['href'])
-    if (!href) return image
-    // Markdown links cannot express wrapper classes or configured attributes.
-    // Retain those linked images as HTML in mixed Markdown instead.
-    if (Object.keys(attrs['linkAttributes'] ?? {}).length) {
-      const spec: DOMOutputSpec = [
-        'a',
-        linkAttributes(attrs),
-        [
-          'img',
-          {
-            src: attrs['src'],
-            alt: attrs['alt'],
-            ...(attrs['title'] ? { title: attrs['title'] } : {}),
-          },
-        ],
-      ]
-      const { dom } = DOMSerializer.renderSpec(
-        document.implementation.createHTMLDocument(),
-        spec,
-      )
-      return dom.outerHTML
-    }
-    const title = attrs['linkTitle'] ? ` "${quote(attrs['linkTitle'])}"` : ''
-    return `[${image}](${markdownDestination(href)}${title})`
-  },
+  renderMarkdown: (node) => renderImageMarkdown(node, markdownDestination),
 })
+
+export function imageWithTemplates(syntax: ReturnType<typeof templateSyntax>) {
+  if (!syntax.enabled) return UploadableImage
+  return UploadableImage.extend({
+    renderMarkdown: (node) =>
+      renderImageMarkdown(node, (url) =>
+        syntax.transformAround(url, markdownDestination),
+      ),
+  })
+}
+
+function renderImageMarkdown(
+  node: JSONContent,
+  destination: (url: string) => string,
+) {
+  const attrs = node.attrs ?? {}
+  // Pending uploads must never leak a browser-local URL into saved content.
+  if (String(attrs['src'] ?? '').startsWith('blob:')) return ''
+  const src = destination(String(attrs['src'] ?? ''))
+  const alt = String(attrs['alt'] ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/(\[|\])/g, '\\$1')
+  const quote = (value: unknown) =>
+    String(value ?? '')
+      .replace(/\\/g, '\\\\')
+      .replace(/"/g, '\\"')
+  const image = attrs['title']
+    ? `![${alt}](${src} "${quote(attrs['title'])}")`
+    : `![${alt}](${src})`
+  const href = imageLinkHref(attrs['href'])
+  if (!href) return image
+  // Markdown links cannot express wrapper classes or configured attributes.
+  // Retain those linked images as HTML in mixed Markdown instead.
+  if (Object.keys(attrs['linkAttributes'] ?? {}).length) {
+    const spec: DOMOutputSpec = [
+      'a',
+      linkAttributes(attrs),
+      [
+        'img',
+        {
+          src: attrs['src'],
+          alt: attrs['alt'],
+          ...(attrs['title'] ? { title: attrs['title'] } : {}),
+        },
+      ],
+    ]
+    const { dom } = DOMSerializer.renderSpec(
+      document.implementation.createHTMLDocument(),
+      spec,
+    )
+    return dom.outerHTML
+  }
+  const title = attrs['linkTitle'] ? ` "${quote(attrs['linkTitle'])}"` : ''
+  return `[${image}](${destination(href)}${title})`
+}
