@@ -13,13 +13,17 @@ You need write access to a GitHub repository. Self-hosting? [Set up your instanc
 
 ## 2. Describe your content
 
-Using a coding agent such as Claude Code, Cursor or Codex? Paste this prompt in your site's repository, commit the `.pages.yml` it writes, then skip to [step 4](#4-save-and-edit):
+### Set up with a coding agent
+
+Open your site’s repository in Claude Code, Cursor or Codex and paste this prompt.
 
 ```text
-Read https://pagescms.org/docs/reference.md. Then inspect this repository, find where its content and media live, and write a .pages.yml at the root so editors can manage them in Pages CMS. Use only the fields and options documented there and keep existing files where they are. When you are done, tell me to commit .pages.yml and open https://app.pagescms.org to connect this repository.
+Read https://pagescms.org/docs/reference.md. Then inspect this repository, find where its content and media live, and write a .pages.yml at the root so editors can manage them in Pages CMS. Use only the fields and options documented there and keep existing files where they are. When you are done, ask me to review and commit .pages.yml, then open an existing entry in Pages CMS to check the configuration.
 ```
 
-Otherwise, describe it yourself.
+After committing the configuration, continue to [step 4](#4-save-and-edit).
+
+### Configure it manually
 
 Open one of the files you want to edit, such as a blog post:
 
@@ -70,9 +74,11 @@ media:
   output: /uploads
 ```
 
+Save the configuration in Pages CMS.
+
 ## 4. Save and edit
 
-Save the configuration. Open **Posts**, check that an existing post shows the right values, then edit it and choose **Save**. The change is committed to the branch, and your site rebuilds as it does for any other push.
+Open a collection in Pages CMS, such as **Posts** in the example above. Check that an existing entry shows the right values, then edit it and choose **Save**. The change is committed to the branch, and your site rebuilds as it does for any other push.
 
 ## Next
 
