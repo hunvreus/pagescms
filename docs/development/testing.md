@@ -75,6 +75,6 @@ The package check opens and edits a deferred rich-text field in Node development
 
 ## Publishing a release
 
-Merge the tested changes into `main`. Both package manifests and the version in `packages/create-pagescms/create.mjs` must agree. Push a stable tag such as `v3.0.0` on the release commit. Branch pushes run CI. The tag runs CI, publishes the packed `pagescms` and `create-pagescms` artifacts to npm under `latest`, then creates the GitHub Release.
+Merge the tested changes into `main`. Both package manifests and the version in `packages/create-pagescms/create.mjs` must agree. Push a stable tag such as `v3.0.0` on the release commit. Pushes to `main` run CI. The tag runs CI, publishes the packed `pagescms` and `create-pagescms` artifacts to npm under `latest`, then creates the GitHub Release.
 
 Both npm packages use the GitHub Actions trusted publisher `hunvreus/pagescms`, workflow `release.yml`, with direct publishing enabled. If publishing is interrupted, rerun the failed jobs on the same Actions run to reuse its artifacts. The workflow accepts an already-published version only when its tarball integrity matches.
