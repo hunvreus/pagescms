@@ -99,7 +99,6 @@ export const UploadableImage = Image.extend<
       allowBase64: false,
       HTMLAttributes: {},
       resize: false,
-      bindImage: undefined,
     }
   },
   addAttributes() {
