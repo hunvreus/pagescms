@@ -9,6 +9,13 @@ settings:
   content:
     merge: true
 actions:
+  - name: publish
+    label: Publish
+    workflow: deploy.yml
+  - name: publish-preview
+    label: Publish preview
+    workflow: deploy.yml
+    scope: sidebar
   - name: deploy
     label: Deploy site
     workflow: deploy.yml

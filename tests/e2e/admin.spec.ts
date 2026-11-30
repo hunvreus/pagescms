@@ -13,6 +13,36 @@ import { configuration } from './github-fixture.server'
 const repository = '/github/pagescms/fixture/main'
 test.describe.configure({ mode: 'serial' })
 
+for (const [scope, label] of [
+  ['omitted', 'Publish'],
+  ['sidebar', 'Publish preview'],
+]) {
+  test(`sidebar actions run alongside Admin → Actions with scope ${scope}`, async ({
+    page,
+  }) => {
+    await page.goto(repository)
+    const sidebar = page.locator('[data-sidebar="sidebar"]')
+    const actionsLink = sidebar.getByRole('link', {
+      name: 'Actions',
+      exact: true,
+    })
+    await expect(actionsLink).toBeVisible()
+    await expect(
+      sidebar.getByRole('button', { name: 'Deploy site', exact: true }),
+    ).toHaveCount(0)
+    await sidebar.getByRole('button', { name: label, exact: true }).click()
+    const dialog = page.getByRole('alertdialog', { name: `Run ${label}?` })
+    await dialog.getByRole('button', { name: label, exact: true }).click()
+    await expect(dialog).toBeHidden()
+    await actionsLink.click()
+    await expect(
+      page
+        .getByRole('table', { name: 'Recent action runs' })
+        .getByText(label, { exact: true }),
+    ).toBeVisible()
+  })
+}
+
 test('actions refreshes manually and selects workflows from the header', async ({
   page,
 }) => {

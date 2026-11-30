@@ -333,7 +333,7 @@ function RepositorySidebar({
           pathname={pathname}
           repo={repo}
         />
-        {actions.length && !admin.actions ? (
+        {actions.length > 0 ? (
           <SidebarGroup>
             <SidebarGroupLabel>
               <UiTrans>Actions</UiTrans>
