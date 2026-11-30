@@ -458,7 +458,6 @@ msgstr "已选择 {0} 项"
 #: ../features/dashboard/recent-repository-list.tsx
 #: ../features/dashboard/repository-selector.tsx
 #: ../features/dashboard/repository-templates.tsx
-#: ../features/settings/user-settings.tsx
 msgid "{0}'s avatar"
 msgstr "{0}的头像"
 
@@ -744,6 +743,7 @@ msgstr "访问被拒绝"
 #: ../features/account/account-menu.tsx
 #: ../features/account/account-messages.ts
 #: ../features/dashboard/repository-templates.tsx
+#: ../features/settings/account-access-table.tsx
 msgid "Account"
 msgstr "账户"
 
@@ -802,6 +802,7 @@ msgstr "操作运行记录分页"
 #: ../features/admin/actions-skeleton.tsx
 #: ../features/admin/allowlist-table.tsx
 #: ../features/admin/repository-actions-page.tsx
+#: ../features/settings/account-access-table.tsx
 #: ../routes/github.$owner.$repo.$branch.actions.tsx
 msgid "Actions"
 msgstr "操作"
@@ -1160,6 +1161,7 @@ msgstr "缓存仓库配置。"
 #: ../features/editor/start-translation-dialog.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/media/media-move-dialog.tsx
+#: ../features/settings/shared-projects.tsx
 #: known-errors.ts
 msgid "Cancel"
 msgstr "取消"
@@ -1711,6 +1713,10 @@ msgstr "无法筛选结果。仍显示之前的结果。"
 msgid "Could not invite collaborators."
 msgstr "无法邀请协作者。"
 
+#: ../features/settings/shared-projects.tsx
+msgid "Could not leave the project."
+msgstr "无法退出项目。"
+
 #: ../features/settings/account-settings-contribution.tsx
 msgid "Could not load {label}"
 msgstr "无法加载{label}"
@@ -1787,6 +1793,10 @@ msgstr "无法加载引用。"
 #: ../features/dashboard/repository-selector.tsx
 msgid "Could not load repositories."
 msgstr "无法加载仓库。"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Could not load shared projects."
+msgstr "无法加载共享项目。"
 
 #: ../features/admin/allowlist-table.tsx
 msgid "Could not load sign-in rules."
@@ -3433,9 +3443,25 @@ msgstr "最新保存版本"
 msgid "Learn more"
 msgstr "了解更多"
 
+#: ../features/settings/shared-projects.tsx
+msgid "Leave"
+msgstr "退出"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Leave {name}?"
+msgstr "退出 {name}？"
+
 #: ../features/editor/commit-message-dialog.tsx
 msgid "Leave blank to use the configured message"
 msgstr "留空以使用配置的消息"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Leave project"
+msgstr "退出项目"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Leaving removes your collaborator access. You’ll need a new invitation to rejoin."
+msgstr "退出后，你将失去协作者访问权限。重新加入需要新的邀请。"
 
 #: ../features/account/theme-preference.tsx
 msgid "Light"
@@ -3580,6 +3606,10 @@ msgstr "正在加载仓库"
 #: ../components/settings-loading.tsx
 msgid "Loading settings"
 msgstr "正在加载设置"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Loading shared projects"
+msgstr "正在加载共享项目"
 
 #: ../features/settings/user-settings-skeleton.tsx
 msgid "Loading sign-in methods"
@@ -3843,9 +3873,9 @@ msgstr "新的登录必须匹配允许的电子邮件地址、域名或模式。
 msgid "New translations"
 msgstr "新翻译"
 
+#: ../components/table-pager.tsx
 #: ../components/ui/pagination.tsx
 #: ../features/admin/actions-page.tsx
-#: ../features/admin/admin-page.tsx
 #: ../features/admin/cache-files.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 #: ../features/media/media-browser.tsx
@@ -3996,6 +4026,10 @@ msgstr "没有结果"
 #: ../features/collections/collection-table.tsx
 msgid "No results."
 msgstr "没有结果。"
+
+#: ../features/settings/shared-projects.tsx
+msgid "No shared projects."
+msgstr "没有共享项目。"
 
 #: ../components/sign-in-form.tsx
 msgid "No sign-in provider is configured. Add GitHub or Google credentials, or an email plugin to this deployment."
@@ -4174,8 +4208,12 @@ msgid "Permanently delete your profile and collaborator access."
 msgstr "永久删除您的个人资料和协作者访问权限。"
 
 #: ../features/settings/user-settings.tsx
-msgid "Personal account"
-msgstr "个人账户"
+msgid "Personal"
+msgstr "个人"
+
+#: ../features/settings/user-settings.tsx
+#~ msgid "Personal account"
+#~ msgstr "个人账户"
 
 #: ../features/account/account-copy.ts
 #: ../features/account/profile-loading.tsx
@@ -4206,9 +4244,9 @@ msgstr "按 '/' 打开命令"
 msgid "Preview for {0}"
 msgstr "{0} 的预览"
 
+#: ../components/table-pager.tsx
 #: ../components/ui/pagination.tsx
 #: ../features/admin/actions-page.tsx
-#: ../features/admin/admin-page.tsx
 #: ../features/admin/cache-files.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 #: ../features/media/media-browser.tsx
@@ -4536,6 +4574,7 @@ msgid "Repositories"
 msgstr "仓库"
 
 #: ../features/admin/admin-loading.tsx
+#: ../features/settings/shared-projects.tsx
 #: ../routes/github.$owner.$repo.$branch.tsx
 #: ../routes/github.$owner.$repo.index.tsx
 msgid "Repository"
@@ -4859,6 +4898,11 @@ msgstr "发送邀请"
 msgid "Set link"
 msgstr "设置链接"
 
+#: ../features/settings/settings-navigation.ts
+#: ../features/settings/shared-projects.tsx
+msgid "Shared projects"
+msgstr "共享项目"
+
 #: ../features/admin/cache-files-trigger.tsx
 msgid "Show cached files"
 msgstr "显示缓存的文件"
@@ -4902,11 +4946,11 @@ msgstr "显示更多最近访问的条目"
 #~ msgstr "显示父文件夹"
 
 #. placeholder {0}: start + shown - 1
-#: ../features/admin/admin-page.tsx
+#: ../components/table-pager.tsx
 msgid "Showing {start} to {0} of {total}"
 msgstr "显示第 {start}–{0} 项，共 {total} 项"
 
-#: ../features/admin/admin-page.tsx
+#: ../components/table-pager.tsx
 msgid "Showing 0 of {total}"
 msgstr "显示 0 项，共 {total} 项"
 
@@ -5543,6 +5587,7 @@ msgstr "尝试其他仓库名称或清除搜索。"
 
 #: ../features/admin/allowlist-table.tsx
 #: ../features/admin/sign-in-allowlist.tsx
+#: ../features/settings/user-settings.tsx
 msgid "Type"
 msgstr "类型"
 

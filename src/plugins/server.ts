@@ -84,6 +84,14 @@ export interface ServerPluginServices {
   /** Statements executed atomically with an administrator's session revocation. */
   revokeCredentials?: (userId: string | null) => readonly DatabaseStatement[]
   beforeAccountDelete?: (input: { accountId: string }) => Promise<void>
+  /** Called after a user has revoked their own project membership. */
+  onCollaboratorLeave?: (input: {
+    membershipId: number
+    actorId: string
+    source: string
+    repoId: string
+    ownerId: string
+  }) => Promise<void>
 }
 
 export interface ServerPlugin {

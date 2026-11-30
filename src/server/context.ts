@@ -220,6 +220,7 @@ export function createRequestServices(
       ? { revokeCredentials: deploymentServices.revokeCredentials }
       : {}),
     beforeAccountDelete: deploymentServices.beforeAccountDelete,
+    onCollaboratorLeave: deploymentServices.onCollaboratorLeave,
     configuration,
     configurationStore: repositoryAccess.configurationStore,
     database,

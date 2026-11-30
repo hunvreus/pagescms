@@ -85,6 +85,20 @@ export function readRecentRepositories(account: string): RecentRepository[] {
   }
 }
 
+export function forgetRecentRepository(account: string, repoId: string) {
+  try {
+    const visits = readRecentRepositories(account).filter(
+      (visit) => visit.source !== 'github.com' || visit.repoId !== repoId,
+    )
+    window.localStorage.setItem(
+      `${RECENT_PROJECTS_KEY}:${account}`,
+      JSON.stringify(visits),
+    )
+  } catch {
+    // Browser history is optional.
+  }
+}
+
 export function trackRecentRepository(
   account: string,
   repository: Omit<RecentRepository, 'timestamp'>,

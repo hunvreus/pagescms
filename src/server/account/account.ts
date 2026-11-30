@@ -5,6 +5,7 @@ import type {
   RepositoryUser,
 } from '../repository/repositories'
 import type { ProfileUpdate } from '#/lib/profile'
+import { mergeRepositoryAccounts } from '../repository/repositories'
 
 import { first } from '#/server/db/sql'
 import { readAccountPreferences } from './preferences'
@@ -17,8 +18,8 @@ export async function loadAccountSettings(input: {
   githubAppName?: string
   isAdmin: boolean
 }) {
-  const [{ accounts, githubAccountId }, preferences] = await Promise.all([
-    input.repositories.getAccountAccess(input.user),
+  const [{ installations, githubAccountId }, preferences] = await Promise.all([
+    input.repositories.getGitHubInstallations(input.user.id),
     readAccountPreferences(input.database, input.user.id),
   ])
   const githubConnected = githubAccountId !== null
@@ -33,7 +34,7 @@ export async function loadAccountSettings(input: {
     githubManageUrl: input.githubClientId
       ? `https://github.com/settings/connections/applications/${input.githubClientId}`
       : null,
-    accounts: githubConnected ? accounts : [],
+    accounts: mergeRepositoryAccounts(installations, []),
   }
 }
 

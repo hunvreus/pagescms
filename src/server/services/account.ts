@@ -8,13 +8,19 @@ import {
   updateAccountPreferences,
 } from '#/server/account/preferences'
 import { deleteCurrentAccount } from '#/server/account/deletion'
-import { UserError } from '#/server/http'
+import { logServerEvent, serverErrorDetails, UserError } from '#/server/http'
+import {
+  leaveSharedProject,
+  listSharedProjects,
+} from '#/server/collaborators/shared-projects'
+import { DEFAULT_REPOSITORY_SOURCE } from '#/server/repository/provider'
 import type { RequestServices } from '#/server/context'
 import type { ServiceUser } from '#/server/services/context'
 import type {
   parseProfileMutation,
   parseAccountDeletion,
   parseAccountId,
+  parseSharedProjectLeave,
 } from '#/shared/requests/account'
 import type { parsePreferencesUpdate } from '#/shared/account-preferences'
 
@@ -60,6 +66,54 @@ export async function saveProfile(
   const { accountId: _accountId, ...profile } = data
   return services.access.execute(policy(user.id, 'account.update'), () =>
     updateAccountProfile(services.database, user.id, profile),
+  )
+}
+
+export async function readSharedProjects(
+  services: RequestServices,
+  user: ServiceUser,
+  data: ReturnType<typeof parseAccountId>,
+) {
+  checkAccount(user, data.accountId)
+  return services.access.execute(policy(user.id, 'account.read'), () =>
+    listSharedProjects(services.database, user),
+  )
+}
+
+export async function leaveProject(
+  services: RequestServices,
+  user: ServiceUser,
+  data: ReturnType<typeof parseSharedProjectLeave>,
+) {
+  checkAccount(user, data.accountId)
+  return services.access.execute(
+    policy(user.id, 'account.update'),
+    async () => {
+      const membership = await leaveSharedProject(
+        services.database,
+        user,
+        data.id,
+        services.waitUntil,
+      )
+      if (membership && services.onCollaboratorLeave) {
+        const cleanup = services
+          .onCollaboratorLeave({
+            membershipId: data.id,
+            actorId: user.id,
+            source: DEFAULT_REPOSITORY_SOURCE,
+            ...membership,
+          })
+          .catch((error: unknown) => {
+            logServerEvent('error', {
+              event: 'collaborator_leave_cleanup_failed',
+              ...serverErrorDetails(error),
+            })
+          })
+        if (services.waitUntil) services.waitUntil(cleanup)
+        else await cleanup
+      }
+      return { id: data.id }
+    },
   )
 }
 export async function readPreferences(

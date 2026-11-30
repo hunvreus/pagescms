@@ -9,7 +9,10 @@ import { UserSettings } from './user-settings'
 import { authenticationQueryOptions } from '#/client/queries/session'
 
 const api = vi.hoisted(() => ({ settings: vi.fn() }))
-vi.mock('#/client/api/account', () => ({ getAccountSettings: api.settings }))
+vi.mock('#/client/api/account', () => ({
+  getAccountSettings: api.settings,
+  getSharedProjects: async () => [],
+}))
 vi.mock('#/components/settings-layout', () => ({
   SettingsLayout: ({ children }: { children: React.ReactNode }) => (
     <main>{children}</main>

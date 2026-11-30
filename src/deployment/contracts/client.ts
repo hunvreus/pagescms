@@ -56,6 +56,7 @@ export function definePagesCmsClientDeployment(input: {
     'preferences',
     'security',
     'installations',
+    'shared-projects',
     'delete-account',
   ])
   const routes = new Set<string>(CORE_REPOSITORY_PATHS)

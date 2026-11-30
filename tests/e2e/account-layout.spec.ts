@@ -1,4 +1,152 @@
 import { expect, test } from './test'
+import { createClient } from '@libsql/client'
+
+test('shared projects stay manageable when GitHub settings cannot load', async ({
+  page,
+}) => {
+  const database = createClient({ url: process.env.E2E_DATABASE_URL! })
+  try {
+    await database.executeMultiple(`
+      INSERT INTO collaborator (type, installation_id, owner_id, repo_id, owner, repo, email, user_id)
+      VALUES
+        ('org', 700, 701, 702, 'shared-team', 'site-a', 'editor@example.com', 'playwright-user'),
+        ('org', 700, 701, 703, 'shared-team', 'site-b', 'editor@example.com', 'playwright-user');
+    `)
+    await page.route('**/api/account/settings', (route) =>
+      route.fulfill({
+        status: 502,
+        json: { code: 'github_request_failed', status: 503 },
+      }),
+    )
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/settings')
+    const shared = page.getByRole('table', { name: 'Shared projects' })
+    await expect(shared.getByRole('columnheader')).toHaveText([
+      'Account',
+      'Repository',
+      'Actions',
+    ])
+    const first = shared
+      .getByRole('row')
+      .filter({ has: page.getByRole('cell', { name: 'site-a', exact: true }) })
+    const second = shared
+      .getByRole('row')
+      .filter({ has: page.getByRole('cell', { name: 'site-b', exact: true }) })
+    await expect(first).toBeVisible()
+    await expect(second).toBeVisible()
+    await expect(first.getByRole('cell', { name: 'shared-team' })).toBeVisible()
+    await expect(page.locator('#installations')).toHaveCount(0)
+    await first.getByRole('button', { name: 'Leave', exact: true }).click()
+    const dialog = page.getByRole('alertdialog', {
+      name: 'Leave shared-team/site-a?',
+    })
+    const cancel = dialog.getByRole('button', { name: 'Cancel' })
+    await expect(cancel).toBeFocused()
+    await cancel.click()
+    await expect(
+      first.getByRole('button', { name: 'Leave', exact: true }),
+    ).toBeFocused()
+    await expect(first).toBeVisible()
+    await first.getByRole('button', { name: 'Leave', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Leave project' }).click()
+    await expect(first).toHaveCount(0)
+    await expect(
+      page.getByRole('heading', { name: 'Shared projects' }),
+    ).toBeFocused()
+    await expect(second).toBeVisible()
+    await page.reload()
+    await expect(second).toBeVisible()
+    await expect(first).toHaveCount(0)
+
+    await second.getByRole('button', { name: 'Leave', exact: true }).click()
+    await page
+      .getByRole('alertdialog', { name: 'Leave shared-team/site-b?' })
+      .getByRole('button', { name: 'Leave project' })
+      .click()
+    const empty = shared.getByRole('cell', { name: 'No shared projects.' })
+    await expect(empty).toBeVisible()
+    await expect(empty).toHaveAttribute('colspan', '3')
+  } finally {
+    await database.execute(
+      "DELETE FROM collaborator WHERE owner = 'shared-team' AND repo_id IN (702, 703)",
+    )
+    database.close()
+  }
+})
+
+test('account access tables paginate independently and recover when the last page is removed', async ({
+  page,
+}) => {
+  const numbers = Array.from({ length: 11 }, (_, index) => index + 1)
+  const database = createClient({ url: process.env.E2E_DATABASE_URL! })
+  try {
+    await database.batch(
+      numbers.map((number) => ({
+        sql: `INSERT INTO collaborator (type, installation_id, owner_id, repo_id, owner, repo, email, user_id)
+          VALUES ('org', 700, 701, ?, 'shared-team', ?, 'editor@example.com', 'playwright-user')`,
+        args: [800 + number, `site-${String(number).padStart(2, '0')}`],
+      })),
+    )
+  } finally {
+    database.close()
+  }
+  await page.route('**/api/account/settings', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({
+      response,
+      json: {
+        ...(await response.json()),
+        githubConnected: true,
+        accounts: numbers.map((number) => ({
+          login: `github-team-${number}`,
+          type: 'org',
+          installationId: 900 + number,
+          repositorySelection: 'selected',
+        })),
+      },
+    })
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/settings')
+
+  const installations = page.getByRole('table', { name: 'Installations' })
+  const shared = page.getByRole('table', { name: 'Shared projects' })
+  const installationPager = page.getByRole('navigation', {
+    name: 'Installations',
+  })
+  const sharedPager = page.getByRole('navigation', { name: 'Shared projects' })
+  await expect(installations.getByRole('row')).toHaveCount(11)
+  await expect(shared.getByRole('row')).toHaveCount(11)
+  await expect(
+    installationPager.getByText('Showing 1 to 10 of 11'),
+  ).toBeVisible()
+  await expect(
+    installationPager.getByRole('button', { name: 'Previous' }),
+  ).toBeDisabled()
+  await installationPager.getByRole('button', { name: 'Next' }).click()
+  await expect(
+    installations.getByRole('cell', { name: 'github-team-11' }),
+  ).toBeVisible()
+  await expect(
+    installationPager.getByRole('button', { name: 'Next' }),
+  ).toBeDisabled()
+  await expect(sharedPager.getByText('Showing 1 to 10 of 11')).toBeVisible()
+
+  await sharedPager.getByRole('button', { name: 'Next' }).click()
+  await expect(sharedPager.getByText('Showing 11 to 11 of 11')).toBeVisible()
+  await shared.getByRole('button', { name: 'Leave', exact: true }).click()
+  await page
+    .getByRole('alertdialog', { name: 'Leave shared-team/site-11?' })
+    .getByRole('button', { name: 'Leave project' })
+    .click()
+  await expect(sharedPager).toHaveCount(0)
+  await expect(shared.getByRole('cell', { name: 'site-01' })).toBeVisible()
+  await expect(shared.getByRole('row')).toHaveCount(11)
+  await installationPager.getByRole('button', { name: 'Previous' }).click()
+  await expect(
+    installationPager.getByText('Showing 1 to 10 of 11'),
+  ).toBeVisible()
+})
 
 test('theme preference stays in this browser and applies immediately', async ({
   page,

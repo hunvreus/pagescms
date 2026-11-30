@@ -74,6 +74,8 @@ Server plugins that issue durable credentials can implement `revokeCredentials(u
 
 The core membership service owns admission and stable membership IDs. Extensions own their tables and migrations and can reference a membership ID for additional data. A revoked membership stays revoked; reinviting creates a new ID. Do not link access assignments by email, since that would resurrect old assignments. The invitation service runs a persistence callback after creating the membership and before notification; a failed callback revokes the new membership. An extension that assigns access must deny unassigned memberships during that interval.
 
+Server plugins can implement `onCollaboratorLeave` to clean up data after a user revokes their own membership. The hook receives the revoked membership ID, actor ID, and provider, repository, and owner identifiers. Core commits the revocation first and logs hook failures. Extensions should treat cleanup as idempotent.
+
 Use exported UI primitives and `pagescms/lib/notifications` for consistent presentation. Give each action one error owner: use `notifyError` for manually owned actions, or let the shared mutation boundary report it. A caller that catches the failure to retain form state must not notify again or render the same error as an alert. Use explicit delegation when a controller owns Retry or conflict review. Pass the initiating account to manual notifications. Keep field validation inline and failed reads in `OperationError`; see the [UI contribution guidelines](../../AGENTS.md#ui). Custom field definitions and lazy components register through the browser-safe plugin manifest; the same pure definitions participate in server-side value handling.
 
 ## Verification

@@ -28,6 +28,7 @@ import {
   AlertDialogAction,
 } from '#/components/ui/alert-dialog'
 import { TableErrorRow } from '#/components/ui/table'
+import { TablePager } from '#/components/table-pager'
 import { SettingsLayout } from '#/components/settings-layout'
 import { adminNavigation } from '#/features/settings/settings-navigation'
 import { adminColumns } from './admin-loading'
@@ -275,7 +276,7 @@ export function AdminPage() {
         className="scroll-mt-6 space-y-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-medium">
+          <h2 id="admin-users-title" className="text-base font-medium">
             <UiTrans>Users</UiTrans>
           </h2>
           <div className="flex flex-wrap items-center gap-2">
@@ -398,7 +399,8 @@ export function AdminPage() {
             </tbody>
           </table>
         </div>
-        <Pager
+        <TablePager
+          labelId="admin-users-title"
           total={data.matchingUsers}
           shown={data.users.length}
           pageSize={data.pageSize}
@@ -415,7 +417,7 @@ export function AdminPage() {
         className="scroll-mt-6 space-y-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-medium">
+          <h2 id="admin-repositories-title" className="text-base font-medium">
             <UiTrans>Repositories</UiTrans>
           </h2>
           <SearchInput
@@ -476,7 +478,8 @@ export function AdminPage() {
             </tbody>
           </table>
         </div>
-        <Pager
+        <TablePager
+          labelId="admin-repositories-title"
           total={data.matchingRepositories}
           shown={data.repositories.length}
           pageSize={data.pageSize}
@@ -565,55 +568,6 @@ export function AdminPage() {
         </AlertDialogContent>
       </AlertDialog>
     </SettingsLayout>
-  )
-}
-function Pager({
-  total,
-  shown,
-  pageSize,
-  page,
-  pages,
-  onPage,
-}: {
-  total: number
-  shown: number
-  pageSize: number
-  page: number
-  pages: number
-  onPage: (page: number) => void
-}) {
-  const { t: _t } = useUiMessages()
-  if (!total || pages <= 1) return null
-  const start = (page - 1) * pageSize + 1
-  const countText = shown
-    ? _t({ message: `Showing ${start} to ${start + shown - 1} of ${total}` })
-    : _t({ message: `Showing 0 of ${total}` })
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-      <p
-        aria-live="polite"
-        aria-atomic="true"
-        className="text-[0.8rem] text-muted-foreground"
-      >
-        {countText}
-      </p>
-      <div className="flex items-center gap-2">
-        <Button
-          variant="outline"
-          disabled={page <= 1}
-          onClick={() => onPage(page - 1)}
-        >
-          <UiTrans>Previous</UiTrans>
-        </Button>
-        <Button
-          variant="outline"
-          disabled={page >= pages}
-          onClick={() => onPage(page + 1)}
-        >
-          <UiTrans>Next</UiTrans>
-        </Button>
-      </div>
-    </div>
   )
 }
 export { AdminSkeleton } from './admin-loading'

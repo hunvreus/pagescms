@@ -458,7 +458,6 @@ msgstr "{0} seleccionados"
 #: ../features/dashboard/recent-repository-list.tsx
 #: ../features/dashboard/repository-selector.tsx
 #: ../features/dashboard/repository-templates.tsx
-#: ../features/settings/user-settings.tsx
 msgid "{0}'s avatar"
 msgstr "Avatar de {0}"
 
@@ -744,6 +743,7 @@ msgstr "Acceso denegado"
 #: ../features/account/account-menu.tsx
 #: ../features/account/account-messages.ts
 #: ../features/dashboard/repository-templates.tsx
+#: ../features/settings/account-access-table.tsx
 msgid "Account"
 msgstr "Cuenta"
 
@@ -802,6 +802,7 @@ msgstr "Paginación de ejecuciones de acciones"
 #: ../features/admin/actions-skeleton.tsx
 #: ../features/admin/allowlist-table.tsx
 #: ../features/admin/repository-actions-page.tsx
+#: ../features/settings/account-access-table.tsx
 #: ../routes/github.$owner.$repo.$branch.actions.tsx
 msgid "Actions"
 msgstr "Acciones"
@@ -1160,6 +1161,7 @@ msgstr "Configuraciones del repositorio en caché."
 #: ../features/editor/start-translation-dialog.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/media/media-move-dialog.tsx
+#: ../features/settings/shared-projects.tsx
 #: known-errors.ts
 msgid "Cancel"
 msgstr "Cancelar"
@@ -1711,6 +1713,10 @@ msgstr "No se pudieron filtrar los resultados. Los resultados anteriores todaví
 msgid "Could not invite collaborators."
 msgstr "No se pudo invitar a colaboradores."
 
+#: ../features/settings/shared-projects.tsx
+msgid "Could not leave the project."
+msgstr "No se pudo salir del proyecto."
+
 #: ../features/settings/account-settings-contribution.tsx
 msgid "Could not load {label}"
 msgstr "No se pudo cargar {label}"
@@ -1787,6 +1793,10 @@ msgstr "No se pudieron cargar las referencias."
 #: ../features/dashboard/repository-selector.tsx
 msgid "Could not load repositories."
 msgstr "No se pudieron cargar los repositorios."
+
+#: ../features/settings/shared-projects.tsx
+msgid "Could not load shared projects."
+msgstr "No se pudieron cargar los proyectos compartidos."
 
 #: ../features/admin/allowlist-table.tsx
 msgid "Could not load sign-in rules."
@@ -3433,9 +3443,25 @@ msgstr "Última versión guardada"
 msgid "Learn more"
 msgstr "Más información"
 
+#: ../features/settings/shared-projects.tsx
+msgid "Leave"
+msgstr "Salir"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Leave {name}?"
+msgstr "¿Salir de {name}?"
+
 #: ../features/editor/commit-message-dialog.tsx
 msgid "Leave blank to use the configured message"
 msgstr "Déjelo en blanco para usar el mensaje configurado"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Leave project"
+msgstr "Salir del proyecto"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Leaving removes your collaborator access. You’ll need a new invitation to rejoin."
+msgstr "Al salir, perderás el acceso como colaborador. Necesitarás una nueva invitación para volver."
 
 #: ../features/account/theme-preference.tsx
 msgid "Light"
@@ -3580,6 +3606,10 @@ msgstr "Cargando repositorio"
 #: ../components/settings-loading.tsx
 msgid "Loading settings"
 msgstr "Cargando configuración"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Loading shared projects"
+msgstr "Cargando proyectos compartidos"
 
 #: ../features/settings/user-settings-skeleton.tsx
 msgid "Loading sign-in methods"
@@ -3843,9 +3873,9 @@ msgstr "Los nuevos inicios de sesión deben coincidir con una dirección de corr
 msgid "New translations"
 msgstr "Nuevas traducciones"
 
+#: ../components/table-pager.tsx
 #: ../components/ui/pagination.tsx
 #: ../features/admin/actions-page.tsx
-#: ../features/admin/admin-page.tsx
 #: ../features/admin/cache-files.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 #: ../features/media/media-browser.tsx
@@ -3996,6 +4026,10 @@ msgstr "Sin resultados"
 #: ../features/collections/collection-table.tsx
 msgid "No results."
 msgstr "Sin resultados."
+
+#: ../features/settings/shared-projects.tsx
+msgid "No shared projects."
+msgstr "No hay proyectos compartidos."
 
 #: ../components/sign-in-form.tsx
 msgid "No sign-in provider is configured. Add GitHub or Google credentials, or an email plugin to this deployment."
@@ -4174,8 +4208,12 @@ msgid "Permanently delete your profile and collaborator access."
 msgstr "Elimine permanentemente su perfil y su acceso como colaborador."
 
 #: ../features/settings/user-settings.tsx
-msgid "Personal account"
-msgstr "Cuenta personal"
+msgid "Personal"
+msgstr "Personal"
+
+#: ../features/settings/user-settings.tsx
+#~ msgid "Personal account"
+#~ msgstr "Cuenta personal"
 
 #: ../features/account/account-copy.ts
 #: ../features/account/profile-loading.tsx
@@ -4206,9 +4244,9 @@ msgstr "Presione '/' para ver comandos"
 msgid "Preview for {0}"
 msgstr "Vista previa de {0}"
 
+#: ../components/table-pager.tsx
 #: ../components/ui/pagination.tsx
 #: ../features/admin/actions-page.tsx
-#: ../features/admin/admin-page.tsx
 #: ../features/admin/cache-files.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 #: ../features/media/media-browser.tsx
@@ -4536,6 +4574,7 @@ msgid "Repositories"
 msgstr "Repositorios"
 
 #: ../features/admin/admin-loading.tsx
+#: ../features/settings/shared-projects.tsx
 #: ../routes/github.$owner.$repo.$branch.tsx
 #: ../routes/github.$owner.$repo.index.tsx
 msgid "Repository"
@@ -4859,6 +4898,11 @@ msgstr "Enviar invitaciones"
 msgid "Set link"
 msgstr "Establecer enlace"
 
+#: ../features/settings/settings-navigation.ts
+#: ../features/settings/shared-projects.tsx
+msgid "Shared projects"
+msgstr "Proyectos compartidos"
+
 #: ../features/admin/cache-files-trigger.tsx
 msgid "Show cached files"
 msgstr "Mostrar archivos en caché"
@@ -4902,11 +4946,11 @@ msgstr "Mostrar más entradas visitadas recientemente"
 #~ msgstr "Mostrar carpetas principales"
 
 #. placeholder {0}: start + shown - 1
-#: ../features/admin/admin-page.tsx
+#: ../components/table-pager.tsx
 msgid "Showing {start} to {0} of {total}"
 msgstr "Mostrando {start} a {0} de {total}"
 
-#: ../features/admin/admin-page.tsx
+#: ../components/table-pager.tsx
 msgid "Showing 0 of {total}"
 msgstr "Mostrando 0 de {total}"
 
@@ -5543,6 +5587,7 @@ msgstr "Pruebe con otro nombre de repositorio o borre su búsqueda."
 
 #: ../features/admin/allowlist-table.tsx
 #: ../features/admin/sign-in-allowlist.tsx
+#: ../features/settings/user-settings.tsx
 msgid "Type"
 msgstr "Tipo"
 

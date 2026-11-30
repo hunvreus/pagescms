@@ -243,6 +243,8 @@ export function composeServerPlugins(
   const policies: AccessPolicy[] = []
   const revokers: NonNullable<ServerPluginServices['revokeCredentials']>[] = []
   const guards: NonNullable<ServerPluginServices['beforeAccountDelete']>[] = []
+  const leaveHooks: NonNullable<ServerPluginServices['onCollaboratorLeave']>[] =
+    []
   const pluginRoutes: Record<string, PluginRoute> = Object.create(null)
   const pluginHandlers: PluginHandler[] = []
   const authPlugins: NonNullable<PluginAuthExtension['plugins']>[number][] = []
@@ -262,6 +264,7 @@ export function composeServerPlugins(
           'auth',
           'beforeAccountDelete',
           'revokeCredentials',
+          'onCollaboratorLeave',
         ].includes(name)
       )
         throw new Error(`Unknown service ${name} in plugin ${plugin.id}`)
@@ -365,6 +368,13 @@ export function composeServerPlugins(
       revokers.push(services.revokeCredentials)
     }
     if (services.beforeAccountDelete) guards.push(services.beforeAccountDelete)
+    if (services.onCollaboratorLeave !== undefined) {
+      if (typeof services.onCollaboratorLeave !== 'function')
+        throw new Error(
+          `Invalid collaborator leave hook in plugin ${plugin.id}`,
+        )
+      leaveHooks.push(services.onCollaboratorLeave)
+    }
     for (const route of services.routes ?? []) {
       if (
         !/^[a-z][a-z0-9-]*(\/[a-z][a-z0-9-]*)*$/.test(route.path) ||
@@ -400,5 +410,20 @@ export function composeServerPlugins(
           for (const guard of guards) await guard(input)
         }
       : undefined,
+    ...(leaveHooks.length
+      ? {
+          onCollaboratorLeave: async (
+            input: Parameters<(typeof leaveHooks)[number]>[0],
+          ) => {
+            const results = await Promise.allSettled(
+              leaveHooks.map(async (hook) => hook(input)),
+            )
+            const failure = results.find(
+              (result) => result.status === 'rejected',
+            )
+            if (failure) throw failure.reason
+          },
+        }
+      : {}),
   }
 }

@@ -483,7 +483,6 @@ msgstr "{0} selected"
 #: ../features/dashboard/recent-repository-list.tsx
 #: ../features/dashboard/repository-selector.tsx
 #: ../features/dashboard/repository-templates.tsx
-#: ../features/settings/user-settings.tsx
 msgid "{0}'s avatar"
 msgstr "{0}'s avatar"
 
@@ -778,6 +777,7 @@ msgstr "Access denied"
 #: ../features/account/account-menu.tsx
 #: ../features/account/account-messages.ts
 #: ../features/dashboard/repository-templates.tsx
+#: ../features/settings/account-access-table.tsx
 msgid "Account"
 msgstr "Account"
 
@@ -836,6 +836,7 @@ msgstr "Action runs pagination"
 #: ../features/admin/actions-skeleton.tsx
 #: ../features/admin/allowlist-table.tsx
 #: ../features/admin/repository-actions-page.tsx
+#: ../features/settings/account-access-table.tsx
 #: ../routes/github.$owner.$repo.$branch.actions.tsx
 msgid "Actions"
 msgstr "Actions"
@@ -1202,6 +1203,7 @@ msgstr "Cached repository configurations."
 #: ../features/editor/start-translation-dialog.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/media/media-move-dialog.tsx
+#: ../features/settings/shared-projects.tsx
 #: known-errors.ts
 msgid "Cancel"
 msgstr "Cancel"
@@ -1789,6 +1791,10 @@ msgstr "Could not filter results. Previous results are still shown."
 msgid "Could not invite collaborators."
 msgstr "Could not invite collaborators."
 
+#: ../features/settings/shared-projects.tsx
+msgid "Could not leave the project."
+msgstr "Could not leave the project."
+
 #: ../features/settings/account-settings-contribution.tsx
 msgid "Could not load {label}"
 msgstr "Could not load {label}"
@@ -1865,6 +1871,10 @@ msgstr "Could not load references."
 #: ../features/dashboard/repository-selector.tsx
 msgid "Could not load repositories."
 msgstr "Could not load repositories."
+
+#: ../features/settings/shared-projects.tsx
+msgid "Could not load shared projects."
+msgstr "Could not load shared projects."
 
 #: ../features/admin/allowlist-table.tsx
 msgid "Could not load sign-in rules."
@@ -3536,9 +3546,25 @@ msgstr "Latest saved version"
 msgid "Learn more"
 msgstr "Learn more"
 
+#: ../features/settings/shared-projects.tsx
+msgid "Leave"
+msgstr "Leave"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Leave {name}?"
+msgstr "Leave {name}?"
+
 #: ../features/editor/commit-message-dialog.tsx
 msgid "Leave blank to use the configured message"
 msgstr "Leave blank to use the configured message"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Leave project"
+msgstr "Leave project"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Leaving removes your collaborator access. You’ll need a new invitation to rejoin."
+msgstr "Leaving removes your collaborator access. You’ll need a new invitation to rejoin."
 
 #: ../features/account/theme-preference.tsx
 msgid "Light"
@@ -3691,6 +3717,10 @@ msgstr "Loading repository"
 #: ../components/settings-loading.tsx
 msgid "Loading settings"
 msgstr "Loading settings"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Loading shared projects"
+msgstr "Loading shared projects"
 
 #: ../features/account/sign-in-loading.tsx
 #~ msgid "Loading sign in"
@@ -3964,9 +3994,9 @@ msgstr "New sign-ins must match an allowed email, domain, or pattern. With no ru
 msgid "New translations"
 msgstr "New translations"
 
+#: ../components/table-pager.tsx
 #: ../components/ui/pagination.tsx
 #: ../features/admin/actions-page.tsx
-#: ../features/admin/admin-page.tsx
 #: ../features/admin/cache-files.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 #: ../features/media/media-browser.tsx
@@ -4117,6 +4147,10 @@ msgstr "No results"
 #: ../features/collections/collection-table.tsx
 msgid "No results."
 msgstr "No results."
+
+#: ../features/settings/shared-projects.tsx
+msgid "No shared projects."
+msgstr "No shared projects."
 
 #: ../components/sign-in-form.tsx
 msgid "No sign-in provider is configured. Add GitHub or Google credentials, or an email plugin to this deployment."
@@ -4303,8 +4337,12 @@ msgid "Permanently delete your profile and collaborator access."
 msgstr "Permanently delete your profile and collaborator access."
 
 #: ../features/settings/user-settings.tsx
-msgid "Personal account"
-msgstr "Personal account"
+msgid "Personal"
+msgstr "Personal"
+
+#: ../features/settings/user-settings.tsx
+#~ msgid "Personal account"
+#~ msgstr "Personal account"
 
 #: ../features/account/account-copy.ts
 #: ../features/account/profile-loading.tsx
@@ -4335,9 +4373,9 @@ msgstr "Press '/' for commands"
 msgid "Preview for {0}"
 msgstr "Preview for {0}"
 
+#: ../components/table-pager.tsx
 #: ../components/ui/pagination.tsx
 #: ../features/admin/actions-page.tsx
-#: ../features/admin/admin-page.tsx
 #: ../features/admin/cache-files.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 #: ../features/media/media-browser.tsx
@@ -4677,6 +4715,7 @@ msgid "Repositories"
 msgstr "Repositories"
 
 #: ../features/admin/admin-loading.tsx
+#: ../features/settings/shared-projects.tsx
 #: ../routes/github.$owner.$repo.$branch.tsx
 #: ../routes/github.$owner.$repo.index.tsx
 msgid "Repository"
@@ -5009,6 +5048,11 @@ msgstr "Send invitations"
 msgid "Set link"
 msgstr "Set link"
 
+#: ../features/settings/settings-navigation.ts
+#: ../features/settings/shared-projects.tsx
+msgid "Shared projects"
+msgstr "Shared projects"
+
 #: ../features/admin/cache-files-trigger.tsx
 msgid "Show cached files"
 msgstr "Show cached files"
@@ -5052,11 +5096,11 @@ msgstr "Show more recently visited entries"
 #~ msgstr "Show parent folders"
 
 #. placeholder {0}: start + shown - 1
-#: ../features/admin/admin-page.tsx
+#: ../components/table-pager.tsx
 msgid "Showing {start} to {0} of {total}"
 msgstr "Showing {start} to {0} of {total}"
 
-#: ../features/admin/admin-page.tsx
+#: ../components/table-pager.tsx
 msgid "Showing 0 of {total}"
 msgstr "Showing 0 of {total}"
 
@@ -5737,6 +5781,7 @@ msgstr "Try another repository name or clear your search."
 
 #: ../features/admin/allowlist-table.tsx
 #: ../features/admin/sign-in-allowlist.tsx
+#: ../features/settings/user-settings.tsx
 msgid "Type"
 msgstr "Type"
 
