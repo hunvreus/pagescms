@@ -34,6 +34,9 @@ export function parseRepositorySearch(input: unknown): {
       type: candidate.type,
       repositorySelection: candidate.repositorySelection,
       installationId: candidate.installationId,
+      ...(candidate.collaboratorOnly === true
+        ? { collaboratorOnly: true }
+        : {}),
     },
     keyword,
   }

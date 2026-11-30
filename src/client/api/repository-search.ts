@@ -13,5 +13,6 @@ export async function searchRepositoryRepositories(data: {
     installationId: String(data.account.installationId),
     keyword: data.keyword,
   })
+  if (data.account.collaboratorOnly) params.set('collaboratorOnly', 'true')
   return readApi(`/api/repositories?${params}`)
 }

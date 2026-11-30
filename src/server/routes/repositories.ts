@@ -53,6 +53,7 @@ router.get(
         type: query.type,
         repositorySelection: query.repositorySelection,
         installationId: Number(query.installationId),
+        collaboratorOnly: query.collaboratorOnly === 'true' || undefined,
       },
       keyword: query.keyword,
     })

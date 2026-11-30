@@ -1,6 +1,6 @@
 import { TestI18n } from '#/i18n/test-provider'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
   initialRepositoryAccount,
@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
     Array<{ owner: string; repo: string; private: boolean }> | undefined,
   isPending: false,
   isFetching: false,
+  error: null as Error | null,
   queryEnabled: false,
 }))
 vi.mock('@tanstack/react-query', () => ({
@@ -21,7 +22,8 @@ vi.mock('@tanstack/react-query', () => ({
     state.queryEnabled = enabled
     return {
       ...state,
-      isSuccess: !state.isPending,
+      isSuccess: !state.isPending && !state.error,
+      isError: Boolean(state.error),
       isPlaceholderData: false,
     }
   },
@@ -32,6 +34,17 @@ vi.mock('@tanstack/react-router', () => ({
 vi.mock('#/client/api/repository-search', () => ({
   searchRepositoryRepositories: vi.fn(),
 }))
+vi.mock('#/components/ui/dropdown-menu', () => {
+  const renderChildren = ({ children }: { children: React.ReactNode }) =>
+    children
+  return {
+    DropdownMenu: renderChildren,
+    DropdownMenuContent: renderChildren,
+    DropdownMenuItem: renderChildren,
+    DropdownMenuSeparator: () => null,
+    DropdownMenuTrigger: renderChildren,
+  }
+})
 
 describe('initial project account', () => {
   const accounts: RepositoryAccount[] = [
@@ -89,6 +102,14 @@ describe('repository search loading', () => {
     type: 'user',
     repositorySelection: 'all',
   }
+  beforeEach(() => {
+    Object.assign(state, {
+      data: undefined,
+      error: null,
+      isPending: false,
+      isFetching: false,
+    })
+  })
   function render(selectedAccount: RepositoryAccount | null = account) {
     return renderToStaticMarkup(
       <TestI18n>
@@ -97,6 +118,8 @@ describe('repository search loading', () => {
             accounts={[account]}
             selectedAccount={selectedAccount}
             onAccountSelect={vi.fn()}
+            canManageRepositories
+            githubConnected
           />
         }
       </TestI18n>,
@@ -126,5 +149,36 @@ describe('repository search loading', () => {
     expect(html).toContain('aria-label="Loading repositories"')
     expect(html).not.toContain('aria-label="Filtering repositories"')
     expect(html).toMatch(/<input[^>]*disabled=""/)
+  })
+  it('uses a five-row Empty with Retry for an initial load failure', () => {
+    state.error = new Error('GitHub request failed')
+    const html = render()
+    expect(html).toContain('data-slot="empty"')
+    expect(html).toContain('min-h-[206px]')
+    expect(html).toContain('rounded-md border bg-muted/40')
+    expect(html).toContain('Could not load repositories.')
+    expect(html).toContain('Projects for pagescms are unavailable right now.')
+    expect(html).toContain('Try again')
+    expect(html).not.toContain('No repositories available')
+  })
+  it('keeps repository rows visible after a failed refresh', () => {
+    state.error = new Error('GitHub request failed')
+    state.data = [{ owner: 'pagescms', repo: 'fixture', private: false }]
+    const html = render()
+    expect(html).toContain('fixture')
+    expect(html).toContain('The displayed results may be out of date.')
+    expect(html).not.toContain('data-slot="empty"')
+  })
+  it('shows account management only when the selected owner is accessible through GitHub', () => {
+    state.data = []
+    const shared = {
+      ...account,
+      login: 'shared',
+      collaboratorOnly: true,
+    } as const
+    const html = render(shared)
+    expect(html).not.toContain('Manage accounts')
+    expect(html).not.toContain('Manage repository access')
+    expect(render()).toContain('Manage accounts')
   })
 })

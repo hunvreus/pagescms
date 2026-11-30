@@ -5,6 +5,8 @@ description: Give people access to edit content by email, without a GitHub accou
 
 Collaborators edit content and media in one repository. They don't need a GitHub account or access to the repository itself. Only managers can invite them: people signed in with GitHub who have write access to the repository.
 
+In **Open a project**, select the repository owner to see the projects shared with you. GitHub account management is available for owners you can access through your GitHub sign-in.
+
 ## Invite someone
 
 1. Open the project and go to **Collaborators**.
@@ -28,7 +30,7 @@ Collaborator writes also exclude the repository’s `.github/` directory and Git
 
 ## Remove access
 
-In **Collaborators**, remove the person and confirm. This ends their Pages CMS access to this repository. Their past commits stay in the history.
+To end your own collaborator access, ask a project manager to remove you. Managers can remove someone from **Collaborators**. This ends their Pages CMS access to the repository. Their past commits stay in the history.
 
 ## Who appears as the commit author
 

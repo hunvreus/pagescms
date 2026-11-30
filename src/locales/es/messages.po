@@ -3427,6 +3427,7 @@ msgid "Latest saved version"
 msgstr "Última versión guardada"
 
 #: ../components/operation-error.tsx
+#: ../features/dashboard/repository-selector.tsx
 #: ../features/media/media-browser.tsx
 #: ../lib/notifications.ts
 msgid "Learn more"
@@ -4235,6 +4236,11 @@ msgstr "Perfil actualizado"
 #: ../routes/index.tsx
 msgid "Projects"
 msgstr "Proyectos"
+
+#. placeholder {0}: selectedAccount.login
+#: ../features/dashboard/repository-selector.tsx
+msgid "Projects for {0} are unavailable right now."
+msgstr "Los proyectos de {0} no están disponibles en este momento."
 
 #: known-errors.ts
 msgid "Property ''{value0}'' isn''t valid and will be ignored."
@@ -5518,6 +5524,7 @@ msgstr "Pruebe una búsqueda diferente."
 #: ../components/file-editor-history.tsx
 #: ../components/operation-error.tsx
 #: ../components/ui/table.tsx
+#: ../features/dashboard/repository-selector.tsx
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/repository/repository-route-state.tsx

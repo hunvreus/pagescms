@@ -11,6 +11,7 @@ import ChevronsUpDown from '@hugeicons/core-free-icons/UnfoldMoreIcon'
 import LockKeyhole from '@hugeicons/core-free-icons/LockKeyholeIcon'
 
 import { Button } from '#/components/ui/button'
+import { Spinner } from '#/components/ui/spinner'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,6 +32,8 @@ import {
   RepositoryListSkeleton,
 } from './repository-loading'
 import { LoadError } from '#/components/operation-error'
+import { accessDenialFrom } from '#/lib/access-denial'
+import { localizeErrorMessage } from '#/i18n/errors'
 import { searchRepositoryRepositories } from '#/client/api/repository-search'
 import { queryKeys } from '#/client/queries/keys'
 
@@ -48,7 +51,10 @@ function useDebouncedValue(value: string, delay: number) {
 }
 
 function accountKey(account: RepositoryAccount) {
-  return `${account.login}:${account.installationId}`
+  const access = account.collaboratorOnly
+    ? 'collaborator'
+    : account.repositorySelection
+  return `${account.login.toLowerCase()}:${account.installationId}:${access}`
 }
 
 export function initialRepositoryAccount(
@@ -103,8 +109,7 @@ export function RepositorySelector({
   const accountQueryKey = [
     ...queryKeys.repositories(),
     'project-list',
-    selectedAccount?.login.toLowerCase(),
-    selectedAccount?.installationId,
+    selectedKey,
   ] as const
   const repositories = useQuery({
     queryKey: [...accountQueryKey, remoteKeyword.toLowerCase()],
@@ -168,6 +173,11 @@ export function RepositorySelector({
 
   if (!selectedAccount) return <RepositorySelectorSkeleton />
 
+  const canManageAccount =
+    canManageRepositories && !selectedAccount.collaboratorOnly
+  const loadErrorMessage = _t({ message: 'Could not load repositories.' })
+  const denial = accessDenialFrom(repositories.error)
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex w-full items-center gap-2">
@@ -209,7 +219,7 @@ export function RepositorySelector({
                 <span className="truncate">{account.login}</span>
               </DropdownMenuItem>
             ))}
-            {canManageRepositories ? (
+            {canManageAccount ? (
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
@@ -235,13 +245,15 @@ export function RepositorySelector({
         />
       </div>
 
-      <LoadError
-        error={repositories.error}
-        message={_t({ message: 'Could not load repositories.' })}
-        stale={Boolean(results)}
-        retrying={repositories.isFetching}
-        onRetry={() => void repositories.refetch()}
-      />
+      {visibleRepositories.length ? (
+        <LoadError
+          error={repositories.error}
+          message={loadErrorMessage}
+          stale
+          retrying={repositories.isFetching}
+          onRetry={() => void repositories.refetch()}
+        />
+      ) : null}
       {(!results && repositories.isPending) ||
       (!visibleRepositories.length && filtering) ? (
         <RepositoryListSkeleton />
@@ -301,8 +313,44 @@ export function RepositorySelector({
             )
           })}
         </ul>
-      ) : !repositories.isError ? (
-        <Empty className="border-0 px-0 py-8">
+      ) : repositories.isError ? (
+        <Empty className="min-h-[206px] rounded-md border bg-muted/40 px-4 py-6">
+          <EmptyHeader role="alert">
+            <EmptyTitle>{loadErrorMessage}</EmptyTitle>
+            <EmptyDescription>
+              {denial
+                ? localizeErrorMessage(dateI18n, denial.message)
+                : _t({
+                    message: `Projects for ${selectedAccount.login} are unavailable right now.`,
+                  })}
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            {denial?.actionUrl ? (
+              <Button asChild size="sm" variant="outline">
+                <a href={denial.actionUrl} rel="noreferrer">
+                  <UiTrans>Learn more</UiTrans>
+                </a>
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={repositories.isFetching}
+                aria-busy={repositories.isFetching}
+                onClick={() => void repositories.refetch()}
+              >
+                <UiTrans>Try again</UiTrans>
+                {repositories.isFetching ? (
+                  <Spinner data-icon="inline-end" />
+                ) : null}
+              </Button>
+            )}
+          </EmptyContent>
+        </Empty>
+      ) : (
+        <Empty className="min-h-[206px] border-0 px-0 py-8">
           <EmptyHeader>
             <EmptyTitle>
               {keyword.trim()
@@ -315,7 +363,7 @@ export function RepositorySelector({
                     message:
                       'Try another repository name or clear your search.',
                   })
-                : githubConnected
+                : githubConnected && !selectedAccount.collaboratorOnly
                   ? _t({
                       message: `No repositories are accessible in ${selectedAccount.login}. Choose another account, grant access to an existing repository, or create one from a template.`,
                     })
@@ -334,7 +382,7 @@ export function RepositorySelector({
                 <UiTrans>Reset search</UiTrans>
               </Button>
             </EmptyContent>
-          ) : canManageRepositories ? (
+          ) : canManageAccount ? (
             <EmptyContent>
               <Button asChild size="sm">
                 <a href="/api/github-app/install">
@@ -344,7 +392,7 @@ export function RepositorySelector({
             </EmptyContent>
           ) : null}
         </Empty>
-      ) : null}
+      )}
     </div>
   )
 }
