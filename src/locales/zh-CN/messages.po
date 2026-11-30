@@ -3004,6 +3004,10 @@ msgstr "安装"
 msgid "Interface language"
 msgstr "界面语言"
 
+#: ../components/repository-shell.tsx
+msgid "Invalid"
+msgstr "无效"
+
 #: known-errors.ts
 msgid "Invalid account deletion request."
 msgstr "账户删除请求无效。"

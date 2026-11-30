@@ -11,6 +11,7 @@ import { normalizeConfiguration } from '#/shared/configuration'
  */
 
 import { z } from 'zod'
+import type { ZodType } from 'zod'
 
 import { normalizeGitPath } from '#/shared/git-path'
 import { customFieldDefinition } from '#/fields/registry'
@@ -46,6 +47,30 @@ function hasLocalization(value: unknown): boolean {
     isRecord(value.components) &&
     Object.values(value.components).some(hasLocalization)
   )
+}
+
+export function configurationLocalizationIssue(configuration: unknown) {
+  if (!hasLocalization(configuration)) return undefined
+  try {
+    normalizeConfiguration(configuration)
+    return undefined
+  } catch (error) {
+    return {
+      code: 'custom' as const,
+      message:
+        error instanceof Error
+          ? error.message
+          : 'Invalid localization configuration',
+      path: ['i18n'],
+    }
+  }
+}
+
+// Source validation applies runtime checks to the authored configuration.
+const configurationShapeSchemas = new WeakMap<ZodType, ZodType>()
+
+export function configurationShapeSchema(schema: ZodType) {
+  return configurationShapeSchemas.get(schema) ?? schema
 }
 
 function isSafeGitPath(value: string) {
@@ -1037,7 +1062,7 @@ export function createConfigurationSchema(
     }),
   ])
 
-  return z
+  const shapeSchema = z
     .object({
       hide: z
         .boolean({
@@ -1127,19 +1152,6 @@ export function createConfigurationSchema(
     .superRefine((data, ctx) => {
       const nameIssues = configurationNameIssues(data)
       for (const issue of nameIssues) ctx.addIssue({ code: 'custom', ...issue })
-      try {
-        if (!nameIssues.length && hasLocalization(data))
-          normalizeConfiguration(data)
-      } catch (error) {
-        ctx.addIssue({
-          code: 'custom',
-          message:
-            error instanceof Error
-              ? error.message
-              : 'Invalid localization configuration',
-          path: ['i18n'],
-        })
-      }
       data.actions?.forEach((action, index) => {
         if (
           action.scope &&
@@ -1223,6 +1235,14 @@ export function createConfigurationSchema(
       })
     })
     .nullable()
+
+  const schema = shapeSchema.superRefine((data, ctx) => {
+    if (configurationNameIssues(data).length) return
+    const issue = configurationLocalizationIssue(data)
+    if (issue) ctx.addIssue(issue)
+  })
+  configurationShapeSchemas.set(schema, shapeSchema)
+  return schema
 }
 
 const ConfigurationSchema = createConfigurationSchema()

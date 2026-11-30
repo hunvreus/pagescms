@@ -3004,6 +3004,10 @@ msgstr "Instalaciones"
 msgid "Interface language"
 msgstr "Idioma de la interfaz"
 
+#: ../components/repository-shell.tsx
+msgid "Invalid"
+msgstr "No válida"
+
 #: known-errors.ts
 msgid "Invalid account deletion request."
 msgstr "Solicitud de eliminación de cuenta no válida."

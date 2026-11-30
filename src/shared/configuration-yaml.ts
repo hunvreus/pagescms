@@ -188,14 +188,19 @@ export function readYamlSource(source: string) {
   return { root, configuration, diagnostics }
 }
 
-export function sourceNode(root: SourceNode | undefined, path: PropertyKey[]) {
+export function sourceNode(
+  root: SourceNode | undefined,
+  path: PropertyKey[],
+  { nearest = false } = {},
+) {
   let node = root
   for (const part of path) {
-    node =
+    const child =
       typeof part === 'number'
         ? node?.items?.[part]
         : node?.keys?.get(String(part))?.value
-    if (!node) return undefined
+    if (!child) return nearest ? node : undefined
+    node = child
   }
   return node
 }

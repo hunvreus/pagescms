@@ -8,14 +8,14 @@ import {
 } from '#/shared/configuration'
 
 describe('configuration settings normalization', () => {
-  it('does not translate obsolete settings into current settings', () => {
+  it('maps legacy settings to their current keys', () => {
     expect(
       normalizeConfiguration({ settings: false, cache: true, hide: true })
         .settings,
-    ).toEqual({})
+    ).toEqual({ config: false, cache: true })
     expect(
       normalizeConfiguration({ settings: { hide: true } }).settings,
-    ).toEqual({})
+    ).toEqual({ config: false })
   })
   it('preserves explicit settings', () => {
     const normalized = normalizeConfiguration({
@@ -23,7 +23,7 @@ describe('configuration settings normalization', () => {
     })
     expect(normalized.settings).toEqual({ config: true, cache: false })
     expect(isConfigurationEditingEnabled(normalized)).toBe(true)
-    expect(CONFIGURATION_VERSION).toBe('3.9')
+    expect(CONFIGURATION_VERSION).toBe('3.10')
   })
 })
 

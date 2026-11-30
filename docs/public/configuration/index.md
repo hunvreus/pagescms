@@ -9,7 +9,9 @@ description: The structure of .pages.yml, the file that tells Pages CMS what to 
 
 Managers can open **Configuration** in any project to edit `.pages.yml` with validation and autocompletion. You can also commit it like any other file. Each branch reads its own copy.
 
-Unknown keys and wrong types are errors. The editor highlights them and won't save until they're fixed.
+Unknown keys produce warnings. Errors such as wrong types prevent saving. When the app detects a broken branch configuration, managers can open the editor from the **Configuration** sidebar item marked **Invalid**.
+
+Pages CMS accepts common 2.x configuration forms. A field or component with a non-empty `fields` list defaults to `type: object`. When a field supplies both `type` and `component`, a resolved component supplies the type. Pages CMS trims outer slashes from content paths and media inputs and trailing slashes from media outputs. It also accepts legacy `settings: false`, `hide`, `cache`, and `commit.message` settings. The YAML you save keeps its original spelling and structure.
 
 ## A complete example
 

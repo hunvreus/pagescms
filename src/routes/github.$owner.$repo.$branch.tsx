@@ -189,6 +189,7 @@ function RepositoryBranch() {
       branches={repositoryData.branches}
       defaultBranch={repositoryData.repository.defaultBranch}
       configuration={repositoryData.configuration}
+      configurationInvalid={repositoryData.configurationInvalid}
       discovery={repositoryData.discovery}
       runnableActions={repositoryData.runnableRepositoryActions}
       canViewGitHub={repositoryData.canViewGitHub}

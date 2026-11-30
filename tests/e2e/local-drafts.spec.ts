@@ -430,45 +430,64 @@ test('undoing all edits clears the obsolete local draft', async ({ page }) => {
 
 test('a draft based on a missing file cannot overwrite a file that appeared later', async ({
   page,
+  request,
 }) => {
-  await page.goto(entry)
+  const target = {
+    owner: 'pagescms',
+    repo: 'fixture',
+    branch: 'main',
+    name: 'languages',
+    path: 'content/languages/hello.ar.json',
+  }
+  const editor = `/github/pagescms/fixture/main/collection/languages/entry/${target.path}`
+  await page.goto(editor)
   const title = page.getByRole('textbox', { name: 'Title', exact: true })
+  await expect(title).toHaveValue('')
   await title.fill('Draft from before the file existed')
   await expectDraft(page, 'Draft from before the file existed')
-  // Model a previously saved local draft from the missing-file editor.
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve, reject) => {
-        const request = indexedDB.open('pagescms-local-files')
-        request.onsuccess = () => {
-          const transaction = request.result.transaction('drafts', 'readwrite')
-          const store = transaction.objectStore('drafts')
-          const all = store.getAll()
-          all.onsuccess = () => store.put({ ...all.result[0], baseSha: null })
-          transaction.oncomplete = () => {
-            request.result.close()
-            resolve()
-          }
-          transaction.onabort = () => reject(transaction.error)
-        }
-        request.onerror = () => reject(request.error)
-      }),
-  )
+
+  const created = await request.patch('/api/entries/structured', {
+    headers: {
+      origin: new URL(page.url()).origin,
+      'x-pagescms-account': 'playwright-user',
+    },
+    data: {
+      ...target,
+      sha: null,
+      content: { title: 'Published by another editor' },
+    },
+  })
+  await expect(created).toBeOK()
+  const published = (await created.json()).entry
+  expect(published.content.title).toBe('Published by another editor')
   await page.reload()
   await expect(title).toHaveValue('Draft from before the file existed')
+  const write = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'PATCH' &&
+      new URL(response.url()).pathname === '/api/entries/structured',
+  )
   await page.getByRole('button', { name: 'Save', exact: true }).click()
-  // With no original SHA, a collection entry is a create. A collision must
-  // remain a failure, rather than silently turning creation into an update.
+  const rejected = await write
+  expect(rejected.request().postDataJSON().sha).toBeNull()
+  expect(rejected.status()).toBe(409)
   await expect(
     page.getByText('The file changed since the supplied revision', {
       exact: true,
     }),
   ).toBeVisible()
+  const stored = await request.get('/api/entries', { params: target })
+  await expect(stored).toBeOK()
+  expect(await stored.json()).toMatchObject({
+    sha: published.sha,
+    source: published.source,
+  })
   await page.getByRole('link', { name: 'Overview', exact: true }).click()
   await page
     .getByRole('list', { name: 'Local drafts' })
     .getByRole('link')
     .click()
+  await expect(title).toHaveValue('Draft from before the file existed')
   await page.getByRole('button', { name: /^Local draft:/ }).click()
   await page.getByRole('button', { name: 'Discard draft', exact: true }).click()
   await page
@@ -476,8 +495,8 @@ test('a draft based on a missing file cannot overwrite a file that appeared late
     .getByRole('button', { name: 'Discard draft', exact: true })
     .click()
   await expect(page.getByRole('alertdialog')).toHaveCount(0)
-  await page.goto(entry)
-  await expect(title).toHaveValue('Hello world')
+  await page.goto(editor)
+  await expect(title).toHaveValue('Published by another editor')
 })
 
 test('new entries retain distinct resumable drafts in the same collection', async ({

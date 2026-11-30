@@ -230,6 +230,32 @@ describe('validateConfigurationSource', () => {
     ])
   })
 
+  it.each([
+    {
+      source: 'settings: {}\ncomponents:\n  faqItem:\n    label: FAQ Item\n',
+      parent: 'label: FAQ Item',
+      message: "Field must have exactly one of 'type' or 'component'.",
+    },
+    {
+      source:
+        'content:\n  - name: pages\n    type: collection\n    path: pages\n    fields:\n      - name: sections\n        type: block\n        blocks:\n          - name: faq\n',
+      parent: 'name: faq',
+      message:
+        "Blocks must have a 'fields' attribute or inherit one from a component.",
+    },
+  ])(
+    'locates $message on the nearest existing YAML node',
+    ({ source, parent, message }) => {
+      const result = validateConfigurationSource(source)
+      const diagnostic = result.diagnostics.find(
+        (item) => item.message === message,
+      )
+
+      expect(diagnostic?.severity).toBe('error')
+      expect(diagnostic?.from).toBe(source.indexOf(parent))
+    },
+  )
+
   it('reports unknown top-level keys as warnings', () => {
     const result = validateConfigurationSource('surprise: true\n')
 
@@ -239,6 +265,105 @@ describe('validateConfigurationSource', () => {
         from: 0,
         to: 8,
         message: "Property 'surprise' isn't valid and will be ignored.",
+      }),
+    ])
+  })
+
+  it.each([
+    '    templates: null\n    message: { update: 42 }',
+    '    message: { update: Legacy }\n    templates: { update: 42 }',
+  ])('locates commit template errors in the original YAML', (commit) => {
+    const source = `settings:\n  commit:\n${commit}\n`
+    expect(validateConfigurationSource(source).diagnostics).toContainEqual(
+      expect.objectContaining({
+        severity: 'error',
+        from: source.indexOf('42'),
+        to: source.indexOf('42') + 2,
+        message: "'update' must be a string.",
+      }),
+    )
+  })
+
+  it('validates the authored type when a component has no type to inherit', () => {
+    const source = `components:
+  base: { component: missing }
+content:
+  - name: pages
+    type: collection
+    path: pages
+    fields:
+      - { name: example, component: base, type: 42 }
+`
+    expect(validateConfigurationSource(source).diagnostics).toContainEqual(
+      expect.objectContaining({
+        severity: 'error',
+        from: source.indexOf('42'),
+        message: "'type' must be a string.",
+      }),
+    )
+    expect(
+      validateConfigurationSource(source.replace('type: 42', 'type: block'))
+        .diagnostics,
+    ).toContainEqual(
+      expect.objectContaining({
+        severity: 'error',
+        message: "Fields with type 'block' must have a 'blocks' attribute.",
+      }),
+    )
+    expect(
+      validateConfigurationSource(source.replace('type: 42', 'type: string'))
+        .diagnostics,
+    ).toEqual([])
+  })
+
+  it('checks localization against the actual inherited blocks', () => {
+    const source = `i18n:
+  default: en
+  locales: [en, fr]
+components:
+  layout:
+    type: block
+    blocks:
+      - name: hero
+        fields: [{ name: title, type: string, localized: true }]
+content:
+  - name: pages
+    type: collection
+    path: pages
+    i18n: { scheme: fields }
+    fields:
+      - { name: sections, component: layout, blockKey: kind, localized: true }
+`
+    expect(validateConfigurationSource(source).diagnostics).toContainEqual(
+      expect.objectContaining({
+        severity: 'error',
+        message:
+          'A localized container already includes its children; remove descendant localized flags',
+      }),
+    )
+    expect(
+      validateConfigurationSource(
+        source.replace('blockKey: kind, localized: true', 'blockKey: kind'),
+      ).diagnostics,
+    ).toEqual([])
+  })
+
+  it('points to the component reference when a block key is used on a cycle', () => {
+    const source = `components:
+  a: { component: b }
+  b: { component: a }
+content:
+  - name: pages
+    type: collection
+    path: pages
+    fields:
+      - { name: sections, component: a, blockKey: kind }
+`
+    expect(validateConfigurationSource(source).diagnostics).toEqual([
+      expect.objectContaining({
+        severity: 'error',
+        message: 'Circular component reference: a → b → a',
+        from: source.lastIndexOf('component: a') + 'component: '.length,
       }),
     ])
   })
