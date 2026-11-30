@@ -28,6 +28,7 @@ describe('mergeProjectAccounts', () => {
             type: 'org',
             repositorySelection: 'selected',
             installationId: 42,
+            collaboratorOnly: true,
           },
         ],
       ),
@@ -66,6 +67,13 @@ describe('createRepositoryService', () => {
       database,
       {} as RepositoryAccessService,
       (() => ({
+        listInstallations: async () => [
+          {
+            id: 1,
+            repositorySelection: 'all',
+            account: { login: 'owner', type: 'User' },
+          },
+        ],
         searchRepositories: async () => results,
       })) as unknown as GitHubApiFactory,
     )
@@ -116,6 +124,16 @@ describe('createRepositoryService', () => {
         },
       ]
       const api = {
+        listInstallations: vi.fn(async () => [
+          {
+            id: 42,
+            repositorySelection,
+            account: {
+              login: 'PagesCMS',
+              type: type === 'user' ? 'User' : 'Organization',
+            },
+          },
+        ]),
         searchRepositories: vi.fn(async () => repositories),
         listInstallationRepositories: vi.fn(async () => repositories),
       }
@@ -129,7 +147,13 @@ describe('createRepositoryService', () => {
       await expect(
         service.listRepositories(
           { id: 'user', email: 'user@example.com', githubUsername: 'user' },
-          { login: 'PagesCMS', installationId: 42, repositorySelection, type },
+          {
+            login: 'pagescms',
+            installationId: 42,
+            repositorySelection:
+              repositorySelection === 'all' ? 'selected' : 'all',
+            type: 'org',
+          },
           'search terms',
         ),
       ).resolves.toMatchObject([{ owner: 'PagesCMS', repo: 'project' }])
@@ -147,6 +171,57 @@ describe('createRepositoryService', () => {
         ).toHaveBeenCalledExactlyOnceWith(42)
         expect(api.searchRepositories).not.toHaveBeenCalled()
       }
+    },
+  )
+
+  it.each([true, undefined] as const)(
+    'lists only the user’s grants for a collaborator-only account (hint: %s)',
+    async (collaboratorOnly) => {
+      const execute = vi.fn(async () => ({
+        rows: [{ owner: 'Shared', repo: 'site', repoId: 50 }],
+      }))
+      const findFirst = vi.fn(async () => ({ accessToken: 'github-token' }))
+      const database = {
+        $client: { execute },
+        query: { accountTable: { findFirst } },
+      } as unknown as Database
+      const api = {
+        listInstallations: vi.fn(async () => [
+          {
+            id: 42,
+            repositorySelection: 'all',
+            account: { login: 'AnotherOwner' },
+          },
+          { id: 99, repositorySelection: 'all', account: { login: 'Shared' } },
+        ]),
+        searchRepositories: vi.fn(),
+        listInstallationRepositories: vi.fn(),
+      }
+      const service = createRepositoryService(
+        database,
+        database,
+        {} as RepositoryAccessService,
+        (() => api) as unknown as GitHubApiFactory,
+      )
+      await expect(
+        service.listRepositories(
+          { id: 'user', email: 'user@example.com', githubUsername: 'user' },
+          {
+            login: 'shared',
+            installationId: 42,
+            repositorySelection: 'selected',
+            type: 'org',
+            collaboratorOnly,
+          },
+          'Site',
+        ),
+      ).resolves.toMatchObject([{ owner: 'Shared', repo: 'site', id: 50 }])
+      expect(findFirst).toHaveBeenCalledTimes(collaboratorOnly ? 0 : 1)
+      expect(api.listInstallations).toHaveBeenCalledTimes(
+        collaboratorOnly ? 0 : 1,
+      )
+      expect(api.searchRepositories).not.toHaveBeenCalled()
+      expect(api.listInstallationRepositories).not.toHaveBeenCalled()
     },
   )
 
@@ -357,7 +432,7 @@ vi.mock('#/server/access/repository-identity', async (original) => ({
   observeRepositoryIdentity: async () => ({ id: 1 }),
 }))
 
-it('only discovers unlinked collaborators by verified email on D1', async () => {
+it('lists all active projects shared with a verified email in the selected org on D1', async () => {
   const { Miniflare } = await import('miniflare')
   const { createD1Database } = await import('#/server/db/client')
   const worker = new Miniflare({
@@ -376,10 +451,16 @@ it('only discovers unlinked collaborators by verified email on D1', async () => 
         'CREATE TABLE collaborator (owner text, repo text, repo_id integer, type text, installation_id integer, user_id text, email text, pending integer)',
       ),
       binding.prepare(
-        "INSERT INTO collaborator VALUES ('Owner', 'site', 10, 'user', 30, NULL, 'USER@example.test', 0)",
+        "INSERT INTO collaborator VALUES ('Owner', 'site-a', 10, 'org', 30, NULL, 'USER@example.test', 0)",
       ),
       binding.prepare(
-        "INSERT INTO collaborator VALUES ('Owner', 'pending', 11, 'user', 30, NULL, 'USER@example.test', 1)",
+        "INSERT INTO collaborator VALUES ('Owner', 'site-b', 11, 'org', 30, NULL, 'USER@example.test', 0)",
+      ),
+      binding.prepare(
+        "INSERT INTO collaborator VALUES ('Owner', 'pending', 12, 'org', 30, NULL, 'USER@example.test', 1)",
+      ),
+      binding.prepare(
+        "INSERT INTO collaborator VALUES ('Owner', 'someone-elses-site', 13, 'org', 30, NULL, 'other@example.test', 0)",
       ),
     ])
     const database = createD1Database(binding)
@@ -394,25 +475,31 @@ it('only discovers unlinked collaborators by verified email on D1', async () => 
       emailVerified: true,
       githubUsername: null,
     }
+    const account = {
+      login: 'owner',
+      type: 'org',
+      installationId: 30,
+      repositorySelection: 'selected',
+      collaboratorOnly: true,
+    } as const
     expect((await service.getAccountAccess(user)).accounts).toMatchObject([
-      { login: 'Owner', installationId: 30 },
+      { login: 'Owner', installationId: 30, collaboratorOnly: true },
     ])
     expect(
       (await service.getAccountAccess({ ...user, emailVerified: false }))
         .accounts,
     ).toEqual([])
+    expect(await service.listRepositories(user, account, '')).toMatchObject([
+      { id: 10, repo: 'site-a' },
+      { id: 11, repo: 'site-b' },
+    ])
     expect(
       await service.listRepositories(
-        user,
-        {
-          login: 'owner',
-          type: 'user',
-          installationId: 30,
-          repositorySelection: 'selected',
-        },
+        { ...user, emailVerified: false },
+        account,
         '',
       ),
-    ).toMatchObject([{ id: 10, repo: 'site' }])
+    ).toEqual([])
   } finally {
     await worker.dispose()
   }

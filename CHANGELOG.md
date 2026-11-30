@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- List shared projects for Pages CMS collaborators without querying the owner's GitHub repositories. Hide account management for collaborator-only owners and show a retry state at the height of five project rows when loading fails.
 - Show configured sidebar action buttons even when the Admin section includes an Actions link.
 - Mark invalid branch configuration in the sidebar alongside the Overview setup message.
 - Highlight the nearest existing YAML node when a validation error points to a missing property.

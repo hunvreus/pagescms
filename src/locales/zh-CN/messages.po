@@ -3427,6 +3427,7 @@ msgid "Latest saved version"
 msgstr "最新保存版本"
 
 #: ../components/operation-error.tsx
+#: ../features/dashboard/repository-selector.tsx
 #: ../features/media/media-browser.tsx
 #: ../lib/notifications.ts
 msgid "Learn more"
@@ -4235,6 +4236,11 @@ msgstr "个人资料已更新"
 #: ../routes/index.tsx
 msgid "Projects"
 msgstr "项目"
+
+#. placeholder {0}: selectedAccount.login
+#: ../features/dashboard/repository-selector.tsx
+msgid "Projects for {0} are unavailable right now."
+msgstr "{0} 的项目目前无法显示。"
 
 #: known-errors.ts
 msgid "Property ''{value0}'' isn''t valid and will be ignored."
@@ -5518,6 +5524,7 @@ msgstr "尝试不同的搜索。"
 #: ../components/file-editor-history.tsx
 #: ../components/operation-error.tsx
 #: ../components/ui/table.tsx
+#: ../features/dashboard/repository-selector.tsx
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/repository/repository-route-state.tsx

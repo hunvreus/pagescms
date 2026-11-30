@@ -32,6 +32,7 @@ export interface RepositoryAccount {
   type: 'user' | 'org'
   repositorySelection: 'all' | 'selected'
   installationId: number
+  collaboratorOnly?: true
 }
 
 export interface RepositorySummary {
@@ -138,6 +139,7 @@ export function createRepositoryService(
           type: row.type === 'user' ? 'user' : 'org',
           repositorySelection: 'selected',
           installationId: row.installationId,
+          collaboratorOnly: true,
         }),
       )
       return {
@@ -152,7 +154,7 @@ export function createRepositoryService(
       keyword: string,
     ): Promise<RepositorySummary[]> {
       const [githubAccount, collaboratorRows] = await Promise.all([
-        readGitHubAccount(user.id),
+        account.collaboratorOnly ? null : readGitHubAccount(user.id),
         all<{ owner: string; repo: string; repoId: number | null }>(
           database,
           `SELECT owner, repo, repo_id AS repoId FROM collaborator WHERE ${collaboratorMatch} AND lower(owner) = lower(?)`,
@@ -167,19 +169,28 @@ export function createRepositoryService(
       const api = githubAccount?.accessToken
         ? githubApiFactory(githubAccount.accessToken)
         : null
-      const githubRepositories = api
-        ? account.repositorySelection === 'selected'
-          ? await api.listInstallationRepositories(account.installationId)
-          : (
-              await api.searchRepositories({
-                owner: account.login,
-                type: account.type,
-                keyword,
-              })
-            )
-              .filter((repository) => repository.canPush)
-              .slice(0, 5)
-        : []
+      const installation = api
+        ? (await api.listInstallations()).find(
+            (candidate) =>
+              candidate.id === account.installationId &&
+              candidate.account.login.toLowerCase() ===
+                account.login.toLowerCase(),
+          )
+        : undefined
+      const githubRepositories =
+        api && installation
+          ? installation.repositorySelection === 'selected'
+            ? await api.listInstallationRepositories(installation.id)
+            : (
+                await api.searchRepositories({
+                  owner: installation.account.login,
+                  type: installation.account.type === 'User' ? 'user' : 'org',
+                  keyword,
+                })
+              )
+                .filter((repository) => repository.canPush)
+                .slice(0, 5)
+          : []
       const normalizedKeyword = keyword.trim().toLowerCase()
       const collaboratorRepositories: RepositorySummary[] = collaboratorRows
         .filter(
