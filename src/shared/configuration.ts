@@ -1,4 +1,10 @@
+import { resolveComponentRecord } from '#/shared/configuration-components'
 import { configurationNameIssues } from '#/shared/configuration-names'
+import {
+  normalizeLegacyCommit,
+  normalizeLegacySettings,
+  normalizeMediaOutput,
+} from '#/shared/configuration-compatibility'
 import {
   assertLocalizedFields,
   normalizeContentI18n,
@@ -8,7 +14,7 @@ import { extensionCategories, getFileExtension } from '#/lib/file-types'
 import type { ExtensionCategory } from '#/lib/file-types'
 import { normalizeGitPath } from '#/shared/git-path'
 
-export const CONFIGURATION_VERSION = '3.9'
+export const CONFIGURATION_VERSION = '3.10'
 
 type ConfigurationRecord = Record<string, unknown>
 
@@ -45,87 +51,6 @@ function cloneValue<T>(value: T): T {
   return structuredClone(value)
 }
 
-function mergeConfigurationRecords(
-  base: ConfigurationRecord,
-  override: ConfigurationRecord,
-): ConfigurationRecord {
-  const result = { ...base }
-
-  for (const [key, overrideValue] of Object.entries(override)) {
-    const baseValue = result[key]
-    result[key] =
-      isRecord(baseValue) && isRecord(overrideValue)
-        ? mergeConfigurationRecords(baseValue, overrideValue)
-        : overrideValue
-  }
-
-  return result
-}
-
-function resolveComponent(
-  field: ConfigurationRecord,
-  components: ConfigurationRecord,
-  ancestors: readonly string[] = [],
-): ConfigurationRecord {
-  let result = { ...field }
-  const componentKey = result.component
-
-  if (typeof componentKey === 'string') {
-    const definition = components[componentKey]
-    delete result.component
-
-    if (isRecord(definition)) {
-      if (ancestors.includes(componentKey))
-        throw new Error(
-          `Circular component reference: ${[...ancestors, componentKey].join(' → ')}`,
-        )
-      const component = resolveComponent(definition, components, [
-        ...ancestors,
-        componentKey,
-      ])
-      const originalName = result.name
-      const componentType = component.type
-      result = mergeConfigurationRecords(component, result)
-
-      if (originalName !== undefined) result.name = originalName
-      if (componentType !== undefined) result.type = componentType
-    }
-  }
-
-  if (
-    Array.isArray(result.fields) &&
-    result.fields.length > 0 &&
-    result.type === undefined
-  ) {
-    result.type = 'object'
-  }
-
-  if (Array.isArray(result.fields)) {
-    result.fields = result.fields.map((nestedField) =>
-      resolveComponentRecord(nestedField, components, ancestors),
-    )
-  }
-
-  if (Array.isArray(result.blocks)) {
-    result.blocks = result.blocks.map((block) =>
-      resolveComponentRecord(block, components, ancestors),
-    )
-  }
-
-  return result
-}
-
-function resolveComponentRecord(
-  value: unknown,
-  components: ConfigurationRecord,
-  ancestors: readonly string[] = [],
-) {
-  if (!isRecord(value)) {
-    throw new Error('Configuration fields and blocks must be objects')
-  }
-  return resolveComponent(value, components, ancestors)
-}
-
 function normalizeMediaConfiguration(value: unknown): ConfigurationRecord[] {
   let media: unknown[]
 
@@ -148,14 +73,13 @@ function normalizeMediaConfiguration(value: unknown): ConfigurationRecord[] {
 
   return media.map((item) => {
     if (!isRecord(item)) throw new Error('Media entries must be objects')
-    const normalized = { ...item }
+    const normalized = { ...normalizeLegacyCommit(item) }
 
     if (typeof normalized.input === 'string') {
       normalized.input = normalizeGitPath(normalized.input)
     }
-    if (typeof normalized.output === 'string' && normalized.output !== '/') {
-      normalized.output = normalized.output.replace(/\/$/, '')
-    }
+    if (typeof normalized.output === 'string')
+      normalized.output = normalizeMediaOutput(normalized.output)
 
     if (normalized.categories !== undefined) {
       if (normalized.extensions !== undefined) {
@@ -179,7 +103,7 @@ function normalizeContentEntry(
   components: ConfigurationRecord,
 ) {
   if (!isRecord(value)) throw new Error('Content entries must be objects')
-  const entry = value
+  const entry = normalizeLegacyCommit(value)
 
   if (typeof entry.path === 'string') {
     entry.path = normalizeGitPath(entry.path)
@@ -302,12 +226,9 @@ export function normalizeConfiguration(
 
   const normalized = cloneValue(configuration)
 
-  if (!isRecord(normalized.settings)) {
-    normalized.settings = {}
-  }
-
-  const settings = normalized.settings
-  if (!isRecord(settings)) throw new Error('Configuration settings are invalid')
+  const legacySettings = normalizeLegacySettings(normalized)
+  const settings = isRecord(legacySettings) ? legacySettings : {}
+  normalized.settings = settings
 
   delete normalized.cache
   delete normalized.hide

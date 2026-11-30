@@ -269,6 +269,105 @@ describe('validateConfigurationSource', () => {
     ])
   })
 
+  it.each([
+    '    templates: null\n    message: { update: 42 }',
+    '    message: { update: Legacy }\n    templates: { update: 42 }',
+  ])('locates commit template errors in the original YAML', (commit) => {
+    const source = `settings:\n  commit:\n${commit}\n`
+    expect(validateConfigurationSource(source).diagnostics).toContainEqual(
+      expect.objectContaining({
+        severity: 'error',
+        from: source.indexOf('42'),
+        to: source.indexOf('42') + 2,
+        message: "'update' must be a string.",
+      }),
+    )
+  })
+
+  it('validates the authored type when a component has no type to inherit', () => {
+    const source = `components:
+  base: { component: missing }
+content:
+  - name: pages
+    type: collection
+    path: pages
+    fields:
+      - { name: example, component: base, type: 42 }
+`
+    expect(validateConfigurationSource(source).diagnostics).toContainEqual(
+      expect.objectContaining({
+        severity: 'error',
+        from: source.indexOf('42'),
+        message: "'type' must be a string.",
+      }),
+    )
+    expect(
+      validateConfigurationSource(source.replace('type: 42', 'type: block'))
+        .diagnostics,
+    ).toContainEqual(
+      expect.objectContaining({
+        severity: 'error',
+        message: "Fields with type 'block' must have a 'blocks' attribute.",
+      }),
+    )
+    expect(
+      validateConfigurationSource(source.replace('type: 42', 'type: string'))
+        .diagnostics,
+    ).toEqual([])
+  })
+
+  it('checks localization against the actual inherited blocks', () => {
+    const source = `i18n:
+  default: en
+  locales: [en, fr]
+components:
+  layout:
+    type: block
+    blocks:
+      - name: hero
+        fields: [{ name: title, type: string, localized: true }]
+content:
+  - name: pages
+    type: collection
+    path: pages
+    i18n: { scheme: fields }
+    fields:
+      - { name: sections, component: layout, blockKey: kind, localized: true }
+`
+    expect(validateConfigurationSource(source).diagnostics).toContainEqual(
+      expect.objectContaining({
+        severity: 'error',
+        message:
+          'A localized container already includes its children; remove descendant localized flags',
+      }),
+    )
+    expect(
+      validateConfigurationSource(
+        source.replace('blockKey: kind, localized: true', 'blockKey: kind'),
+      ).diagnostics,
+    ).toEqual([])
+  })
+
+  it('points to the component reference when a block key is used on a cycle', () => {
+    const source = `components:
+  a: { component: b }
+  b: { component: a }
+content:
+  - name: pages
+    type: collection
+    path: pages
+    fields:
+      - { name: sections, component: a, blockKey: kind }
+`
+    expect(validateConfigurationSource(source).diagnostics).toEqual([
+      expect.objectContaining({
+        severity: 'error',
+        message: 'Circular component reference: a → b → a',
+        from: source.lastIndexOf('component: a') + 'component: '.length,
+      }),
+    ])
+  })
+
   it('underlines each unknown property rather than the whole mapping', () => {
     const source = 'settings:\n  surprise: true\n  another: false\n'
     const result = validateConfigurationSource(source)

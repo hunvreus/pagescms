@@ -66,7 +66,7 @@ Drafts live in IndexedDB with their original file revision. Overview queries lig
 
 ## Content pipeline
 
-Repository configuration is parsed, normalized and validated before it supplies content models and fields. Invalid source remains available for an authorized writer to repair, but content operations do not accept invalid configuration. Infrastructure failures do not enter that recovery path.
+Repository configuration is parsed from YAML. Validation accepts legacy aliases and defaults with a known meaning, and diagnostics refer to the original source. The app caches the normalized configuration and saves the original YAML. Invalid source remains available for an authorized writer to repair, but content operations do not accept invalid configuration. Infrastructure failures do not enter that recovery path.
 
 Field definitions and codecs are shared independently of UI modules. Serialization supports YAML, JSON and TOML, including front matter; merge mode preserves unmanaged current-file data and replaces arrays. The rich-text registry owns HTML parsing, sanitization and serialization; the CMS adapter supplies field options and media integration. Tiptap dependencies must share one ProseMirror model identity. See [rich text](docs/features/rich-text.md).
 

@@ -183,11 +183,33 @@ test('configuration shows YAML diagnostics and blocks invalid saves', async ({
   await expect(editor).toHaveAttribute('contenteditable', 'true')
   await expect(editor).toContainText('surprise: true')
   await expect(page.locator('.cm-lintRange-warning')).toHaveText('surprise')
-  await replace('media: public/images')
+  const legacy = `media: /public/images/
+components:
+  seo:
+    fields: [{ name: title, type: string }]
+content:
+  - name: posts
+    type: collection
+    path: /posts/
+    fields:
+      - { name: seo, type: object, component: seo }
+`
+  await editor.fill(legacy)
   await expect(
     page.getByRole('button', { name: 'Save', exact: true }),
   ).toBeEnabled()
   await expect(page.locator('.cm-lintRange-warning')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(
+    page.getByText('Configuration saved', { exact: true }),
+  ).toBeVisible()
+  await page.reload()
+  await expect(editor).toContainText('media: /public/images/')
+  await expect(editor).toContainText('path: /posts/')
+  await expect(editor).toContainText('type: object, component: seo')
+  await expect(
+    page.getByRole('link', { name: 'posts', exact: true }),
+  ).toBeVisible()
 })
 
 test('managers can open and repair malformed repository configuration', async ({

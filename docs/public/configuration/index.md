@@ -11,6 +11,8 @@ Managers can open **Configuration** in any project to edit `.pages.yml` with val
 
 Unknown keys produce warnings. Errors such as wrong types prevent saving. When the app detects a broken branch configuration, managers can open the editor from the **Configuration** sidebar item marked **Invalid**.
 
+Pages CMS accepts common 2.x configuration forms. A field or component with a non-empty `fields` list defaults to `type: object`. When a field supplies both `type` and `component`, a resolved component supplies the type. Pages CMS trims outer slashes from content paths and media inputs and trailing slashes from media outputs. It also accepts legacy `settings: false`, `hide`, `cache`, and `commit.message` settings. The YAML you save keeps its original spelling and structure.
+
 ## A complete example
 
 ```yaml title=".pages.yml"

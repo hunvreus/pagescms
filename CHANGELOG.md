@@ -7,6 +7,7 @@
 - Show configured sidebar action buttons even when the Admin section includes an Actions link.
 - Mark invalid branch configuration in the sidebar alongside the Overview setup message.
 - Highlight the nearest existing YAML node when a validation error points to a missing property.
+- Restore 2.x configuration defaults and aliases for object fields, component types, path slashes, settings, and commit templates.
 
 ## 3.0.0 - 2026-11-29
 
