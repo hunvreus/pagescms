@@ -14,9 +14,7 @@ export type ConfigurationSourceDiagnostic = Readonly<{
 }>
 
 function diagnosticRange(root: SourceNode | undefined, path: PropertyKey[]) {
-  const node =
-    sourceNode(root, path) ??
-    (path.length ? sourceNode(root, path.slice(0, -1)) : undefined)
+  const node = sourceNode(root, path, { nearest: true })
   return { from: node?.from ?? null, to: node?.to ?? null }
 }
 
@@ -83,7 +81,7 @@ export function validateConfigurationSource(
         diagnostics.push({
           severity: 'error',
           code: issue.code,
-          ...diagnosticRange(document, issue.path),
+          ...range,
           message: rootIssues.at(-1)!.message,
         })
       }
@@ -108,7 +106,7 @@ export function validateConfigurationSource(
     diagnostics.push({
       severity: 'error',
       code: issue.code,
-      ...diagnosticRange(document, issue.path),
+      ...range,
       message: issue.message,
     })
   }

@@ -9,7 +9,7 @@ description: The structure of .pages.yml, the file that tells Pages CMS what to 
 
 Managers can open **Configuration** in any project to edit `.pages.yml` with validation and autocompletion. You can also commit it like any other file. Each branch reads its own copy.
 
-Unknown keys and wrong types are errors. The editor highlights them and won't save until they're fixed.
+Unknown keys produce warnings. Errors such as wrong types prevent saving. When the app detects a broken branch configuration, managers can open the editor from the **Configuration** sidebar item marked **Invalid**.
 
 ## A complete example
 

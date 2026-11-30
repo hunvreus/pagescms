@@ -230,6 +230,32 @@ describe('validateConfigurationSource', () => {
     ])
   })
 
+  it.each([
+    {
+      source: 'settings: {}\ncomponents:\n  faqItem:\n    label: FAQ Item\n',
+      parent: 'label: FAQ Item',
+      message: "Field must have exactly one of 'type' or 'component'.",
+    },
+    {
+      source:
+        'content:\n  - name: pages\n    type: collection\n    path: pages\n    fields:\n      - name: sections\n        type: block\n        blocks:\n          - name: faq\n',
+      parent: 'name: faq',
+      message:
+        "Blocks must have a 'fields' attribute or inherit one from a component.",
+    },
+  ])(
+    'locates $message on the nearest existing YAML node',
+    ({ source, parent, message }) => {
+      const result = validateConfigurationSource(source)
+      const diagnostic = result.diagnostics.find(
+        (item) => item.message === message,
+      )
+
+      expect(diagnostic?.severity).toBe('error')
+      expect(diagnostic?.from).toBe(source.indexOf(parent))
+    },
+  )
+
   it('reports unknown top-level keys as warnings', () => {
     const result = validateConfigurationSource('surprise: true\n')
 

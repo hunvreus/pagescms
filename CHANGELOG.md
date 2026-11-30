@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Mark invalid branch configuration in the sidebar alongside the Overview setup message.
+- Highlight the nearest existing YAML node when a validation error points to a missing property.
+
 ## 3.0.0 - 2026-11-29
 
 Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the application, its runtime and its database are new. See the [upgrade guide](https://pagescms.org/docs/self-hosting/upgrading/).

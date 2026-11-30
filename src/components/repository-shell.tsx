@@ -35,6 +35,7 @@ import Settings from '@hugeicons/core-free-icons/Settings02Icon'
 
 import { RepositoryActionButtons } from '#/components/repository-action-buttons'
 import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar'
+import { Badge } from '#/components/ui/badge'
 import {
   Collapsible,
   CollapsibleContent,
@@ -106,6 +107,7 @@ interface RepositoryShellProps {
   configuration: {
     object: Record<string, unknown>
   } | null
+  configurationInvalid: boolean
   discovery: AccessDiscoveryDecision
   runnableActions: readonly string[]
   canViewGitHub: boolean
@@ -122,6 +124,7 @@ export function RepositoryShell({
   branches,
   defaultBranch,
   configuration,
+  configurationInvalid,
   discovery,
   runnableActions,
   canViewGitHub,
@@ -132,6 +135,7 @@ export function RepositoryShell({
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   })
+  const canManage = canViewGitHub && canPush
   const navigation = filterRepositoryNavigation(
     configuration
       ? getConfigurationNavigationGroups(configuration.object)
@@ -150,12 +154,13 @@ export function RepositoryShell({
     <RepositoryGitHubLinkContext value={canViewGitHub}>
       <SidebarProvider>
         <RepositorySidebar
-          canManage={canViewGitHub && canPush}
+          canManage={canManage}
           branch={branch}
           branches={branches}
           defaultBranch={defaultBranch}
           navigation={navigation}
           actions={actions}
+          configurationInvalid={canManage && configurationInvalid}
           admin={{
             configuration:
               canViewGitHub &&
@@ -235,6 +240,7 @@ function RepositorySidebar({
   isAdmin,
   branch,
   branches,
+  configurationInvalid,
   defaultBranch,
   navigation,
   owner,
@@ -251,6 +257,7 @@ function RepositorySidebar({
   >
   branch: string
   branches: readonly string[]
+  configurationInvalid: boolean
   defaultBranch: string
   navigation: ReturnType<typeof getConfigurationNavigationGroups>
   owner: string
@@ -405,6 +412,15 @@ function RepositorySidebar({
                                 icon={item.icon}
                               />
                               <span>{item.label}</span>
+                              {item.page === 'configuration' &&
+                              configurationInvalid ? (
+                                <Badge
+                                  variant="destructive"
+                                  className="ml-auto"
+                                >
+                                  <UiTrans>Invalid</UiTrans>
+                                </Badge>
+                              ) : null}
                             </Link>
                           </SidebarMenuButton>
                         </SidebarMenuItem>

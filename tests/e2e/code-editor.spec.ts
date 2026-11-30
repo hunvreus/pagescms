@@ -194,14 +194,19 @@ test('managers can open and repair malformed repository configuration', async ({
   page,
 }) => {
   await page.goto('/github/pagescms/fixture/malformed-config')
-  await expect(
-    page.getByText('Configuration needs fixing', { exact: true }),
-  ).toBeVisible()
-  await page
-    .getByRole('link', { name: 'Edit configuration', exact: true })
-    .click()
+  const configurationLink = page.getByRole('link', {
+    name: 'Configuration Invalid',
+    exact: true,
+  })
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
+  const setup = page.getByRole('region', { name: 'Repository setup' })
+  await expect(setup).toContainText('Configuration needs fixing')
+  await expect(configurationLink).toBeVisible()
+  await expect(page.locator('[data-sonner-toast]')).toHaveCount(0)
+  await setup.getByRole('link', { name: 'Edit configuration' }).click()
   const editor = page.getByRole('textbox', { name: 'Configuration' })
   await expect(editor).toHaveText('content: [')
+  await expect(configurationLink).toBeVisible()
   await expect(
     page.getByRole('button', { name: 'Save', exact: true }),
   ).toBeDisabled()
@@ -210,6 +215,7 @@ test('managers can open and repair malformed repository configuration', async ({
   await expect(
     page.getByText('Configuration saved', { exact: true }),
   ).toBeVisible()
+  await expect(configurationLink).toHaveCount(0)
   await page.reload()
   await expect(editor).toContainText('content:')
   await expect(
