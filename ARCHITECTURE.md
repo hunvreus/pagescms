@@ -50,6 +50,8 @@ Policies may deny access and explicitly delegate action run, cancel or rerun to 
 
 Repository identity is the forge instance and opaque provider ID, not the mutable owner/name address. Admission and verified webhook metadata maintain address mappings. Transfers must not inherit the previous owner's grants; stale aliases and provisional identities cannot authorize access. Application and cache databases have separate local IDs for the same provider identity. A repository-deletion webhook revokes collaborator grants by the signed repository ID; restoring the repository does not restore them.
 
+Self-service project departure revokes one active membership owned by the signed-in account. It runs independently of GitHub and notifies plugins after revocation. [Plugin membership hooks](docs/development/plugins.md#ui-and-membership)
+
 Content and media paths are canonicalized before policy checks and passed unchanged to providers; containment compares whole path segments. Branch names are encoded once at the routing boundary. Media delivery authorizes each requested path. Fixed-file writes require both an early resource grant and a grant for the resolved physical path; a credential fallback resolves and authorizes its own principal. Direct-upload completion and abort also check the authorized path against the signed ticket before storage effects.
 
 Better Auth instances are reused within a deployment, database and auth configuration because plugin initialization can include database work. Migrations own the auth schema, so Better Auth schema validation is disabled. Cloudflare initialization that needs bindings or D1 stays request-bound. See [authentication](docs/development/authentication.md) and [plugins](docs/development/plugins.md).

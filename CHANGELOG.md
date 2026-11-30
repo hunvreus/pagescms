@@ -2,8 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- Leave a project you were invited to from Shared projects in Account settings.
+
 ### Fixed
 
+- Limit Account settings to installations available through the connected GitHub account.
 - List shared projects for Pages CMS collaborators without querying the owner's GitHub repositories. Hide account management for collaborator-only owners and show a retry state at the height of five project rows when loading fails.
 - Show configured sidebar action buttons even when the Admin section includes an Actions link.
 - Mark invalid branch configuration in the sidebar alongside the Overview setup message.

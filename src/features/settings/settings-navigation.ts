@@ -8,6 +8,7 @@ import Download02Icon from '@hugeicons/core-free-icons/Download02Icon'
 import Delete02Icon from '@hugeicons/core-free-icons/Delete02Icon'
 import UserGroupIcon from '@hugeicons/core-free-icons/UserGroupIcon'
 import Folder01Icon from '@hugeicons/core-free-icons/Folder01Icon'
+import FolderShared01Icon from '@hugeicons/core-free-icons/FolderShared01Icon'
 import DatabaseIcon from '@hugeicons/core-free-icons/DatabaseIcon'
 import deployment from '#pagescms/deployment/client'
 
@@ -44,6 +45,15 @@ export const accountNavigation = [
       }),
     id: 'installations',
     label: msg`Installations`,
+  },
+  {
+    icon: () =>
+      createElement(HugeiconsIcon, {
+        icon: FolderShared01Icon,
+        'aria-hidden': true,
+      }),
+    id: 'shared-projects',
+    label: msg`Shared projects`,
   },
   ...deployment.accountSettings.map((page) => ({
     id: page.id,

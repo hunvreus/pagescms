@@ -457,7 +457,6 @@ msgstr "{0} 件を選択中"
 #: ../features/dashboard/recent-repository-list.tsx
 #: ../features/dashboard/repository-selector.tsx
 #: ../features/dashboard/repository-templates.tsx
-#: ../features/settings/user-settings.tsx
 msgid "{0}'s avatar"
 msgstr "{0}のアバター"
 
@@ -743,6 +742,7 @@ msgstr "アクセスが拒否されました"
 #: ../features/account/account-menu.tsx
 #: ../features/account/account-messages.ts
 #: ../features/dashboard/repository-templates.tsx
+#: ../features/settings/account-access-table.tsx
 msgid "Account"
 msgstr "アカウント"
 
@@ -801,6 +801,7 @@ msgstr "アクション実行履歴のページ切り替え"
 #: ../features/admin/actions-skeleton.tsx
 #: ../features/admin/allowlist-table.tsx
 #: ../features/admin/repository-actions-page.tsx
+#: ../features/settings/account-access-table.tsx
 #: ../routes/github.$owner.$repo.$branch.actions.tsx
 msgid "Actions"
 msgstr "アクション"
@@ -1135,6 +1136,7 @@ msgstr "キャッシュされたリポジトリ設定。"
 #: ../features/editor/start-translation-dialog.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/media/media-move-dialog.tsx
+#: ../features/settings/shared-projects.tsx
 #: known-errors.ts
 msgid "Cancel"
 msgstr "キャンセル"
@@ -1666,6 +1668,10 @@ msgstr "結果を絞り込めませんでした。以前の結果を表示して
 msgid "Could not invite collaborators."
 msgstr "共同編集者を招待できませんでした。"
 
+#: ../features/settings/shared-projects.tsx
+msgid "Could not leave the project."
+msgstr "プロジェクトから退出できませんでした。"
+
 #: ../features/settings/account-settings-contribution.tsx
 msgid "Could not load {label}"
 msgstr "{label}を読み込めませんでした。"
@@ -1730,6 +1736,10 @@ msgstr "参照先を読み込めませんでした。"
 #: ../features/dashboard/repository-selector.tsx
 msgid "Could not load repositories."
 msgstr "リポジトリを読み込めませんでした。"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Could not load shared projects."
+msgstr "共有プロジェクトを読み込めませんでした。"
 
 #: ../features/admin/allowlist-table.tsx
 msgid "Could not load sign-in rules."
@@ -3291,9 +3301,25 @@ msgstr "最新の保存バージョン"
 msgid "Learn more"
 msgstr "詳しく見る"
 
+#: ../features/settings/shared-projects.tsx
+msgid "Leave"
+msgstr "退出"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Leave {name}?"
+msgstr "{name} から退出しますか？"
+
 #: ../features/editor/commit-message-dialog.tsx
 msgid "Leave blank to use the configured message"
 msgstr "空欄の場合は設定済みのメッセージを使用します"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Leave project"
+msgstr "プロジェクトから退出"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Leaving removes your collaborator access. You’ll need a new invitation to rejoin."
+msgstr "退出すると、共同編集者としてのアクセス権がなくなります。再参加には新しい招待が必要です。"
 
 #: ../features/account/theme-preference.tsx
 msgid "Light"
@@ -3438,6 +3464,10 @@ msgstr "リポジトリを読み込み中…"
 #: ../components/settings-loading.tsx
 msgid "Loading settings"
 msgstr "設定を読み込み中…"
+
+#: ../features/settings/shared-projects.tsx
+msgid "Loading shared projects"
+msgstr "共有プロジェクトを読み込み中"
 
 #: ../features/settings/user-settings-skeleton.tsx
 msgid "Loading sign-in methods"
@@ -3701,9 +3731,9 @@ msgstr "新しくサインインするには、許可されたメールアドレ
 msgid "New translations"
 msgstr "新しい翻訳"
 
+#: ../components/table-pager.tsx
 #: ../components/ui/pagination.tsx
 #: ../features/admin/actions-page.tsx
-#: ../features/admin/admin-page.tsx
 #: ../features/admin/cache-files.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 #: ../features/media/media-browser.tsx
@@ -3846,6 +3876,10 @@ msgstr "結果はありません"
 #: ../features/collections/collection-table.tsx
 msgid "No results."
 msgstr "結果はありません。"
+
+#: ../features/settings/shared-projects.tsx
+msgid "No shared projects."
+msgstr "共有プロジェクトはありません。"
 
 #: ../components/sign-in-form.tsx
 msgid "No sign-in provider is configured. Add GitHub or Google credentials, or an email plugin to this deployment."
@@ -4016,8 +4050,12 @@ msgid "Permanently delete your profile and collaborator access."
 msgstr "プロフィールと共同編集者としてのアクセス権を完全に削除します。"
 
 #: ../features/settings/user-settings.tsx
-msgid "Personal account"
-msgstr "個人アカウント"
+msgid "Personal"
+msgstr "個人"
+
+#: ../features/settings/user-settings.tsx
+#~ msgid "Personal account"
+#~ msgstr "個人アカウント"
 
 #: ../features/account/account-copy.ts
 #: ../features/account/profile-loading.tsx
@@ -4048,9 +4086,9 @@ msgstr "コマンドを使うには '/' を押します"
 msgid "Preview for {0}"
 msgstr "{0}のプレビュー"
 
+#: ../components/table-pager.tsx
 #: ../components/ui/pagination.tsx
 #: ../features/admin/actions-page.tsx
-#: ../features/admin/admin-page.tsx
 #: ../features/admin/cache-files.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 #: ../features/media/media-browser.tsx
@@ -4370,6 +4408,7 @@ msgid "Repositories"
 msgstr "リポジトリ"
 
 #: ../features/admin/admin-loading.tsx
+#: ../features/settings/shared-projects.tsx
 #: ../routes/github.$owner.$repo.$branch.tsx
 #: ../routes/github.$owner.$repo.index.tsx
 msgid "Repository"
@@ -4676,6 +4715,11 @@ msgstr "招待を送信"
 msgid "Set link"
 msgstr "リンクを設定"
 
+#: ../features/settings/settings-navigation.ts
+#: ../features/settings/shared-projects.tsx
+msgid "Shared projects"
+msgstr "共有プロジェクト"
+
 #: ../features/admin/cache-files-trigger.tsx
 msgid "Show cached files"
 msgstr "キャッシュされたファイルを表示"
@@ -4703,11 +4747,11 @@ msgid "Show more recently visited entries"
 msgstr "最近開いたエントリーをさらに表示"
 
 #. placeholder {0}: start + shown - 1
-#: ../features/admin/admin-page.tsx
+#: ../components/table-pager.tsx
 msgid "Showing {start} to {0} of {total}"
 msgstr "全 {total} 件中 {start}～{0} 件を表示"
 
-#: ../features/admin/admin-page.tsx
+#: ../components/table-pager.tsx
 msgid "Showing 0 of {total}"
 msgstr "全 {total} 件中 0 件を表示"
 
@@ -5320,6 +5364,7 @@ msgstr "別のリポジトリ名を試すか、検索をクリアしてくださ
 
 #: ../features/admin/allowlist-table.tsx
 #: ../features/admin/sign-in-allowlist.tsx
+#: ../features/settings/user-settings.tsx
 msgid "Type"
 msgstr "種類"
 

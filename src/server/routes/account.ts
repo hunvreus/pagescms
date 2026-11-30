@@ -8,6 +8,7 @@ import {
   parseProfileMutation,
   parseAccountDeletion,
   parseAccountId,
+  parseSharedProjectLeave,
 } from '#/shared/requests/account'
 import { parsePreferencesUpdate } from '#/shared/account-preferences'
 import {
@@ -16,6 +17,8 @@ import {
   deleteAccount,
   readPreferences,
   savePreferences,
+  readSharedProjects,
+  leaveProject,
 } from '#/server/services/account'
 import { parseLanguageUpdate } from '#/shared/requests/ui-language'
 import { saveAccountLanguage } from '#/server/services/account-language'
@@ -26,6 +29,16 @@ const router = new Hono<ApiEnvironment>()
 router.get(
   '/api/account/settings',
   validatedRead(() => undefined, readSettings),
+)
+
+router.get(
+  '/api/account/shared-projects',
+  validatedRead(parseAccountId, readSharedProjects),
+)
+
+router.delete(
+  '/api/account/shared-projects',
+  validatedWrite(parseSharedProjectLeave, leaveProject),
 )
 
 router.patch(

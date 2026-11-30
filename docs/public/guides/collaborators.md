@@ -5,7 +5,7 @@ description: Give people access to edit content by email, without a GitHub accou
 
 Collaborators edit content and media in one repository. They don't need a GitHub account or access to the repository itself. Only managers can invite them: people signed in with GitHub who have write access to the repository.
 
-In **Open a project**, select the repository owner to see the projects shared with you. GitHub account management is available for owners you can access through your GitHub sign-in.
+In **Open a project**, select the repository owner to see the projects shared with you. In Account settings, **Shared projects** lists projects where you’re a collaborator, and **Installations** lists Pages CMS GitHub App installations available through your connected GitHub account.
 
 ## Invite someone
 
@@ -15,7 +15,7 @@ In **Open a project**, select the repository owner to see the projects shared wi
 
 By default, you can invite up to 50 people at once. Each UTC day, the limits are 100 invitations per sender across projects and 200 per repository across senders. Self-hosted operators can [change these limits](/docs/self-hosting/environment-variables/#collaborator-invitations).
 
-Each person gets an email with a link to the project. They must sign in with the address that received the invitation. Access lasts until you remove it.
+Each person gets an email with a link to the project. They must sign in with the address that received the invitation. Collaborator access lasts until they leave or you remove them.
 
 Before inviting your team, invite yourself at a second address and make a test edit to check what a collaborator sees.
 
@@ -30,7 +30,9 @@ Collaborator writes also exclude the repository’s `.github/` directory and Git
 
 ## Remove access
 
-To end your own collaborator access, ask a project manager to remove you. Managers can remove someone from **Collaborators**. This ends their Pages CMS access to the repository. Their past commits stay in the history.
+To leave a project, go to **Account → Shared projects**, choose **Leave** beside the repository, and confirm. This removes your collaborator access across all branches. You’ll need a new invitation to rejoin. Any access you have through GitHub still applies.
+
+People with GitHub write access can also remove someone from **Collaborators**. Past commits stay in the repository history.
 
 ## Who appears as the commit author
 

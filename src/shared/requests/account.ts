@@ -27,3 +27,11 @@ export function parseAccountId(input: unknown) {
     throw new Error('The account is missing.')
   return { accountId }
 }
+
+export function parseSharedProjectLeave(input: unknown) {
+  const { accountId } = parseAccountId(input)
+  const { id } = input as Record<string, unknown>
+  if (typeof id !== 'number' || !Number.isSafeInteger(id) || id <= 0)
+    throw new Error('Invalid collaborator ID')
+  return { accountId, id }
+}

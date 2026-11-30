@@ -7,6 +7,7 @@ import {
 } from '#/server/cache/configuration'
 import { observeRepositoryIdentity } from '#/server/access/repository-identity'
 import { all } from '#/server/db/sql'
+import { activeCollaboratorMatch } from '#/server/collaborators/membership-match'
 
 import { createGitHubApi } from '#/server/github/api'
 import { recordRepositoryOpened } from './activity'
@@ -43,9 +44,6 @@ export interface RepositorySummary {
   defaultBranch: string | null
   updatedAt: string | null
 }
-
-const collaboratorMatch =
-  'pending = 0 AND (user_id = ? OR (? = 1 AND user_id IS NULL AND lower(email) = lower(?)))'
 
 function accountKey(
   account: Pick<RepositoryAccount, 'login' | 'installationId'>,
@@ -120,19 +118,27 @@ export function createRepositoryService(
   githubApiFactory: GitHubApiFactory = (token) => createGitHubApi(token),
   waitUntil?: (promise: Promise<unknown>) => void,
 ) {
+  async function getGitHubInstallations(userId: string) {
+    const account = await readGitHubAccount(userId)
+    const installations = account?.accessToken
+      ? await githubApiFactory(account.accessToken).listInstallations()
+      : []
+    return { installations, githubAccountId: account?.id ?? null }
+  }
+
   return {
+    getGitHubInstallations,
     async getAccountAccess(user: RepositoryUser) {
-      const [githubAccount, collaboratorRows] = await Promise.all([
-        readGitHubAccount(user.id),
-        all<{ login: string; type: string; installationId: number }>(
-          database,
-          `SELECT DISTINCT owner AS login, type, installation_id AS installationId FROM collaborator WHERE ${collaboratorMatch}`,
-          [user.id, user.emailVerified === true ? 1 : 0, user.email],
-        ),
-      ])
-      const installations = githubAccount?.accessToken
-        ? await githubApiFactory(githubAccount.accessToken).listInstallations()
-        : []
+      const { sql, args } = activeCollaboratorMatch(user)
+      const [{ installations, githubAccountId }, collaboratorRows] =
+        await Promise.all([
+          getGitHubInstallations(user.id),
+          all<{ login: string; type: string; installationId: number }>(
+            database,
+            `SELECT DISTINCT owner AS login, type, installation_id AS installationId FROM collaborator WHERE ${sql}`,
+            args,
+          ),
+        ])
       const collaboratorAccounts: RepositoryAccount[] = collaboratorRows.map(
         (row) => ({
           login: row.login,
@@ -144,7 +150,7 @@ export function createRepositoryService(
       )
       return {
         accounts: mergeRepositoryAccounts(installations, collaboratorAccounts),
-        githubAccountId: githubAccount?.id ?? null,
+        githubAccountId,
       }
     },
 
@@ -153,17 +159,13 @@ export function createRepositoryService(
       account: RepositoryAccount,
       keyword: string,
     ): Promise<RepositorySummary[]> {
+      const { sql, args } = activeCollaboratorMatch(user)
       const [githubAccount, collaboratorRows] = await Promise.all([
         account.collaboratorOnly ? null : readGitHubAccount(user.id),
         all<{ owner: string; repo: string; repoId: number | null }>(
           database,
-          `SELECT owner, repo, repo_id AS repoId FROM collaborator WHERE ${collaboratorMatch} AND lower(owner) = lower(?)`,
-          [
-            user.id,
-            user.emailVerified === true ? 1 : 0,
-            user.email,
-            account.login,
-          ],
+          `SELECT owner, repo, repo_id AS repoId FROM collaborator WHERE ${sql} AND lower(owner) = lower(?)`,
+          [...args, account.login],
         ),
       ])
       const api = githubAccount?.accessToken
