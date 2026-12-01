@@ -122,3 +122,37 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+
+  announce:
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Announce the release on Discord
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [[ -z "$DISCORD_WEBHOOK_URL" ]]; then
+            echo "::warning::DISCORD_WEBHOOK_URL is missing. Skipping the Discord announcement."
+            exit 0
+          fi
+
+          payload=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --json tagName,url,body |
+            jq '{
+              username: "Pages CMS Releases",
+              allowed_mentions: {parse: []},
+              embeds: [{
+                title: ("Pages CMS " + .tagName),
+                url: .url,
+                description: (. as $release | .body |
+                  if length > 1500 then .[:1500] + "…\n\n[Read more](" + $release.url + ")"
+                  elif length == 0 then "View the release on GitHub."
+                  else . end)
+              }]
+            }')
+            curl --fail --silent --show-error --max-time 30 --output /dev/null \
+              --url-query wait=true --json "$payload" "$DISCORD_WEBHOOK_URL"
