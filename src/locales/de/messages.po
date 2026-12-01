@@ -4580,6 +4580,10 @@ msgstr "Aktion ausführen"
 msgid "Run again"
 msgstr "Erneut ausführen"
 
+#: ../features/admin/action-run-status.tsx
+msgid "Run status unavailable"
+msgstr "Ausführungsstatus nicht verfügbar"
+
 #: known-errors.ts
 msgid "Runtime environment is invalid"
 msgstr "Laufzeitumgebung ist ungültig"

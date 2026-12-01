@@ -667,6 +667,7 @@ function encoded(value: string) {
 }
 
 export function createGitHubFixtureFetch(metricsPath?: string): typeof fetch {
+  let nextWorkflowRunId = 1_000
   const pendingTrees = new Map<
     string,
     Map<string, { content: string; sha: string }>
@@ -1261,15 +1262,37 @@ export function createGitHubFixtureFetch(metricsPath?: string): typeof fetch {
       isFixtureRepository(repositoryName) &&
       repositoryRoute === 'actions/workflows/deploy.yml/dispatches' &&
       method === 'POST'
-    )
-      return new Response(null, { status: 204 })
+    ) {
+      const options = JSON.parse(String(init?.body)) as {
+        return_run_details?: boolean
+      }
+      if (options.return_run_details !== true)
+        return new Response(null, { status: 204 })
+      const id = nextWorkflowRunId++
+      return json({
+        workflow_run_id: id,
+        html_url: `https://github.com/pagescms/${repositoryName}/actions/runs/${id}`,
+      })
+    }
+    const workflowRunId = repositoryRoute.match(/^actions\/runs\/(\d+)$/)?.[1]
     if (
       repositoryName &&
       isFixtureRepository(repositoryName) &&
-      repositoryRoute === 'actions/workflows/deploy.yml/runs' &&
+      workflowRunId &&
+      Number(workflowRunId) >= 1_000 &&
+      Number(workflowRunId) < nextWorkflowRunId &&
       method === 'GET'
-    )
-      return json({ workflow_runs: [] })
+    ) {
+      const now = new Date().toISOString()
+      return json({
+        id: Number(workflowRunId),
+        status: 'queued',
+        conclusion: null,
+        html_url: `https://github.com/pagescms/${repositoryName}/actions/runs/${workflowRunId}`,
+        created_at: now,
+        updated_at: now,
+      })
+    }
 
     return json(
       { message: `Unhandled fixture request: ${method} ${url.pathname}` },

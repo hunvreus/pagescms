@@ -4753,6 +4753,10 @@ msgstr "运行操作"
 msgid "Run again"
 msgstr "再次运行"
 
+#: ../features/admin/action-run-status.tsx
+msgid "Run status unavailable"
+msgstr "运行状态不可用"
+
 #: known-errors.ts
 msgid "Runtime environment is invalid"
 msgstr "运行环境无效"

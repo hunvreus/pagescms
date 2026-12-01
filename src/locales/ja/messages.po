@@ -4580,6 +4580,10 @@ msgstr "アクションを実行"
 msgid "Run again"
 msgstr "再実行"
 
+#: ../features/admin/action-run-status.tsx
+msgid "Run status unavailable"
+msgstr "実行ステータスを取得できません"
+
 #: known-errors.ts
 msgid "Runtime environment is invalid"
 msgstr "ランタイム環境が無効です"

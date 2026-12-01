@@ -4753,6 +4753,10 @@ msgstr "Ejecutar acción"
 msgid "Run again"
 msgstr "Volver a ejecutar"
 
+#: ../features/admin/action-run-status.tsx
+msgid "Run status unavailable"
+msgstr "Estado de la ejecución no disponible"
+
 #: known-errors.ts
 msgid "Runtime environment is invalid"
 msgstr "El entorno de ejecución no es válido"

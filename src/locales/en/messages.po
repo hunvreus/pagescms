@@ -4903,6 +4903,10 @@ msgstr "Run action"
 msgid "Run again"
 msgstr "Run again"
 
+#: ../features/admin/action-run-status.tsx
+msgid "Run status unavailable"
+msgstr "Run status unavailable"
+
 #: known-errors.ts
 msgid "Runtime environment is invalid"
 msgstr "Runtime environment is invalid"

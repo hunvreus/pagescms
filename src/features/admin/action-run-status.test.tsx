@@ -9,6 +9,7 @@ describe('action run status', () => {
     ['in_progress', 'In progress'],
     ['timed_out', 'Timed out'],
     ['action_required', 'Action required'],
+    ['tracking_unavailable', 'Run status unavailable'],
     ['future_status', 'Unknown'],
   ])('labels %s for display', (status, label) => {
     const html = renderToStaticMarkup(

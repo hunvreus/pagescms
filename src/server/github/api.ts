@@ -1263,40 +1263,29 @@ export function createGitHubApi(
       ref: string
       inputs: Record<string, string>
     }) {
-      await githubRequest(
+      const result = await githubRequest(
         fetcher,
         token,
         `${repoEndpoint(input.owner, input.repo)}/actions/workflows/${encodeURIComponent(input.workflow)}/dispatches`,
         {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ ref: input.ref, inputs: input.inputs }),
+          body: JSON.stringify({
+            ref: input.ref,
+            inputs: input.inputs,
+            return_run_details: true,
+          }),
         },
       )
-    },
-
-    async listWorkflowRuns(input: {
-      owner: string
-      repo: string
-      workflow: string
-      ref: string
-    }) {
-      const query = new URLSearchParams({
-        branch: input.ref,
-        event: 'workflow_dispatch',
-        per_page: '10',
-      })
-      const body = requiredRecord(
-        await githubRequest(
-          fetcher,
-          token,
-          `${repoEndpoint(input.owner, input.repo)}/actions/workflows/${encodeURIComponent(input.workflow)}/runs?${query}`,
-        ),
-        'workflow runs',
-      )
-      return (Array.isArray(body.workflow_runs) ? body.workflow_runs : []).map(
-        parseWorkflowRun,
-      )
+      // An empty success response still means GitHub accepted the dispatch.
+      if (!isRecord(result)) return null
+      const id = result.workflow_run_id
+      if (typeof id !== 'number' || !Number.isSafeInteger(id) || id <= 0)
+        return null
+      return {
+        id,
+        htmlUrl: typeof result.html_url === 'string' ? result.html_url : null,
+      }
     },
 
     async getWorkflowRun(owner: string, repo: string, runId: number) {

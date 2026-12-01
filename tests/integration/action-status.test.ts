@@ -17,10 +17,7 @@ describe.skipIf(!enabled)('action status reads and recovery checks', () => {
     : undefined!
   const ref = { owner: 'action-status-fixture', repo: 'test', branch: 'main' }
   const getWorkflowRun = vi.fn()
-  const listWorkflowRuns = vi.fn()
-  const resolve = vi
-    .fn()
-    .mockResolvedValue({ api: { getWorkflowRun, listWorkflowRuns } })
+  const resolve = vi.fn().mockResolvedValue({ api: { getWorkflowRun } })
   const input = {
     ...ref,
     database,
@@ -102,8 +99,53 @@ describe.skipIf(!enabled)('action status reads and recovery checks', () => {
     await readActionRunStatuses({ ...input, runIds: [id] })
     expect(getWorkflowRun).toHaveBeenCalledOnce()
   })
-  it('matches a pending dispatch to an unclaimed workflow run', async () => {
-    await seed(new Date())
+  it.each(['queued', 'dispatching'])(
+    'settles a legacy %s row without looking for newer GitHub runs',
+    async (status) => {
+      const [pending] = await database
+        .insert(actionRunTable)
+        .values(
+          await repositoryRows(database, {
+            owner: ref.owner,
+            repo: ref.repo,
+            ref: ref.branch,
+            sha: 'pending',
+            contextType: 'repository',
+            actionName: 'deploy',
+            workflow: 'deploy.yml',
+            workflowRef: 'main',
+            status,
+            createdAt: new Date(Date.now() - 300_000),
+            triggeredBy: { userId: 'owner' },
+            payload: {},
+          }),
+        )
+        .returning()
+      const result = await readActionRunStatuses({
+        ...input,
+        runIds: [pending.id],
+      })
+      expect(result.runs[0]).toMatchObject({
+        id: pending.id,
+        status: 'completed',
+        conclusion: 'tracking_unavailable',
+        workflowRunId: null,
+        completedAt: null,
+      })
+      const [stored] = await database
+        .select()
+        .from(actionRunTable)
+        .where(eq(actionRunTable.id, pending.id))
+      expect(stored).toMatchObject({
+        status: 'completed',
+        conclusion: 'tracking_unavailable',
+        workflowRunId: null,
+      })
+      expect(resolve).not.toHaveBeenCalled()
+      expect(getWorkflowRun).not.toHaveBeenCalled()
+    },
+  )
+  it('keeps a new dispatch in flight until its GitHub response arrives', async () => {
     const [pending] = await database
       .insert(actionRunTable)
       .values(
@@ -111,41 +153,27 @@ describe.skipIf(!enabled)('action status reads and recovery checks', () => {
           owner: ref.owner,
           repo: ref.repo,
           ref: ref.branch,
-          sha: 'pending',
+          sha: 'dispatching',
           contextType: 'repository',
           actionName: 'deploy',
           workflow: 'deploy.yml',
           workflowRef: 'main',
-          status: 'queued',
+          status: 'dispatching',
           triggeredBy: { userId: 'owner' },
           payload: {},
         }),
       )
       .returning()
-    const now = new Date().toISOString()
-    listWorkflowRuns.mockResolvedValue([
-      {
-        id: 123,
-        createdAt: now,
-        updatedAt: now,
-        status: 'in_progress',
-        conclusion: null,
-        htmlUrl: 'claimed',
-      },
-      {
-        id: 456,
-        createdAt: now,
-        updatedAt: now,
-        status: 'in_progress',
-        conclusion: null,
-        htmlUrl: 'new',
-      },
-    ])
     const result = await readActionRunStatuses({
       ...input,
       runIds: [pending.id],
     })
-    expect(result.runs[0]).toMatchObject({ id: pending.id, workflowRunId: 456 })
+    expect(result.runs[0]).toMatchObject({
+      id: pending.id,
+      status: 'dispatching',
+      workflowRunId: null,
+    })
+    expect(resolve).not.toHaveBeenCalled()
   })
   it('never returns runs from another branch even when their IDs are supplied', async () => {
     const id = await seed(new Date(), 'private')

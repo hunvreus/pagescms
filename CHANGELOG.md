@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Save the exact GitHub run ID when starting or rerunning an action. Old history rows with no run ID show Run status unavailable and can no longer claim an unrelated run. ([#459](https://github.com/hunvreus/pagescms/issues/459))
+
 - CI skips pushes that only update development docs or the release workflow. Browser setup retries once after a failed Chromium install.
 
 ## 3.0.0 - 2026-12-01

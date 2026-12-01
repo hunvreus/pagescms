@@ -91,7 +91,15 @@ describe('repository action discovery', () => {
           dispatchWorkflow: vi
             .fn()
             .mockRejectedValueOnce(new Error('GitHub unavailable'))
-            .mockResolvedValue(undefined),
+            .mockResolvedValueOnce({
+              id: 123,
+              htmlUrl: 'https://github.com/pagescms/test/actions/runs/123',
+            })
+            .mockResolvedValueOnce({
+              id: 456,
+              htmlUrl: 'https://github.com/pagescms/test/actions/runs/456',
+            })
+            .mockResolvedValueOnce(null),
           cancelWorkflowRun: vi.fn(async () => undefined),
         }
         const input = {
@@ -138,12 +146,14 @@ describe('repository action discovery', () => {
         const manager = tokenSource === 'user'
         expect(queued).toMatchObject({
           status: 'queued',
-          canCancel: false,
+          workflowRunId: 123,
+          htmlUrl: 'https://github.com/pagescms/test/actions/runs/123',
+          canCancel: true,
           canRerun: manager,
         })
         await database
           .update(actionRunTable)
-          .set({ workflowRunId: 123, checkedAt: new Date() })
+          .set({ checkedAt: new Date() })
           .where(eq(actionRunTable.id, queued.id))
         const otherUser = { ...input.user, id: 'other' }
         const otherRun = {
@@ -178,7 +188,40 @@ describe('repository action discovery', () => {
           status: 'completed',
           conclusion: 'cancelled',
         })
-        expect(api.cancelWorkflowRun).toHaveBeenCalledOnce()
+        expect(api.cancelWorkflowRun).toHaveBeenCalledExactlyOnceWith(
+          'pagescms',
+          'test',
+          123,
+        )
+
+        const rerun = await manageRepositoryAction({
+          ...input,
+          runId: queued.id,
+          intent: 'rerun',
+        })
+        expect(rerun).toMatchObject({
+          status: 'queued',
+          workflowRunId: 456,
+          htmlUrl: 'https://github.com/pagescms/test/actions/runs/456',
+        })
+        const [storedRerun] = await database
+          .select()
+          .from(actionRunTable)
+          .where(eq(actionRunTable.id, rerun.id))
+        expect(storedRerun).toMatchObject({
+          workflowRunId: 456,
+          payload: { rerunOfActionRunId: queued.id },
+        })
+
+        const untracked = await dispatchRepositoryAction(input)
+        expect(untracked).toMatchObject({
+          status: 'completed',
+          conclusion: 'tracking_unavailable',
+          workflowRunId: null,
+          canCancel: false,
+          completedAt: null,
+        })
+        expect(api.dispatchWorkflow).toHaveBeenCalledTimes(4)
       } finally {
         client.close()
       }
