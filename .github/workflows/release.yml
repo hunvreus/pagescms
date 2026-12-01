@@ -112,6 +112,8 @@ jobs:
 
   release:
     needs: publish
+    # The fallback checks are skipped when publish reuses artifacts from main.
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
