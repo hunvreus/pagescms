@@ -53,6 +53,8 @@ The dry run builds and bundles the Worker without uploading it. `pnpm build` use
 
 ## CI and external acceptance
 
+GitHub Actions runs the browser suite in three shards. The media request-count tests also run against the production build in a separate job.
+
 Prefer assertions about access, state transitions, saved data, keyboard behavior, loading accessibility and actual overflow/geometry. Avoid copying CSS classes, icons, colors or arbitrary payload compression ratios into tests.
 
 ### Rich-text editor
@@ -75,6 +77,6 @@ The package check opens and edits a deferred rich-text field in Node development
 
 ## Publishing a release
 
-Merge the tested changes into `main`. Both package manifests and the version in `packages/create-pagescms/create.mjs` must agree. Push a stable tag such as `3.0.0` on the release commit. Pushes to `main` run CI. The tag runs CI, publishes the packed `pagescms` and `create-pagescms` artifacts to npm under `latest`, then creates the GitHub Release.
+Merge the tested changes into `main`. Both package manifests and the version in `packages/create-pagescms/create.mjs` must agree. Wait for CI on `main` to pass, then push a stable tag such as `3.0.0` on that commit. The release uses the npm artifacts from successful `main` CI for the exact tagged commit. If that run or its artifacts are unavailable, the release runs all CI checks and packs both packages again. The workflow publishes the tested `pagescms` and `create-pagescms` packages to npm under `latest`, then creates the GitHub Release.
 
-Both npm packages use the GitHub Actions trusted publisher `hunvreus/pagescms`, workflow `release.yml`, with direct publishing enabled. If publishing is interrupted, rerun the failed jobs on the same Actions run to reuse its artifacts. The workflow accepts an already-published version only when its tarball integrity matches.
+Both npm packages use the GitHub Actions trusted publisher `hunvreus/pagescms`, workflow `release.yml`, with direct publishing enabled. If publishing is interrupted, rerun the failed jobs on the same Actions run to reuse the selected tarballs. If those artifacts are gone, rerun all jobs to repeat artifact selection. The workflow accepts an already-published version only when its tarball integrity matches.

@@ -14,6 +14,12 @@ concurrency:
 jobs:
   verify-tag:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      ci-run-id: ${{ steps.packages.outputs.ci-run-id }}
+      artifact-id: ${{ steps.packages.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -24,23 +30,63 @@ jobs:
           for manifest in package.json packages/create-pagescms/package.json; do
             test "$(jq -r .version "$manifest")" = "$GITHUB_REF_NAME"
           done
+      - name: Find packages from successful main CI
+        id: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit="$(git rev-parse HEAD)"
+          if ! run_id="$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+            -f branch=main -f head_sha="$commit" -f event=push -f status=success \
+            -F per_page=1 --jq '.workflow_runs[0].id // empty')"; then
+            echo "::warning::Could not look up main CI. Running release checks."
+            exit 0
+          fi
+          if [[ -z "$run_id" ]]; then
+            exit 0
+          fi
+
+          if ! artifact_id="$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
+            -f name=npm-packages --jq '[.artifacts[] | select(.name == "npm-packages" and .expired == false)][0].id // empty')"; then
+            echo "::warning::Could not look up main CI artifacts. Running release checks."
+            exit 0
+          fi
+          if [[ -n "$artifact_id" ]]; then
+            printf 'ci-run-id=%s\nartifact-id=%s\n' "$run_id" "$artifact_id" >> "$GITHUB_OUTPUT"
+          fi
 
   checks:
     needs: verify-tag
+    if: needs.verify-tag.outputs.artifact-id == ''
     uses: ./.github/workflows/ci.yml
 
   publish:
-    needs: checks
+    needs: [verify-tag, checks]
+    if: >-
+      ${{ !cancelled() && needs.verify-tag.result == 'success' &&
+        (needs.checks.result == 'success' ||
+         (needs.checks.result == 'skipped' && needs.verify-tag.outputs.artifact-id != '')) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+      actions: read
       id-token: write
     steps:
       - uses: actions/setup-node@v7
         with:
           node-version: 24.22.2
           package-manager-cache: false
-      - uses: actions/download-artifact@v8
+      - name: Download packages from main CI
+        if: needs.verify-tag.outputs.artifact-id != ''
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.verify-tag.outputs.artifact-id }}
+          run-id: ${{ needs.verify-tag.outputs.ci-run-id }}
+          github-token: ${{ github.token }}
+          path: packages
+      - name: Download packages from release checks
+        if: needs.verify-tag.outputs.artifact-id == ''
+        uses: actions/download-artifact@v8
         with:
           name: npm-packages
           path: packages

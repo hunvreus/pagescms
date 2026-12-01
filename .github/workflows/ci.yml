@@ -74,7 +74,35 @@ jobs:
           retention-days: 7
 
   browser:
-    name: Browser and deployed-build request counts
+    name: Browser (shard ${{ matrix.shard }}/3)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      ADMIN_EMAILS: editor@example.com
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e --workers=2 --shard=${{ matrix.shard }}/3
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-failures-${{ matrix.shard }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  media-performance:
+    name: Deployed-build request counts
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -88,7 +116,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e --workers=2
       - run: pnpm test:e2e:media-performance --workers=1 --retries=0
       - uses: actions/upload-artifact@v7
         if: always()
@@ -100,7 +127,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: browser-failures
+          name: media-performance-failures
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
