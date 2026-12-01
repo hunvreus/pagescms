@@ -1,3 +1,4 @@
+import { normalizeGitPath } from '#/shared/git-path'
 import { repositoryRef } from '#/lib/repository'
 
 export function actionCoordinates(input: unknown) {
@@ -33,6 +34,36 @@ function isActionContextType(value: unknown): value is ActionContextType {
     value === 'file' ||
     value === 'media'
   )
+}
+
+export function actionHistoryRequest(input: unknown) {
+  const coordinates = actionCoordinates(input)
+  const value = input as Record<string, unknown>
+  const { actionName, type } = value
+  if (
+    typeof actionName !== 'string' ||
+    !actionName ||
+    !isActionContextType(type)
+  )
+    throw new Error('Invalid action history request')
+  if (type === 'repository') {
+    if (value.name !== undefined || value.path !== undefined)
+      throw new Error('Invalid repository action context')
+    return { ...coordinates, actionName, type, name: null, path: null }
+  }
+  if (
+    typeof value.name !== 'string' ||
+    !value.name ||
+    typeof value.path !== 'string'
+  )
+    throw new Error('Invalid action history context')
+  return {
+    ...coordinates,
+    actionName,
+    type,
+    name: value.name,
+    path: normalizeGitPath(value.path),
+  }
 }
 
 export function dispatchRequest(input: unknown) {

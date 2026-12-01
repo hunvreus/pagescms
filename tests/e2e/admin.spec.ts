@@ -56,6 +56,7 @@ test('actions refreshes manually and selects workflows from the header', async (
     header.getByRole('textbox', { name: 'Search action runs' }),
   ).toBeVisible()
   await header.getByRole('button', { name: 'Run', exact: true }).click()
+  await expect(page.locator('body')).not.toHaveAttribute('data-scroll-locked')
   await page.getByRole('menuitem', { name: 'Deploy site', exact: true }).click()
   await expect(
     page.getByRole('alertdialog', { name: 'Deploy site?' }),
@@ -338,6 +339,71 @@ test('configuration edits source directly with validation and draft-backed navig
   await expect(editor).toContainText('# Saved configuration')
 })
 
+test('completed runs offer Run again first, including as the only command', async ({
+  page,
+}) => {
+  const url = process.env.E2E_DATABASE_URL
+  if (!url) throw new Error('Isolated browser database is required')
+  const database = createDatabase({ url })
+  const inputs = { target: 'preview' }
+  const runs = await database
+    .insert(actionRunTable)
+    .values(
+      await repositoryRows(
+        database,
+        [null, 'https://github.com/pagescms/fixture/actions/runs/42'].map(
+          (htmlUrl) => ({
+            owner: 'pagescms',
+            repo: 'fixture',
+            ref: 'main',
+            workflowRef: 'main',
+            sha: 'abc',
+            actionName: 'deploy',
+            workflow: 'deploy.yml',
+            contextType: 'repository',
+            status: 'completed',
+            conclusion: 'success',
+            htmlUrl,
+            triggeredBy: { name: 'Editor', userId: 'playwright-user' },
+            payload: { inputs },
+          }),
+        ),
+      ),
+    )
+    .returning({ id: actionRunTable.id, htmlUrl: actionRunTable.htmlUrl })
+  await page.goto(repository + '/actions')
+  const menu = page.getByRole('menu')
+  for (const run of runs) {
+    await page
+      .getByRole('button', { name: 'Actions for run ' + run.id, exact: true })
+      .click()
+    const items = menu.getByRole('menuitem')
+    await expect(items).toHaveText(
+      run.htmlUrl ? ['Run again', 'View on GitHub'] : ['Run again'],
+    )
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeHidden()
+  }
+  const original = runs.find((run) => !run.htmlUrl)!
+  await page
+    .getByRole('button', {
+      name: 'Actions for run ' + original.id,
+      exact: true,
+    })
+    .click()
+  await menu.getByRole('menuitem', { name: 'Run again' }).click()
+  await expect
+    .poll(async () => {
+      const records = await database
+        .select({ payload: actionRunTable.payload })
+        .from(actionRunTable)
+      return records.map((row) => row.payload)
+    })
+    .toContainEqual(
+      expect.objectContaining({ inputs, rerunOfActionRunId: original.id }),
+    )
+})
+
 test('action run pagination and search filter the runs table', async ({
   page,
 }) => {
@@ -565,60 +631,68 @@ test('invites collaborators from recipient chips with validation and explicit su
   ).toBeVisible()
 })
 
-test('shares automatic action status updates between the table and persistent notification across navigation', async ({
-  page,
-}) => {
-  const database = createDatabase({ url: process.env.E2E_DATABASE_URL! })
-  await page.clock.install()
-  await page.goto(`${repository}/actions`)
-  await page.waitForLoadState('networkidle')
-  const header = page.locator('[data-slot="repository-page-header"]')
-  await header.getByRole('button', { name: 'Run', exact: true }).click()
-  await page.getByRole('menuitem', { name: 'Deploy site', exact: true }).click()
-  await page
-    .getByRole('alertdialog', { name: 'Deploy site?' })
-    .getByRole('button', { name: 'Deploy', exact: true })
-    .click()
-  const notification = page
-    .locator('[data-sonner-toast]')
-    .filter({ hasText: 'Deploy site' })
-  const table = page.getByRole('table', { name: 'Recent action runs' })
-  await expect(notification).toContainText('is queued')
-  await expect(table.getByText('Queued', { exact: true })).toBeVisible()
-  await page.waitForLoadState('networkidle')
-  const [run] = await database
-    .select()
-    .from(actionRunTable)
-    .where(eq(actionRunTable.owner, 'pagescms'))
-  let statusRequests = 0
-  page.on('request', (request) => {
-    if (
-      new URL(request.url()).pathname === '/api/actions/statuses' &&
-      request.method() === 'POST'
-    )
-      statusRequests++
+for (const filter of ['', '?action=deploy']) {
+  test(`shares automatic action status updates between the table and persistent notification across navigation (${filter || 'all actions'})`, async ({
+    page,
+  }) => {
+    const database = createDatabase({ url: process.env.E2E_DATABASE_URL! })
+    await page.clock.install()
+    await page.goto(`${repository}/actions${filter}`)
+    await page.waitForLoadState('networkidle')
+    const header = page.locator('[data-slot="repository-page-header"]')
+    await header.getByRole('button', { name: 'Run', exact: true }).click()
+    await page
+      .getByRole('menuitem', { name: 'Deploy site', exact: true })
+      .click()
+    await page
+      .getByRole('alertdialog', { name: 'Deploy site?' })
+      .getByRole('button', { name: 'Deploy', exact: true })
+      .click()
+    const notification = page
+      .locator('[data-sonner-toast]')
+      .filter({ hasText: 'Deploy site' })
+    const table = page.getByRole('table', { name: 'Recent action runs' })
+    await expect(notification).toContainText('is queued')
+    await expect(table.getByText('Queued', { exact: true })).toBeVisible()
+    await page.waitForLoadState('networkidle')
+    const [run] = await database
+      .select()
+      .from(actionRunTable)
+      .where(eq(actionRunTable.owner, 'pagescms'))
+    let statusRequests = 0
+    page.on('request', (request) => {
+      if (
+        new URL(request.url()).pathname === '/api/actions/statuses' &&
+        request.method() === 'POST'
+      )
+        statusRequests++
+    })
+    await database
+      .update(actionRunTable)
+      .set({ status: 'in_progress', workflowRunId: 123, checkedAt: new Date() })
+      .where(eq(actionRunTable.id, run.id))
+    await page.clock.runFor(15_000)
+    await expect(notification).toContainText('is running')
+    await expect(table.getByText('In progress', { exact: true })).toBeVisible()
+    expect(statusRequests).toBe(1)
+    await expect(header.getByLabel('Refreshing results')).toHaveCount(0)
+    await page.getByRole('link', { name: 'Collaborators', exact: true }).click()
+    await page.waitForLoadState('networkidle')
+    await database
+      .update(actionRunTable)
+      .set({
+        status: 'completed',
+        conclusion: 'success',
+        checkedAt: new Date(),
+      })
+      .where(eq(actionRunTable.id, run.id))
+    await page.clock.runFor(15_000)
+    await expect(notification).toContainText('succeeded')
+    const finalRequests = statusRequests
+    await page.clock.fastForward(30_000)
+    expect(statusRequests).toBe(finalRequests)
   })
-  await database
-    .update(actionRunTable)
-    .set({ status: 'in_progress', workflowRunId: 123, checkedAt: new Date() })
-    .where(eq(actionRunTable.id, run.id))
-  await page.clock.runFor(15_000)
-  await expect(notification).toContainText('is running')
-  await expect(table.getByText('In progress', { exact: true })).toBeVisible()
-  expect(statusRequests).toBe(1)
-  await expect(header.getByLabel('Refreshing results')).toHaveCount(0)
-  await page.getByRole('link', { name: 'Collaborators', exact: true }).click()
-  await page.waitForLoadState('networkidle')
-  await database
-    .update(actionRunTable)
-    .set({ status: 'completed', conclusion: 'success', checkedAt: new Date() })
-    .where(eq(actionRunTable.id, run.id))
-  await page.clock.runFor(15_000)
-  await expect(notification).toContainText('succeeded')
-  const finalRequests = statusRequests
-  await page.clock.fastForward(30_000)
-  expect(statusRequests).toBe(finalRequests)
-})
+}
 
 test('debounces cached files search', async ({ page }) => {
   await page.goto(`${repository}/cache`)

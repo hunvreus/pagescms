@@ -1,3 +1,5 @@
+import Rocket from '@hugeicons/core-free-icons/Rocket01Icon'
+import Play from '@hugeicons/core-free-icons/PlayIcon'
 import { expect, test } from './test'
 
 const entry =
@@ -35,9 +37,16 @@ test('overview offers collection creation and fixed-file editing', async ({
   await expect(
     shortcuts.getByRole('button', { name: 'Upload Media' }),
   ).toBeEnabled()
+  const deploy = shortcuts.getByRole('button', {
+    name: 'Run Deploy site',
+    exact: true,
+  })
   await expect(
-    shortcuts.getByRole('button', { name: 'Run Deploy site', exact: true }),
-  ).toBeVisible()
+    deploy.locator('[data-icon=inline-start] path').first(),
+  ).toHaveAttribute('d', String(Rocket[0][1].d))
+  await expect(
+    deploy.locator('[data-icon=inline-end] path').first(),
+  ).toHaveAttribute('d', String(Play[0][1].d))
   await shortcuts
     .getByRole('link', { name: 'Edit Groups', exact: true })
     .click()

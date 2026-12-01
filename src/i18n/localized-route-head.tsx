@@ -51,7 +51,8 @@ export function LocalizedRouteHead({
           .flat()
           .filter((meta): meta is Meta => Boolean(meta))
         const title = [...metadata].reverse().find((meta) => meta.title)?.title
-        if (title) document.title = title
+        const titleElement = document.head.querySelector('title')
+        if (titleElement && title) titleElement.textContent = title
         // Translate the shell's existing preview tags without creating a second set.
         const localized: Meta[] = [
           { name: 'description', content: description },

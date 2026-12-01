@@ -575,6 +575,10 @@ msgstr "{owner}的头像"
 msgid "{remaining, plural, one {# field left to review} other {# fields left to review}}"
 msgstr "{remaining, plural, other {还有 # 个字段待检查}}"
 
+#: ../components/action-history-menu.tsx
+msgid "{timestamp} by {actor}"
+msgstr "{timestamp}，由 {actor} 发起"
+
 #: known-errors.ts
 msgid "{total, plural, one {{uploaded} of # file uploaded} other {{uploaded} of # files uploaded}}"
 msgstr "{total, plural, other {已上传 {uploaded} 个文件，共 # 个}}"
@@ -710,6 +714,10 @@ msgstr "{value0} 使用未知的块类型"
 #: known-errors.ts
 msgid "{value0}: {value1}"
 msgstr "{value0}: {value1}"
+
+#: ../components/action-history-menu.tsx
+msgid "<0>{age}</0> by {actor}"
+msgstr "<0>{age}</0>，由 {actor} 发起"
 
 #: known-errors.ts
 msgid "A database URL or D1 binding is required"
@@ -1753,6 +1761,7 @@ msgstr "无法加载 {0} 的条目。"
 #~ msgid "Could not load entries."
 #~ msgstr "无法加载条目。"
 
+#: ../components/action-history-menu.tsx
 #: ../components/file-editor-history.tsx
 msgid "Could not load history."
 msgstr "无法加载历史记录。"
@@ -3556,6 +3565,7 @@ msgstr "正在加载编辑器字段"
 msgid "Loading entry"
 msgstr "正在加载条目"
 
+#: ../components/action-history-menu.tsx
 #: ../components/file-editor-history.tsx
 msgid "Loading history"
 msgstr "正在加载历史记录"
@@ -3886,6 +3896,7 @@ msgstr "下一步"
 msgid "No"
 msgstr "否"
 
+#: ../components/action-history-menu.tsx
 #: ../features/admin/actions-page.tsx
 msgid "No action runs yet."
 msgstr "尚未运行任何操作。"
@@ -4318,9 +4329,14 @@ msgstr "只读"
 msgid "Ready to save"
 msgstr "可以保存"
 
+#: ../components/action-history-menu.tsx
 #: ../features/admin/actions-page.tsx
 msgid "Recent action runs"
 msgstr "最近的操作运行"
+
+#: ../components/action-history-menu.tsx
+msgid "Recent runs for {label}"
+msgstr "{label} 的最近运行记录"
 
 #: ../components/repository-shell.tsx
 #: ../features/dashboard/recent-repository-list.tsx
@@ -4653,6 +4669,7 @@ msgstr "重置搜索"
 msgid "Reset this block?"
 msgstr "重置此块？"
 
+#: ../components/action-history-menu.tsx
 #: ../features/account/use-profile-editor.ts
 msgid "Retry"
 msgstr "重试"
@@ -4729,8 +4746,8 @@ msgid "Run action"
 msgstr "运行操作"
 
 #: ../features/admin/actions-page.tsx
-msgid "Run action again"
-msgstr "再次运行操作"
+#~ msgid "Run action again"
+#~ msgstr "再次运行操作"
 
 #: ../features/admin/actions-page.tsx
 msgid "Run again"
@@ -4790,13 +4807,13 @@ msgstr "搜索操作运行记录"
 #~ msgid "Search allowlist…"
 #~ msgstr "搜索允许列表…"
 
-#: ../features/admin/actions-page.tsx
-msgid "Search and filters apply to the latest 100 runs."
-msgstr "搜索和筛选仅适用于最近 100 次运行。"
-
 #: ../features/dashboard/branch-manager.tsx
 msgid "Search and switch branches."
 msgstr "搜索和切换分支。"
+
+#: ../features/admin/actions-page.tsx
+msgid "Search applies to the latest 100 runs."
+msgstr "搜索仅应用于最近 100 次运行。"
 
 #: ../features/dashboard/branch-manager.tsx
 msgid "Search branches"
@@ -5756,6 +5773,10 @@ msgstr "在 GitHub 上查看 {path}"
 #: ../features/media/media-entry.tsx
 msgid "View on GitHub"
 msgstr "在 GitHub 上查看"
+
+#: ../components/action-history-menu.tsx
+msgid "View run history"
+msgstr "查看运行历史记录"
 
 #. placeholder {0}: timestamp.toLocaleString(dateI18n.locale, { timeZone: 'UTC', timeZoneName: 'short' })
 #: ../features/repository/overview-file-item.tsx

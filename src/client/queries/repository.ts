@@ -56,14 +56,19 @@ export function repositoryQueryOptions(
   })
 }
 
-export function actionsQueryOptions(input: BranchRef, includeRuns = true) {
+export function actionsQueryOptions(
+  input: BranchRef,
+  includeRuns = true,
+  action?: string,
+) {
   return queryOptions({
     queryKey: [
       ...queryKeys.branch(input),
       'actions',
       includeRuns ? 'runs' : 'list',
+      ...(action ? [action] : []),
     ] as const,
-    queryFn: () => readActions({ ...input, includeRuns }),
+    queryFn: () => readActions({ ...input, includeRuns, action }),
     staleTime: 5_000,
     // The shared tracker owns focus/reconnect status updates for the runs table.
     refetchOnWindowFocus: !includeRuns,

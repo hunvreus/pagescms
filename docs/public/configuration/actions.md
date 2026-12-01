@@ -68,6 +68,7 @@ content:
 | ------------ | -------------------------------------------------------------------------------------- |
 | `name`       | **Required.** Unique ID: letters, numbers, `-` and `_`.                                |
 | `label`      | **Required.** Button text.                                                             |
+| `icon`       | Hugeicons name for the action button, such as `Rocket01`. Defaults to Flash.           |
 | `workflow`   | **Required.** Workflow filename in `.github/workflows/`.                               |
 | `ref`        | Branch or tag to run the workflow from. Defaults to the branch open in Pages CMS.      |
 | `scope`      | Placement or context; see [above](#where-buttons-appear).                              |
@@ -152,6 +153,8 @@ Treat the entire payload as user input, including filenames, form values, and th
 
 ## Who can run actions
 
-Managers can run, cancel and rerun actions. Collaborators can't, unless they're on a hosted Pro project and their [role](/docs/guides/roles/) grants it; even then they can cancel only their own runs.
+Repository managers and invited collaborators can run configured actions by default. On hosted Pro, [roles](/docs/guides/roles/) can restrict which actions a collaborator can run on each branch, including all of them.
+
+Managers can cancel or rerun previous runs. Hosted Pro collaborators can also rerun actions or cancel their own runs when their role permits it.
 
 GitHub Actions must be enabled on the repository.

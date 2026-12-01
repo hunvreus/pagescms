@@ -3,14 +3,32 @@ import { expect, test } from './test'
 test('history appends pages inside a five-row viewport and retains them when reopened', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1280, height: 420 })
   await page.goto('/github/pagescms/fixture/main/file/groups')
   await page.waitForLoadState('networkidle')
+  const layout = page
+    .getByRole('group')
+    .filter({ has: page.getByRole('button', { name: 'Add item' }) })
+  await layout.getByRole('button', { name: 'Item #1', exact: true }).click()
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollHeight - window.innerHeight,
+      ),
+    )
+    .toBeGreaterThan(0)
   const trigger = page.getByRole('button', { name: 'Entry history' })
   await trigger.click()
   const menu = page.getByRole('menu')
   const entries = menu.getByRole('group', { name: 'History entries' })
   const rows = entries.getByRole('menuitem')
   await expect(rows).toHaveCount(10)
+  await page.mouse.move(350, 300)
+  await page.mouse.wheel(0, 180)
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(0)
+  await expect(menu).toBeVisible()
   await expect(menu.getByText('View on GitHub')).toHaveCount(0)
   const dimensions = await menu.evaluate((element) => {
     const style = getComputedStyle(element)
@@ -49,6 +67,8 @@ test('history appends pages inside a five-row viewport and retains them when reo
   await expect(rows).toHaveCount(23)
   await expect(menu.getByRole('menuitem', { name: 'Show more' })).toHaveCount(0)
   await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+  await expect(trigger).toBeFocused()
   await trigger.click()
   await expect(rows).toHaveCount(23)
   await page.keyboard.press('Escape')

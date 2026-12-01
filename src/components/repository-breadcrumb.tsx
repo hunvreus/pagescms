@@ -98,7 +98,7 @@ export function RepositoryBreadcrumb({
                 <Fragment key="overflow">
                   <BreadcrumbSeparator className="shrink-0" />
                   <BreadcrumbItem className="shrink-0">
-                    <DropdownMenu>
+                    <DropdownMenu modal={false}>
                       <DropdownMenuTrigger
                         aria-label={t({ message: 'Show hidden segments' })}
                         className="rounded-sm focus-visible:outline-ring"

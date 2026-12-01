@@ -74,10 +74,13 @@ test('navigates a repository and persists a structured entry update', async ({
   })
   const entryAction = editorHeader.getByRole('button', {
     name: 'Test entry action',
+    exact: true,
   })
   const entryMenu = editorHeader.getByRole('button', { name: 'Entry actions' })
-  const historyAndMenu = editorHeader.locator('[data-slot="button-group"]')
-  await expect(historyAndMenu).toHaveCount(1)
+  const historyAndMenu = editorHeader.getByRole('group', {
+    name: 'History and entry actions',
+    exact: true,
+  })
   await expect(
     historyAndMenu.getByRole('button', { name: 'Entry history' }),
   ).toBeVisible()
@@ -109,10 +112,14 @@ test('navigates a repository and persists a structured entry update', async ({
   await page.keyboard.press('Escape')
 
   await page.getByRole('button', { name: 'Entry actions' }).click()
-  const actionsMenu = page.getByRole('menu')
+  const actionsMenu = page.getByRole('menu', { name: 'Entry actions' })
   await expect(
-    actionsMenu.locator('[data-slot="dropdown-menu-separator"]'),
-  ).toHaveCount(1)
+    actionsMenu.getByRole('menuitem', {
+      name: 'Test entry action',
+      exact: true,
+    }),
+  ).toBeVisible()
+  await expect(actionsMenu.getByRole('separator')).toHaveCount(2)
   await expect(
     actionsMenu.getByRole('menuitem', { name: 'View on GitHub' }),
   ).toBeVisible()

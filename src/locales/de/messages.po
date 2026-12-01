@@ -574,6 +574,10 @@ msgstr "Avatar von {owner}"
 msgid "{remaining, plural, one {# field left to review} other {# fields left to review}}"
 msgstr "{remaining, plural, one {Noch # Feld zu prüfen} other {Noch # Felder zu prüfen}}"
 
+#: ../components/action-history-menu.tsx
+msgid "{timestamp} by {actor}"
+msgstr "{timestamp} von {actor}"
+
 #: known-errors.ts
 msgid "{total, plural, one {{uploaded} of # file uploaded} other {{uploaded} of # files uploaded}}"
 msgstr "{total, plural, one {{uploaded} von # Datei hochgeladen} other {{uploaded} von # Dateien hochgeladen}}"
@@ -709,6 +713,10 @@ msgstr "{value0} verwendet einen unbekannten Blocktyp"
 #: known-errors.ts
 msgid "{value0}: {value1}"
 msgstr "{value0}: {value1}"
+
+#: ../components/action-history-menu.tsx
+msgid "<0>{age}</0> by {actor}"
+msgstr "<0>{age}</0> von {actor}"
 
 #: known-errors.ts
 msgid "A database URL or D1 binding is required"
@@ -1700,6 +1708,7 @@ msgstr "Änderungsvergleich konnte nicht geladen werden"
 msgid "Could not load entries for {0}."
 msgstr "Einträge für {0} konnten nicht geladen werden."
 
+#: ../components/action-history-menu.tsx
 #: ../components/file-editor-history.tsx
 msgid "Could not load history."
 msgstr "Verlauf konnte nicht geladen werden."
@@ -3414,6 +3423,7 @@ msgstr "Editorfelder werden geladen"
 msgid "Loading entry"
 msgstr "Eintrag wird geladen"
 
+#: ../components/action-history-menu.tsx
 #: ../components/file-editor-history.tsx
 msgid "Loading history"
 msgstr "Verlauf wird geladen"
@@ -3744,6 +3754,7 @@ msgstr "Weiter"
 msgid "No"
 msgstr "Nein"
 
+#: ../components/action-history-menu.tsx
 #: ../features/admin/actions-page.tsx
 msgid "No action runs yet."
 msgstr "Noch keine Aktionsausführungen."
@@ -4160,9 +4171,14 @@ msgstr "Schreibgeschützt"
 msgid "Ready to save"
 msgstr "Bereit zum Speichern"
 
+#: ../components/action-history-menu.tsx
 #: ../features/admin/actions-page.tsx
 msgid "Recent action runs"
 msgstr "Letzte Aktionsausführungen"
+
+#: ../components/action-history-menu.tsx
+msgid "Recent runs for {label}"
+msgstr "Letzte Ausführungen für {label}"
 
 #: ../components/repository-shell.tsx
 #: ../features/dashboard/recent-repository-list.tsx
@@ -4484,6 +4500,7 @@ msgstr "Suche zurücksetzen"
 msgid "Reset this block?"
 msgstr "Diesen Block zurücksetzen?"
 
+#: ../components/action-history-menu.tsx
 #: ../features/account/use-profile-editor.ts
 msgid "Retry"
 msgstr "Erneut versuchen"
@@ -4556,8 +4573,8 @@ msgid "Run action"
 msgstr "Aktion ausführen"
 
 #: ../features/admin/actions-page.tsx
-msgid "Run action again"
-msgstr "Aktion erneut ausführen"
+#~ msgid "Run action again"
+#~ msgstr "Aktion erneut ausführen"
 
 #: ../features/admin/actions-page.tsx
 msgid "Run again"
@@ -4607,13 +4624,13 @@ msgstr "{id} durchsuchen"
 msgid "Search action runs"
 msgstr "Aktionsausführungen durchsuchen"
 
-#: ../features/admin/actions-page.tsx
-msgid "Search and filters apply to the latest 100 runs."
-msgstr "Suche und Filter gelten für die letzten 100 Ausführungen."
-
 #: ../features/dashboard/branch-manager.tsx
 msgid "Search and switch branches."
 msgstr "Branches suchen und wechseln."
+
+#: ../features/admin/actions-page.tsx
+msgid "Search applies to the latest 100 runs."
+msgstr "Die Suche berücksichtigt die letzten 100 Ausführungen."
 
 #: ../features/dashboard/branch-manager.tsx
 msgid "Search branches"
@@ -5533,6 +5550,10 @@ msgstr "{path} auf GitHub ansehen"
 #: ../features/media/media-entry.tsx
 msgid "View on GitHub"
 msgstr "Auf GitHub ansehen"
+
+#: ../components/action-history-menu.tsx
+msgid "View run history"
+msgstr "Ausführungsverlauf anzeigen"
 
 #. placeholder {0}: timestamp.toLocaleString(dateI18n.locale, { timeZone: 'UTC', timeZoneName: 'short' })
 #: ../features/repository/overview-file-item.tsx

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   dispatchRepositoryAction,
   loadRepositoryActions,
+  readActionRunStatuses,
   manageRepositoryAction,
 } from './actions'
 import type { Database } from '#/server/db/client'
@@ -74,82 +75,113 @@ describe('repository action discovery', () => {
     ).rejects.toThrow('Access denied')
   })
 
-  it('records failed and successful workflow dispatches', async () => {
-    const client = createClient({ url: 'file::memory:' })
-    try {
-      const database = createLibSqlDatabase(client)
-      await migrate(database, { migrationsFolder: './drizzle' })
-      const identity = await ensureRepositoryIdentity(database, {
-        owner: 'pagescms',
-        repo: 'test',
-      })
-      const api = {
-        getRefSha: async () => 'sha',
-        dispatchWorkflow: vi
-          .fn()
-          .mockRejectedValueOnce(new Error('GitHub unavailable'))
-          .mockResolvedValue(undefined),
-        cancelWorkflowRun: vi.fn(async () => undefined),
-      }
-      const input = {
-        database,
-        cacheDatabase: database,
-        repositoryAccess: {
-          resolve: async () => ({
-            api,
-            tokenSource: 'user' as const,
-            identity: { applicationId: identity.id },
-          }),
-        } as never,
-        user: {
-          id: 'owner',
-          name: 'Owner',
-          email: 'owner@example.com',
-          githubUsername: 'owner',
-        },
-        owner: 'pagescms',
-        repo: 'test',
-        branch: 'main',
-        allowCollaboratorExecution: true,
-        actionName: 'deploy',
-        inputs: {},
-        context: {
-          type: 'repository' as const,
-          name: null,
-          path: null,
-          data: {},
-        },
-      }
-      await expect(dispatchRepositoryAction(input)).rejects.toThrow(
-        'GitHub unavailable',
-      )
-      expect(await database.select().from(actionRunTable)).toMatchObject([
-        {
-          repositoryId: identity.id,
-          status: 'completed',
-          conclusion: 'failure',
-          failure: { message: 'GitHub unavailable' },
-        },
-      ])
-      const queued = await dispatchRepositoryAction(input)
-      expect(queued).toMatchObject({ status: 'queued' })
-      await database
-        .update(actionRunTable)
-        .set({ workflowRunId: 123 })
-        .where(eq(actionRunTable.id, queued.id))
-      await expect(
-        manageRepositoryAction({
+  it.each(['user', 'installation'] as const)(
+    'uses repository admission for dispatch and cancellation with a linked GitHub account (%s)',
+    async (tokenSource) => {
+      const client = createClient({ url: 'file::memory:' })
+      try {
+        const database = createLibSqlDatabase(client)
+        await migrate(database, { migrationsFolder: './drizzle' })
+        const identity = await ensureRepositoryIdentity(database, {
+          owner: 'pagescms',
+          repo: 'test',
+        })
+        const api = {
+          getRefSha: async () => 'sha',
+          dispatchWorkflow: vi
+            .fn()
+            .mockRejectedValueOnce(new Error('GitHub unavailable'))
+            .mockResolvedValue(undefined),
+          cancelWorkflowRun: vi.fn(async () => undefined),
+        }
+        const input = {
+          database,
+          cacheDatabase: database,
+          repositoryAccess: {
+            resolve: async () => ({
+              api,
+              tokenSource,
+              identity: { applicationId: identity.id },
+            }),
+          } as never,
+          user: {
+            id: 'owner',
+            name: 'Owner',
+            email: 'owner@example.com',
+            githubUsername: 'owner',
+          },
+          owner: 'pagescms',
+          repo: 'test',
+          branch: 'main',
+          allowCollaboratorExecution: true,
+          actionName: 'deploy',
+          inputs: {},
+          context: {
+            type: 'repository' as const,
+            name: null,
+            path: null,
+            data: {},
+          },
+        }
+        await expect(dispatchRepositoryAction(input)).rejects.toThrow(
+          'GitHub unavailable',
+        )
+        expect(await database.select().from(actionRunTable)).toMatchObject([
+          {
+            repositoryId: identity.id,
+            status: 'completed',
+            conclusion: 'failure',
+            failure: { message: 'GitHub unavailable' },
+          },
+        ])
+        const queued = await dispatchRepositoryAction(input)
+        const manager = tokenSource === 'user'
+        expect(queued).toMatchObject({
+          status: 'queued',
+          canCancel: false,
+          canRerun: manager,
+        })
+        await database
+          .update(actionRunTable)
+          .set({ workflowRunId: 123, checkedAt: new Date() })
+          .where(eq(actionRunTable.id, queued.id))
+        const otherUser = { ...input.user, id: 'other' }
+        const otherRun = {
           ...input,
+          user: otherUser,
           runId: queued.id,
-          intent: 'cancel',
-        }),
-      ).resolves.toMatchObject({
-        status: 'completed',
-        conclusion: 'cancelled',
-      })
-      expect(api.cancelWorkflowRun).toHaveBeenCalledOnce()
-    } finally {
-      client.close()
-    }
-  })
+          intent: 'cancel' as const,
+        }
+        const statuses = await readActionRunStatuses({
+          ...input,
+          user: otherUser,
+          runIds: [queued.id],
+          isRepositoryManager: manager,
+          allowCollaboratorExecution: false,
+        })
+        expect(statuses.runs[0]).toMatchObject({
+          canCancel: manager,
+          canRerun: manager,
+        })
+        if (!manager) {
+          await expect(manageRepositoryAction(otherRun)).rejects.toThrow(
+            'You can only cancel your own action runs',
+          )
+          expect(api.cancelWorkflowRun).not.toHaveBeenCalled()
+        }
+        await expect(
+          manageRepositoryAction({
+            ...otherRun,
+            user: manager ? otherUser : input.user,
+          }),
+        ).resolves.toMatchObject({
+          status: 'completed',
+          conclusion: 'cancelled',
+        })
+        expect(api.cancelWorkflowRun).toHaveBeenCalledOnce()
+      } finally {
+        client.close()
+      }
+    },
+  )
 })

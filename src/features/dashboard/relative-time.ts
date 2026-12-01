@@ -11,8 +11,12 @@ export function relativeTime(
   value: string | number,
   now = Date.now(),
   locale = 'en',
+  style: Intl.RelativeTimeFormatStyle = 'long',
 ) {
-  const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+  const formatter = new Intl.RelativeTimeFormat(locale, {
+    numeric: 'auto',
+    style,
+  })
   const timestamp =
     typeof value === 'number' ? value * 1_000 : Date.parse(value)
   if (!Number.isFinite(timestamp)) return null

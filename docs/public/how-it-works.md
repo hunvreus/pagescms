@@ -24,7 +24,7 @@ Pages CMS commits; it doesn't deploy. If your site rebuilds on every push, a sav
 ## People
 
 - **Managers** sign in with GitHub and have write access to the repository. They can do everything: edit, change the configuration, invite people and run actions.
-- **Collaborators** are invited by email and don't need a GitHub account. They edit the content and media `.pages.yml` exposes. Their saves are committed through the GitHub App.
+- **Collaborators** are invited by email and don't need a GitHub account. They can edit the content and media exposed by `.pages.yml` and run its configured actions. Their saves are committed through the GitHub App.
 
 On hosted Pro projects, [roles](/docs/guides/roles/) can limit collaborators further.
 

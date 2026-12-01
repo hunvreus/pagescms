@@ -18,7 +18,7 @@ Hono routes → authorized services → repository adapter → GitHub
 
 - **Store project content in Git; keep local drafts in the browser and use file revisions for conflict detection.** Existing site builds and Git workflows remain the source of truth, while unsaved edits can survive navigation and reloads. [Data](#data)
 - **Use SQLite-compatible libSQL or D1, with separately addressable application and cache databases.** All runtime adapters share a schema; disposable cache work must not require a cross-database transaction. [Data](#data)
-- **Establish repository admission in core, then apply extension policies.** Policies cannot bypass admission; explicit grants can delegate supported actions to admitted collaborators. [Requests and authorization](#requests-and-authorization)
+- **Establish repository admission in core, then apply extension policies.** Policies cannot bypass admission; explicit grants can delegate workflow run management to admitted collaborators. [Requests and authorization](#requests-and-authorization)
 - **Use GitHub App installation tokens for invited collaborators and user credentials for direct GitHub-user access.** Invited Pages CMS collaborators can work on a repository without their own GitHub access, subject to their membership and permissions. [Requests and authorization](#requests-and-authorization)
 - **Access repository content through a provider-neutral interface, with GitHub-specific behavior in its adapter.** Content services can share contracts without pretending authentication, discovery and webhooks are provider-neutral. [Data](#data)
 - **Compose deployment plugins from `pagescms.config.ts` at build time.** Consumers control installed capabilities and runtime credentials, while shared definitions remain separate from server and browser implementations. [Extensibility](#extensibility)
@@ -46,7 +46,7 @@ Hono routes → authorized services → repository adapter → GitHub
 
 Routes validate requests and delegate to services. Core establishes repository admission before extension policies run; discovery filtering never replaces authorization of a direct operation. Account-scoped operations check the initiating account, and Core and private plugin browser writes share one same-origin check against the configured public URL, including behind TLS-terminating proxies. Reference-option and media-delivery reads use POST for potentially large input lists.
 
-Policies may deny access and explicitly delegate action run, cancel or rerun to admitted collaborators. An ordinary allow does not itself grant these operations.
+Admitted collaborators can dispatch configured actions by default. Policies can restrict dispatch by branch and action. Cancelling or rerunning a previous workflow run requires a separate, explicit delegation for collaborators.
 
 Repository identity is the forge instance and opaque provider ID, not the mutable owner/name address. Admission and verified webhook metadata maintain address mappings. Transfers must not inherit the previous owner's grants; stale aliases and provisional identities cannot authorize access. Application and cache databases have separate local IDs for the same provider identity. A repository-deletion webhook revokes collaborator grants by the signed repository ID; restoring the repository does not restore them.
 

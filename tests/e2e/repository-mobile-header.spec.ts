@@ -362,6 +362,7 @@ test('long multilingual collection paths collapse to fit the content pane', asyn
     )
     await overflow.click()
     await expect(page.getByRole('menu').getByText(middle)).toBeVisible()
+    await expect(page.locator('body')).not.toHaveAttribute('data-scroll-locked')
     await page.keyboard.press('Escape')
     await expect(overflow).toBeFocused()
     const bounds = (await trail.boundingBox())!

@@ -1,5 +1,4 @@
 import { createBranch } from '#/server/repository/branches'
-import { repositoryActions } from '#/lib/actions'
 import {
   filterConfigurationForDiscovery,
   getConfigurationActionNames,
@@ -47,7 +46,7 @@ export async function readRepository(
   }
   return services.access.execute(
     { operation: 'repository.read', principal, tenant, target },
-    async (grant) => {
+    async () => {
       const repositoryData = await services.repositories.openRepository(
         user,
         data.owner,
@@ -65,7 +64,12 @@ export async function readRepository(
         }
       }
       const navigation = getConfigurationNavigation(configuration)
-      const actions = repositoryActions(configuration)
+      const actions = getConfigurationActionNames(configuration).map(
+        (name) => ({
+          type: 'action' as const,
+          name,
+        }),
+      )
       const [discovery, executable] = await Promise.all([
         services.access.discover({
           principal,
@@ -79,24 +83,18 @@ export async function readRepository(
                 name: item.name,
               },
             ]),
-            ...getConfigurationActionNames(configuration).map((name) => ({
-              type: 'action' as const,
-              name,
-            })),
+            ...actions,
           ],
         }),
         actions.length &&
         ((principal.type === 'user' && repositoryData.repository.canPush) ||
-          grant?.delegatedOperations?.includes('action.run') === true)
+          principal.type === 'collaborator')
           ? services.access.discover({
               principal,
               tenant,
               target,
               operation: 'action.run',
-              resources: actions.map((action) => ({
-                type: 'action' as const,
-                name: action.name,
-              })),
+              resources: actions,
             })
           : { visibility: 'none' as const },
       ])

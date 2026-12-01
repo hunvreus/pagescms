@@ -2,12 +2,14 @@ import { Hono } from 'hono/quick'
 import type { ApiEnvironment } from './shared'
 import { validatedRead, validatedWrite } from './shared'
 import {
+  actionHistoryRequest,
   actionCoordinates,
   dispatchRequest,
   managementRequest,
   trackedActionsRequest,
 } from '#/shared/requests/action'
 import {
+  readRecentActionRuns,
   readActions,
   runRepositoryAction,
   manageActionRun,
@@ -50,8 +52,14 @@ router.get(
     return {
       ...actionCoordinates(query),
       includeRuns: query.includeRuns !== 'false',
+      action: query.action || undefined,
     }
   }, readActions),
+)
+
+router.get(
+  '/api/actions/recent',
+  validatedRead(actionHistoryRequest, readRecentActionRuns),
 )
 
 export default router

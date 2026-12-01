@@ -12,7 +12,7 @@ import {
   useOperation,
 } from '#/features/pending-writes/use-operation'
 import { toast } from '#/lib/notifications'
-import { formatDistanceToNow } from '#/i18n/dates'
+import { relativeTime } from '#/features/dashboard/relative-time'
 import {
   Tooltip,
   TooltipContent,
@@ -22,7 +22,11 @@ import {
 import { useActionRunTracking } from './use-action-run-tracking'
 import { SearchInput } from '#/components/search-input'
 import { Fragment, useState } from 'react'
-import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import {
+  useQuery,
+  useQueryClient,
+  useSuspenseQuery,
+} from '@tanstack/react-query'
 import Play from '@hugeicons/core-free-icons/PlayIcon'
 import ReloadIcon from '@hugeicons/core-free-icons/ReloadIcon'
 import EllipsisVertical from '@hugeicons/core-free-icons/EllipsisVerticalIcon'
@@ -88,6 +92,7 @@ export function ActionsPage({
   branch,
   repoId,
   actionName,
+  runnableNames,
   onActionFilter,
 }: {
   owner: string
@@ -95,6 +100,7 @@ export function ActionsPage({
   branch: string
   repoId?: string
   actionName?: string
+  runnableNames: readonly string[]
   onActionFilter?: (name?: string) => void
 }) {
   const { t: _t } = useUiMessages()
@@ -113,8 +119,14 @@ export function ActionsPage({
     isFetching,
     refetch,
     dataUpdatedAt,
-  } = useSuspenseQuery(actionsQueryOptions(params))
+  } = useSuspenseQuery(actionsQueryOptions(params, true, actionName))
   useActionRunTracking(params, data.runs, dataUpdatedAt)
+  const [filterOpen, setFilterOpen] = useState(false)
+  // Archived action names come from branch history, even when the table is filtered.
+  const branchHistory = useQuery({
+    ...actionsQueryOptions(params),
+    enabled: Boolean(actionName) && filterOpen,
+  })
   const canViewGitHub = useRepositoryGitHubLink()
   const [formAction, setFormAction] = useState<string | null>(null)
   const queryClient = useQueryClient()
@@ -126,18 +138,18 @@ export function ActionsPage({
   >(null)
   const [cancelRun, setCancelRun] = useState<number | null>(null)
   const [running, setRunning] = useState<string | null>(null)
-  const [managing, setManaging] = useState<{
-    id: number
-    intent: 'cancel' | 'rerun'
-  } | null>(null)
+  const [managingId, setManagingId] = useState<number | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [search, setSearch] = useState('')
   const filterKey = `${actionName ?? ''}:${search}`
   const [pagination, setPagination] = useState({ filter: filterKey, page: 0 })
+  const runnableActions = data.actions.filter((action) =>
+    runnableNames.includes(action.name),
+  )
   const actionOptions = new Map(
     data.actions.map((action) => [action.name, action.label]),
   )
-  for (const run of data.runs) {
+  for (const run of branchHistory.data?.runs ?? data.runs) {
     if (!actionOptions.has(run.actionName))
       actionOptions.set(run.actionName, run.actionName)
   }
@@ -146,20 +158,19 @@ export function ActionsPage({
   const query = search.trim().toLowerCase()
   const runs = data.runs.filter(
     (run) =>
-      (!actionName || run.actionName === actionName) &&
-      (!query ||
-        [
-          run.actionName,
-          actionOptions.get(run.actionName),
-          run.triggeredBy.name,
-          run.triggeredBy.email,
-          run.conclusion,
-          run.status,
-        ]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase()
-          .includes(query)),
+      !query ||
+      [
+        run.actionName,
+        actionOptions.get(run.actionName),
+        run.triggeredBy.name,
+        run.triggeredBy.email,
+        run.conclusion,
+        run.status,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(query),
   )
   const pageSize = 10
   const pageCount = Math.ceil(runs.length / pageSize)
@@ -206,7 +217,7 @@ export function ActionsPage({
   async function manage(runId: number, intent: 'cancel' | 'rerun') {
     if (management.pending) return
     setCancelRun(null)
-    setManaging({ id: runId, intent })
+    setManagingId(runId)
     setError(null)
     try {
       await management.run({
@@ -225,8 +236,8 @@ export function ActionsPage({
               actionOptions.get(run.actionName) ?? run.actionName,
             )
           } else {
-            queryClient.setQueryData(
-              actionsQueryOptions(params).queryKey,
+            queryClient.setQueriesData<typeof data>(
+              { queryKey: actionsQueryOptions(params).queryKey },
               (previous) =>
                 previous
                   ? {
@@ -245,7 +256,7 @@ export function ActionsPage({
     } catch {
       // The operation boundary reports this failure.
     } finally {
-      setManaging(null)
+      setManagingId(null)
     }
   }
 
@@ -299,6 +310,7 @@ export function ActionsPage({
       <span className="hidden md:contents">{refresh}</span>
       <Select
         disabled={!actionOptions.size}
+        onOpenChange={setFilterOpen}
         value={actionName ? `action:${actionName}` : 'all'}
         onValueChange={(value) => {
           const action = value === 'all' ? undefined : value.slice(7)
@@ -349,14 +361,16 @@ export function ActionsPage({
       actions={
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
           <span className="md:hidden">{refresh}</span>
-          <DropdownMenu>
+          <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <Button
                 aria-label={_t({ message: 'Run' })}
                 className="max-md:size-8 max-md:p-0 max-md:has-data-[icon=inline-start]:pl-0 max-md:has-data-[icon=inline-end]:pr-0"
                 aria-busy={dispatch.pending || running !== null}
                 disabled={
-                  !data.actions.length || dispatch.pending || running !== null
+                  !runnableActions.length ||
+                  dispatch.pending ||
+                  running !== null
                 }
               >
                 <HugeiconsIcon
@@ -388,7 +402,7 @@ export function ActionsPage({
               align="end"
               className="w-max min-w-32 max-w-[calc(100vw-2rem)]"
             >
-              {data.actions.map((action) => (
+              {runnableActions.map((action) => (
                 <DropdownMenuItem
                   key={action.name}
                   onSelect={() => {
@@ -406,7 +420,7 @@ export function ActionsPage({
       }
     >
       <div className="-mt-4 flex items-center gap-2 md:hidden">{toolbar}</div>
-      {data.actions.map((action) => (
+      {runnableActions.map((action) => (
         <Fragment key={action.name}>
           {action.fields?.length ? (
             <Dialog
@@ -566,7 +580,7 @@ export function ActionsPage({
       <section className="space-y-3">
         {data.runs.length === 100 ? (
           <p className="text-sm text-muted-foreground">
-            <UiTrans>Search and filters apply to the latest 100 runs.</UiTrans>
+            <UiTrans>Search applies to the latest 100 runs.</UiTrans>
           </p>
         ) : null}
         <Table
@@ -592,104 +606,77 @@ export function ActionsPage({
           </TableHeader>
           <TableBody>
             {visibleRuns.length ? (
-              visibleRuns.map((run) => (
-                <TableRow key={run.id}>
-                  <TableCell>
-                    <ActionRunStatus
-                      status={run.status}
-                      conclusion={run.conclusion}
-                    />
-                  </TableCell>
-                  <TableCell className="font-medium">
-                    {data.actions.find(
-                      (action) => action.name === run.actionName,
-                    )?.label ?? run.actionName}
-                  </TableCell>
-                  <TableCell>
-                    {run.triggeredBy.email ? (
+              visibleRuns.map((run) => {
+                const canRerun = run.canRerun && run.status === 'completed'
+                const viewUrl = canViewGitHub && run.htmlUrl
+                return (
+                  <TableRow key={run.id}>
+                    <TableCell>
+                      <ActionRunStatus
+                        status={run.status}
+                        conclusion={run.conclusion}
+                      />
+                    </TableCell>
+                    <TableCell className="font-medium">
+                      {data.actions.find(
+                        (action) => action.name === run.actionName,
+                      )?.label ?? run.actionName}
+                    </TableCell>
+                    <TableCell>
+                      {run.triggeredBy.email ? (
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <span tabIndex={0}>{run.triggeredBy.name}</span>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              {run.triggeredBy.email}
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      ) : (
+                        run.triggeredBy.name
+                      )}
+                    </TableCell>
+                    <TableCell>
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <span tabIndex={0}>{run.triggeredBy.name}</span>
+                            <time dateTime={run.createdAt} tabIndex={0}>
+                              {relativeTime(
+                                run.createdAt,
+                                Date.now(),
+                                dateI18n.locale,
+                                'narrow',
+                              )}
+                            </time>
                           </TooltipTrigger>
                           <TooltipContent>
-                            {run.triggeredBy.email}
+                            {new Intl.DateTimeFormat(dateI18n.locale, {
+                              dateStyle: 'full',
+                              timeStyle: 'long',
+                              timeZone: 'UTC',
+                            }).format(new Date(run.createdAt))}
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
-                    ) : (
-                      run.triggeredBy.name
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <time dateTime={run.createdAt} tabIndex={0}>
-                            {formatDistanceToNow(
-                              new Date(run.createdAt),
-                              {
-                                addSuffix: true,
-                              },
-                              dateI18n.locale,
-                            )}
-                          </time>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          {new Intl.DateTimeFormat(dateI18n.locale, {
-                            dateStyle: 'full',
-                            timeStyle: 'long',
-                            timeZone: 'UTC',
-                          }).format(new Date(run.createdAt))}
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  </TableCell>
-                  <TableCell className="py-0 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      {run.canRerun && run.status === 'completed' ? (
-                        <Button
-                          aria-busy={
-                            managing?.id === run.id &&
-                            managing.intent === 'rerun'
-                          }
-                          aria-label={_t({ message: 'Run action again' })}
-                          disabled={
-                            management.pending || managing?.id === run.id
-                          }
-                          size="sm"
-                          variant="outline"
-                          onClick={() => void manage(run.id, 'rerun')}
-                        >
-                          <UiTrans>Run again</UiTrans>
-                          {managing?.id === run.id &&
-                          managing.intent === 'rerun' ? (
-                            <Spinner
-                              aria-hidden="true"
-                              data-icon="inline-end"
-                            />
-                          ) : null}
-                        </Button>
-                      ) : null}
-                      {(canViewGitHub && run.htmlUrl) || run.canCancel ? (
-                        <DropdownMenu>
+                    </TableCell>
+                    <TableCell className="py-0 text-right">
+                      {canRerun || viewUrl || run.canCancel ? (
+                        <DropdownMenu modal={false}>
                           <DropdownMenuTrigger asChild>
                             <Button
-                              aria-busy={
-                                managing?.id === run.id &&
-                                managing.intent === 'cancel'
-                              }
+                              aria-busy={managingId === run.id}
                               aria-label={_t({
                                 message: `Actions for run ${run.id}`,
                               })}
                               size="icon-sm"
                               variant="outline"
                               disabled={
-                                management.pending || managing?.id === run.id
+                                management.pending || managingId === run.id
                               }
                             >
-                              {managing?.id === run.id &&
-                              managing.intent === 'cancel' ? (
+                              {managingId === run.id ? (
                                 <Spinner aria-hidden="true" />
                               ) : (
                                 <HugeiconsIcon
@@ -703,10 +690,17 @@ export function ActionsPage({
                             align="end"
                             className="w-max min-w-32 max-w-[calc(100vw-2rem)]"
                           >
-                            {canViewGitHub && run.htmlUrl ? (
+                            {canRerun && (
+                              <DropdownMenuItem
+                                onSelect={() => void manage(run.id, 'rerun')}
+                              >
+                                <UiTrans>Run again</UiTrans>
+                              </DropdownMenuItem>
+                            )}
+                            {viewUrl ? (
                               <DropdownMenuItem asChild>
                                 <a
-                                  href={run.htmlUrl}
+                                  href={viewUrl}
                                   rel="noreferrer"
                                   target="_blank"
                                   className="whitespace-nowrap"
@@ -720,7 +714,7 @@ export function ActionsPage({
                                 </a>
                               </DropdownMenuItem>
                             ) : null}
-                            {canViewGitHub && run.htmlUrl && run.canCancel ? (
+                            {viewUrl && run.canCancel ? (
                               <DropdownMenuSeparator />
                             ) : null}
                             {run.canCancel ? (
@@ -734,10 +728,10 @@ export function ActionsPage({
                           </DropdownMenuContent>
                         </DropdownMenu>
                       ) : null}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
+                    </TableCell>
+                  </TableRow>
+                )
+              })
             ) : !(error ?? readError) ? (
               <TableRow className="hover:bg-transparent">
                 <TableCell

@@ -1,3 +1,4 @@
+import { ActionHistoryMenu } from './action-history-menu'
 import {
   useLingui as useUiMessages,
   Trans as UiTrans,
@@ -12,16 +13,22 @@ import {
   useOperation,
 } from '#/features/pending-writes/use-operation'
 import { useId, useRef, useState } from 'react'
-import type { ReactNode, RefObject } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import type { ReactElement, ReactNode, RefObject } from 'react'
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import Play from '@hugeicons/core-free-icons/PlayIcon'
+import Flash from '@hugeicons/core-free-icons/FlashIcon'
+import { ContentIcon } from './content-icon'
 
 import { runAction } from '#/client/api/actions'
 
 import type { RepositoryAction } from '#/lib/actions'
-import { actionsQueryOptions } from '#/client/queries/repository'
+import {
+  actionsQueryOptions,
+  repositoryQueryOptions,
+} from '#/client/queries/repository'
 
 import { Button } from './ui/button'
+import { ButtonGroup } from './ui/button-group'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -64,7 +71,7 @@ import {
 type ActionValue = string | number | boolean
 
 export function RepositoryActionButtons({
-  actions,
+  actions: configuredActions,
   coordinates,
   context,
   disabled = false,
@@ -92,6 +99,12 @@ export function RepositoryActionButtons({
 
   const { t: _t } = useUiMessages()
 
+  const { data: workspace } = useSuspenseQuery(
+    repositoryQueryOptions(coordinates),
+  )
+  const actions = configuredActions.filter((action) =>
+    workspace.runnableRepositoryActions.includes(action.name),
+  )
   const fieldPrefix = useId()
   const queryClient = useQueryClient()
   const [selected, setSelected] = useState<RepositoryAction | null>(null)
@@ -102,8 +115,8 @@ export function RepositoryActionButtons({
   const running = operation.pending
   const [activeAction, setActiveAction] = useState<string | null>(null)
   const trigger = useRef<HTMLElement | null>(null)
-  const mobileTrigger = useRef<HTMLButtonElement | null>(null)
-  const mobileAction = useRef<RepositoryAction | null>(null)
+  const menuTrigger = useRef<HTMLButtonElement | null>(null)
+  const menuAction = useRef<RepositoryAction | null>(null)
   const dispatching = useRef(false)
 
   async function dispatch(action: RepositoryAction, inputs = values) {
@@ -177,27 +190,63 @@ export function RepositoryActionButtons({
   const button = confirmation?.button ?? selected?.label
 
   function closeMenu(event: Event) {
-    const action = mobileAction.current
-    mobileAction.current = null
-    if (action && mobileTrigger.current) {
+    const action = menuAction.current
+    menuAction.current = null
+    if (action && menuTrigger.current) {
       event.preventDefault()
-      choose(action, mobileTrigger.current)
+      choose(action, menuTrigger.current)
     }
   }
 
+  function historyMenu(action: RepositoryAction, runItem?: ReactElement) {
+    const { type, name, path } = context
+    const scope =
+      type === 'repository'
+        ? { type, name: null, path: null }
+        : name !== null && path !== null
+          ? { type, name, path }
+          : null
+    if (!scope) return runItem ?? null
+    return (
+      <ActionHistoryMenu
+        request={{
+          ...repositoryRequest(coordinates),
+          actionName: action.name,
+          ...scope,
+        }}
+        label={action.label}
+        layout={layout}
+        key={action.name}
+        runItem={runItem}
+        viewAll={
+          workspace.canViewGitHub &&
+          workspace.repository.canPush &&
+          (workspace.discovery.visibility === 'all' ||
+            (workspace.discovery.visibility === 'filtered' &&
+              workspace.discovery.resources.some(
+                (resource) =>
+                  resource.type === 'action' && resource.name === action.name,
+              )))
+        }
+      />
+    )
+  }
   const menuItems = actions.length
-    ? actions.map((action) => (
-        <DropdownMenuItem
-          disabled={disabled || running}
-          key={action.name}
-          onSelect={() => {
-            mobileAction.current = action
-          }}
-        >
-          <HugeiconsIcon aria-hidden="true" icon={Play} />
-          {action.label}
-        </DropdownMenuItem>
-      ))
+    ? actions.map((action) =>
+        historyMenu(
+          action,
+          <DropdownMenuItem
+            key={action.name}
+            disabled={disabled || running}
+            onSelect={() => {
+              menuAction.current = action
+            }}
+          >
+            <ContentIcon name={action.icon} fallback={Flash} />
+            {action.label}
+          </DropdownMenuItem>,
+        ),
+      )
     : null
 
   if (!actions.length && !renderMenu) return null
@@ -212,10 +261,10 @@ export function RepositoryActionButtons({
       }
     >
       {layout === 'header' && !renderMenu ? (
-        <DropdownMenu>
+        <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Button
-              ref={mobileTrigger}
+              ref={menuTrigger}
               aria-label={_t({ message: 'Run action' })}
               aria-busy={running}
               className="md:hidden"
@@ -244,16 +293,18 @@ export function RepositoryActionButtons({
           {actions.map((action) => (
             <SidebarMenuItem key={action.name}>
               <SidebarMenuButton
+                className="pointer-coarse:group-has-data-[sidebar=menu-action]/menu-item:pr-11 group-hover/menu-item:bg-sidebar-accent group-hover/menu-item:text-sidebar-accent-foreground group-has-[:focus-visible]/menu-item:bg-sidebar-accent group-has-[[aria-expanded=true]]/menu-item:bg-sidebar-accent group-has-[[aria-expanded=true]]/menu-item:text-sidebar-accent-foreground"
                 aria-busy={running && activeAction === action.name}
                 disabled={disabled || running}
                 onClick={(event) => choose(action, event.currentTarget)}
               >
-                <HugeiconsIcon aria-hidden="true" icon={Play} />
+                <ContentIcon name={action.icon} fallback={Flash} />
                 <span className="truncate">{action.label}</span>
                 {running && activeAction === action.name ? (
                   <Spinner aria-hidden="true" />
                 ) : null}
               </SidebarMenuButton>
+              {historyMenu(action)}
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
@@ -263,13 +314,10 @@ export function RepositoryActionButtons({
             <Button
               aria-busy={running && activeAction === action.name}
               disabled={disabled || running}
-              key={action.name}
               size={layout === 'inline' ? 'sm' : 'default'}
               type="button"
               variant="outline"
-              className={
-                layout === 'inline' ? 'max-w-full' : 'hidden md:inline-flex'
-              }
+              className="min-w-0 max-w-full"
               aria-label={
                 layout === 'inline'
                   ? _t({ message: `Run ${action.label}` })
@@ -277,13 +325,12 @@ export function RepositoryActionButtons({
               }
               onClick={(event) => choose(action, event.currentTarget)}
             >
-              {layout === 'header' ? (
-                <HugeiconsIcon
-                  aria-hidden="true"
-                  icon={Play}
-                  data-icon="inline-start"
-                />
-              ) : null}
+              <ContentIcon
+                name={action.icon}
+                fallback={Flash}
+                className="size-4 shrink-0"
+                data-icon="inline-start"
+              />
               <span className="min-w-0 truncate">{action.label}</span>
               {running && activeAction === action.name ? (
                 <Spinner aria-hidden="true" data-icon="inline-end" />
@@ -292,26 +339,37 @@ export function RepositoryActionButtons({
                   aria-hidden="true"
                   icon={Play}
                   data-icon="inline-end"
-                  className="text-muted-foreground transition-colors group-hover/button:text-foreground group-focus-visible/button:text-foreground"
+                  className="ml-1 size-4 shrink-0 text-muted-foreground transition-colors group-hover/button:text-foreground group-focus-visible/button:text-foreground"
                 />
               ) : null}
             </Button>
           )
-          return layout === 'inline' ? (
-            <Tooltip key={action.name}>
-              <TooltipTrigger asChild>{control}</TooltipTrigger>
-              <TooltipContent>
-                <UiTrans>Run {action.label}</UiTrans>
-              </TooltipContent>
-            </Tooltip>
-          ) : (
-            control
+          return (
+            <ButtonGroup
+              key={action.name}
+              aria-label={action.label}
+              className={
+                layout === 'inline' ? 'max-w-full' : 'hidden max-w-full md:flex'
+              }
+            >
+              {layout === 'inline' ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>{control}</TooltipTrigger>
+                  <TooltipContent>
+                    <UiTrans>Run {action.label}</UiTrans>
+                  </TooltipContent>
+                </Tooltip>
+              ) : (
+                control
+              )}
+              {historyMenu(action)}
+            </ButtonGroup>
           )
         })
       )}
       {renderMenu?.({
         items: menuItems,
-        triggerRef: mobileTrigger,
+        triggerRef: menuTrigger,
         onCloseAutoFocus: closeMenu,
         busy: running,
       })}

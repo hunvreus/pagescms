@@ -46,7 +46,7 @@ Run `pnpm test:package` from core to reproduce the independent tarball proof. Us
 
 ## Server contributions
 
-- `policies`: authorization and discovery together. All policies must allow a request; discovery intersects their results. Core establishes repository admission first. An explicit `delegatedOperations` grant can delegate supported operations, such as action execution, to an admitted collaborator. Installing a plugin alone grants nothing.
+- `policies`: authorization and discovery together. All policies must allow a request; discovery intersects their results. Core establishes repository admission first. An explicit `delegatedOperations` grant can delegate supported operations, such as cancelling or rerunning a workflow, to an admitted collaborator. Installing a plugin alone grants nothing.
 - `emailProvider`: one selected delivery provider implementing `send(message)`.
 - `mediaProviderResolver`: one selected storage/delivery resolver. Git storage remains the default. Resolvers receive the validated media configuration in `selection.media.configuration`, including plugin-contributed properties. Plugins interpret their own properties and must throw when an explicit selection cannot be resolved; core never interprets provider-specific settings.
 - `routes`: namespaced HTTP endpoints at `/api/plugins/<plugin-id>/<path>`, with an explicit method and access level.

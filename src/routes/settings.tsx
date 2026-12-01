@@ -1,5 +1,4 @@
 import { accountTitle } from '#/features/account/account-messages'
-import { DocumentTitle } from '#/i18n/document-title'
 import { translateMessage } from '#/i18n/message'
 import { UserSettings } from '#/features/settings/user-settings'
 import { pageTitle } from '#/lib/page-title'
@@ -34,12 +33,7 @@ export const Route = createFileRoute('/settings')({
     () => import('#/features/settings/user-settings-skeleton'),
     'UserSettingsSkeleton',
   ),
-  component: () => (
-    <>
-      <DocumentTitle message={accountTitle} />
-      <UserSettings />
-    </>
-  ),
+  component: UserSettings,
   head: ({ matches }) =>
     pageTitle(translateMessage(matches[0].context.i18n, accountTitle)),
 })

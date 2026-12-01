@@ -239,6 +239,7 @@ async function actionContext(
   return {
     api,
     identity: admission.identity,
+    tokenSource: admission.tokenSource,
     actions: configuredActions(configuration.object, context),
   }
 }
@@ -246,7 +247,8 @@ async function actionContext(
 function summary(
   row: typeof actionRunTable.$inferSelect,
   user: ActionInput['user'],
-  allowCollaboratorExecution = false,
+  isRepositoryManager: boolean,
+  allowCollaboratorRerun = false,
 ) {
   const triggeredBy = row.triggeredBy as {
     userId?: string
@@ -273,11 +275,11 @@ function summary(
     canCancel:
       row.status !== 'completed' &&
       row.workflowRunId !== null &&
-      (user.githubUsername !== null || triggeredBy.userId === user.id) &&
+      (isRepositoryManager || triggeredBy.userId === user.id) &&
       ((row.payload as { action?: { cancelable?: boolean } }).action
         ?.cancelable ??
         true),
-    canRerun: user.githubUsername !== null || allowCollaboratorExecution,
+    canRerun: isRepositoryManager || allowCollaboratorRerun,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     completedAt: row.completedAt?.toISOString() ?? null,
@@ -386,7 +388,7 @@ async function syncActionRun(
 }
 
 export async function readActionRunStatuses(
-  input: ActionInput & { runIds: number[] },
+  input: ActionInput & { runIds: number[]; isRepositoryManager?: boolean },
 ) {
   const repository = actionRepository(input)
   const rows = (
@@ -424,24 +426,64 @@ export async function readActionRunStatuses(
       summary(
         updates.get(row.id) ?? row,
         input.user,
+        input.isRepositoryManager === true,
         input.allowCollaboratorExecution,
       ),
     ),
   }
 }
 
-export async function loadRepositoryActions(
-  input: ActionInput & { includeRuns?: boolean },
+export async function loadRecentActionRuns(
+  input: ActionInput & { actionName: string; context: RepositoryActionContext },
 ) {
-  const { actions, api } = await actionContext(input)
+  const { api, actions } = await actionContext(input, input.context)
+  if (!actions.some((action) => action.name === input.actionName))
+    throw new UserError('Action is not configured for this context')
+  const repository = actionRepository(input)
+  const rows = await all<StoredActionRun>(
+    input.database,
+    `SELECT ${actionColumns} FROM action_run WHERE repository_id = ${repository.sql}
+     AND ref = ? AND action_name = ? AND context_type = ? AND context_name IS ? AND context_path IS ?
+     ORDER BY created_at DESC, id DESC LIMIT 3`,
+    [
+      ...repository.args,
+      input.branch,
+      input.actionName,
+      input.context.type,
+      input.context.name,
+      input.context.path,
+    ],
+  )
+  const runs = []
+  for (const stored of rows) {
+    const row = await syncActionRun(input, api, actionRun(stored))
+    const { id, status, conclusion, createdAt, triggeredBy } = summary(
+      row,
+      input.user,
+      false,
+    )
+    runs.push({ id, status, conclusion, createdAt, actor: triggeredBy.name })
+  }
+  return runs
+}
+
+export async function loadRepositoryActions(
+  input: ActionInput & { includeRuns?: boolean; action?: string },
+) {
+  const { actions, api, tokenSource } = await actionContext(input)
   if (input.includeRuns === false) return { actions, runs: [] }
   const repository = actionRepository(input)
   const rows = (
     await all<StoredActionRun>(
       input.database,
       `SELECT ${actionColumns} FROM action_run WHERE repository_id = ${repository.sql}
-      AND ref = ? ORDER BY created_at DESC LIMIT 100`,
-      [...repository.args, input.branch],
+      AND ref = ? ${input.action ? 'AND action_name = ?' : ''}
+       ORDER BY created_at DESC, id DESC LIMIT 100`,
+      [
+        ...repository.args,
+        input.branch,
+        ...(input.action ? [input.action] : []),
+      ],
     )
   ).map(actionRun)
   const synchronized = new Map<number, (typeof rows)[number]>()
@@ -468,6 +510,7 @@ export async function loadRepositoryActions(
       summary(
         synchronized.get(row.id) ?? row,
         input.user,
+        tokenSource === 'user',
         input.allowCollaboratorExecution,
       ),
     ),
@@ -483,7 +526,10 @@ export async function dispatchRepositoryAction(
 ) {
   if (!input.allowCollaboratorExecution)
     await requireRepositoryManager(input.repositoryAccess, input.user, input)
-  const { api, actions, identity } = await actionContext(input, input.context)
+  const { api, actions, identity, tokenSource } = await actionContext(
+    input,
+    input.context,
+  )
   if (!identity) throw new Error('Verified repository identity is required')
   const action = actions.find((value) => value.name === input.actionName)
   if (!action) throw new UserError(`Action ${input.actionName} was not found`)
@@ -542,7 +588,11 @@ export async function dispatchRepositoryAction(
       ref: workflowRef,
       inputs: { payload: JSON.stringify(payload) },
     })
-    return summary(await queueActionRun(input.database, run), input.user)
+    return summary(
+      await queueActionRun(input.database, run),
+      input.user,
+      tokenSource === 'user',
+    )
   } catch (error) {
     await failActionRun(input.database, run.id, error)
     throw error
@@ -607,7 +657,10 @@ export async function manageRepositoryAction(
     if (originalPayload.action?.cancelable === false) {
       throw new UserError('This action cannot be cancelled')
     }
-    if (!input.user.githubUsername && triggeredBy.userId !== input.user.id) {
+    if (
+      admission.tokenSource === 'installation' &&
+      triggeredBy.userId !== input.user.id
+    ) {
       throw new UserError('You can only cancel your own action runs')
     }
     if (row.status === 'completed')
@@ -627,11 +680,8 @@ export async function manageRepositoryAction(
     return summary(
       updated.rows[0] ? actionRun(updated.rows[0] as StoredActionRun) : row,
       input.user,
+      admission.tokenSource === 'user',
     )
-  }
-
-  if (!input.user.githubUsername && !input.allowCollaboratorExecution) {
-    throw new UserError('Only GitHub users can run this action again')
   }
   const workflowRef = resolveActionRef(
     originalPayload.repository?.workflowRef ?? row.workflowRef,
@@ -697,7 +747,12 @@ export async function manageRepositoryAction(
       ref: workflowRef,
       inputs: { payload: JSON.stringify(payload) },
     })
-    return summary(await queueActionRun(input.database, created), input.user)
+    return summary(
+      await queueActionRun(input.database, created),
+      input.user,
+      admission.tokenSource === 'user',
+      input.allowCollaboratorExecution,
+    )
   } catch (error) {
     await failActionRun(input.database, created.id, error)
     throw error

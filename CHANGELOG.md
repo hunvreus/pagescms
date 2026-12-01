@@ -1,25 +1,16 @@
 # Changelog
 
-## Unreleased
-
-### Added
-
-- Leave a project you were invited to from Shared projects in Account settings.
-
-### Fixed
-
-- Limit Account settings to installations available through the connected GitHub account.
-- List shared projects for Pages CMS collaborators without querying the owner's GitHub repositories. Hide account management for collaborator-only owners and show a retry state at the height of five project rows when loading fails.
-- Show configured sidebar action buttons even when the Admin section includes an Actions link.
-- Mark invalid branch configuration in the sidebar alongside the Overview setup message.
-- Highlight the nearest existing YAML node when a validation error points to a missing property.
-- Restore 2.x configuration defaults and aliases for object fields, component types, path slashes, settings, and commit templates.
-
-## 3.0.0 - 2026-11-29
+## 3.0.0 - 2026-12-01
 
 Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the application, its runtime and its database are new. See the [upgrade guide](https://pagescms.org/docs/self-hosting/upgrading/).
 
 ### Added
+
+- Configured action buttons support a custom icon. Overview shortcuts show the action icon before the label and a play icon for Run.
+
+- Show the three most recent runs beside each configured action. Open the history menu to see status, time and who started each run. Repository managers can open the latest 100 runs for that action on the branch.
+
+- Leave a project you were invited to from Shared projects in Account settings.
 
 - Stable Git tags publish the core and starter packages to npm and create a GitHub Release after CI passes.
 
@@ -64,6 +55,8 @@ Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the 
 
 ### Changed
 
+- In the Actions table, open a completed run’s menu to run it again with the same inputs.
+
 - File action menus open without locking the media list while browsing large images.
 
 - Core and private plugin writes use the same public-origin policy behind proxies.
@@ -95,6 +88,17 @@ Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the 
 - Account display name changes are saved explicitly; profile pictures and preferences save on change.
 
 ### Fixed
+
+- Keep repository and action dropdowns from locking the page when browsing large media folders. File history and Actions page menus also allow scrolling.
+
+- Restrict collaborators with cancellation permission to their own workflow runs, including when they have linked a GitHub account.
+- Restore configured action buttons and workflow dispatch for invited collaborators by default. Hosted roles can restrict Run by action and branch.
+- Limit Account settings to installations available through the connected GitHub account.
+- List shared projects for Pages CMS collaborators without querying the owner's GitHub repositories. Hide account management for collaborator-only owners and show a retry state at the height of five project rows when loading fails.
+- Show configured sidebar action buttons even when the Admin section includes an Actions link.
+- Mark invalid branch configuration in the sidebar alongside the Overview setup message.
+- Highlight the nearest existing YAML node when a validation error points to a missing property.
+- Restore 2.x configuration defaults and aliases for object fields, component types, path slashes, settings, and commit templates.
 
 - Upload errors in the Media page and file picker dismiss automatically.
 - The Configuration editor shows the Draft control beside Save.
