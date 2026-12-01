@@ -53,7 +53,9 @@ The dry run builds and bundles the Worker without uploading it. `pnpm build` use
 
 ## CI and external acceptance
 
-GitHub Actions runs the browser suite in three shards. The media request-count tests also run against the production build in a separate job.
+GitHub Actions runs CI on pushes to `main` that change files outside `docs/development/` and `.github/workflows/release.yml`. You can also run CI manually. A tagged release with no verified package artifacts still runs the full checks.
+
+The browser suite runs in three shards, and the media request-count tests run against the production build in a separate job. Jobs that need Chromium retry its installation once if setup fails.
 
 Prefer assertions about access, state transitions, saved data, keyboard behavior, loading accessibility and actual overflow/geometry. Avoid copying CSS classes, icons, colors or arbitrary payload compression ratios into tests.
 

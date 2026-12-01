@@ -3,6 +3,9 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '.github/workflows/release.yml'
+      - 'docs/development/**'
   workflow_dispatch:
   workflow_call:
 
@@ -54,7 +57,13 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - &install-chromium
+        name: Install Chromium and system dependencies
+        run: |
+          if ! pnpm exec playwright install --with-deps chromium; then
+            echo "::warning::Chromium setup failed. Retrying once."
+            pnpm exec playwright install --with-deps chromium
+          fi
       - name: Pack release candidates
         run: |
           mkdir -p "$RUNNER_TEMP/packages"
@@ -91,7 +100,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - *install-chromium
       - run: pnpm test:e2e --workers=2 --shard=${{ matrix.shard }}/3
       - uses: actions/upload-artifact@v7
         if: failure()
@@ -115,7 +124,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - *install-chromium
       - run: pnpm test:e2e:media-performance --workers=1 --retries=0
       - uses: actions/upload-artifact@v7
         if: always()

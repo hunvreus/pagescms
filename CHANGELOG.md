@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- CI skips pushes that only update development docs or the release workflow. Browser setup retries once after a failed Chromium install.
+
 ## 3.0.0 - 2026-12-01
 
 Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the application, its runtime and its database are new. See the [upgrade guide](https://pagescms.org/docs/self-hosting/upgrading/).
