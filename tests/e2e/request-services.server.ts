@@ -1,4 +1,5 @@
 import type { PluginHandler } from '#/plugins/server'
+import { collaboratorCryptoKey } from './auth-fixture'
 import { dirname, join } from 'node:path'
 import { createGitHubApi } from '#/server/github/api'
 import { createDatabase } from '#/server/db/client'
@@ -62,6 +63,13 @@ export function createRequestServicesForRequest(
       BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
       DATABASE_URL: url,
       GITHUB_APP_NAME: 'pagescms-fixture',
+      ...(request.headers.get('x-pagescms-e2e-collaborator') === 'true'
+        ? {
+            GITHUB_APP_ID: '31',
+            GITHUB_APP_PRIVATE_KEY: '-----BEGIN PRIVATE KEY-----fixture-only',
+            CRYPTO_KEY: collaboratorCryptoKey,
+          }
+        : {}),
       ...(request.headers.get('x-pagescms-e2e-github-auth') === 'true'
         ? {
             GITHUB_APP_CLIENT_ID: 'layout-fixture-client',

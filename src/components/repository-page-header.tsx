@@ -11,6 +11,7 @@ export const RepositoryHeaderNavigation = createContext<ReactNode>(null)
 export function RepositoryPageHeader({
   actions,
   children,
+  configuredActions,
   className,
   refreshing = false,
   toolbar,
@@ -18,6 +19,7 @@ export function RepositoryPageHeader({
 }: {
   actions?: ReactNode
   children: ReactNode
+  configuredActions?: ReactNode
   className?: string
   refreshing?: boolean
   stackToolbar?: boolean
@@ -49,6 +51,7 @@ export function RepositoryPageHeader({
         ) : null}
         <div className="min-w-0 flex-1">{children}</div>
       </div>
+      {configuredActions}
       {toolbar ? (
         <div
           className={

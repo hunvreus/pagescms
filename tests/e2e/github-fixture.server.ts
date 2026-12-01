@@ -18,6 +18,7 @@ actions:
     scope: sidebar
   - name: deploy
     label: Deploy site
+    icon: Rocket01
     workflow: deploy.yml
     ref: current
     scope: overview

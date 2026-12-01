@@ -21,7 +21,7 @@ Before inviting your team, invite yourself at a second address and make a test e
 
 ## What collaborators can do
 
-Collaborators can edit, create, rename and delete the content and media that `.pages.yml` exposes. They can't change the configuration, invite others, manage the cache or run actions; on hosted Pro projects, a role can allow actions. To restrict what they can do:
+Collaborators can edit, create, rename and delete the content and media that `.pages.yml` exposes. They can also run actions configured for the project. Changing the configuration, inviting others and managing the cache require repository management access. To restrict what they can do:
 
 - Turn off create, rename or delete for specific content with [`operations`](/docs/configuration/content/#operations).
 - On hosted Pro projects, assign [roles](/docs/guides/roles/) to limit them to specific branches, collections, files, media and actions.

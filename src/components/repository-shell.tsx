@@ -1,3 +1,4 @@
+import { DropdownLoadingRow } from './dropdown-loading-row'
 import {
   Trans as UiTrans,
   useLingui as useUiMessages,
@@ -30,7 +31,7 @@ import FolderOpen from '@hugeicons/core-free-icons/Folder02Icon'
 import LayoutDashboard from '@hugeicons/core-free-icons/LayoutDashboardIcon'
 import Database from '@hugeicons/core-free-icons/DatabaseIcon'
 import Users from '@hugeicons/core-free-icons/UsersIcon'
-import ListVideo from '@hugeicons/core-free-icons/ListVideoIcon'
+import ElectricityStack from '@hugeicons/core-free-icons/ElectricityStackIcon'
 import Settings from '@hugeicons/core-free-icons/Settings02Icon'
 
 import { RepositoryActionButtons } from '#/components/repository-action-buttons'
@@ -381,7 +382,7 @@ function RepositorySidebar({
                         page: 'actions',
                         order: 20,
                         label: _t({ message: 'Actions' }),
-                        icon: ListVideo,
+                        icon: ElectricityStack,
                         to: '/github/$owner/$repo/$branch/actions',
                       },
                       {
@@ -548,6 +549,7 @@ function RepositorySwitcher({
   return (
     <>
       <DropdownMenu
+        modal={false}
         open={switcherOpen}
         onOpenChange={(open) => {
           setSwitcherOpen(open)
@@ -649,13 +651,11 @@ function RepositorySwitcher({
                   </DropdownMenuItem>
                 ))}
                 {branchQuery.isPending ? (
-                  <div
-                    role="status"
-                    aria-label={_t({ message: 'Loading branches' })}
-                    className="px-2 py-1.5 text-sm text-muted-foreground"
+                  <DropdownLoadingRow
+                    label={_t({ message: 'Loading branches' })}
                   >
                     <UiTrans>Loading branches…</UiTrans>
-                  </div>
+                  </DropdownLoadingRow>
                 ) : null}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem

@@ -17,6 +17,7 @@ export function RepositoryActionsPage() {
   return workspace.configuration ? (
     <ActionsPage
       {...params}
+      runnableNames={workspace.runnableRepositoryActions}
       actionName={search.action}
       onActionFilter={(action) => void navigate({ search: { action } })}
     />

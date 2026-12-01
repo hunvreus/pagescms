@@ -4,10 +4,22 @@
 
 ### Added
 
+- Configured action buttons support a custom icon. Overview shortcuts show the action icon before the label and a play icon for Run.
+
+- Show the three most recent runs beside each configured action. Open the history menu to see status, time and who started each run. Repository managers can open the latest 100 runs for that action on the branch.
+
 - Leave a project you were invited to from Shared projects in Account settings.
+
+### Changed
+
+- In the Actions table, open a completed run’s menu to run it again with the same inputs.
 
 ### Fixed
 
+- Keep repository and action dropdowns from locking the page when browsing large media folders. File history and Actions page menus also allow scrolling.
+
+- Restrict collaborators with cancellation permission to their own workflow runs, including when they have linked a GitHub account.
+- Restore configured action buttons and workflow dispatch for invited collaborators by default. Hosted roles can restrict Run by action and branch.
 - Limit Account settings to installations available through the connected GitHub account.
 - List shared projects for Pages CMS collaborators without querying the owner's GitHub repositories. Hide account management for collaborator-only owners and show a retry state at the height of five project rows when loading fails.
 - Show configured sidebar action buttons even when the Admin section includes an Actions link.

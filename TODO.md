@@ -1,5 +1,9 @@
 # TODO
 
+## Next release
+
+- Align activity visibility across Overview, action history, REST and MCP. Within a repository and branch they can access, collaborators with no role or an unrestricted role should see everyone’s content, media and action activity. For restricted roles, map each event to the items it reveals and show it only when the role has access to those items. Cover actions on restricted entries, moves between visible and hidden paths, and deleted items. Preserve manager-only access to collaborator and permission changes.
+
 ## Release and cutover
 
 - Rehearse a clean install, GitHub App setup, sign-in, invitations and editing on public and private repositories. Include default and custom CLI output paths. Check the CI package artifacts, provider failures and tester acceptance before tagging stable.

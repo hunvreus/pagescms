@@ -75,7 +75,7 @@ Inside one file: `scheme: fields`. `localized: true` on a field stores `{en: val
 
 ## Actions and settings
 
-`actions` describes explicitly configured GitHub workflows, with `name`, `label`, `workflow` and optional `scope`, `ref`, `confirm`, `fields`, `cancelable`. These are executable operations: automated generation must not invent them.
+`actions` describes explicitly configured GitHub workflows, with `name`, `label`, `workflow` and optional `icon`, `scope`, `ref`, `confirm`, `fields`, `cancelable`. These are executable operations: automated generation must not invent them.
 
 `settings` controls editor behavior, including cache/config management visibility and commit settings. By default a structured save rewrites the file from the configured fields only; `settings.content.merge: true` keeps keys the fields do not describe. Preserve explicitly supplied settings when importing configuration; do not invent identity or commit behavior. Collaborators, hosted roles, billing and cloud credentials are managed in the application, not root YAML properties.
 

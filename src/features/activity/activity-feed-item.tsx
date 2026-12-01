@@ -11,7 +11,7 @@ import FileStack from '@hugeicons/core-free-icons/FileStackIcon'
 import FileText from '@hugeicons/core-free-icons/FileTextIcon'
 import FolderOpen from '@hugeicons/core-free-icons/Folder02Icon'
 import Play from '@hugeicons/core-free-icons/PlayIcon'
-import Zap from '@hugeicons/core-free-icons/ZapIcon'
+import Flash from '@hugeicons/core-free-icons/FlashIcon'
 import Plus from '@hugeicons/core-free-icons/PlusIcon'
 import Pen from '@hugeicons/core-free-icons/Pen01Icon'
 import ArrowRight from '@hugeicons/core-free-icons/ArrowRight02Icon'
@@ -41,7 +41,7 @@ const actionIcons = {
   invited: UserPlus,
   removed: Minus,
   updated: Pen,
-  run: Zap,
+  run: Play,
 }
 
 function destination(item: ActivityItem, base: string) {
@@ -85,7 +85,7 @@ export function ActivityFeedItem({
     item.area === 'configuration'
       ? Settings
       : item.area === 'action'
-        ? Play
+        ? Flash
         : item.area === 'collaborator' || item.area === 'permissions'
           ? Users
           : FileText

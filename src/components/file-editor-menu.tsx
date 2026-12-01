@@ -42,7 +42,7 @@ export function FileEditorMenu({
 
   if (!href && !onDuplicate && !onRename && !onDelete && !children) return null
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button
           ref={triggerRef}

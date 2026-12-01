@@ -12,6 +12,7 @@ export interface ActionField {
 export interface RepositoryAction {
   name: string
   label: string
+  icon?: string
   workflow: string
   ref?: string
   scope?: 'collection' | 'entry' | 'sidebar' | 'overview'

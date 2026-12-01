@@ -574,6 +574,10 @@ msgstr "{owner}のアバター"
 msgid "{remaining, plural, one {# field left to review} other {# fields left to review}}"
 msgstr "{remaining, plural, other {残り # 件のフィールドを確認してください}}"
 
+#: ../components/action-history-menu.tsx
+msgid "{timestamp} by {actor}"
+msgstr "{timestamp}（{actor}）"
+
 #: known-errors.ts
 msgid "{total, plural, one {{uploaded} of # file uploaded} other {{uploaded} of # files uploaded}}"
 msgstr "{total, plural, other {# 件中 {uploaded} 件をアップロードしました}}"
@@ -709,6 +713,10 @@ msgstr "{value0} は不明なブロックタイプを使用しています"
 #: known-errors.ts
 msgid "{value0}: {value1}"
 msgstr "{value0}：{value1}"
+
+#: ../components/action-history-menu.tsx
+msgid "<0>{age}</0> by {actor}"
+msgstr "<0>{age}</0>（{actor}）"
 
 #: known-errors.ts
 msgid "A database URL or D1 binding is required"
@@ -1700,6 +1708,7 @@ msgstr "変更の比較を読み込めませんでした。"
 msgid "Could not load entries for {0}."
 msgstr "{0} のエントリーを読み込めませんでした。"
 
+#: ../components/action-history-menu.tsx
 #: ../components/file-editor-history.tsx
 msgid "Could not load history."
 msgstr "履歴を読み込めませんでした。"
@@ -3414,6 +3423,7 @@ msgstr "エディターのフィールドを読み込み中…"
 msgid "Loading entry"
 msgstr "エントリーを読み込み中…"
 
+#: ../components/action-history-menu.tsx
 #: ../components/file-editor-history.tsx
 msgid "Loading history"
 msgstr "履歴を読み込み中…"
@@ -3744,6 +3754,7 @@ msgstr "次へ"
 msgid "No"
 msgstr "いいえ"
 
+#: ../components/action-history-menu.tsx
 #: ../features/admin/actions-page.tsx
 msgid "No action runs yet."
 msgstr "アクションはまだ実行されていません。"
@@ -4160,9 +4171,14 @@ msgstr "読み取り専用"
 msgid "Ready to save"
 msgstr "保存できます"
 
+#: ../components/action-history-menu.tsx
 #: ../features/admin/actions-page.tsx
 msgid "Recent action runs"
 msgstr "最近のアクション実行"
+
+#: ../components/action-history-menu.tsx
+msgid "Recent runs for {label}"
+msgstr "{label} の最近の実行"
 
 #: ../components/repository-shell.tsx
 #: ../features/dashboard/recent-repository-list.tsx
@@ -4484,6 +4500,7 @@ msgstr "検索をリセット"
 msgid "Reset this block?"
 msgstr "このブロックをリセットしますか？"
 
+#: ../components/action-history-menu.tsx
 #: ../features/account/use-profile-editor.ts
 msgid "Retry"
 msgstr "再試行"
@@ -4556,8 +4573,8 @@ msgid "Run action"
 msgstr "アクションを実行"
 
 #: ../features/admin/actions-page.tsx
-msgid "Run action again"
-msgstr "アクションを再実行"
+#~ msgid "Run action again"
+#~ msgstr "アクションを再実行"
 
 #: ../features/admin/actions-page.tsx
 msgid "Run again"
@@ -4607,13 +4624,13 @@ msgstr "{id}を検索"
 msgid "Search action runs"
 msgstr "アクションの実行履歴を検索"
 
-#: ../features/admin/actions-page.tsx
-msgid "Search and filters apply to the latest 100 runs."
-msgstr "検索とフィルターは直近 100 件の実行に適用されます。"
-
 #: ../features/dashboard/branch-manager.tsx
 msgid "Search and switch branches."
 msgstr "ブランチを検索して切り替えます。"
+
+#: ../features/admin/actions-page.tsx
+msgid "Search applies to the latest 100 runs."
+msgstr "検索は直近 100 件の実行に適用されます。"
 
 #: ../features/dashboard/branch-manager.tsx
 msgid "Search branches"
@@ -5533,6 +5550,10 @@ msgstr "GitHub で {path} を表示"
 #: ../features/media/media-entry.tsx
 msgid "View on GitHub"
 msgstr "GitHub で表示"
+
+#: ../components/action-history-menu.tsx
+msgid "View run history"
+msgstr "実行履歴を表示"
 
 #. placeholder {0}: timestamp.toLocaleString(dateI18n.locale, { timeZone: 'UTC', timeZoneName: 'short' })
 #: ../features/repository/overview-file-item.tsx

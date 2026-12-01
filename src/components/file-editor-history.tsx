@@ -58,7 +58,7 @@ export function FileEditorHistory({
   }
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
+    <DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
         <Button
           aria-busy={loading}
@@ -132,9 +132,12 @@ export function FileEditorHistory({
             ))}
           </DropdownMenuGroup>
         ) : history && !error ? (
-          <DropdownMenuItem disabled className="text-muted-foreground">
+          <p
+            role="status"
+            className="px-1.5 py-1 text-sm text-muted-foreground"
+          >
             <UiTrans>No history found.</UiTrans>
-          </DropdownMenuItem>
+          </p>
         ) : null}
         {error ? (
           <div

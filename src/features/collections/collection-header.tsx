@@ -90,6 +90,25 @@ export function CollectionHeader({
     <RepositoryPageHeader
       stackToolbar
       className="-mx-4 md:-mx-6"
+      configuredActions={
+        collection && params ? (
+          <RepositoryActionButtons
+            actions={collection.actions}
+            context={{
+              type: 'collection',
+              name: collection.name,
+              path: collection.path,
+              data: {
+                label: collection.label,
+                rootPath: collection.rootPath,
+                format: collection.format,
+              },
+            }}
+            coordinates={params}
+            disabled={pending}
+          />
+        ) : null
+      }
       toolbar={
         <SearchInput
           groupClassName="w-full"
@@ -133,23 +152,7 @@ export function CollectionHeader({
               </SelectContent>
             </Select>
           ) : null}
-          {collection && params ? (
-            <RepositoryActionButtons
-              actions={collection.actions}
-              context={{
-                type: 'collection',
-                name: collection.name,
-                path: collection.path,
-                data: {
-                  label: collection.label,
-                  rootPath: collection.rootPath,
-                  format: collection.format,
-                },
-              }}
-              coordinates={params}
-              disabled={pending}
-            />
-          ) : null}
+
           {collection?.subfolders && collection.operations.create ? (
             <TooltipProvider>
               <Tooltip>

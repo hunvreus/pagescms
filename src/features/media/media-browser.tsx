@@ -985,12 +985,12 @@ export function MediaBrowser({
               'mb-2 min-h-0 border-0 bg-transparent p-0 md:min-h-0 md:p-0',
           )}
           refreshing={query.isFetching}
+          configuredActions={repositoryActionControls}
           toolbar={searchControl}
           actions={
             <>
               {viewControls}
               {manageControls}
-              {repositoryActionControls}
             </>
           }
         >

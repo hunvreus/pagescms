@@ -45,7 +45,6 @@ import {
 } from '#/features/drafts/draft-save-button'
 import type { DraftControls } from '#/features/drafts/draft-save-button'
 import { FileEditorHistory } from '#/components/file-editor-history'
-import { useIsMobile } from '#/hooks/use-mobile'
 import { EditorLayout } from '#/components/editor-layout'
 import { ContentEntryFieldsSkeleton } from '#/components/content-entry-skeleton'
 import { useDuplicateEntry } from '#/features/drafts/use-duplicate-entry'
@@ -985,7 +984,6 @@ function EditorHeader({
     activeLocale ?? initial.locale ?? undefined,
   )
   const currentFilename = coordinates.path.split('/').at(-1) ?? ''
-  const isMobile = useIsMobile()
   const canViewGitHub = useRepositoryGitHubLink()
   const [renameOpen, setRenameOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -1106,7 +1104,7 @@ function EditorHeader({
                     }
                     onDelete={canDelete ? () => setDeleteOpen(true) : undefined}
                   >
-                    {isMobile ? items : null}
+                    {items}
                   </FileEditorMenu>
                 </ButtonGroup>
               </div>

@@ -82,6 +82,14 @@ function isSafeGitPath(value: string) {
   }
 }
 
+const ConfigurationIconSchema = z
+  .string()
+  .regex(ICON_NAME_PATTERN, {
+    message:
+      "'icon' must be a Hugeicons name, with or without the Icon suffix (e.g. News01 or News01Icon).",
+  })
+  .optional()
+
 const ActionSchema = z
   .object({
     name: z
@@ -100,6 +108,7 @@ const ActionSchema = z
           ? "'label' is required."
           : "'label' must be a string.",
     }),
+    icon: ConfigurationIconSchema,
     workflow: z.string({
       error: (issue) =>
         issue.input === undefined
@@ -231,14 +240,6 @@ const CommitTemplatesSchema = z
 const CommitIdentitySchema = z.enum(['app', 'user'], {
   message: "'identity' must be either 'app' or 'user'.",
 })
-
-const ConfigurationIconSchema = z
-  .string()
-  .regex(ICON_NAME_PATTERN, {
-    message:
-      "'icon' must be a Hugeicons name, with or without the Icon suffix (e.g. News01 or News01Icon).",
-  })
-  .optional()
 
 // Media configuration object schema (for single object)
 const MediaConfigObject = z

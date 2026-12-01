@@ -5,7 +5,10 @@ import { expect, test } from './test'
 test('profile names persist after Save or Enter and show confirmation', async ({
   page,
 }) => {
-  const database = createClient({ url: process.env.E2E_DATABASE_URL! })
+  const database = createClient({
+    url: process.env.E2E_DATABASE_URL!,
+    timeout: 1000,
+  })
   try {
     await page.goto('/settings')
     await page.waitForLoadState('networkidle')

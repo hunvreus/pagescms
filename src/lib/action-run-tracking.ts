@@ -2,6 +2,7 @@ import { authenticationQueryOptions } from '#/client/queries/session'
 import { accountIsActive } from '#/features/pending-writes/account-operation'
 import { repositoryIdentityKey } from '#/lib/repository-identity'
 import { toast, notifyError } from './notifications'
+import type { readActions } from '#/client/api/actions'
 import { getActionRunStatuses, manageAction } from '#/client/api/actions'
 import { actionsQueryOptions } from '#/client/queries/repository'
 import { createActionRunTracker, mergeRunUpdates } from './action-run-tracker'
@@ -99,13 +100,30 @@ function createTracker(client: QueryClient) {
     )
   }
   function patch(ref: ActionBranch, runs: Run[], requested?: number[]) {
-    client.setQueryData(actionsQueryOptions(ref).queryKey, (previous) => {
-      if (!previous) return previous
-      return {
-        ...previous,
-        runs: mergeRunUpdates(previous.runs, runs, requested),
-      }
+    const runsKey = actionsQueryOptions(ref).queryKey
+    const histories = client.getQueriesData<
+      Awaited<ReturnType<typeof readActions>>
+    >({
+      queryKey: runsKey,
     })
+    for (const [key, history] of histories) {
+      if (!history) continue
+      const action = key[runsKey.length]
+      const updates = runs.filter((run) =>
+        requested
+          ? history.runs.some((existing) => existing.id === run.id)
+          : !action || action === run.actionName,
+      )
+      if (
+        !updates.length &&
+        !history.runs.some((run) => requested?.includes(run.id))
+      )
+        continue
+      client.setQueryData(key, {
+        ...history,
+        runs: mergeRunUpdates(history.runs, updates, requested),
+      })
+    }
   }
   const tracker = createActionRunTracker<Run>({
     fetch: (data) => getActionRunStatuses(data),
