@@ -82,3 +82,5 @@ Merge the tested changes into `main`. Both package manifests and the version in 
 Both npm packages use the GitHub Actions trusted publisher `hunvreus/pagescms`, workflow `release.yml`, with direct publishing enabled. If publishing is interrupted, rerun the failed jobs on the same Actions run to reuse the selected tarballs. If those artifacts are gone, rerun all jobs to repeat artifact selection. The workflow accepts an already-published version only when its tarball integrity matches.
 
 The last job announces the GitHub Release in Discord. Create an incoming webhook for `#pagescms-updates` and save its URL as the repository's `DISCORD_WEBHOOK_URL` Actions secret. If Discord rejects the announcement, rerun the failed job after correcting the webhook.
+
+To announce an existing release, open **Actions → Publish npm packages → Run workflow** and enter the published release tag. A manual run only sends the Discord announcement.

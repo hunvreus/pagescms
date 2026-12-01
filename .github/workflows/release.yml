@@ -3,6 +3,12 @@ name: Publish npm packages
 on:
   push:
     tags: ['[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Published release to announce on Discord (no npm publishing)
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -13,6 +19,7 @@ concurrency:
 
 jobs:
   verify-tag:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -125,6 +132,7 @@ jobs:
 
   announce:
     needs: release
+    if: ${{ !cancelled() && (needs.release.result == 'success' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -134,25 +142,41 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
           if [[ -z "$DISCORD_WEBHOOK_URL" ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+              echo "::error::Set the DISCORD_WEBHOOK_URL Actions secret first."
+              exit 1
+            fi
             echo "::warning::DISCORD_WEBHOOK_URL is missing. Skipping the Discord announcement."
             exit 0
           fi
 
-          payload=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --json tagName,url,body |
-            jq '{
+          if [[ ! "$RELEASE_TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Enter a stable release tag, such as 3.0.0."
+            exit 1
+          fi
+          release=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --json tagName,url,body,isDraft,isPrerelease)
+          if ! jq -e '(.isDraft or .isPrerelease) | not' <<< "$release" > /dev/null; then
+            echo "::error::Only published stable releases can be announced."
+            exit 1
+          fi
+
+          payload=$(jq '{
               username: "Pages CMS Releases",
               allowed_mentions: {parse: []},
               embeds: [{
                 title: ("Pages CMS " + .tagName),
                 url: .url,
-                description: (. as $release | .body |
-                  if length > 1500 then .[:1500] + "…\n\n[Read more](" + $release.url + ")"
+                description: (.url as $url | (.body // "" | gsub("\r\n"; "\n")) |
+                  if length > 3900 then
+                    ((capture("^(?<excerpt>.{1,3900})\n\n"; "m").excerpt) // .[:3900])
+                    + "\n\n[Read the full release notes](" + $url + ")"
                   elif length == 0 then "View the release on GitHub."
                   else . end)
               }]
-            }')
-            curl --fail --silent --show-error --max-time 30 --output /dev/null \
-              --url-query wait=true --json "$payload" "$DISCORD_WEBHOOK_URL"
+            }' <<< "$release")
+          curl --fail --silent --show-error --max-time 30 --output /dev/null \
+            --url-query wait=true --json "$payload" "$DISCORD_WEBHOOK_URL"
