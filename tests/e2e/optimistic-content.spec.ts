@@ -302,8 +302,11 @@ test('delete never discards a draft changed in another tab after submission', as
       .getByRole('link', { name: 'Newer draft from another tab', exact: true }),
   ).toBeVisible()
   await expect(
-    page.getByRole('list', { name: 'Local drafts' }).getByRole('button'),
-  ).toHaveCount(0)
+    page.getByRole('list', { name: 'Local drafts' }).getByRole('button', {
+      name: 'Actions for Newer draft from another tab',
+      exact: true,
+    }),
+  ).toBeVisible()
   expect((await drafts(page))[0].value).toMatchObject({
     title: 'Newer draft from another tab',
   })

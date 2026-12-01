@@ -855,6 +855,10 @@ msgstr "Actions"
 msgid "Actions for {0}"
 msgstr "Actions pour {0}"
 
+#: ../features/repository/overview-draft-actions.tsx
+msgid "Actions for {title}"
+msgstr "Actions pour {title}"
+
 #. placeholder {0}: run.id
 #: ../features/admin/actions-page.tsx
 msgid "Actions for run {0}"
@@ -1779,12 +1783,17 @@ msgid "Could not delete your account. Try again."
 msgstr "Impossible de supprimer votre compte. Réessayez."
 
 #: ../features/drafts/draft-discard-dialog.tsx
+#: ../features/repository/overview-draft-actions.tsx
 msgid "Could not discard this draft."
 msgstr "Impossible de supprimer ce brouillon."
 
 #: ../features/settings/user-settings.tsx
 msgid "Could not disconnect the GitHub account."
 msgstr "Impossible de déconnecter le compte GitHub."
+
+#: ../features/repository/overview-draft-actions.tsx
+msgid "Could not download this draft."
+msgstr "Impossible de télécharger ce brouillon."
 
 #: ../features/drafts/use-duplicate-entry.ts
 msgid "Could not duplicate entry."
@@ -2296,6 +2305,7 @@ msgstr "Abandonner"
 
 #: ../features/drafts/draft-discard-dialog.tsx
 #: ../features/drafts/draft-save-button.tsx
+#: ../features/repository/overview-draft-actions.tsx
 msgid "Discard draft"
 msgstr "Abandonner le brouillon"
 
@@ -2355,6 +2365,7 @@ msgstr "Télécharger"
 #~ msgstr "Téléchargez une copie de votre brouillon."
 
 #: ../features/drafts/draft-save-button.tsx
+#: ../features/repository/overview-draft-actions.tsx
 msgid "Download draft"
 msgstr "Télécharger le brouillon"
 

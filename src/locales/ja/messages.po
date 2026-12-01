@@ -820,6 +820,10 @@ msgstr "アクション"
 msgid "Actions for {0}"
 msgstr "{0}のアクション"
 
+#: ../features/repository/overview-draft-actions.tsx
+msgid "Actions for {title}"
+msgstr "{title} の操作"
+
 #. placeholder {0}: run.id
 #: ../features/admin/actions-page.tsx
 msgid "Actions for run {0}"
@@ -1656,12 +1660,17 @@ msgid "Could not delete your account. Try again."
 msgstr "アカウントを削除できませんでした。もう一度お試しください。"
 
 #: ../features/drafts/draft-discard-dialog.tsx
+#: ../features/repository/overview-draft-actions.tsx
 msgid "Could not discard this draft."
 msgstr "この下書きを破棄できませんでした。"
 
 #: ../features/settings/user-settings.tsx
 msgid "Could not disconnect the GitHub account."
 msgstr "GitHub アカウントの連携を解除できませんでした。"
+
+#: ../features/repository/overview-draft-actions.tsx
+msgid "Could not download this draft."
+msgstr "この下書きをダウンロードできませんでした。"
 
 #: ../features/drafts/use-duplicate-entry.ts
 msgid "Could not duplicate entry."
@@ -2100,6 +2109,7 @@ msgstr "破棄"
 
 #: ../features/drafts/draft-discard-dialog.tsx
 #: ../features/drafts/draft-save-button.tsx
+#: ../features/repository/overview-draft-actions.tsx
 msgid "Discard draft"
 msgstr "下書きを破棄"
 
@@ -2155,6 +2165,7 @@ msgid "Download"
 msgstr "ダウンロード"
 
 #: ../features/drafts/draft-save-button.tsx
+#: ../features/repository/overview-draft-actions.tsx
 msgid "Download draft"
 msgstr "下書きをダウンロード"
 

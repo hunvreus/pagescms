@@ -86,6 +86,7 @@ export function OverviewFilesSkeleton({ draft = false }: { draft?: boolean }) {
             <Skeleton className="hidden h-5 w-24 shrink-0 rounded-full sm:block" />
           </div>
           <Skeleton className="h-4 w-14 shrink-0" />
+          {draft ? <Skeleton className="size-7 shrink-0" /> : null}
         </li>
       ))}
     </ul>

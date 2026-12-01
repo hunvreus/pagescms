@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Download or discard local drafts from Overview, including drafts for entries that were moved or deleted. ([#476](https://github.com/hunvreus/pagescms/issues/476))
+
 - CI skips pushes that only update development docs or the release workflow. Browser setup retries once after a failed Chromium install.
 
 ## 3.0.0 - 2026-12-01

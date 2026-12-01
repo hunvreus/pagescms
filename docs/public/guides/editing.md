@@ -25,7 +25,7 @@ If something is missing, ask whoever manages the project.
 
 Each save is a commit. When it reaches the live site depends on how the site is deployed.
 
-- **Drafts.** Unsaved changes stay in your browser, so you can close the tab and come back. A **Draft** badge marks them; from there you can download or discard the draft. Drafts don't sync to your other devices.
+- **Drafts.** Unsaved changes stay in your browser, so you can close the tab and come back. Open the editor’s **Draft** badge or the draft’s menu in **Overview → Drafts** to download or discard it. The Overview menu still works if the original entry has moved or been deleted. Drafts don't sync to your other devices.
 - **Conflicts.** If someone else saved the same file while you were editing, Pages CMS shows the conflicting fields. Pick a version for each, then save.
 - **Rich text.** Switch between **Editor** and **Source**; both edit the same content. Type `/` to insert blocks and snippets.
 

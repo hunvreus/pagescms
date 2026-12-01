@@ -821,6 +821,10 @@ msgstr "Acciones"
 msgid "Actions for {0}"
 msgstr "Acciones para {0}"
 
+#: ../features/repository/overview-draft-actions.tsx
+msgid "Actions for {title}"
+msgstr "Acciones para {title}"
+
 #. placeholder {0}: run.id
 #: ../features/admin/actions-page.tsx
 msgid "Actions for run {0}"
@@ -1701,12 +1705,17 @@ msgid "Could not delete your account. Try again."
 msgstr "No se pudo eliminar su cuenta. Inténtelo de nuevo."
 
 #: ../features/drafts/draft-discard-dialog.tsx
+#: ../features/repository/overview-draft-actions.tsx
 msgid "Could not discard this draft."
 msgstr "No se pudo descartar este borrador."
 
 #: ../features/settings/user-settings.tsx
 msgid "Could not disconnect the GitHub account."
 msgstr "No se pudo desconectar la cuenta de GitHub."
+
+#: ../features/repository/overview-draft-actions.tsx
+msgid "Could not download this draft."
+msgstr "No se pudo descargar este borrador."
 
 #: ../features/drafts/use-duplicate-entry.ts
 msgid "Could not duplicate entry."
@@ -2210,6 +2219,7 @@ msgstr "Descartar"
 
 #: ../features/drafts/draft-discard-dialog.tsx
 #: ../features/drafts/draft-save-button.tsx
+#: ../features/repository/overview-draft-actions.tsx
 msgid "Discard draft"
 msgstr "Descartar borrador"
 
@@ -2269,6 +2279,7 @@ msgstr "Descargar"
 #~ msgstr "Descarga una copia de tu borrador."
 
 #: ../features/drafts/draft-save-button.tsx
+#: ../features/repository/overview-draft-actions.tsx
 msgid "Download draft"
 msgstr "Descargar borrador"
 
