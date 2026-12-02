@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Media storage with direct uploads accepts files above 20 MB. The 20 MB limit now applies only to uploads sent through the API, such as GitHub-backed media; direct-upload storage enforces its own limit.
+
 ## 3.0.1 - 2026-12-02
 
 ### Fixed

@@ -22,19 +22,28 @@ import type {
 import type { MediaCoordinates } from './media-browser'
 import type { UploadRename } from '#/lib/media-upload-name'
 
+/** Largest file the API accepts inline; matches the server-side check in `createMedia`. */
 export const MEDIA_UPLOAD_LIMIT = 20 * 1024 * 1024
 
+/** Checks every upload, whatever storage receives it. */
 export function validateMediaUpload(
   file: Pick<File, 'name' | 'size'>,
   extensions?: string[],
 ) {
-  if (file.size > MEDIA_UPLOAD_LIMIT)
-    throw new Error(`${file.name} exceeds the 20 MB limit`)
-
   const extension = file.name.split('.').at(-1)?.toLowerCase() ?? ''
   const allowed = extensions?.map((value) => value.toLowerCase())
   if (allowed && !allowed.includes(extension))
     throw new Error(`${file.name} uses a disallowed file extension`)
+}
+
+/**
+ * Uploads sent through the API are base64-encoded in one request, so they are
+ * limited to MEDIA_UPLOAD_LIMIT. Direct uploads go straight to storage, which
+ * enforces its own limit when it plans the upload.
+ */
+export function validateServerMediaUpload(file: Pick<File, 'name' | 'size'>) {
+  if (file.size > MEDIA_UPLOAD_LIMIT)
+    throw new Error(`${file.name} exceeds the 20 MB limit`)
 }
 
 export function mediaFileBase64(file: File) {
@@ -287,6 +296,7 @@ export async function uploadMediaFiles({
             { ...initiation, coordinates },
             checkAccount,
           )
+        validateServerMediaUpload(file)
         const content = await mediaFileBase64(file)
         checkAccount()
         return createMedia({ ...request, content })
