@@ -825,6 +825,10 @@ msgstr "操作"
 msgid "Actions for {0}"
 msgstr "{0} 的操作"
 
+#: ../features/repository/overview-draft-actions.tsx
+msgid "Actions for {title}"
+msgstr "{title} 的操作"
+
 #. placeholder {0}: run.id
 #: ../features/admin/actions-page.tsx
 msgid "Actions for run {0}"
@@ -1705,12 +1709,17 @@ msgid "Could not delete your account. Try again."
 msgstr "无法删除您的账户。请重试。"
 
 #: ../features/drafts/draft-discard-dialog.tsx
+#: ../features/drafts/saved-draft-menu.tsx
 msgid "Could not discard this draft."
 msgstr "无法丢弃此草稿。"
 
 #: ../features/settings/user-settings.tsx
 msgid "Could not disconnect the GitHub account."
 msgstr "无法断开 GitHub 账户的连接。"
+
+#: ../features/drafts/saved-draft-menu.tsx
+msgid "Could not download this draft."
+msgstr "无法下载此草稿。"
 
 #: ../features/drafts/use-duplicate-entry.ts
 msgid "Could not duplicate entry."
@@ -2214,6 +2223,7 @@ msgstr "丢弃"
 
 #: ../features/drafts/draft-discard-dialog.tsx
 #: ../features/drafts/draft-save-button.tsx
+#: ../features/drafts/saved-draft-menu.tsx
 msgid "Discard draft"
 msgstr "丢弃草稿"
 
@@ -2273,6 +2283,7 @@ msgstr "下载"
 #~ msgstr "下载草稿副本。"
 
 #: ../features/drafts/draft-save-button.tsx
+#: ../features/drafts/saved-draft-menu.tsx
 msgid "Download draft"
 msgstr "下载草稿"
 
@@ -3672,6 +3683,10 @@ msgstr "管理"
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage accounts"
 msgstr "管理账户"
+
+#: ../features/content/unavailable-entry.tsx
+msgid "Manage draft"
+msgstr "管理草稿"
 
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage repository access"
@@ -5502,6 +5517,10 @@ msgstr "该操作已经在进行中。"
 msgid "This page does not exist in this project. It may have been removed or renamed."
 msgstr "该页面在该项目中不存在。它可能已被删除或重命名。"
 
+#: ../features/content/unavailable-entry.tsx
+#~ msgid "This page may have been moved or deleted. You still have a draft in this browser."
+#~ msgstr "此页面可能已移动或删除。此浏览器中仍有一份草稿。"
+
 #: known-errors.ts
 msgid "This picture could not be read."
 msgstr "无法读取此图片。"
@@ -5838,6 +5857,10 @@ msgstr "您只能取消自己发起的操作运行"
 #: known-errors.ts
 msgid "You do not have permission to do this."
 msgstr "您无权执行此操作。"
+
+#: ../features/content/unavailable-entry.tsx
+msgid "You still have a draft in this browser."
+msgstr "此浏览器中仍有一份草稿。"
 
 #: ../features/account/account-deleted-notice.tsx
 msgid "Your account has been deleted."

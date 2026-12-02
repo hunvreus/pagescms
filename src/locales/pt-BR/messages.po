@@ -825,6 +825,10 @@ msgstr "Ações"
 msgid "Actions for {0}"
 msgstr "Ações para {0}"
 
+#: ../features/repository/overview-draft-actions.tsx
+msgid "Actions for {title}"
+msgstr "Ações para {title}"
+
 #. placeholder {0}: run.id
 #: ../features/admin/actions-page.tsx
 msgid "Actions for run {0}"
@@ -1705,12 +1709,17 @@ msgid "Could not delete your account. Try again."
 msgstr "Não foi possível excluir sua conta. Tente novamente."
 
 #: ../features/drafts/draft-discard-dialog.tsx
+#: ../features/drafts/saved-draft-menu.tsx
 msgid "Could not discard this draft."
 msgstr "Não foi possível descartar este rascunho."
 
 #: ../features/settings/user-settings.tsx
 msgid "Could not disconnect the GitHub account."
 msgstr "Não foi possível desconectar a conta GitHub."
+
+#: ../features/drafts/saved-draft-menu.tsx
+msgid "Could not download this draft."
+msgstr "Não foi possível baixar este rascunho."
 
 #: ../features/drafts/use-duplicate-entry.ts
 msgid "Could not duplicate entry."
@@ -2214,6 +2223,7 @@ msgstr "Descartar"
 
 #: ../features/drafts/draft-discard-dialog.tsx
 #: ../features/drafts/draft-save-button.tsx
+#: ../features/drafts/saved-draft-menu.tsx
 msgid "Discard draft"
 msgstr "Descartar rascunho"
 
@@ -2273,6 +2283,7 @@ msgstr "Baixar"
 #~ msgstr "Baixe uma cópia do seu rascunho."
 
 #: ../features/drafts/draft-save-button.tsx
+#: ../features/drafts/saved-draft-menu.tsx
 msgid "Download draft"
 msgstr "Baixar rascunho"
 
@@ -3672,6 +3683,10 @@ msgstr "Gerenciar"
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage accounts"
 msgstr "Gerenciar contas"
+
+#: ../features/content/unavailable-entry.tsx
+msgid "Manage draft"
+msgstr "Gerenciar rascunho"
 
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage repository access"
@@ -5502,6 +5517,10 @@ msgstr "Esta operação já está em andamento."
 msgid "This page does not exist in this project. It may have been removed or renamed."
 msgstr "Esta página não existe neste projeto. Ela pode ter sido removida ou renomeada."
 
+#: ../features/content/unavailable-entry.tsx
+#~ msgid "This page may have been moved or deleted. You still have a draft in this browser."
+#~ msgstr "Esta página pode ter sido movida ou excluída. Você ainda tem um rascunho neste navegador."
+
 #: known-errors.ts
 msgid "This picture could not be read."
 msgstr "Esta imagem não pôde ser lida."
@@ -5838,6 +5857,10 @@ msgstr "Você só pode cancelar as execuções de ações iniciadas por você"
 #: known-errors.ts
 msgid "You do not have permission to do this."
 msgstr "Você não tem permissão para fazer isso."
+
+#: ../features/content/unavailable-entry.tsx
+msgid "You still have a draft in this browser."
+msgstr "Você ainda tem um rascunho neste navegador."
 
 #: ../features/account/account-deleted-notice.tsx
 msgid "Your account has been deleted."

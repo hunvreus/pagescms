@@ -1,6 +1,7 @@
 import { Trans as UiTrans, useLingui } from '@lingui/react/macro'
 import { Spinner } from '#/components/ui/spinner'
 import { useState } from 'react'
+import type { ComponentProps } from 'react'
 import { withErrorNotification } from '#/lib/notifications'
 import {
   AlertDialog,
@@ -17,10 +18,14 @@ export function DraftDiscardDialog({
   open,
   onOpenChange,
   onDiscard,
+  onCloseAutoFocus,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onDiscard: () => Promise<void>
+  onCloseAutoFocus?: ComponentProps<
+    typeof AlertDialogContent
+  >['onCloseAutoFocus']
 }) {
   const { t: _t } = useLingui()
   const [busy, setBusy] = useState(false)
@@ -49,7 +54,7 @@ export function DraftDiscardDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={close}>
-      <AlertDialogContent>
+      <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>
             <UiTrans>Discard local draft?</UiTrans>

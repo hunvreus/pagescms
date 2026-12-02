@@ -14,6 +14,7 @@ import {
 } from '#/components/ui/tooltip'
 import { relativeAge } from '#/features/drafts/relative-age'
 import type { EntrySummary } from '#/features/drafts/draft-store'
+import { OverviewDraftActions } from './overview-draft-actions'
 import {
   overviewBreadcrumbLabel,
   overviewEntryBreadcrumb,
@@ -108,6 +109,7 @@ export function OverviewFileItem({
         </TooltipTrigger>
         <TooltipContent>{detail}</TooltipContent>
       </Tooltip>
+      {draft ? <OverviewDraftActions entry={entry} title={title} /> : null}
     </li>
   )
 }

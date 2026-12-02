@@ -197,6 +197,7 @@ export async function writeDraft<T>(
 export async function discardDraft(
   key: string,
   revision: number,
+  updatedAt?: number,
 ): Promise<void> {
   const db = await openDatabase()
   return new Promise((resolve, reject) => {
@@ -206,7 +207,12 @@ export async function discardDraft(
     let conflict = false
     request.onsuccess = () => {
       const existing = request.result as ContentDraft | undefined
-      if (existing && existing.revision !== revision) {
+      if (
+        existing &&
+        (existing.revision !== revision ||
+          (updatedAt !== undefined &&
+            existing.summary?.updatedAt !== updatedAt))
+      ) {
         conflict = true
         transaction.abort()
         return

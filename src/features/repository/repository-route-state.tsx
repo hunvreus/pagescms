@@ -13,7 +13,10 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from '#/components/ui/empty'
-import type { ErrorComponentProps } from '@tanstack/react-router'
+import type {
+  ErrorComponentProps,
+  NotFoundRouteProps,
+} from '@tanstack/react-router'
 
 function OverviewLink({ retry }: { retry?: () => Promise<void> }) {
   const router = useRouter()
@@ -53,7 +56,13 @@ function RepositoryRouteState({ children }: { children: ReactNode }) {
     </div>
   )
 }
-export function RepositoryNotFound() {
+export function RepositoryNotFound({
+  descriptionSuffix,
+  actions,
+}: Partial<NotFoundRouteProps> & {
+  descriptionSuffix?: ReactNode
+  actions?: ReactNode
+} = {}) {
   return (
     <RepositoryRouteState>
       <Empty className="max-w-sm">
@@ -66,10 +75,16 @@ export function RepositoryNotFound() {
               This page does not exist in this project. It may have been removed
               or renamed.
             </UiTrans>
+            {descriptionSuffix ? <> {descriptionSuffix}</> : null}
           </EmptyDescription>
         </EmptyHeader>
-        <EmptyContent>
+        <EmptyContent
+          className={
+            actions ? 'flex-row flex-wrap justify-center gap-2' : undefined
+          }
+        >
           <OverviewLink />
+          {actions}
         </EmptyContent>
       </Empty>
     </RepositoryRouteState>

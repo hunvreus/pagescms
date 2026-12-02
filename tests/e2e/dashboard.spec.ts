@@ -1,5 +1,6 @@
 import Rocket from '@hugeicons/core-free-icons/Rocket01Icon'
 import Play from '@hugeicons/core-free-icons/PlayIcon'
+import { readFile } from 'node:fs/promises'
 import { expect, test } from './test'
 
 const entry =
@@ -465,7 +466,9 @@ for (const width of [375, 1280]) {
     const link = row.getByRole('link', { name: title, exact: true })
     await expect(link).toBeVisible()
     await expect(row.getByRole('link')).toHaveCount(1)
-    await expect(row.getByRole('button')).toHaveCount(0)
+    await expect(
+      row.getByRole('button', { name: `Actions for ${title}`, exact: true }),
+    ).toBeVisible()
     await expect(row.getByRole('menuitem')).toHaveCount(0)
     const titleText = link.locator('[data-slot=overview-entry-title]')
     expect(
@@ -523,3 +526,112 @@ for (const width of [375, 1280]) {
     await expect(recent.getByText('Draft', { exact: true })).toHaveCount(0)
   })
 }
+
+test('downloads and discards a local draft from the entry 404 page', async ({
+  page,
+}) => {
+  await page.goto(entry)
+  const title = 'Draft for the missing entry'
+  await page.getByRole('textbox', { name: 'Title', exact: true }).fill(title)
+  await expect(
+    page.getByRole('button', { name: /^Local draft:/ }),
+  ).toBeVisible()
+
+  await page.route('**/api/entries?**', (route) =>
+    route.fulfill({ status: 404, json: { message: 'File not found' } }),
+  )
+  await page.goto(overview)
+  const drafts = page.getByRole('list', { name: 'Local drafts' })
+  await drafts.getByRole('link', { name: title, exact: true }).click()
+  await expect(page.getByText('Page not found', { exact: true })).toBeVisible()
+  const description =
+    'This page does not exist in this project. It may have been removed or renamed.'
+  const hint = page.getByText(
+    description + ' You still have a draft in this browser.',
+    { exact: true },
+  )
+  const draftMenu = page.getByRole('button', {
+    name: 'Manage draft',
+    exact: true,
+  })
+  const overviewLink = page.getByRole('link', { name: 'Go to overview' })
+  await expect(hint).toBeVisible()
+  await expect(draftMenu).toBeVisible()
+  expect((await draftMenu.boundingBox())?.y).toBe(
+    (await overviewLink.boundingBox())?.y,
+  )
+
+  const downloaded = page.waitForEvent('download')
+  await draftMenu.click()
+  await page.getByRole('menuitem', { name: 'Download draft' }).click()
+  const backup = await downloaded
+  expect(backup.suggestedFilename()).toBe('content-draft.json')
+  expect(JSON.parse(await readFile(await backup.path(), 'utf8'))).toMatchObject(
+    {
+      value: { title },
+    },
+  )
+
+  await expect(page.getByRole('menu', { includeHidden: true })).toHaveCount(0)
+  await draftMenu.click()
+  await page.getByRole('menuitem', { name: 'Discard draft' }).click()
+  const confirmation = page.getByRole('alertdialog', {
+    name: 'Discard local draft?',
+  })
+  await confirmation
+    .getByRole('button', { name: 'Cancel', exact: true })
+    .click()
+  await expect(draftMenu).toBeFocused()
+  await expect(hint).toBeVisible()
+
+  await draftMenu.click()
+  await page.getByRole('menuitem', { name: 'Discard draft' }).click()
+  await confirmation.getByRole('button', { name: 'Discard draft' }).click()
+  await expect(draftMenu).toHaveCount(0)
+  await expect(hint).toHaveCount(0)
+  await expect(page.getByText(description, { exact: true })).toBeVisible()
+  await expect(page.getByText('Page not found', { exact: true })).toBeVisible()
+  await overviewLink.click()
+  const empty = page.getByText('No drafts saved on this device.')
+  await expect(empty).toBeVisible()
+  await page.reload()
+  await expect(empty).toBeVisible()
+})
+
+test('a draft changed in another tab survives a stale Overview discard', async ({
+  page,
+  context,
+}) => {
+  await page.goto(entry)
+  const oldTitle = 'Draft before confirmation'
+  await page.getByRole('textbox', { name: 'Title', exact: true }).fill(oldTitle)
+  await expect(
+    page.getByRole('button', { name: /^Local draft:/ }),
+  ).toBeVisible()
+  await page.goto(overview)
+  const drafts = page.getByRole('list', { name: 'Local drafts' })
+  await drafts.getByRole('button', { name: `Actions for ${oldTitle}` }).click()
+  await page.getByRole('menuitem', { name: 'Discard draft' }).click()
+  const confirmation = page.getByRole('alertdialog', {
+    name: 'Discard local draft?',
+  })
+  await expect(confirmation).toBeVisible()
+
+  const otherTab = await context.newPage()
+  await otherTab.goto(entry)
+  const title = otherTab.getByRole('textbox', { name: 'Title', exact: true })
+  await expect(title).toHaveValue(oldTitle)
+  const newTitle = 'Newer draft from another tab'
+  await title.fill(newTitle)
+  await expect(page.getByText(newTitle, { exact: true })).toHaveCount(1)
+  await confirmation.getByRole('button', { name: 'Discard draft' }).click()
+  await expect(
+    page.getByText(
+      'This draft changed in another tab. Reload before continuing.',
+    ),
+  ).toBeVisible()
+  await confirmation
+    .getByRole('button', { name: 'Cancel', exact: true })
+    .click()
+  await expect(drafts.getByRole('link', { name: newTitle })).toBeVisible()
+})

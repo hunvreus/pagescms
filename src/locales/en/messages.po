@@ -859,6 +859,10 @@ msgstr "Actions"
 msgid "Actions for {0}"
 msgstr "Actions for {0}"
 
+#: ../features/repository/overview-draft-actions.tsx
+msgid "Actions for {title}"
+msgstr "Actions for {title}"
+
 #. placeholder {0}: run.id
 #: ../features/admin/actions-page.tsx
 msgid "Actions for run {0}"
@@ -1783,12 +1787,17 @@ msgid "Could not delete your account. Try again."
 msgstr "Could not delete your account. Try again."
 
 #: ../features/drafts/draft-discard-dialog.tsx
+#: ../features/drafts/saved-draft-menu.tsx
 msgid "Could not discard this draft."
 msgstr "Could not discard this draft."
 
 #: ../features/settings/user-settings.tsx
 msgid "Could not disconnect the GitHub account."
 msgstr "Could not disconnect the GitHub account."
+
+#: ../features/drafts/saved-draft-menu.tsx
+msgid "Could not download this draft."
+msgstr "Could not download this draft."
 
 #: ../features/drafts/use-duplicate-entry.ts
 msgid "Could not duplicate entry."
@@ -2300,6 +2309,7 @@ msgstr "Discard"
 
 #: ../features/drafts/draft-discard-dialog.tsx
 #: ../features/drafts/draft-save-button.tsx
+#: ../features/drafts/saved-draft-menu.tsx
 msgid "Discard draft"
 msgstr "Discard draft"
 
@@ -2359,6 +2369,7 @@ msgstr "Download"
 #~ msgstr "Download a copy of your draft."
 
 #: ../features/drafts/draft-save-button.tsx
+#: ../features/drafts/saved-draft-menu.tsx
 msgid "Download draft"
 msgstr "Download draft"
 
@@ -3787,6 +3798,10 @@ msgstr "Manage"
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage accounts"
 msgstr "Manage accounts"
+
+#: ../features/content/unavailable-entry.tsx
+msgid "Manage draft"
+msgstr "Manage draft"
 
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage repository access"
@@ -5676,6 +5691,10 @@ msgstr "This operation is already in progress."
 msgid "This page does not exist in this project. It may have been removed or renamed."
 msgstr "This page does not exist in this project. It may have been removed or renamed."
 
+#: ../features/content/unavailable-entry.tsx
+#~ msgid "This page may have been moved or deleted. You still have a draft in this browser."
+#~ msgstr "This page may have been moved or deleted. You still have a draft in this browser."
+
 #: known-errors.ts
 msgid "This picture could not be read."
 msgstr "This picture could not be read."
@@ -6044,6 +6063,10 @@ msgstr "You can only cancel your own action runs"
 #: known-errors.ts
 msgid "You do not have permission to do this."
 msgstr "You do not have permission to do this."
+
+#: ../features/content/unavailable-entry.tsx
+msgid "You still have a draft in this browser."
+msgstr "You still have a draft in this browser."
 
 #: ../features/account/account-deleted-notice.tsx
 msgid "Your account has been deleted."

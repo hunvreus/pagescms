@@ -19,9 +19,8 @@ operations that require a successful flush stop on failure.
 A changed field schema or root value shape (object versus list) retains the old
 draft and blocks editing/saving until the previous configuration is restored or
 the draft is explicitly discarded. Downloads preserve the original stored schema
-and values. Recovery still
-needs a separate view when the remote file or schema cannot load; see
-[TODO](../../TODO.md).
+and values. Branches with a missing or invalid configuration still need draft
+recovery on the setup screen. See [TODO](../../TODO.md).
 
 Warm draft lookups cache at most 50 snapshots for 15 minutes, including absence.
 Writes/discards update them; moves, deletions, cross-tab messages and focus
@@ -79,9 +78,13 @@ configuration changes never bypass access or version checks.
 Overview shows quick links, [Activity](./activity.md), Drafts and Recently visited.
 Each work list starts with five rows and expands independently in groups of five.
 Visits retain at most 50 entries per account/repository/branch; drafts are never
-pruned by visit or display limits. Draft rows resume editing; download and discard
-live in the editor. Configuration drafts remain recoverable, but configuration,
-media and administration visits do not populate Recently visited.
+pruned by visit or display limits. Draft rows resume editing. Their menus can
+download or discard the local copy when the original entry has moved or been
+removed. Discard checks the draft revision captured when confirmation opens.
+An entry's page-not-found screen also looks for the matching local draft and
+offers the same recovery actions using only browser storage.
+Configuration drafts remain recoverable, but configuration, media and
+administration visits do not populate Recently visited.
 
 Fixed-file titles use their configured label/name; collection entries use their
 primary value or filename. Media quick links upload directly to the configured

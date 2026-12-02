@@ -2,10 +2,7 @@ import { msg } from '@lingui/core/macro'
 import { translateMessage } from '#/i18n/message'
 
 import { requireRepositoryResource } from '#/features/repository/repository-route-resource'
-import {
-  RepositoryNotFound,
-  RepositoryError,
-} from '#/features/repository/repository-route-state'
+import { RepositoryError } from '#/features/repository/repository-route-state'
 import { useRepositoryCoordinates } from '#/hooks/use-repository-coordinates'
 import { pageTitle } from '#/lib/page-title'
 import { createFileRoute, redirect } from '@tanstack/react-router'
@@ -13,6 +10,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 
 import { ContentEntryEditor } from '#/components/content-entry-editor'
 import { ContentEntrySkeleton } from '#/components/content-entry-skeleton'
+import { UnavailableEntry } from '#/features/content/unavailable-entry'
 import { getSignInUrl } from '#/lib/auth-redirect'
 import { entryQueryOptions } from '#/client/queries/content'
 
@@ -48,7 +46,7 @@ export const Route = createFileRoute(
   pendingMs: 100,
   pendingMinMs: 0,
   pendingComponent: ContentEntrySkeleton,
-  notFoundComponent: RepositoryNotFound,
+  notFoundComponent: CollectionEntryNotFound,
   errorComponent: RepositoryError,
   component: CollectionEntryEditor,
   head: ({ params, loaderData, matches, match }) =>
@@ -70,6 +68,13 @@ export const Route = createFileRoute(
           params,
         ),
 })
+
+function CollectionEntryNotFound() {
+  const { _splat: path, ...coordinates } = useRepositoryCoordinates(
+    Route.useParams(),
+  )
+  return <UnavailableEntry coordinates={{ ...coordinates, path }} />
+}
 
 function CollectionEntryEditor() {
   const params = useRepositoryCoordinates(Route.useParams())
