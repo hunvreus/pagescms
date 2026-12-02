@@ -26,6 +26,8 @@ The wizard offers four deployment targets:
 - [Vercel](docs/public/self-hosting/vercel.md) (experimental)
 - [Netlify](docs/public/self-hosting/netlify.md) (experimental)
 
+Or run the published container image with [Docker](docs/public/self-hosting/docker.md).
+
 Follow the [self-hosting guide](docs/public/self-hosting/index.md) to run your instance. If you’re moving from 2.x, see the [collaborator migration guide](docs/development/postgresql-migration.md).
 
 ## Development

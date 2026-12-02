@@ -41,4 +41,4 @@ npx smee-client --url <your-smee-url> --target http://localhost:3000/api/webhook
 
 ## Next
 
-Deploy with [Node.js](/docs/self-hosting/node/), [Cloudflare Workers](/docs/self-hosting/cloudflare/), [Vercel](/docs/self-hosting/vercel/) or [Netlify](/docs/self-hosting/netlify/).
+Deploy with [Node.js](/docs/self-hosting/node/), [Docker](/docs/self-hosting/docker/), [Cloudflare Workers](/docs/self-hosting/cloudflare/), [Vercel](/docs/self-hosting/vercel/) or [Netlify](/docs/self-hosting/netlify/).

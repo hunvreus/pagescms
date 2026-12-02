@@ -53,7 +53,7 @@ The dry run builds and bundles the Worker without uploading it. `pnpm build` use
 
 ## CI and external acceptance
 
-GitHub Actions runs CI on pushes to `main` that change files outside `docs/development/` and `.github/workflows/release.yml`. You can also run CI manually. A tagged release with no verified package artifacts still runs the full checks.
+GitHub Actions runs CI on pushes to `main` that change files outside `docs/development/` and `.github/workflows/release.yml`. On `main`, CI builds and publishes the container image after validation and packaging. Pull requests that change the container files build and smoke-test the image without pushing it. You can also run CI manually. A tagged release with no verified package artifacts still runs the full checks.
 
 The browser suite runs in three shards, and the media request-count tests run against the production build in a separate job. Jobs that need Chromium retry its installation once if setup fails.
 
@@ -83,7 +83,7 @@ The package check opens and edits a deferred rich-text field in Node development
 
 Open one PR per independent fix. Run the **CI** workflow manually on a fix branch when it needs pre-merge checks. Merge verified fixes into `main`, then open a release PR to finalize the changelog, update both package manifests and the version in `packages/create-pagescms/create.mjs`, and regenerate the versioned reference with `pnpm reference:build`.
 
-Wait for CI on `main` to pass, then push a stable tag such as `3.0.1` on that commit. The release uses the npm artifacts from successful `main` CI for the exact tagged commit. If that run or its artifacts are unavailable, the release runs all CI checks and packs both packages again. The workflow publishes the tested `pagescms` and `create-pagescms` packages to npm under `latest`, then creates the GitHub Release.
+Wait for CI on `main` to pass, then push a stable tag such as `3.0.1` on that commit. The release uses the npm artifacts from successful `main` CI for the exact tagged commit. If that run or its artifacts are unavailable, the release runs all CI checks and packs both packages again. The workflow publishes the tested `pagescms` and `create-pagescms` packages to npm under `latest`, publishes the container image, and creates the GitHub Release. Container image versions follow the `main` tag on branch builds and `latest` plus the version and commit tags on stable releases.
 
 Both npm packages use the GitHub Actions trusted publisher `hunvreus/pagescms`, workflow `release.yml`, with direct publishing enabled. If publishing is interrupted, rerun the failed jobs on the same Actions run to reuse the selected tarballs. If those artifacts are gone, rerun all jobs to repeat artifact selection. The workflow accepts an already-published version only when its tarball integrity matches.
 

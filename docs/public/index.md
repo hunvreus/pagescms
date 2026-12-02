@@ -14,7 +14,7 @@ Pages CMS gives your website a content editor without moving your content. Your 
 
 Use the hosted app at [app.pagescms.org](https://app.pagescms.org): sign in with GitHub and start. It's free, with a [Pro plan](/docs/billing/) per project for roles, cloud storage and higher API limits.
 
-Or [run it yourself](/docs/self-hosting/). It's MIT-licensed and runs on Node.js or Cloudflare Workers.
+Or [run it yourself](/docs/self-hosting/). It's MIT-licensed and runs on Node.js, Docker or Cloudflare Workers.
 
 Both read the same `.pages.yml`, so you can switch at any time.
 

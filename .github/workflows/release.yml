@@ -117,6 +117,17 @@ jobs:
             fi
           done
 
+  container:
+    name: Container image
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/container.yml
+    with:
+      publish: true
+
   release:
     needs: publish
     # The fallback checks are skipped when publish reuses artifacts from main.

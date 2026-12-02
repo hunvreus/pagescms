@@ -82,6 +82,17 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  container:
+    name: Container image
+    needs: [validate, package]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/container.yml
+    with:
+      publish: true
+
   browser:
     name: Browser (shard ${{ matrix.shard }}/3)
     runs-on: ubuntu-24.04
