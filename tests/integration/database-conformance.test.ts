@@ -556,7 +556,10 @@ function conformance(name: string, createHarness: () => Promise<Harness>) {
       const api = {
         source: 'github.com',
         getRefSha: async () => 'sha',
-        dispatchWorkflow: vi.fn(async () => undefined),
+        dispatchWorkflow: vi.fn(async () => ({
+          id: 100,
+          htmlUrl: 'https://github.com/owner/dispatch/actions/runs/100',
+        })),
         cancelWorkflowRun: vi.fn(async () => undefined),
       }
       const input = {
@@ -595,11 +598,11 @@ function conformance(name: string, createHarness: () => Promise<Harness>) {
         },
       }
       const run = await dispatchRepositoryAction(input)
-      expect(run.status).toBe('queued')
-      await database
-        .update(actionRunTable)
-        .set({ workflowRunId: 100 })
-        .where(eq(actionRunTable.id, run.id))
+      expect(run).toMatchObject({
+        status: 'queued',
+        workflowRunId: 100,
+        canCancel: true,
+      })
       expect(
         await manageRepositoryAction({
           ...input,
@@ -610,7 +613,11 @@ function conformance(name: string, createHarness: () => Promise<Harness>) {
         status: 'completed',
         conclusion: 'cancelled',
       })
-      expect(api.cancelWorkflowRun).toHaveBeenCalledOnce()
+      expect(api.cancelWorkflowRun).toHaveBeenCalledExactlyOnceWith(
+        'owner',
+        'dispatch',
+        100,
+      )
     })
 
     it('recovers an action status and records the completed run', async () => {

@@ -400,7 +400,11 @@ test('sidebar history loads on open and returns the latest three matching shared
   )
   for (const [i, actor] of ['Morgan Taylor', 'Editor 2', 'Editor 1'].entries())
     await expect(rows.nth(i)).toContainText(actor)
-  for (const [i, status] of ['Success', 'Queued', 'Failure'].entries()) {
+  for (const [i, status] of [
+    'Success',
+    'Run status unavailable',
+    'Failure',
+  ].entries()) {
     const row = rows.nth(i)
     await expect(row.getByRole('img', { name: status })).toHaveAttribute(
       'title',

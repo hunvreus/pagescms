@@ -180,13 +180,7 @@ export interface RepositoryApi {
     workflow: string
     ref: string
     inputs: Record<string, string>
-  }) => Promise<void>
-  listWorkflowRuns: (input: {
-    owner: string
-    repo: string
-    workflow: string
-    ref: string
-  }) => Promise<RepositoryWorkflowRun[]>
+  }) => Promise<Pick<RepositoryWorkflowRun, 'id' | 'htmlUrl'> | null>
   getWorkflowRun: (
     owner: string,
     repo: string,

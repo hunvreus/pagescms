@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Save the exact GitHub run ID when starting or rerunning an action. Old history rows with no run ID show Run status unavailable and can no longer claim an unrelated run. ([#459](https://github.com/hunvreus/pagescms/issues/459))
+
 - Collection tables show the configured `name` field and use filenames for the built-in Name column. ([#475](https://github.com/hunvreus/pagescms/issues/475))
 
 - CI skips pushes that only update development docs or the release workflow. Browser setup retries once after a failed Chromium install.

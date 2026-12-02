@@ -174,6 +174,18 @@ export const errors: readonly ErrorTranslation[] = [
     values: ['value0'],
   },
   {
+    source: '“{value0}” was sent to GitHub. Run status is unavailable.',
+    message: msg({
+      message: '“{value0}” was sent to GitHub. Run status is unavailable.',
+    }),
+    pattern: /^“([\s\S]*?)” was sent to GitHub\. Run status is unavailable\.$/,
+    values: ['value0'],
+  },
+  {
+    source: 'Run status unavailable',
+    message: msg({ message: 'Run status unavailable' }),
+  },
+  {
     source: '“{value0}” completed',
     message: msg({ message: '“{value0}” completed' }),
     pattern: new RegExp('^\u201c([\\s\\S]*?)\u201d\\ completed$'),

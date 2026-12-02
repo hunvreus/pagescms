@@ -59,6 +59,8 @@ The browser suite runs in three shards, and the media request-count tests run ag
 
 Prefer assertions about access, state transitions, saved data, keyboard behavior, loading accessibility and actual overflow/geometry. Avoid copying CSS classes, icons, colors or arbitrary payload compression ratios into tests.
 
+Action tracking tests cover saving the GitHub run ID returned by a dispatch or rerun, polling by that ID, and marking older rows without an ID as Run status unavailable when their history is read. An accepted dispatch without run details gets the same status and is sent only once.
+
 ### Rich-text editor
 
 `pnpm test:e2e rich-text-switch.spec.ts` checks the CMS adapter using the local GitHub fixture: HTML and Markdown saving, repeated reopen cycles, configured filtering, safe clipboard HTML, source switching without changing the body, and media upload success/failure.

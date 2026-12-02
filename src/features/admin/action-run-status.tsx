@@ -29,6 +29,10 @@ const statuses = {
     icon: CircleAlert,
   },
   stale: { label: msg({ message: 'Stale' }), icon: CircleAlert },
+  tracking_unavailable: {
+    label: msg({ message: 'Run status unavailable' }),
+    icon: CircleAlert,
+  },
   startup_failure: {
     label: msg({ message: 'Startup failure' }),
     icon: CircleX,
