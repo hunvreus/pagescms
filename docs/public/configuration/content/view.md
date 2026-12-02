@@ -34,6 +34,8 @@ description: Choose the columns, sorting, search and layout of a collection list
 | `layout`         | `list` (default) or `tree`.                                                                                                                                                                                           |
 | `node`           | Tree layout settings; see below.                                                                                                                                                                                      |
 
+If you include `name` in `view.fields`, it shows the entry’s `name` field if you define one. Otherwise it shows the filename.
+
 ## Tree layout
 
 For content organized as nested folders, such as documentation, `layout: tree` shows entries as an expandable tree. Each folder is represented by a node file inside it:
