@@ -1705,7 +1705,7 @@ msgid "Could not delete your account. Try again."
 msgstr "No se pudo eliminar su cuenta. Inténtelo de nuevo."
 
 #: ../features/drafts/draft-discard-dialog.tsx
-#: ../features/repository/overview-draft-actions.tsx
+#: ../features/drafts/use-saved-draft-actions.ts
 msgid "Could not discard this draft."
 msgstr "No se pudo descartar este borrador."
 
@@ -1713,7 +1713,7 @@ msgstr "No se pudo descartar este borrador."
 msgid "Could not disconnect the GitHub account."
 msgstr "No se pudo desconectar la cuenta de GitHub."
 
-#: ../features/repository/overview-draft-actions.tsx
+#: ../features/drafts/use-saved-draft-actions.ts
 msgid "Could not download this draft."
 msgstr "No se pudo descargar este borrador."
 
@@ -2217,6 +2217,7 @@ msgstr "Error al actualizar el directorio. Vuelva a intentarlo para actualizar l
 msgid "Discard"
 msgstr "Descartar"
 
+#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-discard-dialog.tsx
 #: ../features/drafts/draft-save-button.tsx
 #: ../features/repository/overview-draft-actions.tsx
@@ -2278,6 +2279,7 @@ msgstr "Descargar"
 #~ msgid "Download a copy of your draft."
 #~ msgstr "Descarga una copia de tu borrador."
 
+#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-save-button.tsx
 #: ../features/repository/overview-draft-actions.tsx
 msgid "Download draft"
@@ -3640,6 +3642,7 @@ msgstr "Cargando métodos de inicio de sesión"
 msgid "Loading…"
 msgstr "Cargando…"
 
+#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "Local draft"
 msgstr "Borrador local"
@@ -5376,6 +5379,7 @@ msgstr "La cuenta con la que inició sesión cambió. Esta operación no se envi
 msgid "The source translation no longer exists. Refresh the language list and try again."
 msgstr "La traducción original ya no existe. Actualice la lista de idiomas e inténtelo de nuevo."
 
+#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "These changes haven’t been saved to your project."
 msgstr "Estos cambios no se han guardado en su proyecto."

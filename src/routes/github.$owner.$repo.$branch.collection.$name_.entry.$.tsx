@@ -13,6 +13,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 
 import { ContentEntryEditor } from '#/components/content-entry-editor'
 import { ContentEntrySkeleton } from '#/components/content-entry-skeleton'
+import { UnavailableEntryDraft } from '#/features/content/unavailable-entry-draft'
 import { getSignInUrl } from '#/lib/auth-redirect'
 import { entryQueryOptions } from '#/client/queries/content'
 
@@ -48,7 +49,7 @@ export const Route = createFileRoute(
   pendingMs: 100,
   pendingMinMs: 0,
   pendingComponent: ContentEntrySkeleton,
-  notFoundComponent: RepositoryNotFound,
+  notFoundComponent: CollectionEntryNotFound,
   errorComponent: RepositoryError,
   component: CollectionEntryEditor,
   head: ({ params, loaderData, matches, match }) =>
@@ -70,6 +71,17 @@ export const Route = createFileRoute(
           params,
         ),
 })
+
+function CollectionEntryNotFound() {
+  const { _splat: path, ...coordinates } = useRepositoryCoordinates(
+    Route.useParams(),
+  )
+  return (
+    <RepositoryNotFound>
+      <UnavailableEntryDraft coordinates={{ ...coordinates, path }} />
+    </RepositoryNotFound>
+  )
+}
 
 function CollectionEntryEditor() {
   const params = useRepositoryCoordinates(Route.useParams())

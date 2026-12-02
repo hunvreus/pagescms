@@ -81,6 +81,8 @@ Visits retain at most 50 entries per account/repository/branch; drafts are never
 pruned by visit or display limits. Draft rows resume editing. Their menus can
 download or discard the local copy when the original entry has moved or been
 removed. Discard checks the draft revision captured when confirmation opens.
+An entry's page-not-found screen also looks for the matching local draft and
+offers the same recovery actions using only browser storage.
 Configuration drafts remain recoverable, but configuration, media and
 administration visits do not populate Recently visited.
 

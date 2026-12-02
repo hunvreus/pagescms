@@ -4,8 +4,7 @@ import {
 } from '@lingui/react/macro'
 import { HugeiconsIcon } from '@hugeicons/react'
 import EllipsisVertical from '@hugeicons/core-free-icons/EllipsisVerticalIcon'
-import { useQueryClient } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { Button } from '#/components/ui/button'
 import {
   DropdownMenu,
@@ -14,14 +13,8 @@ import {
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu'
 import { DraftDiscardDialog } from '#/features/drafts/draft-discard-dialog'
-import { downloadDraft } from '#/features/drafts/draft-session'
-import { discardDraft, readDraft } from '#/features/drafts/draft-store'
 import type { EntrySummary } from '#/features/drafts/draft-store'
-import {
-  accountIsActive,
-  assertOperationAccount,
-} from '#/features/pending-writes/account-operation'
-import { withErrorNotification } from '#/lib/notifications'
+import { useSavedDraftActions } from '#/features/drafts/use-saved-draft-actions'
 
 export function OverviewDraftActions({
   entry,
@@ -31,19 +24,8 @@ export function OverviewDraftActions({
   title: string
 }) {
   const { t: _t } = useUiMessages()
-  const client = useQueryClient()
   const trigger = useRef<HTMLButtonElement>(null)
-  const [confirmation, setConfirmation] = useState<{
-    revision: number
-    updatedAt?: number
-  } | null>(null)
-
-  async function savedDraft() {
-    assertOperationAccount(client, entry.account)
-    const draft = await readDraft(entry.key)
-    assertOperationAccount(client, entry.account)
-    return draft
-  }
+  const actions = useSavedDraftActions(entry.account, entry.key)
 
   return (
     <>
@@ -60,58 +42,22 @@ export function OverviewDraftActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem
-            onSelect={() => {
-              void withErrorNotification(
-                async () => {
-                  const draft = await savedDraft()
-                  if (!draft) throw new Error('Draft no longer exists')
-                  downloadDraft(draft)
-                },
-                _t({ message: 'Could not download this draft.' }),
-                { active: accountIsActive(client, entry.account) },
-              ).catch(() => {})
-            }}
-          >
+          <DropdownMenuItem onSelect={actions.download}>
             <UiTrans>Download draft</UiTrans>
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
-            onSelect={() => {
-              void withErrorNotification(
-                async () => {
-                  const draft = await savedDraft()
-                  setConfirmation({
-                    revision: draft?.revision ?? 0,
-                    updatedAt: draft?.summary?.updatedAt,
-                  })
-                },
-                _t({ message: 'Could not discard this draft.' }),
-                { active: accountIsActive(client, entry.account) },
-              ).catch(() => {})
-            }}
+            onSelect={actions.confirmDiscard}
           >
             <UiTrans>Discard draft</UiTrans>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <DraftDiscardDialog
-        open={confirmation !== null}
-        onOpenChange={(open) => {
-          if (!open) setConfirmation(null)
-        }}
+        {...actions.dialog}
         onCloseAutoFocus={(event) => {
           event.preventDefault()
           trigger.current?.focus()
-        }}
-        onDiscard={async () => {
-          if (!confirmation) return
-          assertOperationAccount(client, entry.account)
-          await discardDraft(
-            entry.key,
-            confirmation.revision,
-            confirmation.updatedAt,
-          )
         }}
       />
     </>

@@ -1660,7 +1660,7 @@ msgid "Could not delete your account. Try again."
 msgstr "アカウントを削除できませんでした。もう一度お試しください。"
 
 #: ../features/drafts/draft-discard-dialog.tsx
-#: ../features/repository/overview-draft-actions.tsx
+#: ../features/drafts/use-saved-draft-actions.ts
 msgid "Could not discard this draft."
 msgstr "この下書きを破棄できませんでした。"
 
@@ -1668,7 +1668,7 @@ msgstr "この下書きを破棄できませんでした。"
 msgid "Could not disconnect the GitHub account."
 msgstr "GitHub アカウントの連携を解除できませんでした。"
 
-#: ../features/repository/overview-draft-actions.tsx
+#: ../features/drafts/use-saved-draft-actions.ts
 msgid "Could not download this draft."
 msgstr "この下書きをダウンロードできませんでした。"
 
@@ -2107,6 +2107,7 @@ msgstr "ディレクトリの更新に失敗しました。もう一度実行し
 msgid "Discard"
 msgstr "破棄"
 
+#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-discard-dialog.tsx
 #: ../features/drafts/draft-save-button.tsx
 #: ../features/repository/overview-draft-actions.tsx
@@ -2164,6 +2165,7 @@ msgstr "ダブルクリックしてソースを編集"
 msgid "Download"
 msgstr "ダウンロード"
 
+#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-save-button.tsx
 #: ../features/repository/overview-draft-actions.tsx
 msgid "Download draft"
@@ -3498,6 +3500,7 @@ msgstr "サインイン方法を読み込み中…"
 msgid "Loading…"
 msgstr "読み込み中…"
 
+#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "Local draft"
 msgstr "ローカルの下書き"
@@ -5165,6 +5168,7 @@ msgstr "サインインしているアカウントが変更されました。こ
 msgid "The source translation no longer exists. Refresh the language list and try again."
 msgstr "コピー元の翻訳が存在しなくなりました。言語の一覧を更新してもう一度お試しください。"
 
+#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "These changes haven’t been saved to your project."
 msgstr "これらの変更はプロジェクトに保存されていません。"

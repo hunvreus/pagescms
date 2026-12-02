@@ -527,7 +527,7 @@ for (const width of [375, 1280]) {
   })
 }
 
-test('downloads and discards a local draft when its entry returns 404', async ({
+test('downloads and discards a local draft from the entry 404 page', async ({
   page,
 }) => {
   await page.goto(entry)
@@ -544,12 +544,23 @@ test('downloads and discards a local draft when its entry returns 404', async ({
   const drafts = page.getByRole('list', { name: 'Local drafts' })
   await drafts.getByRole('link', { name: title, exact: true }).click()
   await expect(page.getByText('Page not found', { exact: true })).toBeVisible()
-  await page.getByRole('link', { name: 'Go to overview' }).click()
+  const localDraft = page.getByRole('heading', {
+    name: 'Local draft',
+    exact: true,
+  })
+  await expect(localDraft).toBeVisible()
+  await expect(page.getByText(title, { exact: true })).toBeVisible()
 
-  const actions = drafts.getByRole('button', { name: `Actions for ${title}` })
+  const download = page.getByRole('button', {
+    name: 'Download draft',
+    exact: true,
+  })
+  const discard = page.getByRole('button', {
+    name: 'Discard draft',
+    exact: true,
+  })
   const downloaded = page.waitForEvent('download')
-  await actions.click()
-  await page.getByRole('menuitem', { name: 'Download draft' }).click()
+  await download.click()
   const backup = await downloaded
   expect(backup.suggestedFilename()).toBe('content-draft.json')
   expect(JSON.parse(await readFile(await backup.path(), 'utf8'))).toMatchObject(
@@ -557,22 +568,22 @@ test('downloads and discards a local draft when its entry returns 404', async ({
       value: { title },
     },
   )
-  await expect(page.getByRole('menu', { includeHidden: true })).toHaveCount(0)
 
-  await actions.click()
-  await page.getByRole('menuitem', { name: 'Discard draft' }).click()
+  await discard.click()
   const confirmation = page.getByRole('alertdialog', {
     name: 'Discard local draft?',
   })
   await confirmation
     .getByRole('button', { name: 'Cancel', exact: true })
     .click()
-  await expect(actions).toBeFocused()
-  await expect(drafts.getByRole('link', { name: title })).toBeVisible()
+  await expect(discard).toBeFocused()
+  await expect(localDraft).toBeVisible()
 
-  await actions.click()
-  await page.getByRole('menuitem', { name: 'Discard draft' }).click()
+  await discard.click()
   await confirmation.getByRole('button', { name: 'Discard draft' }).click()
+  await expect(localDraft).toHaveCount(0)
+  await expect(page.getByText('Page not found', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Go to overview' }).click()
   const empty = page.getByText('No drafts saved on this device.')
   await expect(empty).toBeVisible()
   await page.reload()

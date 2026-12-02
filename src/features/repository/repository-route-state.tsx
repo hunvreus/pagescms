@@ -13,7 +13,10 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from '#/components/ui/empty'
-import type { ErrorComponentProps } from '@tanstack/react-router'
+import type {
+  ErrorComponentProps,
+  NotFoundRouteProps,
+} from '@tanstack/react-router'
 
 function OverviewLink({ retry }: { retry?: () => Promise<void> }) {
   const router = useRouter()
@@ -53,7 +56,9 @@ function RepositoryRouteState({ children }: { children: ReactNode }) {
     </div>
   )
 }
-export function RepositoryNotFound() {
+export function RepositoryNotFound({
+  children,
+}: Partial<NotFoundRouteProps> & { children?: ReactNode }) {
   return (
     <RepositoryRouteState>
       <Empty className="max-w-sm">
@@ -69,6 +74,7 @@ export function RepositoryNotFound() {
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
+          {children}
           <OverviewLink />
         </EmptyContent>
       </Empty>

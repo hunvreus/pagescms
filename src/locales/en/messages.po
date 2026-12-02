@@ -1783,7 +1783,7 @@ msgid "Could not delete your account. Try again."
 msgstr "Could not delete your account. Try again."
 
 #: ../features/drafts/draft-discard-dialog.tsx
-#: ../features/repository/overview-draft-actions.tsx
+#: ../features/drafts/use-saved-draft-actions.ts
 msgid "Could not discard this draft."
 msgstr "Could not discard this draft."
 
@@ -1791,7 +1791,7 @@ msgstr "Could not discard this draft."
 msgid "Could not disconnect the GitHub account."
 msgstr "Could not disconnect the GitHub account."
 
-#: ../features/repository/overview-draft-actions.tsx
+#: ../features/drafts/use-saved-draft-actions.ts
 msgid "Could not download this draft."
 msgstr "Could not download this draft."
 
@@ -2303,6 +2303,7 @@ msgstr "Directory refresh failed. Retry to update the cache."
 msgid "Discard"
 msgstr "Discard"
 
+#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-discard-dialog.tsx
 #: ../features/drafts/draft-save-button.tsx
 #: ../features/repository/overview-draft-actions.tsx
@@ -2364,6 +2365,7 @@ msgstr "Download"
 #~ msgid "Download a copy of your draft."
 #~ msgstr "Download a copy of your draft."
 
+#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-save-button.tsx
 #: ../features/repository/overview-draft-actions.tsx
 msgid "Download draft"
@@ -3755,6 +3757,7 @@ msgstr "Loading sign-in methods"
 msgid "Loading…"
 msgstr "Loading…"
 
+#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "Local draft"
 msgstr "Local draft"
@@ -5538,6 +5541,7 @@ msgstr "The signed-in account changed. This operation was not sent."
 msgid "The source translation no longer exists. Refresh the language list and try again."
 msgstr "The source translation no longer exists. Refresh the language list and try again."
 
+#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "These changes haven’t been saved to your project."
 msgstr "These changes haven’t been saved to your project."
