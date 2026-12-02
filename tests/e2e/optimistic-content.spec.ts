@@ -208,6 +208,11 @@ test('confirmed delete removes the matching draft after leaving the editor', asy
 }) => {
   await page.goto(entry)
   await title(page).fill('Discard only after confirmed delete')
+  await expect
+    .poll(() => drafts(page))
+    .toMatchObject([
+      { value: { title: 'Discard only after confirmed delete' } },
+    ])
   await page.getByRole('button', { name: 'Entry actions' }).click()
   await page.getByRole('menuitem', { name: 'Delete', exact: true }).click()
   const dialog = page.getByRole('alertdialog')
@@ -217,11 +222,17 @@ test('confirmed delete removes the matching draft after leaving the editor', asy
   const route = await held
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
   await overview(page).click()
+  expect(await drafts(page)).toHaveLength(1)
   await route.continue()
   await page.unroute('**/*')
   await expect(page.getByText('File deleted', { exact: true })).toBeVisible()
   expect(await drafts(page)).toHaveLength(0)
   await expect(page).toHaveURL(/\/pagescms\/fixture\/main$/)
+  await page.goto(entry)
+  await expect(page.getByText('Page not found', { exact: true })).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Draft', exact: true }),
+  ).toHaveCount(0)
 })
 
 test('a lost save response reconciles newer edits on reload without another write', async ({

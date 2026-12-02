@@ -1705,7 +1705,7 @@ msgid "Could not delete your account. Try again."
 msgstr "Não foi possível excluir sua conta. Tente novamente."
 
 #: ../features/drafts/draft-discard-dialog.tsx
-#: ../features/drafts/use-saved-draft-actions.ts
+#: ../features/drafts/saved-draft-menu.tsx
 msgid "Could not discard this draft."
 msgstr "Não foi possível descartar este rascunho."
 
@@ -1713,7 +1713,7 @@ msgstr "Não foi possível descartar este rascunho."
 msgid "Could not disconnect the GitHub account."
 msgstr "Não foi possível desconectar a conta GitHub."
 
-#: ../features/drafts/use-saved-draft-actions.ts
+#: ../features/drafts/saved-draft-menu.tsx
 msgid "Could not download this draft."
 msgstr "Não foi possível baixar este rascunho."
 
@@ -2217,10 +2217,9 @@ msgstr "Falha na atualização do diretório. Tente atualizar o cache novamente.
 msgid "Discard"
 msgstr "Descartar"
 
-#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-discard-dialog.tsx
 #: ../features/drafts/draft-save-button.tsx
-#: ../features/repository/overview-draft-actions.tsx
+#: ../features/drafts/saved-draft-menu.tsx
 msgid "Discard draft"
 msgstr "Descartar rascunho"
 
@@ -2279,12 +2278,12 @@ msgstr "Baixar"
 #~ msgid "Download a copy of your draft."
 #~ msgstr "Baixe uma cópia do seu rascunho."
 
-#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-save-button.tsx
-#: ../features/repository/overview-draft-actions.tsx
+#: ../features/drafts/saved-draft-menu.tsx
 msgid "Download draft"
 msgstr "Baixar rascunho"
 
+#: ../features/content/unavailable-entry.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "Draft"
 msgstr "Rascunho"
@@ -3642,7 +3641,6 @@ msgstr "Carregando métodos de login"
 msgid "Loading…"
 msgstr "Carregando…"
 
-#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "Local draft"
 msgstr "Rascunho local"
@@ -5379,7 +5377,6 @@ msgstr "A conta conectada foi alterada. Esta operação não foi enviada."
 msgid "The source translation no longer exists. Refresh the language list and try again."
 msgstr "A tradução original não existe mais. Atualize a lista de idiomas e tente novamente."
 
-#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "These changes haven’t been saved to your project."
 msgstr "Essas alterações não foram salvas em seu projeto."
@@ -5507,6 +5504,10 @@ msgstr "Esta operação já está em andamento."
 #: ../features/repository/repository-route-state.tsx
 msgid "This page does not exist in this project. It may have been removed or renamed."
 msgstr "Esta página não existe neste projeto. Ela pode ter sido removida ou renomeada."
+
+#: ../features/content/unavailable-entry.tsx
+msgid "This page may have been moved or deleted. You still have a draft in this browser."
+msgstr "Esta página pode ter sido movida ou excluída. Você ainda tem um rascunho neste navegador."
 
 #: known-errors.ts
 msgid "This picture could not be read."

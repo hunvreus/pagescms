@@ -57,8 +57,12 @@ function RepositoryRouteState({ children }: { children: ReactNode }) {
   )
 }
 export function RepositoryNotFound({
-  children,
-}: Partial<NotFoundRouteProps> & { children?: ReactNode }) {
+  description,
+  actions,
+}: Partial<NotFoundRouteProps> & {
+  description?: ReactNode
+  actions?: ReactNode
+} = {}) {
   return (
     <RepositoryRouteState>
       <Empty className="max-w-sm">
@@ -67,15 +71,21 @@ export function RepositoryNotFound({
             <UiTrans>Page not found</UiTrans>
           </EmptyTitle>
           <EmptyDescription>
-            <UiTrans>
-              This page does not exist in this project. It may have been removed
-              or renamed.
-            </UiTrans>
+            {description ?? (
+              <UiTrans>
+                This page does not exist in this project. It may have been
+                removed or renamed.
+              </UiTrans>
+            )}
           </EmptyDescription>
         </EmptyHeader>
-        <EmptyContent>
-          {children}
+        <EmptyContent
+          className={
+            actions ? 'flex-row flex-wrap justify-center gap-2' : undefined
+          }
+        >
           <OverviewLink />
+          {actions}
         </EmptyContent>
       </Empty>
     </RepositoryRouteState>

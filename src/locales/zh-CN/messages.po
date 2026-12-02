@@ -1705,7 +1705,7 @@ msgid "Could not delete your account. Try again."
 msgstr "无法删除您的账户。请重试。"
 
 #: ../features/drafts/draft-discard-dialog.tsx
-#: ../features/drafts/use-saved-draft-actions.ts
+#: ../features/drafts/saved-draft-menu.tsx
 msgid "Could not discard this draft."
 msgstr "无法丢弃此草稿。"
 
@@ -1713,7 +1713,7 @@ msgstr "无法丢弃此草稿。"
 msgid "Could not disconnect the GitHub account."
 msgstr "无法断开 GitHub 账户的连接。"
 
-#: ../features/drafts/use-saved-draft-actions.ts
+#: ../features/drafts/saved-draft-menu.tsx
 msgid "Could not download this draft."
 msgstr "无法下载此草稿。"
 
@@ -2217,10 +2217,9 @@ msgstr "目录刷新失败。请重试以更新缓存。"
 msgid "Discard"
 msgstr "丢弃"
 
-#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-discard-dialog.tsx
 #: ../features/drafts/draft-save-button.tsx
-#: ../features/repository/overview-draft-actions.tsx
+#: ../features/drafts/saved-draft-menu.tsx
 msgid "Discard draft"
 msgstr "丢弃草稿"
 
@@ -2279,12 +2278,12 @@ msgstr "下载"
 #~ msgid "Download a copy of your draft."
 #~ msgstr "下载草稿副本。"
 
-#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-save-button.tsx
-#: ../features/repository/overview-draft-actions.tsx
+#: ../features/drafts/saved-draft-menu.tsx
 msgid "Download draft"
 msgstr "下载草稿"
 
+#: ../features/content/unavailable-entry.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "Draft"
 msgstr "草稿"
@@ -3642,7 +3641,6 @@ msgstr "正在加载登录方式"
 msgid "Loading…"
 msgstr "加载中…"
 
-#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "Local draft"
 msgstr "本地草稿"
@@ -5379,7 +5377,6 @@ msgstr "登录的账户已更改。此操作未发送。"
 msgid "The source translation no longer exists. Refresh the language list and try again."
 msgstr "源翻译已不存在。请刷新语言列表后重试。"
 
-#: ../features/content/unavailable-entry-draft.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "These changes haven’t been saved to your project."
 msgstr "这些更改尚未保存到您的项目中。"
@@ -5507,6 +5504,10 @@ msgstr "该操作已经在进行中。"
 #: ../features/repository/repository-route-state.tsx
 msgid "This page does not exist in this project. It may have been removed or renamed."
 msgstr "该页面在该项目中不存在。它可能已被删除或重命名。"
+
+#: ../features/content/unavailable-entry.tsx
+msgid "This page may have been moved or deleted. You still have a draft in this browser."
+msgstr "此页面可能已移动或删除。此浏览器中仍有一份草稿。"
 
 #: known-errors.ts
 msgid "This picture could not be read."
