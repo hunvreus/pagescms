@@ -409,6 +409,10 @@ msgid "“{value0}” was cancelled"
 msgstr "“{value0}”被取消"
 
 #: known-errors.ts
+msgid "“{value0}” was sent to GitHub. Run status is unavailable."
+msgstr "“{value0}”已发送到 GitHub。运行状态不可用。"
+
+#: known-errors.ts
 msgid "“{value0}” was skipped"
 msgstr "“{value0}”被跳过"
 
@@ -4754,6 +4758,7 @@ msgid "Run again"
 msgstr "再次运行"
 
 #: ../features/admin/action-run-status.tsx
+#: known-errors.ts
 msgid "Run status unavailable"
 msgstr "运行状态不可用"
 

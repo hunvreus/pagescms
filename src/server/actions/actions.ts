@@ -84,6 +84,7 @@ const actionColumns = `id, repository_id AS repositoryId, owner, repo, ref,
   updated_at AS updatedAt, checked_at AS checkedAt, completed_at AS completedAt`
 const statusCheckInterval = 120_000
 const dispatchTrackingTimeout = 120_000
+export const actionRunTrackingUnavailable = 'tracking_unavailable'
 
 function actionRun(row: StoredActionRun): ActionRun {
   return {
@@ -120,11 +121,16 @@ async function selectActionRuns(
   // record its exact ID when the response arrives.
   const [result] = await executeAtomic(database, [
     {
-      sql: `UPDATE action_run SET status = 'completed', conclusion = 'tracking_unavailable', updated_at = ?
+      sql: `UPDATE action_run SET status = 'completed', conclusion = ?, updated_at = ?
         WHERE id IN (SELECT value FROM json_each(?)) AND workflow_run_id IS NULL
         AND status <> 'completed' AND (status <> 'dispatching' OR created_at <= ?)
         RETURNING ${actionColumns}`,
-      args: [now, JSON.stringify(untracked), cutoff],
+      args: [
+        actionRunTrackingUnavailable,
+        now,
+        JSON.stringify(untracked),
+        cutoff,
+      ],
     },
   ])
   const updated = new Map(
@@ -219,7 +225,7 @@ async function startActionRun(
         dispatched?.id ?? null,
         dispatched?.htmlUrl ?? null,
         dispatched ? 'queued' : 'completed',
-        dispatched ? null : 'tracking_unavailable',
+        dispatched ? null : actionRunTrackingUnavailable,
         Date.now(),
         run.id,
       ],
@@ -344,7 +350,9 @@ function summary(
       ((row.payload as { action?: { cancelable?: boolean } }).action
         ?.cancelable ??
         true),
-    canRerun: isRepositoryManager || allowCollaboratorRerun,
+    canRerun:
+      row.conclusion !== actionRunTrackingUnavailable &&
+      (isRepositoryManager || allowCollaboratorRerun),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     completedAt: row.completedAt?.toISOString() ?? null,
@@ -605,6 +613,13 @@ export async function manageRepositoryAction(
   )
   const row = stored && actionRun(stored)
   if (!row) throw new UserError('Action run not found')
+  if (
+    input.intent === 'rerun' &&
+    row.workflowRunId === null &&
+    (row.status !== 'completed' ||
+      row.conclusion === actionRunTrackingUnavailable)
+  )
+    throw new UserError('Run status unavailable')
   if (admission.tokenSource === 'installation') {
     const configured = await actionContext(input, {
       type: row.contextType as RepositoryActionContext['type'],

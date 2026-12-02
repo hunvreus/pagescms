@@ -124,6 +124,7 @@ describe.skipIf(!enabled)('action status reads and recovery checks', () => {
       const result = await readActionRunStatuses({
         ...input,
         runIds: [pending.id],
+        isRepositoryManager: true,
       })
       expect(result.runs[0]).toMatchObject({
         id: pending.id,
@@ -131,6 +132,7 @@ describe.skipIf(!enabled)('action status reads and recovery checks', () => {
         conclusion: 'tracking_unavailable',
         workflowRunId: null,
         completedAt: null,
+        canRerun: false,
       })
       const [stored] = await database
         .select()

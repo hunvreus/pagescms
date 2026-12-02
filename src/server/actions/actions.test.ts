@@ -219,8 +219,16 @@ describe('repository action discovery', () => {
           conclusion: 'tracking_unavailable',
           workflowRunId: null,
           canCancel: false,
+          canRerun: false,
           completedAt: null,
         })
+        await expect(
+          manageRepositoryAction({
+            ...input,
+            runId: untracked.id,
+            intent: 'rerun',
+          }),
+        ).rejects.toThrow('Run status unavailable')
         expect(api.dispatchWorkflow).toHaveBeenCalledTimes(4)
       } finally {
         client.close()

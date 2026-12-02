@@ -408,6 +408,10 @@ msgid "“{value0}” was cancelled"
 msgstr "„{value0}“ wurde abgebrochen"
 
 #: known-errors.ts
+msgid "“{value0}” was sent to GitHub. Run status is unavailable."
+msgstr "„{value0}“ wurde an GitHub gesendet. Der Ausführungsstatus ist nicht verfügbar."
+
+#: known-errors.ts
 msgid "“{value0}” was skipped"
 msgstr "„{value0}“ wurde übersprungen"
 
@@ -4581,6 +4585,7 @@ msgid "Run again"
 msgstr "Erneut ausführen"
 
 #: ../features/admin/action-run-status.tsx
+#: known-errors.ts
 msgid "Run status unavailable"
 msgstr "Ausführungsstatus nicht verfügbar"
 
