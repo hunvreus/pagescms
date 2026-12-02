@@ -2283,7 +2283,6 @@ msgstr "下载"
 msgid "Download draft"
 msgstr "下载草稿"
 
-#: ../features/content/unavailable-entry.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "Draft"
 msgstr "草稿"
@@ -3680,6 +3679,10 @@ msgstr "管理"
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage accounts"
 msgstr "管理账户"
+
+#: ../features/content/unavailable-entry.tsx
+msgid "Manage draft"
+msgstr "管理草稿"
 
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage repository access"
@@ -5506,8 +5509,8 @@ msgid "This page does not exist in this project. It may have been removed or ren
 msgstr "该页面在该项目中不存在。它可能已被删除或重命名。"
 
 #: ../features/content/unavailable-entry.tsx
-msgid "This page may have been moved or deleted. You still have a draft in this browser."
-msgstr "此页面可能已移动或删除。此浏览器中仍有一份草稿。"
+#~ msgid "This page may have been moved or deleted. You still have a draft in this browser."
+#~ msgstr "此页面可能已移动或删除。此浏览器中仍有一份草稿。"
 
 #: known-errors.ts
 msgid "This picture could not be read."
@@ -5845,6 +5848,10 @@ msgstr "您只能取消自己发起的操作运行"
 #: known-errors.ts
 msgid "You do not have permission to do this."
 msgstr "您无权执行此操作。"
+
+#: ../features/content/unavailable-entry.tsx
+msgid "You still have a draft in this browser."
+msgstr "此浏览器中仍有一份草稿。"
 
 #: ../features/account/account-deleted-notice.tsx
 msgid "Your account has been deleted."

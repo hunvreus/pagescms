@@ -231,7 +231,7 @@ test('confirmed delete removes the matching draft after leaving the editor', asy
   await page.goto(entry)
   await expect(page.getByText('Page not found', { exact: true })).toBeVisible()
   await expect(
-    page.getByRole('button', { name: 'Draft', exact: true }),
+    page.getByRole('button', { name: 'Manage draft', exact: true }),
   ).toHaveCount(0)
 })
 

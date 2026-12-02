@@ -2369,7 +2369,6 @@ msgstr "Download"
 msgid "Download draft"
 msgstr "Download draft"
 
-#: ../features/content/unavailable-entry.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "Draft"
 msgstr "Draft"
@@ -3795,6 +3794,10 @@ msgstr "Manage"
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage accounts"
 msgstr "Manage accounts"
+
+#: ../features/content/unavailable-entry.tsx
+msgid "Manage draft"
+msgstr "Manage draft"
 
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage repository access"
@@ -5680,8 +5683,8 @@ msgid "This page does not exist in this project. It may have been removed or ren
 msgstr "This page does not exist in this project. It may have been removed or renamed."
 
 #: ../features/content/unavailable-entry.tsx
-msgid "This page may have been moved or deleted. You still have a draft in this browser."
-msgstr "This page may have been moved or deleted. You still have a draft in this browser."
+#~ msgid "This page may have been moved or deleted. You still have a draft in this browser."
+#~ msgstr "This page may have been moved or deleted. You still have a draft in this browser."
 
 #: known-errors.ts
 msgid "This picture could not be read."
@@ -6051,6 +6054,10 @@ msgstr "You can only cancel your own action runs"
 #: known-errors.ts
 msgid "You do not have permission to do this."
 msgstr "You do not have permission to do this."
+
+#: ../features/content/unavailable-entry.tsx
+msgid "You still have a draft in this browser."
+msgstr "You still have a draft in this browser."
 
 #: ../features/account/account-deleted-notice.tsx
 msgid "Your account has been deleted."

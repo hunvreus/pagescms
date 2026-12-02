@@ -44,16 +44,13 @@ export function UnavailableEntry({
   if (!account || !key || !hasDraft) return <RepositoryNotFound />
   return (
     <RepositoryNotFound
-      description={
-        <UiTrans>
-          This page may have been moved or deleted. You still have a draft in
-          this browser.
-        </UiTrans>
+      descriptionSuffix={
+        <UiTrans>You still have a draft in this browser.</UiTrans>
       }
       actions={
         <SavedDraftMenu key={key} account={account} draftKey={key}>
           <Button type="button" size="sm" variant="outline">
-            <UiTrans>Draft</UiTrans>
+            <UiTrans>Manage draft</UiTrans>
             <HugeiconsIcon
               aria-hidden="true"
               data-icon="inline-end"

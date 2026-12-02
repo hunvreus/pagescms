@@ -2369,7 +2369,6 @@ msgstr "Télécharger"
 msgid "Download draft"
 msgstr "Télécharger le brouillon"
 
-#: ../features/content/unavailable-entry.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "Draft"
 msgstr "Brouillon"
@@ -3795,6 +3794,10 @@ msgstr "Gérer"
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage accounts"
 msgstr "Gérer les comptes"
+
+#: ../features/content/unavailable-entry.tsx
+msgid "Manage draft"
+msgstr "Gérer le brouillon"
 
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage repository access"
@@ -5680,8 +5683,8 @@ msgid "This page does not exist in this project. It may have been removed or ren
 msgstr "Cette page n’existe pas dans ce projet. Elle a peut-être été supprimée ou renommée."
 
 #: ../features/content/unavailable-entry.tsx
-msgid "This page may have been moved or deleted. You still have a draft in this browser."
-msgstr "Cette page a peut-être été déplacée ou supprimée. Vous avez encore un brouillon dans ce navigateur."
+#~ msgid "This page may have been moved or deleted. You still have a draft in this browser."
+#~ msgstr "Cette page a peut-être été déplacée ou supprimée. Vous avez encore un brouillon dans ce navigateur."
 
 #: known-errors.ts
 msgid "This picture could not be read."
@@ -6051,6 +6054,10 @@ msgstr "Vous ne pouvez annuler que vos propres exécutions d’actions"
 #: known-errors.ts
 msgid "You do not have permission to do this."
 msgstr "Vous n’avez pas l’autorisation d’effectuer cette action."
+
+#: ../features/content/unavailable-entry.tsx
+msgid "You still have a draft in this browser."
+msgstr "Vous avez encore un brouillon dans ce navigateur."
 
 #: ../features/account/account-deleted-notice.tsx
 msgid "Your account has been deleted."

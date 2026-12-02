@@ -2169,7 +2169,6 @@ msgstr "ダウンロード"
 msgid "Download draft"
 msgstr "下書きをダウンロード"
 
-#: ../features/content/unavailable-entry.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "Draft"
 msgstr "下書き"
@@ -3538,6 +3537,10 @@ msgstr "管理"
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage accounts"
 msgstr "アカウントを管理"
+
+#: ../features/content/unavailable-entry.tsx
+msgid "Manage draft"
+msgstr "下書きを管理"
 
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage repository access"
@@ -5283,8 +5286,8 @@ msgid "This page does not exist in this project. It may have been removed or ren
 msgstr "このページはこのプロジェクトに存在しません。削除されたか、名前が変更された可能性があります。"
 
 #: ../features/content/unavailable-entry.tsx
-msgid "This page may have been moved or deleted. You still have a draft in this browser."
-msgstr "このページは移動または削除された可能性があります。このブラウザーには下書きが残っています。"
+#~ msgid "This page may have been moved or deleted. You still have a draft in this browser."
+#~ msgstr "このページは移動または削除された可能性があります。このブラウザーには下書きが残っています。"
 
 #: known-errors.ts
 msgid "This picture could not be read."
@@ -5622,6 +5625,10 @@ msgstr "キャンセルできるのは自分が開始したアクションの実
 #: known-errors.ts
 msgid "You do not have permission to do this."
 msgstr "この操作を行う権限がありません。"
+
+#: ../features/content/unavailable-entry.tsx
+msgid "You still have a draft in this browser."
+msgstr "このブラウザーには下書きが残っています。"
 
 #: ../features/account/account-deleted-notice.tsx
 msgid "Your account has been deleted."

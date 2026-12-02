@@ -2283,7 +2283,6 @@ msgstr "Descargar"
 msgid "Download draft"
 msgstr "Descargar borrador"
 
-#: ../features/content/unavailable-entry.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "Draft"
 msgstr "Borrador"
@@ -3680,6 +3679,10 @@ msgstr "Administrar"
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage accounts"
 msgstr "Administrar cuentas"
+
+#: ../features/content/unavailable-entry.tsx
+msgid "Manage draft"
+msgstr "Gestionar borrador"
 
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage repository access"
@@ -5506,8 +5509,8 @@ msgid "This page does not exist in this project. It may have been removed or ren
 msgstr "Esta página no existe en este proyecto. Es posible que se haya eliminado o se le haya cambiado el nombre."
 
 #: ../features/content/unavailable-entry.tsx
-msgid "This page may have been moved or deleted. You still have a draft in this browser."
-msgstr "Es posible que esta página se haya movido o eliminado. Todavía tienes un borrador en este navegador."
+#~ msgid "This page may have been moved or deleted. You still have a draft in this browser."
+#~ msgstr "Es posible que esta página se haya movido o eliminado. Todavía tienes un borrador en este navegador."
 
 #: known-errors.ts
 msgid "This picture could not be read."
@@ -5845,6 +5848,10 @@ msgstr "Solo puede cancelar sus propias ejecuciones de acciones."
 #: known-errors.ts
 msgid "You do not have permission to do this."
 msgstr "No tiene permiso para hacer esto."
+
+#: ../features/content/unavailable-entry.tsx
+msgid "You still have a draft in this browser."
+msgstr "Todavía tienes un borrador en este navegador."
 
 #: ../features/account/account-deleted-notice.tsx
 msgid "Your account has been deleted."

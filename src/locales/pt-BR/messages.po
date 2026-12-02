@@ -2283,7 +2283,6 @@ msgstr "Baixar"
 msgid "Download draft"
 msgstr "Baixar rascunho"
 
-#: ../features/content/unavailable-entry.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "Draft"
 msgstr "Rascunho"
@@ -3680,6 +3679,10 @@ msgstr "Gerenciar"
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage accounts"
 msgstr "Gerenciar contas"
+
+#: ../features/content/unavailable-entry.tsx
+msgid "Manage draft"
+msgstr "Gerenciar rascunho"
 
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage repository access"
@@ -5506,8 +5509,8 @@ msgid "This page does not exist in this project. It may have been removed or ren
 msgstr "Esta página não existe neste projeto. Ela pode ter sido removida ou renomeada."
 
 #: ../features/content/unavailable-entry.tsx
-msgid "This page may have been moved or deleted. You still have a draft in this browser."
-msgstr "Esta página pode ter sido movida ou excluída. Você ainda tem um rascunho neste navegador."
+#~ msgid "This page may have been moved or deleted. You still have a draft in this browser."
+#~ msgstr "Esta página pode ter sido movida ou excluída. Você ainda tem um rascunho neste navegador."
 
 #: known-errors.ts
 msgid "This picture could not be read."
@@ -5845,6 +5848,10 @@ msgstr "Você só pode cancelar as execuções de ações iniciadas por você"
 #: known-errors.ts
 msgid "You do not have permission to do this."
 msgstr "Você não tem permissão para fazer isso."
+
+#: ../features/content/unavailable-entry.tsx
+msgid "You still have a draft in this browser."
+msgstr "Você ainda tem um rascunho neste navegador."
 
 #: ../features/account/account-deleted-notice.tsx
 msgid "Your account has been deleted."

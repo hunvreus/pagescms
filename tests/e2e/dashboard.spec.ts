@@ -544,10 +544,16 @@ test('downloads and discards a local draft from the entry 404 page', async ({
   const drafts = page.getByRole('list', { name: 'Local drafts' })
   await drafts.getByRole('link', { name: title, exact: true }).click()
   await expect(page.getByText('Page not found', { exact: true })).toBeVisible()
-  const hint = page.getByText('You still have a draft in this browser.', {
-    exact: false,
+  const description =
+    'This page does not exist in this project. It may have been removed or renamed.'
+  const hint = page.getByText(
+    description + ' You still have a draft in this browser.',
+    { exact: true },
+  )
+  const draftMenu = page.getByRole('button', {
+    name: 'Manage draft',
+    exact: true,
   })
-  const draftMenu = page.getByRole('button', { name: 'Draft', exact: true })
   const overviewLink = page.getByRole('link', { name: 'Go to overview' })
   await expect(hint).toBeVisible()
   await expect(draftMenu).toBeVisible()
@@ -583,6 +589,7 @@ test('downloads and discards a local draft from the entry 404 page', async ({
   await confirmation.getByRole('button', { name: 'Discard draft' }).click()
   await expect(draftMenu).toHaveCount(0)
   await expect(hint).toHaveCount(0)
+  await expect(page.getByText(description, { exact: true })).toBeVisible()
   await expect(page.getByText('Page not found', { exact: true })).toBeVisible()
   await overviewLink.click()
   const empty = page.getByText('No drafts saved on this device.')

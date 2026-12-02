@@ -2169,7 +2169,6 @@ msgstr "Herunterladen"
 msgid "Download draft"
 msgstr "Entwurf herunterladen"
 
-#: ../features/content/unavailable-entry.tsx
 #: ../features/drafts/draft-save-button.tsx
 msgid "Draft"
 msgstr "Entwurf"
@@ -3538,6 +3537,10 @@ msgstr "Verwalten"
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage accounts"
 msgstr "Konten verwalten"
+
+#: ../features/content/unavailable-entry.tsx
+msgid "Manage draft"
+msgstr "Entwurf verwalten"
 
 #: ../features/dashboard/repository-selector.tsx
 msgid "Manage repository access"
@@ -5283,8 +5286,8 @@ msgid "This page does not exist in this project. It may have been removed or ren
 msgstr "Diese Seite existiert in diesem Projekt nicht. Sie wurde möglicherweise entfernt oder umbenannt."
 
 #: ../features/content/unavailable-entry.tsx
-msgid "This page may have been moved or deleted. You still have a draft in this browser."
-msgstr "Diese Seite wurde möglicherweise verschoben oder gelöscht. In diesem Browser gibt es noch einen Entwurf."
+#~ msgid "This page may have been moved or deleted. You still have a draft in this browser."
+#~ msgstr "Diese Seite wurde möglicherweise verschoben oder gelöscht. In diesem Browser gibt es noch einen Entwurf."
 
 #: known-errors.ts
 msgid "This picture could not be read."
@@ -5622,6 +5625,10 @@ msgstr "Sie können nur Ihre eigenen Aktionsausführungen abbrechen"
 #: known-errors.ts
 msgid "You do not have permission to do this."
 msgstr "Sie haben dafür keine Berechtigung."
+
+#: ../features/content/unavailable-entry.tsx
+msgid "You still have a draft in this browser."
+msgstr "In diesem Browser gibt es noch einen Entwurf."
 
 #: ../features/account/account-deleted-notice.tsx
 msgid "Your account has been deleted."

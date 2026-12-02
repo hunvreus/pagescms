@@ -57,10 +57,10 @@ function RepositoryRouteState({ children }: { children: ReactNode }) {
   )
 }
 export function RepositoryNotFound({
-  description,
+  descriptionSuffix,
   actions,
 }: Partial<NotFoundRouteProps> & {
-  description?: ReactNode
+  descriptionSuffix?: ReactNode
   actions?: ReactNode
 } = {}) {
   return (
@@ -71,12 +71,11 @@ export function RepositoryNotFound({
             <UiTrans>Page not found</UiTrans>
           </EmptyTitle>
           <EmptyDescription>
-            {description ?? (
-              <UiTrans>
-                This page does not exist in this project. It may have been
-                removed or renamed.
-              </UiTrans>
-            )}
+            <UiTrans>
+              This page does not exist in this project. It may have been removed
+              or renamed.
+            </UiTrans>
+            {descriptionSuffix ? <> {descriptionSuffix}</> : null}
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent
