@@ -1,5 +1,7 @@
 import { isRecord } from '#/shared/json'
 
+export const actionRunTrackingUnavailable = 'tracking_unavailable'
+
 export interface ActionField {
   name: string
   label: string

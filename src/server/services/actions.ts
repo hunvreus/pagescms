@@ -6,6 +6,7 @@ import {
   readActionRunName,
   manageRepositoryAction,
 } from '#/server/actions/actions'
+import { actionRunTrackingUnavailable } from '#/lib/actions'
 import { resolveRepositoryPrincipal } from '#/server/access/repository-policy'
 import { containsControlCharacter, normalizeGitPath } from '#/shared/git-path'
 import { repositoryTenant } from '#/server/services/context'
@@ -308,7 +309,10 @@ export async function runRepositoryAction(
       },
       repoId: admittedRepoId ?? data.repoId,
     })
-    return { ...run, canRerun }
+    return {
+      ...run,
+      canRerun: canRerun && run.conclusion !== actionRunTrackingUnavailable,
+    }
   })
 }
 
@@ -349,6 +353,9 @@ export async function manageActionRun(
       user,
       ...scopedData,
     })
-    return { ...run, canRerun }
+    return {
+      ...run,
+      canRerun: canRerun && run.conclusion !== actionRunTrackingUnavailable,
+    }
   })
 }

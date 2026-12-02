@@ -2,6 +2,7 @@ import { configurationStoreFor } from '#/server/cache/configuration-access'
 import { UserError } from '#/server/http'
 
 import {
+  actionRunTrackingUnavailable,
   repositoryActions,
   resolveActionRef,
   schemaActions,
@@ -20,6 +21,7 @@ import { DEFAULT_REPOSITORY_SOURCE } from '../repository/provider'
 import { requireRepositoryManager } from '#/server/access/repository-policy'
 
 import type { Database } from '#/server/db/client'
+import type { RepositoryApi } from '../repository/provider'
 import type { RepositoryUser } from '../repository/repositories'
 import type { RepositoryAccessService } from '#/server/access/repository'
 
@@ -81,6 +83,8 @@ const actionColumns = `id, repository_id AS repositoryId, owner, repo, ref,
   workflow, workflow_run_id AS workflowRunId, status, conclusion, html_url AS htmlUrl,
   triggered_by AS triggeredBy, failure, payload, created_at AS createdAt,
   updated_at AS updatedAt, checked_at AS checkedAt, completed_at AS completedAt`
+const statusCheckInterval = 120_000
+const dispatchTrackingTimeout = 120_000
 
 function actionRun(row: StoredActionRun): ActionRun {
   return {
@@ -93,6 +97,49 @@ function actionRun(row: StoredActionRun): ActionRun {
     checkedAt: row.checkedAt === null ? null : new Date(row.checkedAt),
     completedAt: row.completedAt === null ? null : new Date(row.completedAt),
   }
+}
+
+async function selectActionRuns(
+  database: Database,
+  sql: string,
+  args: Parameters<typeof all>[2],
+) {
+  const rows = (await all<StoredActionRun>(database, sql, args)).map(actionRun)
+  const now = Date.now()
+  const cutoff = now - dispatchTrackingTimeout
+  const untracked = rows
+    .filter(
+      (row) =>
+        row.workflowRunId === null &&
+        row.status !== 'completed' &&
+        (row.status !== 'dispatching' || row.createdAt.getTime() <= cutoff),
+    )
+    .map((row) => row.id)
+  if (!untracked.length) return rows
+
+  // Finish tracking legacy rows in place. A dispatch still in flight can
+  // record its exact ID when the response arrives.
+  const [result] = await executeAtomic(database, [
+    {
+      sql: `UPDATE action_run SET status = 'completed', conclusion = ?, updated_at = ?
+        WHERE id IN (SELECT value FROM json_each(?)) AND workflow_run_id IS NULL
+        AND status <> 'completed' AND (status <> 'dispatching' OR created_at <= ?)
+        RETURNING ${actionColumns}`,
+      args: [
+        actionRunTrackingUnavailable,
+        now,
+        JSON.stringify(untracked),
+        cutoff,
+      ],
+    },
+  ])
+  const updated = new Map(
+    result.rows.map((row) => {
+      const run = actionRun(row as StoredActionRun)
+      return [run.id, run]
+    }),
+  )
+  return rows.map((row) => updated.get(row.id) ?? row)
 }
 
 function actionRepository(
@@ -153,11 +200,35 @@ async function failActionRun(database: Database, id: number, error: unknown) {
   ])
 }
 
-async function queueActionRun(database: Database, run: ActionRun) {
+async function startActionRun(
+  database: Database,
+  api: RepositoryApi,
+  run: ActionRun,
+) {
+  const dispatched = await api
+    .dispatchWorkflow({
+      owner: run.owner,
+      repo: run.repo,
+      workflow: run.workflow,
+      ref: run.workflowRef,
+      inputs: { payload: JSON.stringify(run.payload) },
+    })
+    .catch(async (error: unknown) => {
+      await failActionRun(database, run.id, error)
+      throw error
+    })
   const [result] = await executeAtomic(database, [
     {
-      sql: `UPDATE action_run SET status = 'queued', updated_at = ? WHERE id = ? RETURNING ${actionColumns}`,
-      args: [Date.now(), run.id],
+      sql: `UPDATE action_run SET workflow_run_id = ?, html_url = ?, status = ?, conclusion = ?, updated_at = ?
+        WHERE id = ? RETURNING ${actionColumns}`,
+      args: [
+        dispatched?.id ?? null,
+        dispatched?.htmlUrl ?? null,
+        dispatched ? 'queued' : 'completed',
+        dispatched ? null : actionRunTrackingUnavailable,
+        Date.now(),
+        run.id,
+      ],
     },
   ])
   return result.rows[0] ? actionRun(result.rows[0] as StoredActionRun) : run
@@ -279,7 +350,9 @@ function summary(
       ((row.payload as { action?: { cancelable?: boolean } }).action
         ?.cancelable ??
         true),
-    canRerun: isRepositoryManager || allowCollaboratorRerun,
+    canRerun:
+      row.conclusion !== actionRunTrackingUnavailable &&
+      (isRepositoryManager || allowCollaboratorRerun),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     completedAt: row.completedAt?.toISOString() ?? null,
@@ -291,73 +364,23 @@ async function syncActionRun(
   api: Awaited<ReturnType<RepositoryAccessService['resolve']>>['api'],
   row: typeof actionRunTable.$inferSelect,
 ) {
-  if (row.status === 'completed') return row
-  const interval = row.workflowRunId === null ? 30_000 : 120_000
+  if (row.status === 'completed' || row.workflowRunId === null) return row
   const now = new Date()
-  if (row.checkedAt && now.getTime() - row.checkedAt.getTime() < interval)
+  if (
+    row.checkedAt &&
+    now.getTime() - row.checkedAt.getTime() < statusCheckInterval
+  )
     return row
   // A database lease prevents different requests/Workers from repeating the same GitHub check.
   const [lease] = await executeAtomic(input.database, [
     {
       sql: `UPDATE action_run SET checked_at = ? WHERE id = ? AND status <> 'completed'
       AND (checked_at IS NULL OR checked_at < ?) RETURNING id`,
-      args: [now.getTime(), row.id, now.getTime() - interval],
+      args: [now.getTime(), row.id, now.getTime() - statusCheckInterval],
     },
   ])
   if (!lease.rows.length) return row
   try {
-    if (row.workflowRunId === null) {
-      const claimedRows = await all<{ workflowRunId: number }>(
-        input.database,
-        `SELECT workflow_run_id AS workflowRunId FROM action_run
-        WHERE repository_id = ? AND workflow = ? AND workflow_ref = ?
-          AND workflow_run_id IS NOT NULL AND id != ?`,
-        [row.repositoryId, row.workflow, row.workflowRef, row.id],
-      )
-      const claimed = new Set(claimedRows.map((value) => value.workflowRunId))
-      const startedAt = row.createdAt.getTime() - 30_000
-      const workflowRun = (
-        await api.listWorkflowRuns({
-          owner: input.owner,
-          repo: input.repo,
-          workflow: row.workflow,
-          ref: row.workflowRef,
-        })
-      )
-        .filter(
-          (value) =>
-            Date.parse(value.createdAt) >= startedAt && !claimed.has(value.id),
-        )
-        .sort(
-          (left, right) =>
-            Date.parse(right.createdAt) - Date.parse(left.createdAt),
-        )
-        .at(0)
-      if (!workflowRun) return row
-      const [updated] = await executeAtomic(input.database, [
-        {
-          sql: `UPDATE action_run SET workflow_run_id = ?, status = ?, conclusion = ?, html_url = ?,
-          updated_at = ?, completed_at = ? WHERE id = ? AND checked_at = ?
-          AND status <> 'completed' RETURNING ${actionColumns}`,
-          args: [
-            workflowRun.id,
-            workflowRun.status,
-            workflowRun.conclusion,
-            workflowRun.htmlUrl,
-            Date.now(),
-            workflowRun.status === 'completed'
-              ? new Date(workflowRun.updatedAt).getTime()
-              : null,
-            row.id,
-            now.getTime(),
-          ],
-        },
-      ])
-      return updated.rows[0]
-        ? actionRun(updated.rows[0] as StoredActionRun)
-        : row
-    }
-
     const workflowRun = await api.getWorkflowRun(
       row.owner,
       row.repo,
@@ -391,21 +414,18 @@ export async function readActionRunStatuses(
   input: ActionInput & { runIds: number[]; isRepositoryManager?: boolean },
 ) {
   const repository = actionRepository(input)
-  const rows = (
-    await all<StoredActionRun>(
-      input.database,
-      `SELECT ${actionColumns} FROM action_run WHERE repository_id = ${repository.sql}
+  const rows = await selectActionRuns(
+    input.database,
+    `SELECT ${actionColumns} FROM action_run WHERE repository_id = ${repository.sql}
       AND ref = ? AND id IN (SELECT value FROM json_each(?))`,
-      [...repository.args, input.branch, JSON.stringify(input.runIds)],
-    )
-  ).map(actionRun)
+    [...repository.args, input.branch, JSON.stringify(input.runIds)],
+  )
   const now = Date.now()
   const due = rows.filter(
     (row) =>
       row.status !== 'completed' &&
-      (!row.checkedAt ||
-        now - row.checkedAt.getTime() >=
-          (row.workflowRunId === null ? 30_000 : 120_000)),
+      row.workflowRunId !== null &&
+      (!row.checkedAt || now - row.checkedAt.getTime() >= statusCheckInterval),
   )
   const updates = new Map<number, (typeof rows)[number]>()
   if (due.length) {
@@ -416,7 +436,6 @@ export async function readActionRunStatuses(
       input.branch,
       input.repoId,
     )
-    // Sequential discovery also avoids competing pending runs claiming the same workflow.
     for (const row of due.slice(0, 20))
       updates.set(row.id, await syncActionRun(input, api, row))
   }
@@ -440,7 +459,7 @@ export async function loadRecentActionRuns(
   if (!actions.some((action) => action.name === input.actionName))
     throw new UserError('Action is not configured for this context')
   const repository = actionRepository(input)
-  const rows = await all<StoredActionRun>(
+  const rows = await selectActionRuns(
     input.database,
     `SELECT ${actionColumns} FROM action_run WHERE repository_id = ${repository.sql}
      AND ref = ? AND action_name = ? AND context_type = ? AND context_name IS ? AND context_path IS ?
@@ -456,7 +475,7 @@ export async function loadRecentActionRuns(
   )
   const runs = []
   for (const stored of rows) {
-    const row = await syncActionRun(input, api, actionRun(stored))
+    const row = await syncActionRun(input, api, stored)
     const { id, status, conclusion, createdAt, triggeredBy } = summary(
       row,
       input.user,
@@ -473,19 +492,13 @@ export async function loadRepositoryActions(
   const { actions, api, tokenSource } = await actionContext(input)
   if (input.includeRuns === false) return { actions, runs: [] }
   const repository = actionRepository(input)
-  const rows = (
-    await all<StoredActionRun>(
-      input.database,
-      `SELECT ${actionColumns} FROM action_run WHERE repository_id = ${repository.sql}
+  const rows = await selectActionRuns(
+    input.database,
+    `SELECT ${actionColumns} FROM action_run WHERE repository_id = ${repository.sql}
       AND ref = ? ${input.action ? 'AND action_name = ?' : ''}
        ORDER BY created_at DESC, id DESC LIMIT 100`,
-      [
-        ...repository.args,
-        input.branch,
-        ...(input.action ? [input.action] : []),
-      ],
-    )
-  ).map(actionRun)
+    [...repository.args, input.branch, ...(input.action ? [input.action] : [])],
+  )
   const synchronized = new Map<number, (typeof rows)[number]>()
   const identifiedActiveRows = rows
     .filter((row) => row.status !== 'completed' && row.workflowRunId !== null)
@@ -495,15 +508,6 @@ export async function loadRepositoryActions(
   )
   for (const row of identifiedUpdates) synchronized.set(row.id, row)
 
-  const unidentifiedActiveRows = rows
-    .filter((row) => row.status !== 'completed' && row.workflowRunId === null)
-    .slice(0, 10)
-  // Keep discovery sequential so concurrent local runs cannot claim the same
-  // GitHub workflow run. Known run IDs are safe to refresh in parallel above.
-  for (const row of unidentifiedActiveRows) {
-    const updated = await syncActionRun(input, api, row)
-    synchronized.set(updated.id, updated)
-  }
   return {
     actions,
     runs: rows.map((row) =>
@@ -580,23 +584,11 @@ export async function dispatchRepositoryAction(
     createdAt: timestamp,
     updatedAt: timestamp,
   })
-  try {
-    await api.dispatchWorkflow({
-      owner: input.owner,
-      repo: input.repo,
-      workflow: action.workflow,
-      ref: workflowRef,
-      inputs: { payload: JSON.stringify(payload) },
-    })
-    return summary(
-      await queueActionRun(input.database, run),
-      input.user,
-      tokenSource === 'user',
-    )
-  } catch (error) {
-    await failActionRun(input.database, run.id, error)
-    throw error
-  }
+  return summary(
+    await startActionRun(input.database, api, run),
+    input.user,
+    tokenSource === 'user',
+  )
 }
 
 export async function manageRepositoryAction(
@@ -621,6 +613,13 @@ export async function manageRepositoryAction(
   )
   const row = stored && actionRun(stored)
   if (!row) throw new UserError('Action run not found')
+  if (
+    input.intent === 'rerun' &&
+    row.workflowRunId === null &&
+    (row.status !== 'completed' ||
+      row.conclusion === actionRunTrackingUnavailable)
+  )
+    throw new UserError('Run status unavailable')
   if (admission.tokenSource === 'installation') {
     const configured = await actionContext(input, {
       type: row.contextType as RepositoryActionContext['type'],
@@ -739,24 +738,12 @@ export async function manageRepositoryAction(
     createdAt: timestamp,
     updatedAt: timestamp,
   })
-  try {
-    await api.dispatchWorkflow({
-      owner: input.owner,
-      repo: input.repo,
-      workflow: row.workflow,
-      ref: workflowRef,
-      inputs: { payload: JSON.stringify(payload) },
-    })
-    return summary(
-      await queueActionRun(input.database, created),
-      input.user,
-      admission.tokenSource === 'user',
-      input.allowCollaboratorExecution,
-    )
-  } catch (error) {
-    await failActionRun(input.database, created.id, error)
-    throw error
-  }
+  return summary(
+    await startActionRun(input.database, api, created),
+    input.user,
+    admission.tokenSource === 'user',
+    input.allowCollaboratorExecution,
+  )
 }
 
 export async function readActionRunName(

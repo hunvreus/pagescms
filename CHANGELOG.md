@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Save the exact GitHub run ID when starting or rerunning an action. Old history rows with no run ID show Run status unavailable and can no longer claim an unrelated run. ([#459](https://github.com/hunvreus/pagescms/issues/459))
+
 - Download or discard local drafts from Overview or the page-not-found screen for an entry that was moved or deleted. ([#476](https://github.com/hunvreus/pagescms/issues/476))
 
 - CI skips pushes that only update development docs or the release workflow. Browser setup retries once after a failed Chromium install.

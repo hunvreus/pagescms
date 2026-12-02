@@ -434,6 +434,10 @@ msgid "“{value0}” was cancelled"
 msgstr "“{value0}” was cancelled"
 
 #: known-errors.ts
+msgid "“{value0}” was sent to GitHub. Run status is unavailable."
+msgstr "“{value0}” was sent to GitHub. Run status is unavailable."
+
+#: known-errors.ts
 msgid "“{value0}” was skipped"
 msgstr "“{value0}” was skipped"
 
@@ -4917,6 +4921,11 @@ msgstr "Run action"
 #: ../features/admin/actions-page.tsx
 msgid "Run again"
 msgstr "Run again"
+
+#: ../features/admin/action-run-status.tsx
+#: known-errors.ts
+msgid "Run status unavailable"
+msgstr "Run status unavailable"
 
 #: known-errors.ts
 msgid "Runtime environment is invalid"
