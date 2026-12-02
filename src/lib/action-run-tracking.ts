@@ -43,6 +43,7 @@ function createTracker(client: QueryClient) {
         startup_failure: 'failed to start',
         action_required: 'needs attention',
         stale: 'became stale',
+        tracking_unavailable: 'was sent to GitHub. Run status is unavailable.',
       }
       const conclusion = run.conclusion ?? ''
       const result = labels[conclusion] ?? 'completed'

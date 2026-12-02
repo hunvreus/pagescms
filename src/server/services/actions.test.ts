@@ -97,12 +97,33 @@ it('checks the named action on the requested branch before dispatch', async () =
 })
 
 it.each([
-  { delegated: true, allowedActions: ['publish'], expected: true },
-  { delegated: true, allowedActions: ['preview'], expected: false },
-  { delegated: false, allowedActions: ['publish'], expected: false },
+  {
+    delegated: true,
+    allowedActions: ['publish'],
+    conclusion: null,
+    expected: true,
+  },
+  {
+    delegated: true,
+    allowedActions: ['preview'],
+    conclusion: null,
+    expected: false,
+  },
+  {
+    delegated: false,
+    allowedActions: ['publish'],
+    conclusion: null,
+    expected: false,
+  },
+  {
+    delegated: true,
+    allowedActions: ['publish'],
+    conclusion: 'tracking_unavailable',
+    expected: false,
+  },
 ])(
   'returns consistent rerun permission on dispatch, cancel and poll ($delegated, $allowedActions)',
-  async ({ delegated, allowedActions, expected }) => {
+  async ({ delegated, allowedActions, conclusion, expected }) => {
     const access = createAccessPolicyGateway({
       policy: {
         authorize: async ({ operation }) => ({
@@ -129,11 +150,16 @@ it.each([
       },
     })
     const services = { access } as ServiceContext
-    const run = { id: 9, actionName: 'publish', canRerun: !expected }
+    const run = {
+      id: 9,
+      actionName: 'publish',
+      conclusion,
+      canRerun: !expected,
+    }
     f.run.mockResolvedValue(run)
     f.read.mockResolvedValue({
       actions: [],
-      runs: [{ ...run, canRerun: true }],
+      runs: [{ ...run, canRerun: conclusion !== 'tracking_unavailable' }],
     })
     const dispatched = await runRepositoryAction(services, user, {
       ...data,

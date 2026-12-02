@@ -147,4 +147,12 @@ it('translates workflow results, plural invitations and alias diagnostics as who
   expect(localizeErrorMessage(i18n, '“Build site” succeeded')).toContain(
     'Build site',
   )
+  expect(
+    localizeErrorMessage(
+      i18n,
+      '“Build site” was sent to GitHub. Run status is unavailable.',
+    ),
+  ).toBe(
+    '« Build site » a été envoyé à GitHub. L’état de l’exécution est indisponible.',
+  )
 })

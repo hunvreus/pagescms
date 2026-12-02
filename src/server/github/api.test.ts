@@ -1190,7 +1190,7 @@ describe('createGitHubApi', () => {
     expect(requests).toHaveLength(2)
   })
 
-  it('dispatches workflows with the configured ref and payload input', async () => {
+  it('requests the run ID when dispatching a workflow', async () => {
     let request: { url?: string; method?: string; body?: unknown } = {}
     const fetcher = vi.fn(
       async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -1199,16 +1199,26 @@ describe('createGitHubApi', () => {
           method: init?.method,
           body: JSON.parse(String(init?.body)),
         }
-        return new Response(null, { status: 204 })
+        return jsonResponse({
+          workflow_run_id: 72,
+          run_url:
+            'https://api.github.com/repos/PagesCMS/pages-cms/actions/runs/72',
+          html_url: 'https://github.com/PagesCMS/pages-cms/actions/runs/72',
+        })
       },
     )
 
-    await createGitHubApi('token', fetcher).dispatchWorkflow({
-      owner: 'PagesCMS',
-      repo: 'pages-cms',
-      workflow: 'deploy.yml',
-      ref: 'main',
-      inputs: { payload: '{"source":"pages-cms"}' },
+    await expect(
+      createGitHubApi('token', fetcher).dispatchWorkflow({
+        owner: 'PagesCMS',
+        repo: 'pages-cms',
+        workflow: 'deploy.yml',
+        ref: 'main',
+        inputs: { payload: '{"source":"pages-cms"}' },
+      }),
+    ).resolves.toEqual({
+      id: 72,
+      htmlUrl: 'https://github.com/PagesCMS/pages-cms/actions/runs/72',
     })
 
     expect(request).toEqual({
@@ -1217,8 +1227,23 @@ describe('createGitHubApi', () => {
       body: {
         ref: 'main',
         inputs: { payload: '{"source":"pages-cms"}' },
+        return_run_details: true,
       },
     })
+  })
+
+  it('accepts a successful dispatch that returned no run details', async () => {
+    const fetcher = vi.fn(async () => new Response(null, { status: 204 }))
+    await expect(
+      createGitHubApi('token', fetcher).dispatchWorkflow({
+        owner: 'PagesCMS',
+        repo: 'pages-cms',
+        workflow: 'deploy.yml',
+        ref: 'main',
+        inputs: {},
+      }),
+    ).resolves.toBeNull()
+    expect(fetcher).toHaveBeenCalledOnce()
   })
 
   it('creates a repository from an approved template', async () => {
@@ -1257,7 +1282,7 @@ describe('createGitHubApi', () => {
     })
   })
 
-  it('lists, loads, and cancels workflow runs without an SDK', async () => {
+  it('loads and cancels workflow runs by ID without an SDK', async () => {
     const requests: Array<{ url: string; method: string }> = []
     const workflowRun = {
       id: 72,
@@ -1271,9 +1296,6 @@ describe('createGitHubApi', () => {
       async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input)
         requests.push({ url, method: init?.method ?? 'GET' })
-        if (url.includes('/workflows/')) {
-          return jsonResponse({ workflow_runs: [workflowRun] })
-        }
         if (url.endsWith('/cancel')) return new Response(null, { status: 202 })
         return jsonResponse(workflowRun)
       },
@@ -1281,31 +1303,26 @@ describe('createGitHubApi', () => {
     const api = createGitHubApi('token', fetcher)
 
     await expect(
-      api.listWorkflowRuns({
-        owner: 'PagesCMS',
-        repo: 'pages-cms',
-        workflow: 'deploy.yml',
-        ref: 'feature/a',
-      }),
-    ).resolves.toEqual([
+      api.getWorkflowRun('PagesCMS', 'pages-cms', 72),
+    ).resolves.toEqual({
+      id: 72,
+      status: 'in_progress',
+      conclusion: null,
+      htmlUrl: 'https://github.com/PagesCMS/pages-cms/actions/runs/72',
+      createdAt: '2026-08-20T01:00:00Z',
+      updatedAt: '2026-08-20T01:01:00Z',
+    })
+    await api.cancelWorkflowRun('PagesCMS', 'pages-cms', 72)
+    expect(requests).toEqual([
       {
-        id: 72,
-        status: 'in_progress',
-        conclusion: null,
-        htmlUrl: 'https://github.com/PagesCMS/pages-cms/actions/runs/72',
-        createdAt: '2026-08-20T01:00:00Z',
-        updatedAt: '2026-08-20T01:01:00Z',
+        url: 'https://api.github.com/repos/PagesCMS/pages-cms/actions/runs/72',
+        method: 'GET',
+      },
+      {
+        url: 'https://api.github.com/repos/PagesCMS/pages-cms/actions/runs/72/cancel',
+        method: 'POST',
       },
     ])
-    const listUrl = new URL(requests[0]?.url ?? '')
-    expect(listUrl.searchParams.get('branch')).toBe('feature/a')
-    expect(listUrl.searchParams.get('event')).toBe('workflow_dispatch')
-
-    await expect(
-      api.getWorkflowRun('PagesCMS', 'pages-cms', 72),
-    ).resolves.toMatchObject({ id: 72, status: 'in_progress' })
-    await api.cancelWorkflowRun('PagesCMS', 'pages-cms', 72)
-    expect(requests.at(-1)).toMatchObject({ method: 'POST' })
   })
 
   it('loads normalized file history with encoded branch and path filters', async () => {
