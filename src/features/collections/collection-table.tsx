@@ -84,7 +84,7 @@ import {
   rowSearchValue,
 } from './collection-model'
 
-import type { CollectionViewModel } from './collection-model'
+import type { CollectionColumn, CollectionViewModel } from './collection-model'
 
 type CollectionData = Awaited<ReturnType<typeof getCollection>>
 export type CollectionItem = CollectionData['contents'][number]
@@ -140,10 +140,10 @@ function batches<T>(values: T[], size: number) {
   )
 }
 
-function entryValue(entry: CollectionItem, path: string) {
+function entryValue(entry: CollectionItem, column: CollectionColumn) {
   if (entry.type === 'dir') return
-  if (path === 'name') return entry.name
-  return collectionValue(entry.fields, path)
+  if (column.systemLabel === 'name') return entry.name
+  return collectionValue(entry.fields, column.path)
 }
 
 function pageOptions(current: number, count: number) {
@@ -294,7 +294,7 @@ export function CollectionTable({
   const fluidColumn = collectionFluidColumn(model)
   const columns = useMemo(() => {
     const valueColumns = model.columns.map((column, index) =>
-      helper.accessor((entry) => entryValue(entry, column.path), {
+      helper.accessor((entry) => entryValue(entry, column), {
         id: column.path,
         enableGlobalFilter: false,
         enableSorting: model.sortFields.includes(column.path),
@@ -617,9 +617,7 @@ export function CollectionTable({
       if (!settings) return []
       const values = new Set<string>()
       for (const { original: entry } of rows) {
-        const [first] = collectionReferenceValues(
-          entryValue(entry, column.path),
-        )
+        const [first] = collectionReferenceValues(entryValue(entry, column))
         if (first) values.add(first)
       }
       return batches([...values].sort(), 100).map((selectedValues) => ({
