@@ -43,13 +43,14 @@ export function SavedDraftMenu({
   }
 
   function download() {
+    const failure = _t({ message: 'Could not download this draft.' })
     void withErrorNotification(
       async () => {
         const draft = await savedDraft()
-        if (!draft) throw new Error('Draft no longer exists')
+        if (!draft) throw new Error(failure)
         downloadDraft(draft)
       },
-      _t({ message: 'Could not download this draft.' }),
+      failure,
       { active },
     ).catch(() => {})
   }
