@@ -1,182 +1,60 @@
-name: Publish npm packages
+name: Check npm publishing authorization
 
 on:
-  push:
-    tags: ['[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Published release to announce on Discord (no npm publishing)
+        description: Existing release being diagnosed
         required: true
         type: string
 
-permissions:
-  contents: read
-
-concurrency:
-  group: npm-release-${{ github.ref }}
-  cancel-in-progress: false
+permissions: {}
 
 jobs:
-  verify-tag:
-    if: github.event_name == 'push'
+  check:
+    if: github.repository == 'hunvreus/pagescms' && github.ref == 'refs/heads/diagnostics/npm-authorization'
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     permissions:
-      contents: read
-      actions: read
-    outputs:
-      ci-run-id: ${{ steps.packages.outputs.ci-run-id }}
-      artifact-id: ${{ steps.packages.outputs.artifact-id }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: Verify release commit and package versions
-        run: |
-          git merge-base --is-ancestor HEAD origin/main
-          for manifest in package.json packages/create-pagescms/package.json; do
-            test "$(jq -r .version "$manifest")" = "$GITHUB_REF_NAME"
-          done
-      - name: Find packages from successful main CI
-        id: packages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          commit="$(git rev-parse HEAD)"
-          if ! run_id="$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
-            -f branch=main -f head_sha="$commit" -f event=push -f status=success \
-            -F per_page=1 --jq '.workflow_runs[0].id // empty')"; then
-            echo "::warning::Could not look up main CI. Running release checks."
-            exit 0
-          fi
-          if [[ -z "$run_id" ]]; then
-            exit 0
-          fi
-
-          if ! artifact_id="$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
-            -f name=npm-packages --jq '[.artifacts[] | select(.name == "npm-packages" and .expired == false)][0].id // empty')"; then
-            echo "::warning::Could not look up main CI artifacts. Running release checks."
-            exit 0
-          fi
-          if [[ -n "$artifact_id" ]]; then
-            printf 'ci-run-id=%s\nartifact-id=%s\n' "$run_id" "$artifact_id" >> "$GITHUB_OUTPUT"
-          fi
-
-  checks:
-    needs: verify-tag
-    if: needs.verify-tag.outputs.artifact-id == ''
-    uses: ./.github/workflows/ci.yml
-
-  publish:
-    needs: [verify-tag, checks]
-    if: >-
-      ${{ !cancelled() && needs.verify-tag.result == 'success' &&
-        (needs.checks.result == 'success' ||
-         (needs.checks.result == 'skipped' && needs.verify-tag.outputs.artifact-id != '')) }}
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      actions: read
       id-token: write
     steps:
       - uses: actions/setup-node@v7
         with:
           node-version: 24.22.2
           package-manager-cache: false
-      - name: Download packages from main CI
-        if: needs.verify-tag.outputs.artifact-id != ''
-        uses: actions/download-artifact@v8
-        with:
-          artifact-ids: ${{ needs.verify-tag.outputs.artifact-id }}
-          run-id: ${{ needs.verify-tag.outputs.ci-run-id }}
-          github-token: ${{ github.token }}
-          path: packages
-      - name: Download packages from release checks
-        if: needs.verify-tag.outputs.artifact-id == ''
-        uses: actions/download-artifact@v8
-        with:
-          name: npm-packages
-          path: packages
-      - name: Publish the tested packages
-        shell: bash
+      - name: Check GitHub identity and npm exchange
         run: |
-          version="$GITHUB_REF_NAME"
-          for name in pagescms create-pagescms; do
-            archive="./packages/$name-$version.tgz"
-            integrity="sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
-            existing=$(curl -fsS --retry 3 "https://registry.npmjs.org/$name" |
-              jq -r --arg v "$version" '.versions[$v].dist.integrity // empty')
-            if [[ -n "$existing" ]]; then
-              if [[ "$existing" != "$integrity" ]]; then
-                echo "::error::$name@$version already exists with different contents."
-                exit 1
-              fi
-              echo "$name@$version is already published."
-            else
-              npm publish "$archive" --access public --tag latest --provenance --ignore-scripts
-            fi
-          done
-
-  release:
-    needs: publish
-    # The fallback checks are skipped when publish reuses artifacts from main.
-    if: ${{ !cancelled() && needs.publish.result == 'success' }}
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - name: Create GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
-
-  announce:
-    needs: release
-    if: ${{ !cancelled() && (needs.release.result == 'success' || github.event_name == 'workflow_dispatch') }}
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-    steps:
-      - name: Announce the release on Discord
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
-        run: |
-          if [[ -z "$DISCORD_WEBHOOK_URL" ]]; then
-            if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
-              echo "::error::Set the DISCORD_WEBHOOK_URL Actions secret first."
-              exit 1
-            fi
-            echo "::warning::DISCORD_WEBHOOK_URL is missing. Skipping the Discord announcement."
-            exit 0
-          fi
-
-          if [[ ! "$RELEASE_TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Enter a stable release tag, such as 3.0.0."
-            exit 1
-          fi
-          release=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
-            --json tagName,url,body,isDraft,isPrerelease)
-          if ! jq -e '(.isDraft or .isPrerelease) | not' <<< "$release" > /dev/null; then
-            echo "::error::Only published stable releases can be announced."
-            exit 1
-          fi
-
-          payload=$(jq '{
-              username: "Pages CMS Releases",
-              allowed_mentions: {parse: []},
-              embeds: [{
-                title: ("Pages CMS " + .tagName),
-                url: .url,
-                description: (.url as $url | (.body // "" | gsub("\r\n"; "\n")) |
-                  if length > 3900 then
-                    ((capture("^(?<excerpt>.{1,3900})\n\n"; "m").excerpt) // .[:3900])
-                    + "\n\n[Read the full release notes](" + $url + ")"
-                  elif length == 0 then "View the release on GitHub."
-                  else . end)
-              }]
-            }' <<< "$release")
-          curl --fail --silent --show-error --max-time 30 --output /dev/null \
-            --url-query wait=true --json "$payload" "$DISCORD_WEBHOOK_URL"
+          node --input-type=module <<'NODE'
+          const { ACTIONS_ID_TOKEN_REQUEST_URL, ACTIONS_ID_TOKEN_REQUEST_TOKEN } = process.env
+          if (!ACTIONS_ID_TOKEN_REQUEST_URL || !ACTIONS_ID_TOKEN_REQUEST_TOKEN) {
+            throw new Error('GitHub did not grant this job an identity endpoint')
+          }
+          const endpoint = new URL(ACTIONS_ID_TOKEN_REQUEST_URL)
+          if (endpoint.protocol !== 'https:' || !endpoint.hostname.endsWith('.actions.githubusercontent.com')) {
+            throw new Error('Unexpected GitHub identity hostname')
+          }
+          endpoint.searchParams.set('audience', 'npm:registry.npmjs.org')
+          const oidc = await fetch(endpoint, {
+            headers: { authorization: `Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
+            redirect: 'error',
+            signal: AbortSignal.timeout(10000),
+          })
+          if (!oidc.ok) throw new Error(`GitHub identity request returned HTTP ${oidc.status}`)
+          const { value } = await oidc.json()
+          const claims = JSON.parse(Buffer.from(value.split('.')[1], 'base64url').toString('utf8'))
+          const repositoryPart = /^repo:([^:]+):/.exec(claims.sub)?.[1]
+          const format = !repositoryPart ? 'custom' : repositoryPart.includes('@') ? 'immutable' : 'original'
+          const workflowMatches = claims.workflow_ref?.startsWith('hunvreus/pagescms/.github/workflows/release.yml@')
+          console.log(`Identity format: ${format}. Release workflow matches: ${workflowMatches}. Environment set: ${Boolean(claims.environment)}.`)
+          for (const name of ['pagescms', 'create-pagescms']) {
+            const response = await fetch(`https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/${name}`, {
+              method: 'POST',
+              headers: { authorization: `Bearer ${value}` },
+              redirect: 'error',
+              signal: AbortSignal.timeout(10000),
+            })
+            const body = await response.json().catch(() => ({}))
+            console.log(`${name}: npm HTTP ${response.status}; authorization issued: ${response.ok && Boolean(body.token)}; package-not-found reply: ${/package not found/i.test(body.message ?? body.error ?? '')}`)
+            if (!response.ok || !body.token) process.exitCode = 1
+          }
+          NODE
