@@ -9,8 +9,7 @@ import {
 import type { ServiceContext } from '#/server/services/context'
 
 const f = vi.hoisted(() => ({ read: vi.fn(), run: vi.fn() }))
-vi.mock(import('#/server/actions/actions'), async (importOriginal) => ({
-  ...(await importOriginal()),
+vi.mock('#/server/actions/actions', () => ({
   loadRepositoryActions: f.read,
   loadRecentActionRuns: f.read,
   readActionRunStatuses: f.read,

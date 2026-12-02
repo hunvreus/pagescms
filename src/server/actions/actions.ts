@@ -2,6 +2,7 @@ import { configurationStoreFor } from '#/server/cache/configuration-access'
 import { UserError } from '#/server/http'
 
 import {
+  actionRunTrackingUnavailable,
   repositoryActions,
   resolveActionRef,
   schemaActions,
@@ -84,7 +85,6 @@ const actionColumns = `id, repository_id AS repositoryId, owner, repo, ref,
   updated_at AS updatedAt, checked_at AS checkedAt, completed_at AS completedAt`
 const statusCheckInterval = 120_000
 const dispatchTrackingTimeout = 120_000
-export const actionRunTrackingUnavailable = 'tracking_unavailable'
 
 function actionRun(row: StoredActionRun): ActionRun {
   return {

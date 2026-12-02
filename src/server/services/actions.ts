@@ -5,8 +5,8 @@ import {
   dispatchRepositoryAction,
   readActionRunName,
   manageRepositoryAction,
-  actionRunTrackingUnavailable,
 } from '#/server/actions/actions'
+import { actionRunTrackingUnavailable } from '#/lib/actions'
 import { resolveRepositoryPrincipal } from '#/server/access/repository-policy'
 import { containsControlCharacter, normalizeGitPath } from '#/shared/git-path'
 import { repositoryTenant } from '#/server/services/context'
