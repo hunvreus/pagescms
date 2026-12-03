@@ -96,6 +96,11 @@ function requiredNumber(value: unknown, field: string) {
   return value
 }
 
+// Commit IDs have 40 hex characters in SHA-1 repositories and 64 in SHA-256 ones.
+function isCommitSha(ref: string) {
+  return /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(ref)
+}
+
 function commitParent(commit: Record<string, unknown>) {
   const parent = Array.isArray(commit.parents) ? commit.parents[0] : null
   return isRecord(parent) && typeof parent.sha === 'string'
@@ -304,7 +309,7 @@ export function createGitHubApi(
     repo: string,
     ref: string,
   ): Promise<string> =>
-    /^[a-f0-9]{40}$/i.test(ref)
+    isCommitSha(ref)
       ? Promise.resolve(ref)
       : branchHead(owner, repo, ref).catch((error) => {
           if (!(error instanceof GitHubApiError) || error.status !== 404)
@@ -1231,7 +1236,7 @@ export function createGitHubApi(
     getBranchHead: branchHead,
 
     async getRefSha(owner: string, repo: string, ref: string) {
-      if (/^[a-f0-9]{40}$/i.test(ref)) return ref
+      if (isCommitSha(ref)) return ref
       const repositoryPath = `${repoEndpoint(owner, repo)}`
       const refPath = ref.split('/').map(encodeURIComponent).join('/')
       for (const namespace of ['heads', 'tags']) {

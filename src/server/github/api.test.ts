@@ -1185,9 +1185,43 @@ describe('createGitHubApi', () => {
     expect(requests).toHaveLength(2)
     expect(requests[1]).toContain('/git/ref/tags/release/next')
 
-    const sha = 'a'.repeat(40)
-    await expect(api.getRefSha('PagesCMS', 'pages-cms', sha)).resolves.toBe(sha)
+    for (const sha of ['a'.repeat(40), 'b'.repeat(64)]) {
+      await expect(api.getRefSha('PagesCMS', 'pages-cms', sha)).resolves.toBe(
+        sha,
+      )
+    }
     expect(requests).toHaveLength(2)
+  })
+
+  it('lists media at a SHA-256 commit without resolving it as a branch', async () => {
+    const revision = 'c'.repeat(64)
+    const requests: string[] = []
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      requests.push(String(input))
+      return jsonResponse([
+        {
+          type: 'file',
+          name: 'photo.jpg',
+          path: 'media/photo.jpg',
+          sha: 'd'.repeat(64),
+          size: 2048,
+          download_url: 'https://raw.example/photo.jpg',
+        },
+      ])
+    })
+
+    await expect(
+      createGitHubApi('token', fetcher).getMediaDirectory(
+        'PagesCMS',
+        'pages-cms',
+        revision,
+        'media',
+      ),
+    ).resolves.toMatchObject([
+      { type: 'file', revision, path: 'media/photo.jpg' },
+    ])
+    expect(requests).toHaveLength(1)
+    expect(requests[0]).toContain(`/contents/media?ref=${revision}`)
   })
 
   it('requests the run ID when dispatching a workflow', async () => {

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Browse media in repositories that use the SHA-256 object format. The media page, file picker and rich-text image dialog no longer answer Not found. ([#485](https://github.com/hunvreus/pagescms/issues/485))
+
 ## 3.0.1 - 2026-12-02
 
 ### Fixed
