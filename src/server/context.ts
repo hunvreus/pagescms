@@ -27,12 +27,18 @@ import type { Database } from '#/server/db/client'
 import type { PagesCmsServerServices } from '#/deployment/contracts/server.server'
 import type { InstallationLookup } from '#/server/collaborators/collaborators'
 
+// Allow a slow cold start, but never reuse an unfinished Worker init forever.
+// A canceled request's promise can remain pending without running its catch.
+const pendingAuthLifetimeMs = 60_000
+type AuthCacheEntry = {
+  configuration: AuthRuntimeConfiguration
+  auth: PagesCmsAuth
+  pendingUntil?: number
+}
+
 const authInstances = new WeakMap<
   PagesCmsServerServices,
-  WeakMap<
-    Database,
-    Array<{ configuration: AuthRuntimeConfiguration; auth: PagesCmsAuth }>
-  >
+  WeakMap<Database, AuthCacheEntry[]>
 >()
 
 function cachedAuth(
@@ -40,6 +46,7 @@ function cachedAuth(
   database: Database,
   configuration: AuthRuntimeConfiguration,
   create: () => PagesCmsAuth,
+  keepAuthAlive?: (promise: Promise<unknown>) => void,
 ) {
   if (!deploymentServices) return create()
   let byDatabase = authInstances.get(deploymentServices)
@@ -64,9 +71,31 @@ function cachedAuth(
       current.google?.clientId === configuration.google?.clientId &&
       current.google?.clientSecret === configuration.google?.clientSecret,
   )
-  if (cached) return cached.auth
+  if (cached) {
+    if (cached.pendingUntil === undefined || Date.now() < cached.pendingUntil)
+      return cached.auth
+    byConfiguration.splice(byConfiguration.indexOf(cached), 1)
+  }
   const auth = create()
-  byConfiguration.push({ configuration, auth })
+  const entry: AuthCacheEntry = { configuration, auth }
+  const entries = byConfiguration
+  entries.push(entry)
+  if (keepAuthAlive) {
+    entry.pendingUntil = Date.now() + pendingAuthLifetimeMs
+    // Protect the D1 work of the creating request, once per cold start.
+    keepAuthAlive(
+      auth.$context.then(
+        () => {
+          entry.pendingUntil = undefined
+        },
+        (error: unknown) => {
+          const index = entries.indexOf(entry)
+          if (index !== -1) entries.splice(index, 1)
+          throw error
+        },
+      ),
+    )
+  }
   return auth
 }
 
@@ -87,6 +116,7 @@ export function createRequestServices(
     runtimeConfiguration?: RuntimeConfiguration
     cacheSettings?: CachePolicy
     auth?: PagesCmsAuth
+    keepAuthAlive?: (promise: Promise<unknown>) => void
     waitUntil?: (promise: Promise<unknown>) => void
     responseHeaders?: Headers
   } = {},
@@ -138,6 +168,7 @@ export function createRequestServices(
           emailProvider,
           extension: deploymentServices.authExtension,
         }),
+      dependencies.keepAuthAlive,
     ))
   const readGitHubAccount = createGitHubAccountReader(
     database,

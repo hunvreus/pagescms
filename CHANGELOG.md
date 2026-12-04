@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Keep shared sign-in services available across Cloudflare Worker requests when the first request finishes during initialization.
+
 ## 3.0.1 - 2026-12-02
 
 ### Fixed
