@@ -2077,10 +2077,6 @@ msgstr "Impossible d’enregistrer votre profil. Réessayez."
 msgid "Could not sign in. Try again."
 msgstr "Impossible de se connecter. Réessayez."
 
-#: ../features/repository/repository-unavailable-error.tsx
-msgid "Could not sign out."
-msgstr "Impossible de se déconnecter."
-
 #: ../features/account/account-menu.tsx
 #: ../features/account/delete-account.tsx
 #: known-errors.ts
@@ -5355,10 +5351,6 @@ msgstr "Barré"
 msgid "Success"
 msgstr "Réussi"
 
-#: ../features/repository/repository-unavailable-error.tsx
-msgid "Switch account"
-msgstr "Changer de compte"
-
 #: ../features/editor/field-locale-menu.tsx
 msgid "Switch language"
 msgstr "Changer de langue"
@@ -5716,8 +5708,8 @@ msgid "This removes the item from the list."
 msgstr "Cette action retire l’élément de la liste."
 
 #: ../features/repository/repository-unavailable-error.tsx
-msgid "This repository may not exist, or you may not have access to it. If you were invited, sign in with the account that received the invitation."
-msgstr "Ce dépôt n’existe peut-être pas ou vous n’y avez pas accès. Si vous avez été invité, connectez-vous avec le compte qui a reçu l’invitation."
+msgid "This repository may not exist, or you may not have access to it."
+msgstr "Ce dépôt n’existe peut-être pas ou vous n’y avez pas accès."
 
 #: ../features/admin/admin-page.tsx
 msgid "This user will be signed out of every session and their integration credentials will be revoked. They can sign in again."

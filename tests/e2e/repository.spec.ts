@@ -207,18 +207,10 @@ test('configured custom commit messages use a cancelable dialog with normal save
   await expect(page.getByText('File saved', { exact: true })).toBeVisible()
 })
 
-test('switches accounts after denied repository access and preserves the destination', async ({
-  page,
-}) => {
-  const destination = '/github/pagescms/access-denied-fixture'
-  await page.goto(destination)
-  await page.getByRole('button', { name: 'Switch account' }).click()
-  await expect(page).toHaveURL(
-    '/sign-in?redirect=%2Fgithub%2Fpagescms%2Faccess-denied-fixture',
-  )
-  await expect(
-    page.getByRole('heading', { name: 'Sign in to Pages CMS' }),
-  ).toBeVisible()
+test('returns to projects after denied repository access', async ({ page }) => {
+  await page.goto('/github/pagescms/access-denied-fixture')
+  await page.getByRole('link', { name: 'Back to projects' }).click()
+  await expect(page).toHaveURL('/')
 })
 
 test('denied collections render a project error', async ({ page }) => {
