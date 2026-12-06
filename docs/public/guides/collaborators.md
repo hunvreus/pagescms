@@ -40,4 +40,4 @@ Collaborators save through the repository's GitHub App installation, so their co
 
 ## Self-hosted instances
 
-Invitations need the GitHub App credentials and `CRYPTO_KEY`, plus a sign-in method that doesn't require GitHub, such as email codes or Google, so invited people can sign in. See [environment variables](/docs/self-hosting/environment-variables/). Collaborators are stored in the application database, not in `.pages.yml`; to move them from 2.x, see [Upgrading](/docs/self-hosting/upgrading/#2-move-collaborators).
+Invitations need the GitHub App credentials and `CRYPTO_KEY`, plus a sign-in method that doesn't require GitHub, such as email codes or Google, so invited people can sign in. See [environment variables](/docs/self-hosting/environment-variables/). Pages CMS stores collaborator assignments in the application database.

@@ -4,12 +4,11 @@
 
 - Align activity visibility across Overview, action history, REST and MCP. Within a repository and branch they can access, collaborators with no role or an unrestricted role should see everyone’s content, media and action activity. For restricted roles, map each event to the items it reveals and show it only when the role has access to those items. Cover actions on restricted entries, moves between visible and hidden paths, and deleted items. Preserve manager-only access to collaborator and permission changes.
 
-## Release and cutover
+## Release
 
 - Rehearse a clean install, GitHub App setup, sign-in, invitations and editing on public and private repositories. Include default and custom CLI output paths. Check the CI package artifacts, provider failures and tester acceptance before tagging stable.
 - Publish `pagescms` and `create-pagescms` 3.0.0 under the `latest` tag. Pin hosted to the published core package, regenerate its lockfile and verify a frozen install from npm. Run the package-consumer checks in CI and validate a packaged build on native Windows.
 - Run standalone and third-party plugin acceptance on Node and Workers. Cover mounted routes, auth and schema extensions, denied permissions, account lifecycle hooks and configuration editors with retained drafts and concurrent changes.
-- Rehearse the [2.x collaborator migration](docs/development/postgresql-migration.md), callbacks, webhooks, monitoring and rollback on a protected copy. Audit existing production account links and unverified admin identities.
 - Decide whether loss of an inviter’s personal GitHub access should revoke existing collaborator grants.
 - Before production, check remaining directory refresh and manual cache operations for lookups by repository address where an admitted repository ID is available.
 
