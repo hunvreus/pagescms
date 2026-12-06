@@ -13,7 +13,7 @@ import { build } from 'vite'
 buildReference()
 
 const entry = Object.fromEntries(
-  ['vite', 'config', 'generate', 'cli', 'migrate', 'smtp']
+  ['vite', 'config', 'generate', 'cli', 'migrate', 'smtp', 'runtime-entry']
     .filter((name) => existsSync(`src/package/${name}.ts`))
     .map((name) => [name, `src/package/${name}.ts`]),
 )

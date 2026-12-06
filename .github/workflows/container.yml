@@ -1,0 +1,104 @@
+name: Container image
+
+on:
+  workflow_call:
+    inputs:
+      publish:
+        description: Push the image to GitHub Container Registry.
+        type: boolean
+        required: false
+        default: false
+  pull_request:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - compose.yml
+      - docker/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .github/workflows/container.yml
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Push the image to GitHub Container Registry.
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: container-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compute image name
+        id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - name: Sign in to GitHub Container Registry
+        if: inputs.publish
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image.outputs.name }}
+          labels: |
+            org.opencontainers.image.title=Pages CMS
+            org.opencontainers.image.description=An open-source Git-based CMS for GitHub repositories.
+            org.opencontainers.image.licenses=MIT
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=ref,event=tag
+            type=sha
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/') }}
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          # `inputs` has no values on pull_request; boolean inputs need a real boolean.
+          push: ${{ inputs.publish == true }}
+          load: ${{ inputs.publish != true }}
+          provenance: ${{ inputs.publish }}
+          sbom: ${{ inputs.publish }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test image
+        env:
+          IMAGE_TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          image="$(printf '%s\n' "$IMAGE_TAGS" | head -n 1)"
+          docker run --detach --name pagescms-smoke \
+            --publish 3000:3000 \
+            --env BETTER_AUTH_SECRET=ci-container-smoke-test-secret-0123456789 \
+            --env BETTER_AUTH_URL=http://127.0.0.1:3000 \
+            --env DATABASE_URL=file:/tmp/pagescms-smoke.db \
+            "$image"
+          for _ in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3000/api/health > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs pagescms-smoke
+          exit 1
+      - name: Stop smoke test container
+        if: always()
+        run: docker rm --force pagescms-smoke || true

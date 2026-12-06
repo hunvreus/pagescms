@@ -1,0 +1,17 @@
+name: pagescms
+
+services:
+  app:
+    image: ghcr.io/hunvreus/pagescms:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    # Change the host port (left side) here; keep the container port at 3000.
+    # In production, bind it to the proxy host, for example '127.0.0.1:3000:3000'.
+    ports:
+      - '3000:3000'
+    volumes:
+      - pagescms-data:/data
+
+volumes:
+  pagescms-data:
