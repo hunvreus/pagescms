@@ -492,25 +492,15 @@ export async function revokeCollaborators(
   waitUntil?: (promise: Promise<unknown>) => void,
 ) {
   const removedAt = new Date()
-  // Delete invitations while the selected membership is still active, in the
-  // same transaction as revocation. An old removal cannot revoke a reinvite.
   const results = await executeAtomic(database, [
-    {
-      sql: `DELETE FROM collaborator_invite WHERE EXISTS (
-        SELECT 1 FROM collaborator WHERE ${match.sql}
-        AND collaborator.repo_id = collaborator_invite.repo_id
-        AND lower(collaborator.email) = lower(collaborator_invite.email)
-      )`,
-      args: match.args,
-    },
     {
       sql: `DELETE FROM collaborator WHERE ${match.sql} RETURNING id, owner, repo, email, name`,
       args: match.args,
     },
   ])
-  const removedCount = results[1].rows.length
+  const removedCount = results[0].rows.length
   if (removedCount) {
-    const removed = results[1].rows as {
+    const removed = results[0].rows as {
       id: number
       owner: string
       repo: string

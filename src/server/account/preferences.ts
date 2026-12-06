@@ -48,3 +48,16 @@ export async function updateAccountLanguage(
   if (!row) throw new Error('Account not found')
   return JSON.parse(row.preferences) as AccountPreferences
 }
+
+/** Return the stored language when the account still exists. */
+export async function readAccountLanguage(
+  database: Database,
+  accountId: string,
+) {
+  const row = await first<{ language: string | null }>(
+    database,
+    "SELECT json_extract(preferences, '$.language') AS language FROM user WHERE id = ?",
+    [accountId],
+  )
+  return row?.language ?? null
+}

@@ -169,21 +169,10 @@ describe('collaborator migration', () => {
     }
   })
 
-  it('replaces active assignments atomically and revokes old invitations', async () => {
+  it('replaces active assignments atomically', async () => {
     const client = await database()
     try {
       await importCollaborators(client, stringifyCsv([row]))
-      await client.execute({
-        sql: 'INSERT INTO collaborator_invite (repo_id, owner, repo, email, token, expires_at) VALUES (?, ?, ?, ?, ?, ?)',
-        args: [
-          row.repoId,
-          row.owner,
-          row.repo,
-          row.email,
-          'old-invite',
-          Date.now() + 60_000,
-        ],
-      })
       const [old] = (await client.execute('SELECT * FROM collaborator')).rows
       await importCollaborators(
         client,
@@ -198,9 +187,6 @@ describe('collaborator migration', () => {
       expect(rows[0]).toMatchObject({
         email: 'fresh@example.com',
       })
-      expect(
-        (await client.execute('SELECT * FROM collaborator_invite')).rows,
-      ).toHaveLength(0)
       expect(
         parseCsv(await exportCollaborators(client)).map(
           (member) => member.email,

@@ -142,32 +142,6 @@ const collaboratorTable = sqliteTable(
   }),
 )
 
-const collaboratorInviteTable = sqliteTable(
-  'collaborator_invite',
-  {
-    id: serial('id'),
-    repoId: integer('repo_id').notNull(),
-    token: text('token').notNull(),
-    email: text('email').notNull(),
-    owner: text('owner').notNull(),
-    repo: text('repo').notNull(),
-    expiresAt: timestamp('expires_at').notNull(),
-    createdAt: timestamp('created_at').notNull().defaultNow(),
-    updatedAt: timestamp('updated_at').notNull().defaultNow(),
-  },
-  (table) => ({
-    uq_collaborator_invite_token: uniqueIndex(
-      'uq_collaborator_invite_token',
-    ).on(table.token),
-    idx_collaborator_invite_owner_repo_email: index(
-      'idx_collaborator_invite_owner_repo_email',
-    ).on(table.owner, table.repo, table.email),
-    uq_collaborator_invite_owner_repo_email_ci: uniqueIndex(
-      'uq_collaborator_invite_owner_repo_email_ci',
-    ).on(table.repoId, sql`lower(${table.email})`),
-  }),
-)
-
 const configTable = sqliteTable(
   'config',
   {
@@ -397,11 +371,6 @@ const rateLimitTable = sqliteTable('rate_limit', {
   lastRequest: integer('last_request').notNull(),
 })
 
-const deploymentSettingsTable = sqliteTable('deployment_settings', {
-  id: integer('id').primaryKey(),
-  defaultLanguage: text('default_language').notNull(),
-})
-
 const signInAllowlistTable = sqliteTable(
   'sign_in_allowlist',
   {
@@ -429,14 +398,12 @@ export {
   signInAllowlistTable,
   rateLimitTable,
   authEmailRateTable,
-  deploymentSettingsTable,
   userTable,
   sessionTable,
   accountTable,
   verificationTable,
   githubInstallationTokenTable,
   collaboratorTable,
-  collaboratorInviteTable,
   configTable,
   repositoryTable,
   repositoryAddressTable,

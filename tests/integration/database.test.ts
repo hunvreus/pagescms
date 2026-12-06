@@ -7,7 +7,6 @@ import { createDatabase } from '#/server/db/client'
 import {
   cacheFileMetaTable,
   cacheFileTable,
-  collaboratorInviteTable,
   configTable,
   repositoryTable,
 } from '#/server/db/schema'
@@ -152,7 +151,7 @@ integration('SQLite integration', () => {
   beforeEach(async () => {
     await database!.delete(cacheFileTable)
     await database!.delete(cacheFileMetaTable)
-    await database!.delete(collaboratorInviteTable)
+
     await database!.delete(configTable)
   })
 
@@ -348,34 +347,12 @@ integration('SQLite integration', () => {
         'verification',
         'github_installation_token',
         'collaborator',
-        'collaborator_invite',
         'config',
         'cache_file',
         'cache_file_meta',
         'action_run',
       ]),
     )
-  })
-
-  it('enforces case-insensitive invitation uniqueness', async () => {
-    const invitation = {
-      repoId: 10,
-      token: 'first-token',
-      email: 'Editor@Example.com',
-      owner: 'PagesCMS',
-      repo: 'Website',
-      expiresAt: new Date('2030-01-01T00:00:00Z'),
-    }
-    await database!.insert(collaboratorInviteTable).values(invitation)
-    await expect(
-      database!.insert(collaboratorInviteTable).values({
-        ...invitation,
-        token: 'second-token',
-        email: invitation.email.toLowerCase(),
-        owner: invitation.owner.toLowerCase(),
-        repo: invitation.repo.toLowerCase(),
-      }),
-    ).rejects.toThrow()
   })
 
   it('persists, reuses, and invalidates directory snapshots', async () => {

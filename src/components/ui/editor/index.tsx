@@ -39,6 +39,7 @@ import {
   LinkedImageParagraph,
   imageWithTemplates,
   imageLinkHref,
+  clearEditorImageAlt,
 } from './image'
 import { Table } from '@tiptap/extension-table'
 import TableRow from '@tiptap/extension-table-row'
@@ -1129,7 +1130,7 @@ function ConfiguredEditor({
 
   const clearImageAlt = () => {
     if (!enableImages || !isOnImage) return
-    editor.chain().focus().updateAttributes('image', {}).run()
+    clearEditorImageAlt(editor)
     setImageAltText('')
     setShowAltInput(false)
   }

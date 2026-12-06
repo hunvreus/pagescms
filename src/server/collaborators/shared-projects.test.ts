@@ -5,11 +5,7 @@ import { createAccessPolicyGateway } from '#/server/access/policy'
 import { loadAccountSettings } from '#/server/account/account'
 import type { RequestServices } from '#/server/context'
 import { createLibSqlDatabase } from '#/server/db/client'
-import {
-  collaboratorInviteTable,
-  collaboratorTable,
-  userTable,
-} from '#/server/db/schema'
+import { collaboratorTable, userTable } from '#/server/db/schema'
 import { leaveProject, readSharedProjects } from '#/server/services/account'
 
 const user = {
@@ -64,14 +60,6 @@ it('leaves one active membership and its invite without affecting another grant 
       },
       { ...linked, id: 13, email: 'other@example.test', userId: 'other' },
     ])
-    await database.insert(collaboratorInviteTable).values({
-      owner: linked.owner,
-      repo: linked.repo,
-      repoId: linked.repoId,
-      email: linked.email,
-      token: 'invite',
-      expiresAt: new Date(),
-    })
     const onCollaboratorLeave = vi.fn(async () => {})
     const services = {
       database,
@@ -100,7 +88,6 @@ it('leaves one active membership and its invite without affecting another grant 
       { ...account, id: 11 },
     )
     await leaveProject(services, user, { ...account, id: 14 })
-    expect(await database.select().from(collaboratorInviteTable)).toEqual([])
     expect(
       (await database.select().from(collaboratorTable)).map(({ id }) => id),
     ).toEqual([11, 12, 13])

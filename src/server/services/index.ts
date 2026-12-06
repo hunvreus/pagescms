@@ -46,3 +46,5 @@ export {
   requireRepositoryManager,
   resolveRepositoryPrincipal,
 } from '#/server/access/repository-policy'
+
+export { readAccountLanguage } from '#/server/account/preferences'

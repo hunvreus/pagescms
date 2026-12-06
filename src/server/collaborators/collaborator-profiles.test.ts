@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createLibSqlDatabase } from '#/server/db/client'
 import {
   accountTable,
-  collaboratorInviteTable,
   collaboratorTable,
   githubInstallationTokenTable,
   userTable,
@@ -367,7 +366,6 @@ describe('collaborator profiles', () => {
       installationLookup,
     })
     expect(added[0].inviteExpiresAt).toBeNull()
-    expect(await database.select().from(collaboratorInviteTable)).toEqual([])
     expect(send.mock.calls[0][0].text).toContain(
       'http://localhost:3000/github/pages-cms/site',
     )
@@ -481,6 +479,5 @@ describe('collaborator profiles', () => {
       },
     ])
     expect(await list()).toEqual(added)
-    expect(await database.select().from(collaboratorInviteTable)).toEqual([])
   })
 })

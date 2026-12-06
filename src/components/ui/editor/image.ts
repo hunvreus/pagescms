@@ -1,4 +1,4 @@
-import type { JSONContent } from '@tiptap/core'
+import type { Editor, JSONContent } from '@tiptap/core'
 import type { templateSyntax } from './preserve'
 import { getRenderedAttributes, mergeAttributes } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
@@ -9,6 +9,10 @@ import Link, { isAllowedUri } from '@tiptap/extension-link'
 import { DOMSerializer } from '@tiptap/pm/model'
 import type { DOMOutputSpec } from '@tiptap/pm/model'
 import { NodeSelection, Plugin } from '@tiptap/pm/state'
+
+export function clearEditorImageAlt(editor: Editor) {
+  editor.chain().focus().updateAttributes('image', { alt: null }).run()
+}
 
 export type ImageBinder = (
   image: HTMLImageElement,

@@ -30,17 +30,9 @@
       "types": "./dist/types/deployment/contracts/version.d.ts",
       "import": "./src/deployment/contracts/version.ts"
     },
-    "./deployment/builtins/resend-email.server": {
-      "types": "./dist/types/deployment/builtins/resend-email.server.d.ts",
-      "import": "./src/deployment/builtins/resend-email.server.ts"
-    },
     "./deployment/conformance/media-storage": {
       "types": "./dist/types/deployment/conformance/media-storage.d.ts",
       "import": "./src/deployment/conformance/media-storage.ts"
-    },
-    "./shared/application-operations": {
-      "types": "./dist/types/shared/application-operations.d.ts",
-      "import": "./src/shared/application-operations.ts"
     },
     "./server/access/policy": {
       "types": "./dist/types/server/access/policy.d.ts",
@@ -65,14 +57,6 @@
     "./components/operation-error": {
       "types": "./dist/types/components/operation-error.d.ts",
       "import": "./src/components/operation-error.tsx"
-    },
-    "./lib/collaborator-key": {
-      "types": "./dist/types/lib/collaborator-key.d.ts",
-      "import": "./src/lib/collaborator-key.ts"
-    },
-    "./components/option-combobox": {
-      "types": "./dist/types/components/option-combobox.d.ts",
-      "import": "./src/components/option-combobox.tsx"
     },
     "./components/search-input": {
       "types": "./dist/types/components/search-input.d.ts",
@@ -126,10 +110,6 @@
       "types": "./dist/types/server/access/repository-identity.d.ts",
       "import": "./src/server/access/repository-identity.ts"
     },
-    "./lib/repository": {
-      "types": "./dist/types/lib/repository.d.ts",
-      "import": "./src/lib/repository.ts"
-    },
     "./shared/configuration-navigation": {
       "types": "./dist/types/shared/configuration-navigation.d.ts",
       "import": "./src/shared/configuration-navigation.ts"
@@ -175,10 +155,6 @@
     "./components/collaborators-loading": {
       "types": "./dist/types/components/collaborators-loading.d.ts",
       "import": "./src/components/collaborators-loading.tsx"
-    },
-    "./components/settings-loading": {
-      "types": "./dist/types/components/settings-loading.d.ts",
-      "import": "./src/components/settings-loading.tsx"
     },
     "./components/settings-row": {
       "types": "./dist/types/components/settings-row.d.ts",
