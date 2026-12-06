@@ -10,22 +10,44 @@ import deployment from '#pagescms/deployment/client'
 import { RepositoryPluginPage } from '#/features/admin/plugin-page'
 import { repositoryQueryOptions } from '#/client/queries/repository'
 import { useRepositoryCoordinates } from '#/hooks/use-repository-coordinates'
+import { authenticationQueryOptions } from '#/client/queries/session'
 import { pageTitle } from '#/lib/page-title'
 
 export const Route = createFileRoute('/github/$owner/$repo/$branch/$page')({
   loader: async ({ context, params }) => {
-    if (!repositoryPageKey(deployment.repositoryPages, params.page))
-      throw notFound()
+    const key = repositoryPageKey(deployment.repositoryPages, params.page)
+    if (!key) throw notFound()
     const repositoryData = await context.queryClient.ensureQueryData(
       repositoryQueryOptions(params),
     )
-    if (!repositoryData.canViewGitHub || !repositoryData.repository.canPush)
-      throw redirect({ to: '/github/$owner/$repo/$branch', params })
+    const page = deployment.repositoryPages[key]
+    const canManage =
+      repositoryData.canViewGitHub && repositoryData.repository.canPush
+    if (!canManage && page.access !== 'repository') {
+      const { user } = await context.queryClient.ensureQueryData(
+        authenticationQueryOptions(),
+      )
+      if (
+        !user ||
+        !page.memberAccess ||
+        !(await context.queryClient.fetchQuery(
+          page.memberAccess(
+            { ...params, ...context.repositoryIdentity, accountId: user.id },
+            context.queryClient,
+          ),
+        ))
+      )
+        throw redirect({ to: '/github/$owner/$repo/$branch', params })
+    }
+    return { canManage }
   },
   notFoundComponent: RepositoryNotFound,
   errorComponent: RepositoryError,
   component: () => (
-    <RepositoryPluginPage {...useRepositoryCoordinates(Route.useParams())} />
+    <RepositoryPluginPage
+      {...useRepositoryCoordinates(Route.useParams())}
+      canManage={Route.useLoaderData().canManage}
+    />
   ),
   head: ({ params, matches, match }) => {
     if (match.status === 'notFound' || match._notFound)

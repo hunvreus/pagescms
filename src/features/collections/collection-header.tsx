@@ -88,7 +88,6 @@ export function CollectionHeader({
   )
   return (
     <RepositoryPageHeader
-      stackToolbar
       className="-mx-4 md:-mx-6"
       configuredActions={
         collection && params ? (

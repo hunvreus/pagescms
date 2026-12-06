@@ -2,7 +2,7 @@ import {
   Trans as UiTrans,
   useLingui as useUiMessages,
 } from '@lingui/react/macro'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 
 import { Button } from '#/components/ui/button'
 import {
@@ -13,6 +13,11 @@ import {
   EmptyTitle,
 } from '#/components/ui/empty'
 import { AppHeader, AppHeaderSkeleton } from '#/features/account/app-header'
+import {
+  DashboardBeforePicker,
+  DashboardBeforeRecents,
+  DashboardTop,
+} from '#/features/plugins/ui-slot'
 
 import {
   initialRepositoryAccount,
@@ -52,7 +57,14 @@ export function RepositoryDashboard(
           <AppHeader isAdmin={props.isAdmin} user={props.user} />
         )
       }
-      history={<RecentRepositoryList key={userId} account={userId} />}
+      history={
+        <Fragment key={userId}>
+          <DashboardTop accountId={userId} />
+          <DashboardBeforeRecents accountId={userId} />
+          <RecentRepositoryList account={userId} />
+          <DashboardBeforePicker accountId={userId} />
+        </Fragment>
+      }
       label={pending ? _t({ message: 'Loading projects' }) : undefined}
     >
       {pending ? (

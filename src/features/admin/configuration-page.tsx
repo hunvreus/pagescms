@@ -226,6 +226,7 @@ export function ConfigurationPage({
 
   return (
     <EditorLayout
+      contentClassName="space-y-6"
       header={
         <RepositoryPageHeader actions={controls}>
           <RepositoryPageTitle>

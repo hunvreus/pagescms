@@ -49,7 +49,6 @@ export function CollaboratorsSkeleton() {
         </Button>
       }
     >
-      <div className="-mt-4 md:hidden">{searchControl}</div>
       <CollaboratorsTableSkeleton />
     </RepositoryAdminPage>
   )

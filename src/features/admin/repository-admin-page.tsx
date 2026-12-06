@@ -1,3 +1,4 @@
+import { RepositoryContentTop } from '#/components/repository-content-top'
 import { createContext, useContext, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -13,13 +14,13 @@ export function RepositoryAdminPage({
   actions,
   toolbar,
   children,
-  className,
+  contentWidth,
 }: {
   title: string
   actions?: ReactNode
   toolbar?: ReactNode
   children: ReactNode
-  className?: string
+  contentWidth?: 'narrow' | 'wide'
 }) {
   const [headerActions, setHeaderActions] = useState<HTMLDivElement | null>(
     null,
@@ -33,12 +34,8 @@ export function RepositoryAdminPage({
     >
       <div className="-m-4 md:-m-6">
         <RepositoryPageHeader
-          toolbar={
-            <>
-              {toolbar}
-              <div ref={setHeaderToolbar} className="contents" />
-            </>
-          }
+          toolbar={toolbar}
+          toolbarRef={setHeaderToolbar}
           actions={
             <>
               {actions}
@@ -48,10 +45,16 @@ export function RepositoryAdminPage({
         >
           <RepositoryPageTitle>{title}</RepositoryPageTitle>
         </RepositoryPageHeader>
-        <div
-          className={cn('mx-auto max-w-5xl space-y-6 p-4 md:p-6', className)}
-        >
-          {children}
+        <div className="mx-auto max-w-5xl p-4 md:p-6">
+          <div
+            className={cn(
+              'space-y-6',
+              contentWidth === 'narrow' && 'mx-auto max-w-3xl',
+            )}
+          >
+            <RepositoryContentTop />
+            {children}
+          </div>
         </div>
       </div>
     </HeaderActionsContext>

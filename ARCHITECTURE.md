@@ -76,6 +76,8 @@ Content localization is separate from interface language. Configuration defines 
 
 ## Extensibility
 
+Plugins can mount lazy UI in named onboarding, dashboard and repository placements. Core provides layout and repository context. Repository pages default to manager access; pages that opt into repository admission own their navigation and enforce action-specific permissions on the server.
+
 A package consumer owns `pagescms.config.ts`, dependencies and plugins. Descriptors reference server, shared and UI contributions without importing runtime implementations; generated entries and output belong to the consumer. Node servers, Netlify Functions and Vercel Functions all use the `node` plugin target and migration command. Function builds select the remote libSQL driver. Each host adapter routes requests and supplies its hook for finishing work after the response. Secrets come from runtime environment settings. Core and plugins use separate migration journals. See [plugins](docs/development/plugins.md) and [Cloudflare development](docs/development/cloudflare.md).
 
 Plugins can contribute credential revocation statements to the application database transaction that removes browser sessions. An administrator's cutoff therefore succeeds or rolls back across every participating credential store.

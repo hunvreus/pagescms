@@ -30,7 +30,6 @@ export function CollaboratorsLoading({
       ) : (
         search
       )}
-      {HeaderActions ? <div className="-mt-4 md:hidden">{search}</div> : null}
       <Header>
         <Button
           disabled

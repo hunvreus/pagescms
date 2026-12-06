@@ -1,3 +1,4 @@
+import { RepositoryContentTop } from '#/components/repository-content-top'
 import {
   Trans as UiTrans,
   useLingui as useUiMessages,
@@ -35,6 +36,7 @@ export function ConfigurationRequired({
       <RepositoryPageHeader>
         <RepositoryPageTitle>{title}</RepositoryPageTitle>
       </RepositoryPageHeader>
+      <RepositoryContentTop />
       <Empty
         aria-label={_t({ message: 'Repository setup' })}
         role="region"

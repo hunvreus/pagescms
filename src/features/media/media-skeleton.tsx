@@ -1,3 +1,4 @@
+import { RepositoryContentTop } from '#/components/repository-content-top'
 import { useLingui as useUiMessages } from '@lingui/react/macro'
 import { HugeiconsIcon } from '@hugeicons/react'
 import EllipsisVertical from '@hugeicons/core-free-icons/EllipsisVerticalIcon'
@@ -28,7 +29,7 @@ export function MediaPageSkeleton() {
         <Skeleton className="h-5 w-40" />
       </RepositoryPageHeader>
       <section className="flex min-h-0 flex-1 flex-col gap-4 p-4 md:p-6">
-        <Skeleton className="-mt-4 h-8 w-full md:hidden" />
+        <RepositoryContentTop />
         <MediaBrowserSkeleton />
       </section>
     </div>

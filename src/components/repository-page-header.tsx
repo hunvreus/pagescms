@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { cn } from 'cn'
 import { usePageScrolled } from '#/hooks/use-page-scrolled'
 
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 
 export const RepositoryHeaderNavigation = createContext<ReactNode>(null)
 
@@ -15,14 +15,14 @@ export function RepositoryPageHeader({
   className,
   refreshing = false,
   toolbar,
-  stackToolbar = false,
+  toolbarRef,
 }: {
   actions?: ReactNode
   children: ReactNode
   configuredActions?: ReactNode
   className?: string
   refreshing?: boolean
-  stackToolbar?: boolean
+  toolbarRef?: Ref<HTMLDivElement>
   toolbar?: ReactNode
 }) {
   const { t: _t } = useUiMessages()
@@ -39,7 +39,7 @@ export function RepositoryPageHeader({
     <header
       className={cn(
         '@container/header sticky top-0 z-20 flex min-h-12 items-center gap-2 border-b border-transparent bg-background px-3 py-2 md:min-h-16 md:flex-wrap md:gap-3 md:px-6 md:py-3',
-        stackToolbar && 'flex-wrap',
+        (toolbar || toolbarRef) && 'flex-wrap',
         scrolled && 'border-border',
         className,
       )}
@@ -52,13 +52,10 @@ export function RepositoryPageHeader({
         <div className="min-w-0 flex-1">{children}</div>
       </div>
       {configuredActions}
-      {toolbar ? (
+      {toolbar || toolbarRef ? (
         <div
-          className={
-            stackToolbar
-              ? 'order-last w-full @min-[48rem]/header:order-none @min-[48rem]/header:w-64'
-              : 'hidden md:contents'
-          }
+          ref={toolbarRef}
+          className="order-last flex w-full min-w-0 items-center gap-2 empty:hidden @min-[48rem]/header:order-none @min-[48rem]/header:w-auto @max-[48rem]/header:[&>:only-child]:w-full @min-[48rem]/header:[&>:only-child]:w-64"
           data-slot="repository-header-toolbar"
         >
           {toolbar}

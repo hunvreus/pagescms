@@ -1,3 +1,4 @@
+import { RepositoryContentTop } from '#/components/repository-content-top'
 import {
   Trans as UiTrans,
   useLingui as useUiMessages,
@@ -193,6 +194,7 @@ export function ContentEntrySkeleton() {
         </Breadcrumb>
       </RepositoryPageHeader>
       <div className="mx-auto max-w-3xl p-4 md:p-6">
+        <RepositoryContentTop />
         <ContentEntryFieldsSkeleton fields={fields} />
       </div>
     </div>

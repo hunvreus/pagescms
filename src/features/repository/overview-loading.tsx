@@ -1,3 +1,4 @@
+import { RepositoryContentTop } from '#/components/repository-content-top'
 import {
   Trans as UiTrans,
   useLingui as useUiMessages,
@@ -25,6 +26,7 @@ export function OverviewSkeleton() {
         </RepositoryPageTitle>
       </RepositoryPageHeader>
       <div className="mx-auto max-w-3xl min-w-0 space-y-8 p-4 md:p-6">
+        <RepositoryContentTop />
         <Card>
           <CardHeader>
             <h2 className="text-base font-medium">

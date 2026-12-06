@@ -307,7 +307,6 @@ export function ActionsPage({
 
   const toolbar = (
     <>
-      <span className="hidden md:contents">{refresh}</span>
       <Select
         disabled={!actionOptions.size}
         onOpenChange={setFilterOpen}
@@ -360,7 +359,7 @@ export function ActionsPage({
       toolbar={toolbar}
       actions={
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-          <span className="md:hidden">{refresh}</span>
+          {refresh}
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <Button
@@ -419,7 +418,6 @@ export function ActionsPage({
         </div>
       }
     >
-      <div className="-mt-4 flex items-center gap-2 md:hidden">{toolbar}</div>
       {runnableActions.map((action) => (
         <Fragment key={action.name}>
           {action.fields?.length ? (

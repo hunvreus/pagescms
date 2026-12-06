@@ -26,6 +26,7 @@ export interface FieldPlugin {
 
 export interface RepositoryPageProps {
   accountId: string
+  canManage?: boolean
   owner: string
   repo: string
   branch: string
@@ -46,6 +47,19 @@ export type RepositoryClientContribution = () => Promise<{
 }>
 
 export interface RepositoryPageContribution {
+  /** Width of the shared column containing the page-top slot and page content. Defaults to wide. */
+  contentWidth?: 'narrow' | 'wide'
+  /** Repository pages are manager-only by default. Pages for admitted members provide their own entry point. */
+  access?: 'manager' | 'repository'
+  /** Additional member admission to this Admin page. The server must independently enforce it. */
+  memberAccess?: (
+    props: RepositoryPageProps,
+    client: QueryClient,
+  ) => {
+    queryKey: readonly unknown[]
+    queryFn: () => Promise<boolean>
+    staleTime?: number
+  }
   /** Project-relative route slug. Defaults to the contribution name; must be unique across plugins and core. */
   path?: string
   /** Admin position: core configuration=10, collaborators=20, actions=30, cache=40. Default=100. */
@@ -122,6 +136,26 @@ export type PluginTranslations = { en: TranslationCatalogLoader } & Partial<
   Record<string, TranslationCatalogLoader>
 >
 
+export interface ClientSlotProps {
+  profileSetupFields: {
+    accountId: string
+    disabled: boolean
+    /** Register an optional write for a successful Continue. Returns its cleanup. */
+    afterProfileSave: (save: () => Promise<void>) => () => void
+  }
+  dashboardTop: { accountId: string }
+  dashboardBeforeRecents: { accountId: string }
+  dashboardBeforePicker: { accountId: string }
+  repositoryPageTop: RepositoryPageProps & { page: string; canManage: boolean }
+  repositorySidebarFooter: RepositoryPageProps & { canManage: boolean }
+}
+
+export type ClientSlots = {
+  [Name in keyof ClientSlotProps]?: LazyClientContribution<
+    ClientSlotProps[Name]
+  >
+}
+
 export interface ClientPlugin {
   id: string
   translations?: PluginTranslations
@@ -131,6 +165,7 @@ export interface ClientPlugin {
   fields?: Readonly<Record<string, FieldPlugin>>
   repositoryPages?: Readonly<Record<string, RepositoryPageContribution>>
   ui?: {
+    slots?: ClientSlots
     signInLegal?: LazyClientContribution<Record<string, never>>
     repositorySidebar?: LazyClientContribution<RepositoryPageProps>
     configurationEditor?: LazyClientContribution<ConfigurationEditorContributionProps>

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Deployment plugins can add UI to named onboarding, dashboard and repository placements and grant selected repository members access to a plugin page under Admin.
+
 ### Fixed
 
 - Remove obsolete database tables and unused package exports.
@@ -13,6 +17,8 @@
 - Fix media browsing and download links in GitHub repositories that use SHA-256. Thanks to [@adamchodera](https://github.com/adamchodera) for [diagnosing the issue](https://github.com/hunvreus/pagescms/issues/485) and [proposing the fix](https://github.com/hunvreus/pagescms/pull/486).
 
 - Keep shared sign-in services available across Cloudflare Worker requests when the first request finishes during initialization.
+
+- Return to the full dashboard URL after sign-in, including its query parameters.
 
 ## 3.0.1 - 2026-12-02
 

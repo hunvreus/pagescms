@@ -1,3 +1,4 @@
+import { RepositoryContentTop } from '#/components/repository-content-top'
 import { useDuplicateEntry } from '#/features/drafts/use-duplicate-entry'
 import { CollectionHeader, CollectionLayout } from './collection-header'
 import { plural } from '@lingui/core/macro'
@@ -523,6 +524,7 @@ export function CollectionPage({
         }
       />
 
+      <RepositoryContentTop />
       <Dialog
         open={creatingFolder}
         onOpenChange={(open) => {

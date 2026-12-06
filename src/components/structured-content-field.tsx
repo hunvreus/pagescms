@@ -1538,7 +1538,9 @@ function MediaFieldControl({
 
   return (
     <div
-      className={disabled ? 'space-y-2 opacity-50' : 'space-y-2'}
+      className={
+        disabled ? 'flex flex-col gap-2 opacity-50' : 'flex flex-col gap-2'
+      }
       onDragOver={(event) => {
         if (!disabled && selected.length < max) event.preventDefault()
       }}

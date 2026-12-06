@@ -5146,7 +5146,6 @@ msgid "Sidebar"
 msgstr "Barre latérale"
 
 #: ../features/account/sign-in-layout.tsx
-#: ../routes/index.tsx
 #: ../routes/sign-in.tsx
 msgid "Sign in"
 msgstr "Se connecter"
@@ -5272,6 +5271,7 @@ msgstr "Certaines modifications nécessitent votre vérification"
 msgid "Some files may not load properly"
 msgstr "Certains fichiers peuvent ne pas se charger correctement"
 
+#: ../features/account/profile-setup.tsx
 #: ../features/repository/repository-route-state.tsx
 msgid "Something went wrong"
 msgstr "Une erreur s’est produite"

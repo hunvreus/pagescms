@@ -1,3 +1,4 @@
+import { RepositoryContentTop } from '#/components/repository-content-top'
 import { useUploadConflictDialog } from '#/features/media/upload-conflict-dialog'
 import {
   useLingui as useUiMessages,
@@ -1046,18 +1047,11 @@ export function MediaBrowser({
             if (acceptsFileDrop) void upload(event.dataTransfer.files)
           }}
         >
-          <div
-            className={cn(
-              'md:hidden',
-              variant === 'page' ? 'px-4 pb-4' : 'pb-2',
-            )}
-          >
-            {searchControl}
-          </div>
+          {variant === 'page' && <RepositoryContentTop />}
           {variant === 'embedded' && !centerEmptyGrid ? (
             <ScrollArea className="min-h-0 flex-1">{mediaResults}</ScrollArea>
           ) : variant === 'page' ? (
-            <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 md:p-6">
+            <div className="flex min-h-0 flex-1 flex-col p-4 md:p-6">
               {mediaResults}
             </div>
           ) : (
