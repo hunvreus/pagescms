@@ -41,7 +41,26 @@ Keep credentials in environment variables, and server-only helpers in `*.server.
 
 ## Pages and UI extensions
 
-Use `repositoryPages` to add a repository admin page at an unused path. Core also exposes hooks on specific screens. For example, `ui.accountSettings` adds a settings section, and `ui.repositoryCollaborators` supplies the entire Collaborators page. Core keeps the route and manager access check. Register server routes separately for any operations your page needs.
+Use `repositoryPages` in your client plugin to add a page under **Admin**. Give it a unique path, a menu label and a component to load. By default, repository managers can open the page. To give selected members access to the same URL and menu entry, supply `memberAccess(props, queryClient)`. Both the menu and the page use its result. Check permissions separately in each server route that reads or changes data.
+
+For a page that any repository member can open, set `access: 'repository'` and provide a link yourself. These pages have no automatic Admin menu entry. To add a section to Account settings, use `ui.accountSettings`.
+
+### Add UI to an existing screen
+
+Register a component loader under `ui.slots`. Multiple plugins can use the same slot. Their components appear in registration order.
+
+| Slot                      | Where the component appears                          |
+| ------------------------- | ---------------------------------------------------- |
+| `profileSetupFields`      | Below the email field on **Confirm your details**    |
+| `dashboardTop`            | At the top of the dashboard                          |
+| `dashboardBeforeRecents`  | Above **Recently visited**                           |
+| `dashboardBeforePicker`   | Above the project picker or its empty state          |
+| `repositoryPageTop`       | Inside the page content, below the repository header |
+| `repositorySidebarFooter` | Above the account menu in the repository sidebar     |
+
+For example, a client plugin can register `ui.slots.dashboardTop` as `() => import('./dashboard-notice')`. Export the notice component as the default export of that module.
+
+For an optional onboarding preference, register a write with `afterProfileSave(write)` when the value changes. Use the returned function to unregister it on cleanup. The write starts after the user successfully submits their profile. Repository slots receive `canManage`, and `repositoryPageTop` also receives `page` so you can choose which screens show your component.
 
 ## Routes
 
