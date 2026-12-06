@@ -8,6 +8,8 @@
 
 ### Fixed
 
+- Update DOMPurify and the Cloudflare tooling to use patched dependencies for rich-text sanitization and WebSocket connections.
+
 - Remove obsolete database tables and unused package exports.
 - When upgrading a running 3.0.1 deployment, stop or replace every old application instance before applying the migration that drops `collaborator_invite`. The updated app works with both schemas. For a stopped instance, migrate before starting the updated app.
 - Keep onboarding and repository pages usable when an optional plugin fails to load. Optional profile preferences no longer delay Continue.
