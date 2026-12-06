@@ -84,7 +84,6 @@ pnpm db:migrate
 
 This migrates both configured database targets, while avoiding duplicate work when they are the same target. Application builds and deployments never execute migrations automatically.
 
-
 ## Collaborator transfers
 
 `pnpm db:collaborators:export -- --output=collaborators.csv` and `pnpm db:collaborators:import -- --input=collaborators.csv` use the migrated SQLite/libSQL application database. Export refuses to overwrite a file and includes only active assignments and known creation dates; it is not a full membership-history backup. Import validates all rows before an atomic upsert of active assignments. Missing creation dates remain unknown. `--replace` revokes existing active memberships and pending invitations atomically, then imports the replacement assignments. User links resolve by destination email; invitations and sessions are not transferred. Use `--url` to select another source database and keep its auth token in `DATABASE_AUTH_TOKEN`.
