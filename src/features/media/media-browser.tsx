@@ -1047,11 +1047,11 @@ export function MediaBrowser({
             if (acceptsFileDrop) void upload(event.dataTransfer.files)
           }}
         >
-          {variant === 'page' && <RepositoryContentTop />}
           {variant === 'embedded' && !centerEmptyGrid ? (
             <ScrollArea className="min-h-0 flex-1">{mediaResults}</ScrollArea>
           ) : variant === 'page' ? (
-            <div className="flex min-h-0 flex-1 flex-col p-4 md:p-6">
+            <div className="flex min-h-0 flex-1 flex-col gap-8 p-4 md:p-6">
+              <RepositoryContentTop />
               {mediaResults}
             </div>
           ) : (

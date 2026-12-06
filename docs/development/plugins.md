@@ -42,7 +42,7 @@ Plugins can contribute lazy components through `ui.slots`. Each placement render
 
 | Placement | Where it renders | Context |
 | --- | --- | --- |
-| `profileSetupFields` | After the email field on Confirm your details | `accountId`, `disabled`, and `afterProfileSave(write)`. Register changed preferences and unregister on cleanup. Writes run only after a successful profile submission. |
+| `profileSetupFields` | After the email field on Confirm your details | `accountId`, `disabled`, and `afterProfileSave(write)`. Register changed preferences and unregister on cleanup. Writes start after a successful profile submission and do not delay navigation. |
 | `dashboardTop` | Above the dashboard sections | `accountId` |
 | `dashboardBeforeRecents` | Before Recently visited | `accountId` |
 | `dashboardBeforePicker` | Before the project picker or its empty state | `accountId` |
@@ -50,6 +50,8 @@ Plugins can contribute lazy components through `ui.slots`. Each placement render
 | `repositorySidebarFooter` | In the repository sidebar footer above the account menu | Repository page props and `canManage` |
 
 Repository plugin pages can set `contentWidth: 'narrow'` for a settings column. The default is wide. The page owns the column width and padding for both the slot and its content.
+
+Each additive UI slot contribution loads independently. A suspended or failed contribution leaves its siblings and the page available.
 
 For contributed pages, `page` is the public slug. For built-in pages, it is the route ID. The existing `ui.repositorySidebar` replacement remains manager-only and renders in the same footer. The additive sidebar placement is available to admitted repository members.
 

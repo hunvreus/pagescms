@@ -306,7 +306,10 @@ function RepositorySidebar({
     : pages.filter(([, page]) => page.memberAccess)
   const permissions = useQueries({
     queries: conditionalPages.map(([, page]) => ({
-      ...page.memberAccess!({ ...coordinates, accountId: user.id }, client),
+      ...page.memberAccess!(
+        { ...coordinates, accountId: user.id, canManage },
+        client,
+      ),
       retry: false,
     })),
   })
@@ -479,13 +482,17 @@ function RepositorySidebar({
                         <RepositoryPluginNavigation
                           key={key}
                           pageKey={key}
+                          canManage={canManage}
                           {...coordinates}
                           accountId={user.id}
                         >
                           <SidebarMenuItem>
                             <SidebarMenuButton
                               asChild
-                              isActive={pathname.endsWith(`/${path}`)}
+                              isActive={
+                                pathname ===
+                                repositoryPath(owner, repo, branch, path)
+                              }
                             >
                               <Link
                                 to="/github/$owner/$repo/$branch/$page"

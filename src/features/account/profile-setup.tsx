@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ProfileSetupFields } from '#/features/plugins/ui-slot'
 import { useRouter } from '@tanstack/react-router'
 import ArrowRight from '@hugeicons/core-free-icons/ArrowRight02Icon'
-import { notifyError } from '#/lib/notifications'
+import { OperationAcknowledgementError, notifyError } from '#/lib/notifications'
 import { Button } from '#/components/ui/button'
 import { Card, CardContent, CardFooter } from '#/components/ui/card'
 import { Field, FieldLabel, FieldError } from '#/components/ui/field'
@@ -57,14 +57,16 @@ export function ProfileSetup({
     setSubmitting(true)
     const writes = Array.from(pendingWrites.current)
     const origin = router.state.location.href
+    let profileSaved = false
     try {
       await updateProfile({
         accountId: user.id,
         name,
         ...(image !== user.image ? { image } : {}),
       })
+      profileSaved = true
       // Optional preferences must never prevent a completed profile from continuing.
-      await Promise.all(
+      void Promise.all(
         writes.map(async (write) => {
           try {
             await write()
@@ -79,8 +81,10 @@ export function ProfileSetup({
         await router.navigate({ href: destination, replace: true })
     } catch (cause) {
       notifyError(
-        cause,
-        _t({ message: 'Could not save your profile. Try again.' }),
+        profileSaved ? new OperationAcknowledgementError(cause) : cause,
+        profileSaved
+          ? _t({ message: 'Something went wrong' })
+          : _t({ message: 'Could not save your profile. Try again.' }),
         {
           account: user.id,
         },

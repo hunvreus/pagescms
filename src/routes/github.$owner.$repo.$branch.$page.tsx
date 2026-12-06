@@ -32,7 +32,14 @@ export const Route = createFileRoute('/github/$owner/$repo/$branch/$page')({
         !page.memberAccess ||
         !(await context.queryClient.fetchQuery(
           page.memberAccess(
-            { ...params, ...context.repositoryIdentity, accountId: user.id },
+            {
+              owner: params.owner,
+              repo: params.repo,
+              branch: params.branch,
+              ...context.repositoryIdentity,
+              canManage,
+              accountId: user.id,
+            },
             context.queryClient,
           ),
         ))

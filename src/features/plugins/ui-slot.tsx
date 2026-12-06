@@ -1,3 +1,5 @@
+import { CatchBoundary } from '@tanstack/react-router'
+import { Suspense } from 'react'
 import deployment from '#pagescms/deployment/client'
 import { deferredComponent } from '#/lib/deferred-component'
 import type { ClientSlotProps } from '#/plugins/client'
@@ -11,7 +13,18 @@ function createSlot<TName extends keyof ClientSlotProps>(name: TName) {
 
   return function Slot(props: Props) {
     return contributions.map((Contribution, index) => (
-      <Contribution key={index} {...props} />
+      <CatchBoundary
+        key={index}
+        getResetKey={() => props.accountId}
+        errorComponent={() => null}
+        onCatch={(error) =>
+          console.warn(`Failed to render plugin slot ${name}`, error)
+        }
+      >
+        <Suspense fallback={null}>
+          <Contribution {...props} />
+        </Suspense>
+      </CatchBoundary>
     ))
   }
 }

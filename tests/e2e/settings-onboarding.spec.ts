@@ -102,8 +102,14 @@ test('new accounts confirm their profile before opening a direct content link', 
     expect(account.name).toBe('Confirmed Editor')
     expect(account.image).toBeNull()
     expect(account.onboarding_completed_at).not.toBeNull()
+    const entryActions = page.getByRole('button', {
+      name: 'Entry actions',
+      exact: true,
+    })
+    await expect(entryActions).toBeVisible()
     await page.reload()
     await expect(page).toHaveURL(destination)
+    await expect(entryActions).toBeVisible()
     await page.goto('/')
     await expect(
       page.getByRole('region', { name: 'Welcome to Pages CMS' }),

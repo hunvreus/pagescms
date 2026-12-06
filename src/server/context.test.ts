@@ -89,7 +89,7 @@ describe('createRequestServices', () => {
     expect(services.beforeAccountDelete).toBeDefined()
   })
 
-  function workerAuth(init: () => Promise<void>) {
+  function workerAuth(init: () => Promise<void>, worker = true) {
     const database = createDatabase({ url: 'file::memory:' })
     const deploymentServices = {
       accessPolicy: undefined,
@@ -109,7 +109,11 @@ describe('createRequestServices', () => {
           DATABASE_URL: 'file::memory:',
         },
         new Headers(),
-        { database, deploymentServices, keepAuthAlive },
+        {
+          database,
+          deploymentServices,
+          keepAuthAlive: worker ? keepAuthAlive : undefined,
+        },
       )
     return { request, keepAuthAlive }
   }
@@ -147,6 +151,19 @@ describe('createRequestServices', () => {
       expect(failed.$context).rejects.toBe(error),
       expect(keepAuthAlive.mock.calls[0][0]).rejects.toBe(error),
     ])
+    const next = request().auth
+    expect(next).not.toBe(failed)
+    await next.$context
+    expect(init).toHaveBeenCalledTimes(2)
+  })
+
+  it('evicts rejected Node auth without a Worker lifetime hook', async () => {
+    const init = vi
+      .fn(async () => {})
+      .mockRejectedValueOnce(new Error('init failed'))
+    const { request } = workerAuth(init, false)
+    const failed = request().auth
+    await expect(failed.$context).rejects.toThrow('init failed')
     const next = request().auth
     expect(next).not.toBe(failed)
     await next.$context
