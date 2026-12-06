@@ -28,9 +28,6 @@ export function validateMediaUpload(
   file: Pick<File, 'name' | 'size'>,
   extensions?: string[],
 ) {
-  if (file.size > MEDIA_UPLOAD_LIMIT)
-    throw new Error(`${file.name} exceeds the 20 MB limit`)
-
   const extension = file.name.split('.').at(-1)?.toLowerCase() ?? ''
   const allowed = extensions?.map((value) => value.toLowerCase())
   if (allowed && !allowed.includes(extension))
@@ -38,6 +35,9 @@ export function validateMediaUpload(
 }
 
 export function mediaFileBase64(file: File) {
+  if (file.size > MEDIA_UPLOAD_LIMIT)
+    throw new Error(`${file.name} exceeds the 20 MB limit`)
+
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
     reader.onerror = () => reject(new Error(`Could not read ${file.name}`))

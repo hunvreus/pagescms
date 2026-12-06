@@ -4,6 +4,10 @@
 
 ### Fixed
 
+- Let direct media uploads use the storage provider’s size limit. Thanks to [@degun](https://github.com/degun) for [identifying the premature 20 MB check](https://github.com/hunvreus/pagescms/pull/484).
+
+- Fix media browsing and download links in GitHub repositories that use SHA-256. Thanks to [@adamchodera](https://github.com/adamchodera) for [diagnosing the issue](https://github.com/hunvreus/pagescms/issues/485) and [proposing the fix](https://github.com/hunvreus/pagescms/pull/486).
+
 - Keep shared sign-in services available across Cloudflare Worker requests when the first request finishes during initialization.
 
 ## 3.0.1 - 2026-12-02

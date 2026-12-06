@@ -51,18 +51,46 @@ describe('validateMediaUpload', () => {
       validateMediaUpload({ name: 'document.pdf', size: 10 }, ['jpg']),
     ).toThrow('document.pdf uses a disallowed file extension')
   })
+})
 
-  it('rejects files above the upload limit', () => {
-    expect(() =>
-      validateMediaUpload({
-        name: 'large.jpg',
-        size: MEDIA_UPLOAD_LIMIT + 1,
-      }),
-    ).toThrow('large.jpg exceeds the 20 MB limit')
-  })
+function largeVideo() {
+  const file = new File(['video'], 'large.mp4', { type: 'video/mp4' })
+  return Object.defineProperty(file, 'size', { value: MEDIA_UPLOAD_LIMIT + 1 })
+}
+
+it('rejects oversized API uploads before encoding the file', async () => {
+  mediaFunctions.initiateMediaUpload.mockResolvedValue({ kind: 'server' })
+  await expect(
+    uploadMediaFiles({ coordinates, files: [largeVideo()], path: 'videos' }),
+  ).rejects.toThrow('large.mp4 exceeds the 20 MB limit')
+  expect(mediaFunctions.createMedia).not.toHaveBeenCalled()
 })
 
 describe('uploadMediaFiles direct uploads', () => {
+  it('lets storage accept files above the API limit', async () => {
+    const path = 'videos/large.mp4'
+    mediaFunctions.initiateMediaUpload.mockResolvedValue({
+      kind: 'direct',
+      path,
+      plan: {
+        kind: 'post',
+        url: 'https://uploads.example.test',
+        fields: {},
+        ticket: 'ticket',
+      },
+    })
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(null, { status: 204 }),
+    )
+    mediaFunctions.confirmMediaUpload.mockResolvedValue({ path })
+
+    await expect(
+      uploadMediaFiles({ coordinates, files: [largeVideo()], path: 'videos' }),
+    ).resolves.toEqual([path])
+    expect(mediaFunctions.confirmMediaUpload).toHaveBeenCalledOnce()
+    expect(mediaFunctions.createMedia).not.toHaveBeenCalled()
+  })
+
   it('aborts a direct upload when the object transfer fails', async () => {
     mediaFunctions.initiateMediaUpload.mockResolvedValue({
       kind: 'direct',

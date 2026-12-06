@@ -77,6 +77,10 @@ export class GitHubApiError extends RepositoryProviderError {
   }
 }
 
+function isCommitSha(ref: string) {
+  return /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(ref)
+}
+
 function requiredRecord(value: unknown, field: string) {
   if (!isRecord(value)) throw new Error(`GitHub returned an invalid ${field}`)
   return value
@@ -304,7 +308,7 @@ export function createGitHubApi(
     repo: string,
     ref: string,
   ): Promise<string> =>
-    /^[a-f0-9]{40}$/i.test(ref)
+    isCommitSha(ref)
       ? Promise.resolve(ref)
       : branchHead(owner, repo, ref).catch((error) => {
           if (!(error instanceof GitHubApiError) || error.status !== 404)
@@ -1231,7 +1235,7 @@ export function createGitHubApi(
     getBranchHead: branchHead,
 
     async getRefSha(owner: string, repo: string, ref: string) {
-      if (/^[a-f0-9]{40}$/i.test(ref)) return ref
+      if (isCommitSha(ref)) return ref
       const repositoryPath = `${repoEndpoint(owner, repo)}`
       const refPath = ref.split('/').map(encodeURIComponent).join('/')
       for (const namespace of ['heads', 'tags']) {
