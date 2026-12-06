@@ -40,14 +40,14 @@ A plugin is registered once even when it contributes all three. Components appea
 
 Plugins can contribute lazy components through `ui.slots`. Each placement renders in plugin registration order.
 
-| Placement | Where it renders | Context |
-| --- | --- | --- |
-| `profileSetupFields` | After the email field on Confirm your details | `accountId`, `disabled`, and `afterProfileSave(write)`. Register changed preferences and unregister on cleanup. Writes start after a successful profile submission and do not delay navigation. |
-| `dashboardTop` | Above the dashboard sections | `accountId` |
-| `dashboardBeforeRecents` | Before Recently visited | `accountId` |
-| `dashboardBeforePicker` | Before the project picker or its empty state | `accountId` |
-| `repositoryPageTop` | At the start of the page content, below the header | Repository page props, `canManage`, and `page` |
-| `repositorySidebarFooter` | In the repository sidebar footer above the account menu | Repository page props and `canManage` |
+| Placement                 | Where it renders                                        | Context                                                                                                                                                                                         |
+| ------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profileSetupFields`      | After the email field on Confirm your details           | `accountId`, `disabled`, and `afterProfileSave(write)`. Register changed preferences and unregister on cleanup. Writes start after a successful profile submission and do not delay navigation. |
+| `dashboardTop`            | Above the dashboard sections                            | `accountId`                                                                                                                                                                                     |
+| `dashboardBeforeRecents`  | Before Recently visited                                 | `accountId`                                                                                                                                                                                     |
+| `dashboardBeforePicker`   | Before the project picker or its empty state            | `accountId`                                                                                                                                                                                     |
+| `repositoryPageTop`       | At the start of the page content, below the header      | Repository page props, `canManage`, and `page`                                                                                                                                                  |
+| `repositorySidebarFooter` | In the repository sidebar footer above the account menu | Repository page props and `canManage`                                                                                                                                                           |
 
 Repository plugin pages can set `contentWidth: 'narrow'` for a settings column. The default is wide. The page owns the column width and padding for both the slot and its content.
 

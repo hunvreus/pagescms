@@ -13,12 +13,10 @@ const { navigate, update, write } = vi.hoisted(() => ({
 }))
 vi.mock(import('@tanstack/react-router'), async (original) => ({
   ...(await original()),
-  useRouter: vi
-    .fn()
-    .mockReturnValue({
-      navigate,
-      state: { location: { href: '/onboarding' } },
-    }),
+  useRouter: vi.fn().mockReturnValue({
+    navigate,
+    state: { location: { href: '/onboarding' } },
+  }),
 }))
 vi.mock('./use-profile-update', () => ({
   useProfileUpdate: () => ({ mutateAsync: update, isPending: false }),
