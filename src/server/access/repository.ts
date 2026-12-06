@@ -369,7 +369,7 @@ export function createRepositoryAccessService(input: {
       )
       for (const candidate of candidates) {
         if (candidate.repoId == null) continue
-        // Collaborators imported from 2.x may lack provider IDs.
+        // Some collaborator records lack provider IDs.
 
         if (candidate.ownerId == null) continue
         const token = await getInstallationToken(candidate.installationId)
@@ -436,7 +436,7 @@ export function createRepositoryAccessService(input: {
       !identity.externalId ||
       !identity.ownerId ||
       collaborator.repoId == null ||
-      // Imported 2.x or corrupt rows must fail closed despite the schema type.
+      // Reject rows with missing provider IDs even though the schema type requires them.
 
       collaborator.ownerId == null ||
       identity.externalId !== String(collaborator.repoId) ||

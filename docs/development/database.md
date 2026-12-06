@@ -19,7 +19,7 @@ In one complete production delivery hour, pushes averaged 0.58 per second and
 peaked at five in one second; these are observed values, not deployment maxima
 or a D1 capacity guarantee.
 
-Before production cutover, test the compiled Worker against native remote D1
+Before changing the database topology, test the compiled Worker against native remote D1
 with application reads, workflow updates, push bursts and cold/large directory
 publications together, including headroom above the observed workload. Compare
 application latency with an application-only baseline and inspect batch failures,
@@ -84,8 +84,7 @@ pnpm db:migrate
 
 This migrates both configured database targets, while avoiding duplicate work when they are the same target. Application builds and deployments never execute migrations automatically.
 
-See [PostgreSQL migration](./postgresql-migration.md) for the explicit production cutover strategy. No production data migration is performed by repository tooling or tests.
 
 ## Collaborator transfers
 
-`pnpm db:collaborators:export -- --output=collaborators.csv` and `pnpm db:collaborators:import -- --input=collaborators.csv` use the migrated SQLite/libSQL application database. Export refuses to overwrite a file and includes only active assignments and known creation dates; it is not a full membership-history backup. Import validates all rows before an atomic upsert of active assignments. Missing creation dates remain unknown. `--replace` revokes existing active memberships and pending invitations atomically, then imports the replacement assignments. User links resolve by destination email; invitations and sessions are not transferred. Use `--url` to select another source database and keep its auth token in `DATABASE_AUTH_TOKEN`. PostgreSQL sources and D1 SQL preparation are covered in the [collaborator-only upgrade guide](./postgresql-migration.md).
+`pnpm db:collaborators:export -- --output=collaborators.csv` and `pnpm db:collaborators:import -- --input=collaborators.csv` use the migrated SQLite/libSQL application database. Export refuses to overwrite a file and includes only active assignments and known creation dates; it is not a full membership-history backup. Import validates all rows before an atomic upsert of active assignments. Missing creation dates remain unknown. `--replace` revokes existing active memberships and pending invitations atomically, then imports the replacement assignments. User links resolve by destination email; invitations and sessions are not transferred. Use `--url` to select another source database and keep its auth token in `DATABASE_AUTH_TOKEN`.

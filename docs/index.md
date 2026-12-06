@@ -15,7 +15,6 @@ Public documentation is authored in [docs/public](./public/index.md). The [compa
 
 - [Testing](./development/testing.md)
 - [Database](./development/database.md)
-- [PostgreSQL migration](./development/postgresql-migration.md)
 - [Authentication](./development/authentication.md)
 - [Cloudflare Workers](./development/cloudflare.md)
 - [Plugins](./development/plugins.md)

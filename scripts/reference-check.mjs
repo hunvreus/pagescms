@@ -18,9 +18,7 @@ test('public artifact contains only curated Markdown with deterministic identiti
     navigation.menu.every((group) => group.id && Array.isArray(group.items)),
   )
   assert.equal(
-    manifest.files.some((file) =>
-      /runbook|docs\/features\/|postgresql-migration/.test(file.path),
-    ),
+    manifest.files.some((file) => /runbook|docs\/features\//.test(file.path)),
     false,
   )
   assert.equal(

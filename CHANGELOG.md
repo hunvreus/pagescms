@@ -157,7 +157,3 @@ Pages CMS 3.0 is a rewrite. Your `.pages.yml` and content stay as they are; the 
 - PostgreSQL support.
 - The internal `/api/:owner/:repo/...` JSON routes used by the version 2 interface.
 - Remote option sources, creatable options, option artwork and object-preserving reference values for `select` and `reference` fields.
-
-### Upgrading from 2.x
-
-Deploy 3.0 as a new instance with a fresh database and [move collaborators](https://pagescms.org/docs/self-hosting/upgrading/#2-move-collaborators) across; that's the only data to migrate. The migration flags conflicting membership keys and mismatched account emails for review. People sign in again, and the cache rebuilds itself. Open **Configuration** in each project to fix any validation messages.
