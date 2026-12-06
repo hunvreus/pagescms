@@ -1185,9 +1185,38 @@ describe('createGitHubApi', () => {
     expect(requests).toHaveLength(2)
     expect(requests[1]).toContain('/git/ref/tags/release/next')
 
-    const sha = 'a'.repeat(40)
-    await expect(api.getRefSha('PagesCMS', 'pages-cms', sha)).resolves.toBe(sha)
+    for (const sha of ['a'.repeat(40), 'b'.repeat(64)]) {
+      await expect(api.getRefSha('PagesCMS', 'pages-cms', sha)).resolves.toBe(
+        sha,
+      )
+    }
     expect(requests).toHaveLength(2)
+  })
+
+  it('reads media at a SHA-256 commit without looking up a branch or tag', async () => {
+    const revision = 'a'.repeat(64)
+    const file = {
+      type: 'file',
+      name: 'photo.jpg',
+      path: 'media/photo.jpg',
+      sha: 'b'.repeat(64),
+      download_url: 'https://raw.example/photo.jpg',
+    }
+    const requests: string[] = []
+    const api = createGitHubApi('token', async (input) => {
+      const url = new URL(String(input))
+      requests.push(url.pathname + url.search)
+      return jsonResponse(url.pathname.endsWith('/media') ? [file] : file)
+    })
+
+    const entries = await api.getMediaDirectory('o', 'r', revision, 'media')
+    expect(entries).toMatchObject([{ revision, sha: file.sha }])
+    const download = await api.getFileDownloadUrl('o', 'r', revision, file.path)
+    expect(download?.downloadUrl).toBe(file.download_url)
+    expect(requests).toEqual([
+      `/repos/o/r/contents/media?ref=${revision}`,
+      `/repos/o/r/contents/media/photo.jpg?ref=${revision}`,
+    ])
   })
 
   it('requests the run ID when dispatching a workflow', async () => {
