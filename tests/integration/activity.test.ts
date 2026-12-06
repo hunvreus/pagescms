@@ -20,7 +20,6 @@ import {
   configTable,
   userTable,
   collaboratorTable,
-  collaboratorInviteTable,
   actionRunTable,
 } from '#/server/db/schema'
 import { revokeCollaborators } from '#/server/collaborators/collaborators'
@@ -136,7 +135,7 @@ for (const adapter of ['SQLite', 'D1'] as const)
       await database.delete(cacheFileTable)
       await database.delete(configTable)
       await database.delete(actionRunTable)
-      await database.delete(collaboratorInviteTable)
+
       await database.delete(collaboratorTable)
       await database.delete(userTable)
       await database.insert(userTable).values({

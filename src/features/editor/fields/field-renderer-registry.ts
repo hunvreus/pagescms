@@ -21,7 +21,6 @@ export type FieldRenderer = ComponentType<FieldRendererProps>
 export interface FieldRendererRegistry {
   get: (type: string) => FieldRenderer | undefined
   register: (type: string, renderer: FieldRenderer) => void
-  resolve: (type: string) => FieldRenderer
 }
 
 export function createFieldRendererRegistry(
@@ -33,13 +32,6 @@ export function createFieldRendererRegistry(
     get: (type) => renderers.get(type),
     register: (type, renderer) => {
       renderers.set(type, renderer)
-    },
-    resolve: (type) => {
-      const renderer = renderers.get(type)
-      if (!renderer) {
-        throw new Error(`No renderer is registered for field type "${type}"`)
-      }
-      return renderer
     },
   }
 }

@@ -47,10 +47,6 @@ export async function deleteAccountData(
   // silently recover the old account's collaborator access.
   await executeAtomic(database, [
     {
-      sql: 'DELETE FROM collaborator_invite WHERE lower(email) = ?',
-      args: [email],
-    },
-    {
       sql: 'DELETE FROM collaborator WHERE user_id = ? OR lower(email) = ?',
       args: [user.id, email],
     },

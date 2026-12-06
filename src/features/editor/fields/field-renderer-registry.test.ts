@@ -10,13 +10,6 @@ describe('field renderer registry', () => {
     expect(registry.get('string')).toBe(stringRenderer)
   })
 
-  it('rejects an unknown field instead of silently using a string renderer', () => {
-    const stringRenderer = vi.fn(() => null)
-    const registry = createFieldRendererRegistry({ string: stringRenderer })
-
-    expect(() => registry.resolve('future-field')).toThrow(/No renderer/)
-  })
-
   it('allows a trusted renderer to be added without changing editor code', () => {
     const stringRenderer = vi.fn(() => null)
     const pluginRenderer = vi.fn(() => null)
@@ -24,6 +17,6 @@ describe('field renderer registry', () => {
 
     registry.register('color', pluginRenderer)
 
-    expect(registry.resolve('color')).toBe(pluginRenderer)
+    expect(registry.get('color')).toBe(pluginRenderer)
   })
 })

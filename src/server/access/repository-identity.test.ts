@@ -28,7 +28,6 @@ import {
   cacheFileTable,
   cacheFileMetaTable,
   collaboratorTable,
-  collaboratorInviteTable,
   actionRunTable,
   activityTable,
   userTable,
@@ -1331,14 +1330,6 @@ describe('stable repository identity', () => {
     await observeRepositoryIdentity(database, renamed, original)
     const replacement = { ...original, id: 7011 }
     await observeRepositoryIdentity(database, replacement)
-    await database.insert(collaboratorInviteTable).values({
-      repoId: replacement.id,
-      token: 'replacement-invite',
-      email: 'replacement@example.test',
-      owner: replacement.owner,
-      repo: replacement.repo,
-      expiresAt: new Date(Date.now() + 60000),
-    })
     await handleGitHubWebhook(
       database,
       'repository',
@@ -1360,9 +1351,6 @@ describe('stable repository identity', () => {
     expect((await findRepositoryIdentity(database, renamed))?.externalId).toBe(
       String(renamed.id),
     )
-    expect(
-      (await database.select().from(collaboratorInviteTable))[0].repo,
-    ).toBe(original.repo)
   })
 
   it('invalidates unverified cold scopes after an account rename without a metadata request', async () => {

@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createDatabase } from '#/server/db/client'
 import { registerAtomicExecutor } from '#/server/db/core'
 import {
-  collaboratorInviteTable,
   collaboratorTable,
   githubInstallationTokenTable,
   userTable,
@@ -29,7 +28,6 @@ import type { Client } from '@libsql/client'
 const url = process.env.TEST_DATABASE_URL
 const integration = url ? describe : describe.skip
 const database = url ? createDatabase({ url }) : null
-const token = 'a'.repeat(43)
 const user = {
   id: 'security-editor',
   name: 'Editor',
@@ -87,7 +85,6 @@ function reinvite() {
 
 integration('security boundaries against SQLite', () => {
   beforeEach(async () => {
-    await database!.delete(collaboratorInviteTable)
     await database!.delete(collaboratorTable)
     await database!.delete(githubInstallationTokenTable)
     await database!
@@ -109,13 +106,6 @@ integration('security boundaries against SQLite', () => {
       ownerId: 20,
       repoId: 10,
       email: user.email,
-    })
-    await database!.insert(collaboratorInviteTable).values({
-      repoId: 10,
-      ...coordinates,
-      email: user.email,
-      token,
-      expiresAt: new Date(Date.now() + 60_000),
     })
   })
 
@@ -235,7 +225,6 @@ integration('security boundaries against SQLite', () => {
       })
       expect(rows[0].createdAt!.getTime()).toBeGreaterThanOrEqual(started)
       expect(fresh.id).not.toBe(original.id)
-      expect(await database!.select().from(collaboratorInviteTable)).toEqual([])
     },
   )
 
@@ -277,7 +266,6 @@ integration('security boundaries against SQLite', () => {
       const active = await database!.select().from(collaboratorTable)
       expect(active).toHaveLength(1)
       expect(active[0].id).not.toBe(original.id)
-      expect(await database!.select().from(collaboratorInviteTable)).toEqual([])
     } finally {
       spy.mockRestore()
     }
@@ -305,10 +293,10 @@ integration('security boundaries against SQLite', () => {
     ).toHaveLength(1)
   })
 
-  it('rolls back collaborator removal if invite deletion fails', async () => {
+  it('rolls back collaborator removal if deletion fails', async () => {
     const rows = await database!.select().from(collaboratorTable)
     await database!.run(
-      sql`CREATE TRIGGER security_delete_failure BEFORE DELETE ON collaborator_invite BEGIN SELECT RAISE(ABORT, 'simulated failure'); END`,
+      sql`CREATE TRIGGER security_delete_failure BEFORE DELETE ON collaborator BEGIN SELECT RAISE(ABORT, 'simulated failure'); END`,
     )
     const accountLookup = vi
       .spyOn(database!.query.accountTable, 'findFirst')
@@ -324,9 +312,6 @@ integration('security boundaries against SQLite', () => {
         }),
       ).rejects.toThrow()
       expect(await database!.select().from(collaboratorTable)).toHaveLength(1)
-      expect(
-        await database!.select().from(collaboratorInviteTable),
-      ).toHaveLength(1)
     } finally {
       await database!.run(sql`DROP TRIGGER security_delete_failure`)
       accountLookup.mockRestore()
@@ -346,9 +331,6 @@ integration('security boundaries against SQLite', () => {
       handleGitHubWebhook(database!, 'installation', payload, undefined, cache),
     ).rejects.toThrow('cache unavailable')
     expect(await database!.select().from(collaboratorTable)).toEqual([])
-    expect(await database!.select().from(collaboratorInviteTable)).toHaveLength(
-      0,
-    )
     await handleGitHubWebhook(database!, 'installation', payload)
     expect(await database!.select().from(collaboratorTable)).toEqual([])
   })
@@ -361,9 +343,6 @@ integration('security boundaries against SQLite', () => {
       ],
     })
     expect(await database!.select().from(collaboratorTable)).toEqual([])
-    expect(await database!.select().from(collaboratorInviteTable)).toHaveLength(
-      0,
-    )
   })
 
   it.each(['deleted', 'transferred'])(
@@ -396,9 +375,6 @@ integration('security boundaries against SQLite', () => {
       )
 
       expect(await database!.select().from(collaboratorTable)).toEqual([])
-      expect(
-        await database!.select().from(collaboratorInviteTable),
-      ).toHaveLength(0)
     },
   )
 

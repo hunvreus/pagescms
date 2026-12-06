@@ -261,10 +261,6 @@ export async function observeRepositoryIdentity(
       args: [Number(externalId), Number(metadata.ownerId)],
     })
     statements.push({
-      sql: 'delete from collaborator_invite where repo_id = ? and not exists (select 1 from collaborator where collaborator.repo_id = collaborator_invite.repo_id and lower(collaborator.email) = lower(collaborator_invite.email) and collaborator.owner_id = ?)',
-      args: [Number(externalId), Number(metadata.ownerId)],
-    })
-    statements.push({
       sql: 'update collaborator set owner = ?, repo = ? where repo_id = ? and owner_id = ?',
       args: [
         metadata.owner,
@@ -272,10 +268,6 @@ export async function observeRepositoryIdentity(
         Number(externalId),
         Number(metadata.ownerId),
       ],
-    })
-    statements.push({
-      sql: 'update collaborator_invite set owner = ?, repo = ? where repo_id = ?',
-      args: [metadata.owner, metadata.repo, Number(externalId)],
     })
   }
   if (known?.ownerId && ownerId && known.ownerId !== ownerId) {

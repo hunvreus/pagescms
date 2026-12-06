@@ -229,9 +229,3 @@ export function repositorySource(api: Pick<RepositoryApi, 'source'> | object) {
     ? api.source
     : DEFAULT_REPOSITORY_SOURCE
 }
-
-export interface RepositoryAccess {
-  api: RepositoryApi
-  source: RepositorySource
-  credentialSource: string
-}

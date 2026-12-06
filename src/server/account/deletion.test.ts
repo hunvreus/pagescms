@@ -10,7 +10,6 @@ import {
 } from './deletion'
 import {
   accountTable,
-  collaboratorInviteTable,
   collaboratorTable,
   repositoryTable,
   sessionTable,
@@ -76,14 +75,6 @@ async function fixture() {
       invitedBy: user.id,
     },
   ])
-  await database.insert(collaboratorInviteTable).values({
-    email: 'DELETE@example.com',
-    token: 'invite',
-    repoId: 2,
-    owner: 'owner',
-    repo: 'repo',
-    expiresAt: now,
-  })
   await database.insert(verificationTable).values({
     id: 'otp',
     identifier: 'sign-in-otp-delete@example.com',
@@ -121,7 +112,6 @@ it('deletes only the current account, revokes all sessions and memberships, and 
       (await database.select().from(accountTable)).map((row) => row.id),
     ).toEqual(['google'])
     expect(await database.select().from(sessionTable)).toEqual([])
-    expect(await database.select().from(collaboratorInviteTable)).toEqual([])
     expect(await database.select().from(verificationTable)).toEqual([])
     expect(await database.select().from(collaboratorTable)).toMatchObject([
       { email: 'other@example.com', userId: 'other', invitedBy: null },
@@ -143,9 +133,6 @@ it('rolls back all cleanup when any deletion statement fails', async () => {
     expect(await database.select().from(sessionTable)).toHaveLength(1)
     expect(await database.select().from(accountTable)).toHaveLength(2)
     expect(await database.select().from(collaboratorTable)).toHaveLength(3)
-    expect(await database.select().from(collaboratorInviteTable)).toHaveLength(
-      1,
-    )
   } finally {
     client.close()
   }

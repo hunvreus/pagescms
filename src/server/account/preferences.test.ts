@@ -10,6 +10,7 @@ import {
 } from '#/server/services/local-account-data'
 import {
   readAccountPreferences,
+  readAccountLanguage,
   updateAccountLanguage,
   updateAccountPreferences,
 } from './preferences'
@@ -72,6 +73,9 @@ it('persists preferences across database clients and preserves independent concu
       editing: { newTranslations: 'copy' },
     })
     expect(await readAccountPreferences(db, 'two')).toEqual({})
+    expect(await readAccountLanguage(db, 'one')).toBe('fr')
+    expect(await readAccountLanguage(db, 'two')).toBeNull()
+    expect(await readAccountLanguage(db, 'missing')).toBeNull()
     await expect(
       updateAccountPreferences(db, 'missing', { newTranslations: 'blank' }),
     ).rejects.toThrow('Account not found')

@@ -189,13 +189,6 @@ export async function importCollaborators(client, csv, options = {}) {
       ...(options.replace
         ? [
             {
-              sql: `DELETE FROM collaborator_invite WHERE EXISTS (
-                SELECT 1 FROM collaborator WHERE lower(collaborator.owner) = lower(collaborator_invite.owner)
-                AND lower(collaborator.repo) = lower(collaborator_invite.repo)
-                AND lower(collaborator.email) = lower(collaborator_invite.email))`,
-              args: [],
-            },
-            {
               sql: 'DELETE FROM collaborator',
               args: [],
             },

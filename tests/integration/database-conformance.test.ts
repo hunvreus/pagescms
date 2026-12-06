@@ -21,7 +21,6 @@ import {
   actionRunTable,
   cacheFileMetaTable,
   cacheFileTable,
-  collaboratorInviteTable,
   collaboratorTable,
   githubInstallationTokenTable,
   sessionTable,
@@ -87,7 +86,7 @@ function conformance(name: string, createHarness: () => Promise<Harness>) {
       await harness.database.delete(actionRunTable)
       await harness.database.delete(cacheFileTable)
       await harness.database.delete(cacheFileMetaTable)
-      await harness.database.delete(collaboratorInviteTable)
+
       await harness.database.delete(collaboratorTable)
       await harness.database.delete(sessionTable)
       await harness.database.delete(userTable)
@@ -241,14 +240,6 @@ function conformance(name: string, createHarness: () => Promise<Harness>) {
         .insert(collaboratorTable)
         .values(member)
         .returning()
-      await database.insert(collaboratorInviteTable).values({
-        repoId: member.repoId,
-        owner: member.owner,
-        repo: member.repo,
-        email: member.email,
-        token: 'old-invitation',
-        expiresAt: new Date(Date.now() + 60_000),
-      })
       await expect(
         database
           .insert(collaboratorTable)
@@ -262,32 +253,18 @@ function conformance(name: string, createHarness: () => Promise<Harness>) {
         }),
       ).toBe(1)
       expect(await database.select().from(collaboratorTable)).toEqual([])
-      expect(
-        await database.select().from(collaboratorInviteTable),
-      ).toHaveLength(0)
 
       const [fresh] = await database
         .insert(collaboratorTable)
         .values({ ...member, createdAt: new Date() })
         .returning()
       expect(fresh.id).not.toBe(original.id)
-      await database.insert(collaboratorInviteTable).values({
-        repoId: member.repoId,
-        owner: member.owner,
-        repo: member.repo,
-        email: member.email,
-        token: 'new-invitation',
-        expiresAt: new Date(Date.now() + 60_000),
-      })
       expect(
         await revokeCollaborators(database, {
           sql: 'collaborator.id = ?',
           args: [original.id],
         }),
       ).toBe(0)
-      expect(
-        (await database.select().from(collaboratorInviteTable))[0].token,
-      ).toBe('new-invitation')
       await database.insert(userTable).values({
         id: 'verified-editor',
         name: 'Editor',
@@ -351,7 +328,7 @@ function conformance(name: string, createHarness: () => Promise<Harness>) {
       })
     })
 
-    it('rolls back invitation revocation when deleting the membership fails', async () => {
+    it('preserves membership when deletion fails', async () => {
       const database = harness.database
       await database.insert(collaboratorTable).values({
         type: 'user',
@@ -361,14 +338,6 @@ function conformance(name: string, createHarness: () => Promise<Harness>) {
         owner: 'pagescms',
         repo: 'website',
         email: 'editor@example.com',
-      })
-      await database.insert(collaboratorInviteTable).values({
-        repoId: 2,
-        owner: 'pagescms',
-        repo: 'website',
-        email: 'editor@example.com',
-        token: 'pending-invitation',
-        expiresAt: new Date(Date.now() + 60_000),
       })
       await database.run(
         sql`CREATE TRIGGER reject_membership_removal BEFORE DELETE ON collaborator BEGIN SELECT RAISE(ABORT, 'cannot delete membership'); END`,
@@ -383,9 +352,6 @@ function conformance(name: string, createHarness: () => Promise<Harness>) {
         expect(
           (await database.select().from(collaboratorTable))[0],
         ).toMatchObject({ createdAt: null })
-        expect(
-          await database.select().from(collaboratorInviteTable),
-        ).toHaveLength(1)
       } finally {
         await database.run(sql`DROP TRIGGER reject_membership_removal`)
       }
