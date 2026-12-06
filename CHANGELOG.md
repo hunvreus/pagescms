@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.1.0 - 2026-12-06
 
 ### Added
 
@@ -10,8 +10,6 @@
 
 - Update DOMPurify and the Cloudflare tooling to use patched dependencies for rich-text sanitization and WebSocket connections.
 
-- Remove obsolete database tables and unused package exports.
-- When upgrading a running 3.0.1 deployment, stop or replace every old application instance before applying the migration that drops `collaborator_invite`. The updated app works with both schemas. For a stopped instance, migrate before starting the updated app.
 - Keep onboarding and repository pages usable when an optional plugin fails to load. Optional profile preferences no longer delay Continue.
 
 - Clear image alternative text when requested.
@@ -23,6 +21,17 @@
 - Keep shared sign-in services available across Cloudflare Worker requests when the first request finishes during initialization.
 
 - Return to the full dashboard URL after sign-in, including its query parameters.
+
+### Upgrade notes
+
+- Six package imports have been removed. Plugins importing any of these paths must update before upgrading. The modules remain in core for internal use.
+  - `pagescms/deployment/builtins/resend-email.server`
+  - `pagescms/shared/application-operations`
+  - `pagescms/lib/collaborator-key`
+  - `pagescms/components/option-combobox`
+  - `pagescms/lib/repository`
+  - `pagescms/components/settings-loading`
+- When upgrading a running 3.0.1 deployment, stop or replace every old application instance before applying the migration that drops `collaborator_invite`. The updated app works with both schemas. For a stopped instance, migrate before starting the updated app.
 
 ## 3.0.1 - 2026-12-02
 
