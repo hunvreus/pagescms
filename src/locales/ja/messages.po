@@ -1893,10 +1893,6 @@ msgstr "プロフィールを保存できませんでした。もう一度お試
 msgid "Could not sign in. Try again."
 msgstr "サインインできませんでした。もう一度お試しください。"
 
-#: ../features/repository/repository-unavailable-error.tsx
-msgid "Could not sign out."
-msgstr "サインアウトできませんでした。"
-
 #: ../features/account/account-menu.tsx
 #: ../features/account/delete-account.tsx
 #: known-errors.ts
@@ -4982,10 +4978,6 @@ msgstr "取り消し線"
 msgid "Success"
 msgstr "成功"
 
-#: ../features/repository/repository-unavailable-error.tsx
-msgid "Switch account"
-msgstr "アカウントを切り替え"
-
 #: ../features/editor/field-locale-menu.tsx
 msgid "Switch language"
 msgstr "言語を切り替え"
@@ -5319,8 +5311,8 @@ msgid "This removes the item from the list."
 msgstr "リストから項目を削除します。"
 
 #: ../features/repository/repository-unavailable-error.tsx
-msgid "This repository may not exist, or you may not have access to it. If you were invited, sign in with the account that received the invitation."
-msgstr "このリポジトリは存在しないか、アクセス権がない可能性があります。招待を受けている場合は、招待を受け取ったアカウントでサインインしてください。"
+msgid "This repository may not exist, or you may not have access to it."
+msgstr "このリポジトリは存在しないか、アクセス権がない可能性があります。"
 
 #: ../features/admin/admin-page.tsx
 msgid "This user will be signed out of every session and their integration credentials will be revoked. They can sign in again."

@@ -1999,10 +1999,6 @@ msgstr "无法保存您的个人资料。请重试。"
 msgid "Could not sign in. Try again."
 msgstr "无法登录。请重试。"
 
-#: ../features/repository/repository-unavailable-error.tsx
-msgid "Could not sign out."
-msgstr "无法退出登录。"
-
 #: ../features/account/account-menu.tsx
 #: ../features/account/delete-account.tsx
 #: known-errors.ts
@@ -5193,10 +5189,6 @@ msgstr "删除线"
 msgid "Success"
 msgstr "成功"
 
-#: ../features/repository/repository-unavailable-error.tsx
-msgid "Switch account"
-msgstr "切换账户"
-
 #: ../features/editor/field-locale-menu.tsx
 msgid "Switch language"
 msgstr "切换语言"
@@ -5542,8 +5534,8 @@ msgid "This removes the item from the list."
 msgstr "这将从列表中删除该项。"
 
 #: ../features/repository/repository-unavailable-error.tsx
-msgid "This repository may not exist, or you may not have access to it. If you were invited, sign in with the account that received the invitation."
-msgstr "该仓库可能不存在，或者您可能无权访问它。如果您受到邀请，请使用收到邀请的账户登录。"
+msgid "This repository may not exist, or you may not have access to it."
+msgstr "该仓库可能不存在，或者您可能无权访问它。"
 
 #: ../features/admin/admin-page.tsx
 msgid "This user will be signed out of every session and their integration credentials will be revoked. They can sign in again."
