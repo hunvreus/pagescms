@@ -97,3 +97,24 @@ test('skipping every upload preserves existing repeated selections in a unique f
     page.getByRole('button', { name: 'Save', exact: true }),
   ).toBeDisabled()
 })
+
+test('a single image preview ends at the bottom of its field', async ({
+  page,
+}) => {
+  await page.goto(
+    '/github/pagescms/fixture/main/collection/languages/entry/content/languages/hello.json',
+  )
+  const field = page.locator('[data-slot="field"]').filter({
+    has: page.getByRole('button', { name: /Remove .*hero\.svg/ }),
+  })
+  const preview = field.locator('[title$="hero.svg"]').first()
+  await expect(preview).toBeVisible()
+  const fieldBox = await field.boundingBox()
+  const previewBox = await preview.boundingBox()
+  expect(fieldBox).toBeTruthy()
+  expect(previewBox).toBeTruthy()
+  expect(fieldBox!.y + fieldBox!.height).toBeCloseTo(
+    previewBox!.y + previewBox!.height,
+    0,
+  )
+})

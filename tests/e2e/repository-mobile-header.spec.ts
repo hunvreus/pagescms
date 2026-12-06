@@ -139,17 +139,30 @@ for (const width of [320, 390, 767]) {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true)
-      await expect(
-        header.locator('[data-slot="repository-header-toolbar"]:visible'),
-      ).toHaveCount(0)
-      await expect(
-        header.locator(
-          'input:not([type="file"]):visible, [role="combobox"]:visible',
-        ),
-      ).toHaveCount(0)
-      await expect
-        .poll(async () => (await header.boundingBox())?.height ?? Infinity)
-        .toBeLessThanOrEqual(52)
+      const hasToolbar = ['collaborators', 'actions', 'media/default'].includes(
+        path,
+      )
+      const toolbar = header.locator('[data-slot="repository-header-toolbar"]')
+      if (hasToolbar) {
+        await expect(toolbar.getByRole('textbox')).toBeVisible()
+        const name = await toolbar
+          .getByRole('textbox')
+          .getAttribute('aria-label')
+        await expect(
+          page.getByRole('textbox', {
+            name: name!,
+            exact: true,
+            includeHidden: true,
+          }),
+        ).toHaveCount(1)
+        if (path === 'actions')
+          await expect(toolbar.getByRole('combobox')).toBeVisible()
+      } else {
+        await expect(toolbar).toBeHidden()
+        await expect
+          .poll(async () => (await header.boundingBox())?.height ?? Infinity)
+          .toBeLessThanOrEqual(52)
+      }
       if (path === 'collaborators') {
         const search = page.getByRole('textbox', {
           name: 'Search collaborators',

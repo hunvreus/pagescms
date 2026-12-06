@@ -4797,7 +4797,6 @@ msgid "Sidebar"
 msgstr "Seitenleiste"
 
 #: ../features/account/sign-in-layout.tsx
-#: ../routes/index.tsx
 #: ../routes/sign-in.tsx
 msgid "Sign in"
 msgstr "Anmelden"
@@ -4903,6 +4902,7 @@ msgstr "Einige Änderungen müssen geprüft werden"
 msgid "Some files may not load properly"
 msgstr "Einige Dateien werden möglicherweise nicht richtig geladen"
 
+#: ../features/account/profile-setup.tsx
 #: ../features/repository/repository-route-state.tsx
 msgid "Something went wrong"
 msgstr "Ein Fehler ist aufgetreten"

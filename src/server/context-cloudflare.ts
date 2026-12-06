@@ -6,7 +6,6 @@ import {
   createRequestServicesAccessor,
 } from '#/server/context'
 import { createD1Database } from '#/server/db/core'
-import { createPagesCmsAuth } from '#/server/auth/index'
 import { parseCachePolicy } from '#/server/cache/policy'
 import { parseRuntimeConfiguration } from '#/server/runtime-config'
 
@@ -23,25 +22,12 @@ function initializeServices() {
   const deploymentServices = createDeploymentServices(environment)
   const runtimeConfiguration = parseRuntimeConfiguration(environment)
   const cacheSettings = parseCachePolicy(environment)
-  // Auth plugins may use D1 during initialization, which must run in a request.
-  const auth = deploymentServices.authExtension.plugins.length
-    ? undefined
-    : createPagesCmsAuth({
-        database,
-        configuration: {
-          ...runtimeConfiguration.auth,
-          clientIpHeader: 'cf-connecting-ip',
-        },
-        emailProvider: deploymentServices.emailProvider,
-        extension: deploymentServices.authExtension,
-      })
   return {
     database,
     cacheDatabase,
     deploymentServices,
     runtimeConfiguration,
     cacheSettings,
-    auth,
   }
 }
 
@@ -58,7 +44,6 @@ export function createRequestServicesForRequest(
     deploymentServices,
     runtimeConfiguration,
     cacheSettings,
-    auth,
   } = (services ??= initializeServices())
   return createRequestServices(environment, request.headers, {
     database,
@@ -66,7 +51,6 @@ export function createRequestServicesForRequest(
     deploymentServices,
     runtimeConfiguration,
     cacheSettings,
-    auth,
     responseHeaders,
     keepAuthAlive: waitUntil,
     authClientIpHeader: 'cf-connecting-ip',

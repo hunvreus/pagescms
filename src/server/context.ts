@@ -29,7 +29,7 @@ import type { InstallationLookup } from '#/server/collaborators/collaborators'
 
 // Allow a slow cold start, but never reuse an unfinished Worker init forever.
 // A canceled request's promise can remain pending without running its catch.
-const pendingAuthLifetimeMs = 60_000
+const pendingAuthLifetimeMs = 30_000
 type AuthCacheEntry = {
   configuration: AuthRuntimeConfiguration
   auth: PagesCmsAuth
@@ -80,22 +80,18 @@ function cachedAuth(
   const entry: AuthCacheEntry = { configuration, auth }
   const entries = byConfiguration
   entries.push(entry)
-  if (keepAuthAlive) {
-    entry.pendingUntil = Date.now() + pendingAuthLifetimeMs
-    // Protect the D1 work of the creating request, once per cold start.
-    keepAuthAlive(
-      auth.$context.then(
-        () => {
-          entry.pendingUntil = undefined
-        },
-        (error: unknown) => {
-          const index = entries.indexOf(entry)
-          if (index !== -1) entries.splice(index, 1)
-          throw error
-        },
-      ),
-    )
-  }
+  if (keepAuthAlive) entry.pendingUntil = Date.now() + pendingAuthLifetimeMs
+  const initialization = auth.$context.then(
+    () => {
+      entry.pendingUntil = undefined
+    },
+    (error: unknown) => {
+      const index = entries.indexOf(entry)
+      if (index !== -1) entries.splice(index, 1)
+      if (keepAuthAlive) throw error
+    },
+  )
+  keepAuthAlive?.(initialization)
   return auth
 }
 

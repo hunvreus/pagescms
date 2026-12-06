@@ -21,6 +21,7 @@ export function ConfigurationSkeleton() {
 
   return (
     <EditorLayout
+      contentClassName="space-y-6"
       header={
         <RepositoryPageHeader
           actions={

@@ -7,6 +7,7 @@ test('redirects guests to sign in and serves the health contract', async ({
   request,
 }) => {
   await page.goto('/')
+  await expect(page).toHaveURL(/\/sign-in$/)
 
   await expect(
     page.getByRole('heading', { name: 'Sign in to Pages CMS', exact: true }),
@@ -27,6 +28,15 @@ test('redirects guests to sign in and serves the health contract', async ({
     status: 'ok',
     checks: { database: 'ok', cacheDatabase: 'ok' },
   })
+})
+
+test('keeps the dashboard query in the sign-in return URL', async ({
+  page,
+}) => {
+  await page.goto('/?upgrade=month&other=keep')
+  await expect(page).toHaveURL(
+    /\/sign-in\?redirect=%2F%3Fupgrade%3Dmonth%26other%3Dkeep$/,
+  )
 })
 
 test('redirects a guest opening a repository route instead of rendering an error', async ({

@@ -1,3 +1,4 @@
+import { RepositoryContentTop } from '#/components/repository-content-top'
 import {
   useLingui as useUiMessages,
   Trans as UiTrans,
@@ -400,6 +401,7 @@ export function CollectionEntryCreator({
         }
       />
       <div className="mx-auto max-w-3xl space-y-5 p-4 md:p-6">
+        <RepositoryContentTop />
         {commitMessage.dialog}
         {draft.ready ? (
           <LocaleContext.Provider

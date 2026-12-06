@@ -100,7 +100,10 @@ export function RepositoryPluginPage({
     <SettingsLoading />
   )
   return (
-    <RepositoryAdminPage title={translateMessage(i18n, contribution.label)}>
+    <RepositoryAdminPage
+      contentWidth={contribution.contentWidth}
+      title={translateMessage(i18n, contribution.label)}
+    >
       <DocumentTitle message={contribution.label} repository={props} />
       <Suspense fallback={fallback}>
         <contribution.Component

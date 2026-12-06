@@ -2,10 +2,16 @@
 
 ## Unreleased
 
+### Added
+
+- Deployment plugins can add UI to named onboarding, dashboard and repository placements and grant selected repository members access to a plugin page under Admin.
+
 ### Fixed
 
 - Remove obsolete database tables and unused package exports.
 - When upgrading a running 3.0.1 deployment, stop or replace every old application instance before applying the migration that drops `collaborator_invite`. The updated app works with both schemas. For a stopped instance, migrate before starting the updated app.
+- Keep onboarding and repository pages usable when an optional plugin fails to load. Optional profile preferences no longer delay Continue.
+
 - Clear image alternative text when requested.
 
 - Let direct media uploads use the storage provider’s size limit. Thanks to [@degun](https://github.com/degun) for [identifying the premature 20 MB check](https://github.com/hunvreus/pagescms/pull/484).
@@ -13,6 +19,8 @@
 - Fix media browsing and download links in GitHub repositories that use SHA-256. Thanks to [@adamchodera](https://github.com/adamchodera) for [diagnosing the issue](https://github.com/hunvreus/pagescms/issues/485) and [proposing the fix](https://github.com/hunvreus/pagescms/pull/486).
 
 - Keep shared sign-in services available across Cloudflare Worker requests when the first request finishes during initialization.
+
+- Return to the full dashboard URL after sign-in, including its query parameters.
 
 ## 3.0.1 - 2026-12-02
 

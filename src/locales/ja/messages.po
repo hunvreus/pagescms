@@ -4797,7 +4797,6 @@ msgid "Sidebar"
 msgstr "サイドバー"
 
 #: ../features/account/sign-in-layout.tsx
-#: ../routes/index.tsx
 #: ../routes/sign-in.tsx
 msgid "Sign in"
 msgstr "サインイン"
@@ -4903,6 +4902,7 @@ msgstr "一部の変更を確認する必要があります"
 msgid "Some files may not load properly"
 msgstr "ファイルが正しく読み込まれない場合があります"
 
+#: ../features/account/profile-setup.tsx
 #: ../features/repository/repository-route-state.tsx
 msgid "Something went wrong"
 msgstr "エラーが発生しました"

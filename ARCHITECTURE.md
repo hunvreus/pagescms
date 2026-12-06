@@ -54,7 +54,7 @@ Self-service project departure revokes one active membership owned by the signed
 
 Content and media paths are canonicalized before policy checks and passed unchanged to providers; containment compares whole path segments. Branch names are encoded once at the routing boundary. Media delivery authorizes each requested path. Fixed-file writes require both an early resource grant and a grant for the resolved physical path; a credential fallback resolves and authorizes its own principal. Direct-upload completion and abort also check the authorized path against the signed ticket before storage effects.
 
-Better Auth instances are reused within a deployment, database and auth configuration because plugin initialization can include database work. Migrations own the auth schema, so Better Auth schema validation is disabled. The Cloudflare request that creates a shared instance keeps plugin initialization alive with `waitUntil`. Ready instances have no expiry. A later request retries if initialization rejected or has been pending for a minute, since Cloudflare can cancel it without settling the promise. See [authentication](docs/development/authentication.md) and [plugins](docs/development/plugins.md).
+Better Auth instances are reused within a deployment, database and auth configuration because plugin initialization can include database work. Migrations own the auth schema, so Better Auth schema validation is disabled. The Cloudflare request that creates a shared instance keeps plugin initialization alive with `waitUntil`. Ready instances have no expiry. A later request retries if initialization rejected or has been pending on Cloudflare for 30 seconds, since Cloudflare can cancel it without settling the promise. See [authentication](docs/development/authentication.md) and [plugins](docs/development/plugins.md).
 
 ## Data
 
@@ -75,6 +75,8 @@ Field definitions and codecs are shared independently of UI modules. Serializati
 Content localization is separate from interface language. Configuration defines either separate files or locale-keyed values; canonical paths group translations. One draft retains the complete document, and group operations authorize every physical source and destination. See [content localization](docs/features/content-localization.md).
 
 ## Extensibility
+
+Plugins can mount lazy UI in named onboarding, dashboard and repository placements. Core provides layout and repository context. Repository pages default to manager access; pages that opt into repository admission own their navigation and enforce action-specific permissions on the server.
 
 A package consumer owns `pagescms.config.ts`, dependencies and plugins. Descriptors reference server, shared and UI contributions without importing runtime implementations; generated entries and output belong to the consumer. Node servers, Netlify Functions and Vercel Functions all use the `node` plugin target and migration command. Function builds select the remote libSQL driver. Each host adapter routes requests and supplies its hook for finishing work after the response. Secrets come from runtime environment settings. Core and plugins use separate migration journals. See [plugins](docs/development/plugins.md) and [Cloudflare development](docs/development/cloudflare.md).
 

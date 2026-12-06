@@ -255,7 +255,6 @@ function BasicCollaboratorsPage({
         </Button>
       }
     >
-      <div className="-mt-4 md:hidden">{searchControl}</div>
       <Table
         aria-label={_t({ message: 'Repository collaborators' })}
         containerClassName="rounded-xl border bg-card"

@@ -56,7 +56,6 @@ export function ActionsSkeleton() {
 
   const toolbar = (
     <>
-      <span className="hidden md:contents">{refresh}</span>
       <Select disabled value="all">
         <SelectTrigger
           aria-label={_t({ message: 'Filter runs by action' })}
@@ -82,7 +81,7 @@ export function ActionsSkeleton() {
       toolbar={toolbar}
       actions={
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-          <span className="md:hidden">{refresh}</span>
+          {refresh}
           <Button
             disabled
             aria-label={_t({ message: 'Run' })}
@@ -106,7 +105,6 @@ export function ActionsSkeleton() {
         </div>
       }
     >
-      <div className="-mt-4 flex items-center gap-2 md:hidden">{toolbar}</div>
       <Table
         aria-label={_t({ message: 'Loading actions' })}
         aria-busy="true"

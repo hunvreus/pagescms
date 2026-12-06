@@ -4996,7 +4996,6 @@ msgid "Sidebar"
 msgstr "侧边栏"
 
 #: ../features/account/sign-in-layout.tsx
-#: ../routes/index.tsx
 #: ../routes/sign-in.tsx
 msgid "Sign in"
 msgstr "登录"
@@ -5114,6 +5113,7 @@ msgstr "有些更改需要您的审核"
 msgid "Some files may not load properly"
 msgstr "部分文件可能无法正确加载"
 
+#: ../features/account/profile-setup.tsx
 #: ../features/repository/repository-route-state.tsx
 msgid "Something went wrong"
 msgstr "出了点问题"

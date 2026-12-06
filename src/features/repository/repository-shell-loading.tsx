@@ -1,3 +1,4 @@
+import { RepositoryContentTop } from '#/components/repository-content-top'
 import { useLingui as useUiMessages } from '@lingui/react/macro'
 import { useLingui } from '@lingui/react'
 import { translateMessage } from '#/i18n/message'
@@ -132,7 +133,10 @@ function RepositoryContentSkeleton({ pathname }: { pathname: string }) {
   if (page?.loading) {
     const Loading = page.loading
     return (
-      <RepositoryAdminPage title={translateMessage(i18n, page.label)}>
+      <RepositoryAdminPage
+        contentWidth={page.contentWidth}
+        title={translateMessage(i18n, page.label)}
+      >
         <Loading
           owner={owner}
           repo={repo}
@@ -157,6 +161,7 @@ function RepositoryContentSkeleton({ pathname }: { pathname: string }) {
           <Skeleton className="h-5 w-40" />
         </RepositoryPageHeader>
         <div className="p-4 md:p-6">
+          <RepositoryContentTop />
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {[0, 1, 2, 3, 4, 5, 6, 7].map((item) => (
               <div key={item} className="space-y-2">
@@ -180,6 +185,7 @@ function RepositoryContentSkeleton({ pathname }: { pathname: string }) {
         <Skeleton className="h-6 w-40" />
       </RepositoryPageHeader>
       <div className="mx-auto max-w-5xl py-6">
+        <RepositoryContentTop />
         <SettingsLoading />
       </div>
     </div>

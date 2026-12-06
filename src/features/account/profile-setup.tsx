@@ -5,10 +5,11 @@ import {
 import { ProfileSetupHeading } from './profile-setup-heading'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Spinner } from '#/components/ui/spinner'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ProfileSetupFields } from '#/features/plugins/ui-slot'
 import { useRouter } from '@tanstack/react-router'
 import ArrowRight from '@hugeicons/core-free-icons/ArrowRight02Icon'
-import { notifyError } from '#/lib/notifications'
+import { OperationAcknowledgementError, notifyError } from '#/lib/notifications'
 import { Button } from '#/components/ui/button'
 import { Card, CardContent, CardFooter } from '#/components/ui/card'
 import { Field, FieldLabel, FieldError } from '#/components/ui/field'
@@ -29,10 +30,20 @@ export function ProfileSetup({
   const [name, setName] = useState(user.name === user.email ? '' : user.name)
   const [image, setImage] = useState(user.image)
   const [processing, setProcessing] = useState(false)
+  const pendingWrites = useRef(new Set<() => Promise<void>>())
+  const afterProfileSave = useCallback((write: () => Promise<void>) => {
+    pendingWrites.current.add(write)
+    return () => {
+      pendingWrites.current.delete(write)
+    }
+  }, [])
+  const [submitting, setSubmitting] = useState(false)
   const [ready, setReady] = useState(false)
-  const { mutateAsync: updateProfile, isPending: saving } = useProfileUpdate()
+  const { mutateAsync: updateProfile, isPending: profilePending } =
+    useProfileUpdate()
   const [pictureError, setPictureError] = useState<string>()
   const [nameError, setNameError] = useState<string>()
+  const saving = profilePending || submitting
   const router = useRouter()
   useEffect(() => setReady(true), [])
   async function save() {
@@ -43,23 +54,43 @@ export function ProfileSetup({
       )
       return
     }
+    setSubmitting(true)
+    const writes = Array.from(pendingWrites.current)
     const origin = router.state.location.href
+    let profileSaved = false
     try {
       await updateProfile({
         accountId: user.id,
         name,
         ...(image !== user.image ? { image } : {}),
       })
+      profileSaved = true
+      // Optional preferences must never prevent a completed profile from continuing.
+      void Promise.all(
+        writes.map(async (write) => {
+          try {
+            await write()
+          } catch (error) {
+            notifyError(error, _t({ message: 'Something went wrong' }), {
+              account: user.id,
+            })
+          }
+        }),
+      )
       if (router.state.location.href === origin)
         await router.navigate({ href: destination, replace: true })
     } catch (cause) {
       notifyError(
-        cause,
-        _t({ message: 'Could not save your profile. Try again.' }),
+        profileSaved ? new OperationAcknowledgementError(cause) : cause,
+        profileSaved
+          ? _t({ message: 'Something went wrong' })
+          : _t({ message: 'Could not save your profile. Try again.' }),
         {
           account: user.id,
         },
       )
+    } finally {
+      setSubmitting(false)
     }
   }
   return (
@@ -143,6 +174,11 @@ export function ProfileSetup({
                 value={user.email}
               />
             </Field>
+            <ProfileSetupFields
+              accountId={user.id}
+              disabled={!ready || saving}
+              afterProfileSave={afterProfileSave}
+            />
           </CardContent>
           <CardFooter className="justify-end">
             <Button

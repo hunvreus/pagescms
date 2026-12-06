@@ -24,9 +24,7 @@ test('new accounts confirm their profile before opening a direct content link', 
     await expect(page.getByRole('button', { name: 'User menu' })).toHaveCount(0)
     await expect(page.locator('[data-slot="card"]')).toBeVisible()
     await expect(
-      page.getByRole('checkbox', {
-        name: 'Email me about product updates and news.',
-      }),
+      page.getByRole('checkbox', { name: 'Email me product news and updates' }),
     ).toHaveCount(0)
     const footer = page.locator('[data-slot="card-footer"]')
     await expect(footer.getByRole('button', { name: 'Continue' })).toBeVisible()
@@ -104,8 +102,14 @@ test('new accounts confirm their profile before opening a direct content link', 
     expect(account.name).toBe('Confirmed Editor')
     expect(account.image).toBeNull()
     expect(account.onboarding_completed_at).not.toBeNull()
+    const entryActions = page.getByRole('button', {
+      name: 'Entry actions',
+      exact: true,
+    })
+    await expect(entryActions).toBeVisible()
     await page.reload()
     await expect(page).toHaveURL(destination)
+    await expect(entryActions).toBeVisible()
     await page.goto('/')
     await expect(
       page.getByRole('region', { name: 'Welcome to Pages CMS' }),
@@ -569,7 +573,9 @@ test('OSS onboarding has no product-news subscription control', async ({
       "update user set onboarding_completed_at = null where id = 'playwright-user'",
     )
     await page.goto('/onboarding')
-    await expect(page.getByRole('checkbox')).toHaveCount(0)
+    await expect(
+      page.getByRole('checkbox', { name: 'Email me product news and updates' }),
+    ).toHaveCount(0)
     await expect(
       page.getByRole('button', { name: 'Continue', exact: true }),
     ).toBeEnabled()

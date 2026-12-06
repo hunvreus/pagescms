@@ -4996,7 +4996,6 @@ msgid "Sidebar"
 msgstr "Barra lateral"
 
 #: ../features/account/sign-in-layout.tsx
-#: ../routes/index.tsx
 #: ../routes/sign-in.tsx
 msgid "Sign in"
 msgstr "Iniciar sesión"
@@ -5114,6 +5113,7 @@ msgstr "Algunos cambios necesitan su revisión"
 msgid "Some files may not load properly"
 msgstr "Es posible que algunos archivos no se carguen correctamente"
 
+#: ../features/account/profile-setup.tsx
 #: ../features/repository/repository-route-state.tsx
 msgid "Something went wrong"
 msgstr "Algo salió mal"

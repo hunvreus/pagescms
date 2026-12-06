@@ -1,3 +1,4 @@
+import { RepositoryContentTop } from '#/components/repository-content-top'
 import { useEffect, useState } from 'react'
 import { useLingui } from '@lingui/react/macro'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -35,7 +36,6 @@ export function CollectionSkeleton() {
         aria-label={t({ message: 'Loading collection' })}
       >
         <RepositoryPageHeader
-          stackToolbar
           className="-mx-4 md:-mx-6"
           toolbar={
             <SearchInput
@@ -64,6 +64,7 @@ export function CollectionSkeleton() {
         >
           <Skeleton className="h-7 w-32" />
         </RepositoryPageHeader>
+        <RepositoryContentTop />
         <Table
           className="table-fixed"
           containerClassName="rounded-xl border bg-card"

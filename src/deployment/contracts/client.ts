@@ -6,6 +6,7 @@ import { BUILTIN_FIELD_TYPES } from '#/fields/definition'
 import { DEPLOYMENT_API_VERSION, DeploymentConfigurationError } from './version'
 import type {
   ClientPlugin,
+  ClientSlots,
   FieldPlugin,
   AccountSectionContribution,
   PluginPageContribution,
@@ -14,14 +15,24 @@ import type {
 
 export type ClientUiSlots = Omit<
   NonNullable<ClientPlugin['ui']>,
-  'accountSettings'
+  'accountSettings' | 'slots'
 >
+
+const clientSlotNames = {
+  profileSetupFields: true,
+  dashboardTop: true,
+  dashboardBeforeRecents: true,
+  dashboardBeforePicker: true,
+  repositoryPageTop: true,
+  repositorySidebarFooter: true,
+} satisfies Record<keyof ClientSlots, true>
 
 export interface PagesCmsClientDeployment {
   apiVersion: typeof DEPLOYMENT_API_VERSION
   plugins: readonly ClientPlugin[]
   fields: Readonly<Record<string, FieldPlugin>>
   ui: ClientUiSlots
+  slots: readonly Readonly<ClientSlots>[]
   accountSettings: readonly AccountSectionContribution[]
   repositoryPages: Readonly<Record<string, RepositoryPageContribution>>
   /** Keyed by `<plugin>/<page>`. */
@@ -46,6 +57,7 @@ export function definePagesCmsClientDeployment(input: {
   assertPluginIds(plugins)
   const fields: Record<string, FieldPlugin> = Object.create(null)
   const ui: ClientUiSlots = {}
+  const slots: Readonly<ClientSlots>[] = []
   const accountSettings: AccountSectionContribution[] = []
   const pages: Record<string, PluginPageContribution> = Object.create(null)
   const pagePaths = new Set<string>()
@@ -167,6 +179,11 @@ export function definePagesCmsClientDeployment(input: {
         !isRecord(page) ||
         !isUiMessage(page.label, plugin.id) ||
         typeof page.load !== 'function' ||
+        ![undefined, 'manager', 'repository'].includes(page.access) ||
+        ![undefined, 'narrow', 'wide'].includes(page.contentWidth) ||
+        (page.memberAccess !== undefined &&
+          (typeof page.memberAccess !== 'function' ||
+            page.access === 'repository')) ||
         (page.path !== undefined && typeof page.path !== 'string') ||
         (page.order !== undefined &&
           (typeof page.order !== 'number' || !Number.isFinite(page.order))) ||
@@ -182,6 +199,9 @@ export function definePagesCmsClientDeployment(input: {
               'load',
               'loading',
               'badge',
+              'access',
+              'memberAccess',
+              'contentWidth',
               'navigation',
               'order',
               'icon',
@@ -249,6 +269,19 @@ export function definePagesCmsClientDeployment(input: {
         'UI contributions must be a record',
       )
     for (const [name, load] of Object.entries(plugin.ui ?? {})) {
+      if (name === 'slots') {
+        if (
+          !isRecord(load) ||
+          Object.entries(load).some(
+            ([slot, contribution]) =>
+              !Object.hasOwn(clientSlotNames, slot) ||
+              typeof contribution !== 'function',
+          )
+        )
+          throw new DeploymentConfigurationError('Invalid UI placement')
+        slots.push(Object.freeze({ ...load }))
+        continue
+      }
       if (name === 'accountSettings') {
         if (!Array.isArray(load))
           throw new DeploymentConfigurationError(
@@ -322,6 +355,7 @@ export function definePagesCmsClientDeployment(input: {
     plugins: Object.freeze([...plugins]),
     fields: Object.freeze(fields),
     ui: Object.freeze(ui),
+    slots: Object.freeze(slots),
     accountSettings: Object.freeze(
       accountSettings.sort((a, b) => (a.order ?? 100) - (b.order ?? 100)),
     ),

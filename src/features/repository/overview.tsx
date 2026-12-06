@@ -1,3 +1,4 @@
+import { RepositoryContentTop } from '#/components/repository-content-top'
 import {
   Trans as UiTrans,
   useLingui as useUiMessages,
@@ -43,6 +44,7 @@ export function RepositoryOverview({
       </RepositoryPageHeader>
       <TooltipProvider>
         <div className="mx-auto max-w-3xl space-y-8 p-4 md:p-6">
+          <RepositoryContentTop />
           <OperationError
             error={local.error}
             onRetry={() => void local.refetch()}

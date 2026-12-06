@@ -7,6 +7,7 @@ import { useLingui } from '@lingui/react'
 import { translateMessage } from '#/i18n/message'
 import { repositoryPagePath } from '#/lib/repository-page-path'
 import { HugeiconsIcon } from '@hugeicons/react'
+import { RepositoryContentTopContext } from '#/components/repository-content-top'
 import deployment from '#pagescms/deployment/client'
 import {
   RepositoryPluginSidebar,
@@ -14,12 +15,16 @@ import {
   RepositoryPluginNavigation,
 } from '#/features/admin/plugin-page'
 import { useRepositoryCoordinates } from '#/hooks/use-repository-coordinates'
+import {
+  RepositoryPageTop,
+  RepositorySidebarFooter,
+} from '#/features/plugins/ui-slot'
 import { ContentIcon } from '#/components/content-icon'
 import { RepositoryHeaderNavigation } from '#/components/repository-page-header'
 import { CreateBranchDialog } from '#/features/dashboard/create-branch-dialog'
 import { Fragment, useState } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { useQuery } from '@tanstack/react-query'
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { repositoryBranchesQueryOptions } from '#/client/queries/repository'
 import ArrowUpRight from '@hugeicons/core-free-icons/ArrowUpRight01Icon'
 import Check from '@hugeicons/core-free-icons/CheckIcon'
@@ -136,6 +141,16 @@ export function RepositoryShell({
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   })
+  const page = useRouterState({
+    select: (state) => {
+      const match = state.matches.at(-1)
+      const params = match?.params
+      return params && 'page' in params && typeof params.page === 'string'
+        ? params.page
+        : (match?.routeId ?? '')
+    },
+  })
+  const coordinates = useRepositoryCoordinates({ owner, repo, branch })
   const canManage = canViewGitHub && canPush
   const navigation = filterRepositoryNavigation(
     configuration
@@ -188,7 +203,19 @@ export function RepositoryShell({
         />
         <SidebarInset className="min-h-screen">
           <RepositoryHeaderNavigation value={<SidebarTrigger />}>
-            <main className="min-w-0 flex-1 p-4 md:p-6">{children}</main>
+            <RepositoryContentTopContext
+              value={
+                <RepositoryPageTop
+                  key={`${user.id}:${owner}/${repo}/${branch}`}
+                  {...coordinates}
+                  accountId={user.id}
+                  canManage={canManage}
+                  page={page}
+                />
+              }
+            >
+              <main className="min-w-0 flex-1 p-4 md:p-6">{children}</main>
+            </RepositoryContentTopContext>
           </RepositoryHeaderNavigation>
         </SidebarInset>
       </SidebarProvider>
@@ -270,6 +297,25 @@ function RepositorySidebar({
 
   const { i18n } = useLingui()
   const coordinates = useRepositoryCoordinates({ owner, repo, branch })
+  const client = useQueryClient()
+  const pages = Object.entries(deployment.repositoryPages).filter(
+    ([, page]) => page.access !== 'repository',
+  )
+  const conditionalPages = canManage
+    ? []
+    : pages.filter(([, page]) => page.memberAccess)
+  const permissions = useQueries({
+    queries: conditionalPages.map(([, page]) => ({
+      ...page.memberAccess!(
+        { ...coordinates, accountId: user.id, canManage },
+        client,
+      ),
+      retry: false,
+    })),
+  })
+  const visiblePages = canManage
+    ? pages
+    : conditionalPages.filter((_, i) => permissions[i].data === true)
   const { ref, scrolled, showFooterBorder } = useSidebarScroll()
 
   return (
@@ -354,7 +400,7 @@ function RepositorySidebar({
             </SidebarGroupContent>
           </SidebarGroup>
         ) : null}
-        {Object.values(admin).some(Boolean) || canManage ? (
+        {Object.values(admin).some(Boolean) || visiblePages.length > 0 ? (
           <SidebarGroup>
             <SidebarGroupLabel>
               <UiTrans>Admin</UiTrans>
@@ -427,68 +473,66 @@ function RepositorySidebar({
                         </SidebarMenuItem>
                       ),
                     })),
-                  ...(canManage
-                    ? Object.entries(deployment.repositoryPages).map(
-                        ([key, page]) => {
-                          const path = repositoryPagePath(key, page)
-                          return {
-                            group: 1,
-                            order: page.order ?? 100,
-                            node: (
-                              <RepositoryPluginNavigation
-                                key={key}
-                                pageKey={key}
-                                {...coordinates}
-                                accountId={user.id}
+                  ...visiblePages.map(([key, page]) => {
+                    const path = repositoryPagePath(key, page)
+                    return {
+                      group: 1,
+                      order: page.order ?? 100,
+                      node: (
+                        <RepositoryPluginNavigation
+                          key={key}
+                          pageKey={key}
+                          canManage={canManage}
+                          {...coordinates}
+                          accountId={user.id}
+                        >
+                          <SidebarMenuItem>
+                            <SidebarMenuButton
+                              asChild
+                              isActive={
+                                pathname ===
+                                repositoryPath(owner, repo, branch, path)
+                              }
+                            >
+                              <Link
+                                to="/github/$owner/$repo/$branch/$page"
+                                params={{
+                                  owner,
+                                  repo,
+                                  branch,
+                                  page: path,
+                                }}
                               >
-                                <SidebarMenuItem>
-                                  <SidebarMenuButton
-                                    asChild
-                                    isActive={pathname.endsWith(`/${path}`)}
-                                  >
-                                    <Link
-                                      to="/github/$owner/$repo/$branch/$page"
-                                      params={{
-                                        owner,
-                                        repo,
-                                        branch,
-                                        page: path,
-                                      }}
-                                    >
-                                      {page.icon ? (
-                                        <page.icon />
-                                      ) : (
-                                        <HugeiconsIcon
-                                          aria-hidden="true"
-                                          icon={Settings}
-                                        />
-                                      )}
-                                      <span>
-                                        {translateMessage(i18n, page.label)}
-                                      </span>
-                                      <RepositoryPluginBadge
-                                        pageKey={key}
-                                        {...coordinates}
-                                        accountId={user.id}
-                                      />
-                                    </Link>
-                                  </SidebarMenuButton>
-                                </SidebarMenuItem>
-                              </RepositoryPluginNavigation>
-                            ),
-                          }
-                        },
-                      )
-                    : []),
+                                {page.icon ? (
+                                  <page.icon />
+                                ) : (
+                                  <HugeiconsIcon
+                                    aria-hidden="true"
+                                    icon={Settings}
+                                  />
+                                )}
+                                <span>
+                                  {translateMessage(i18n, page.label)}
+                                </span>
+                                <RepositoryPluginBadge
+                                  canManage={canManage}
+                                  pageKey={key}
+                                  {...coordinates}
+                                  accountId={user.id}
+                                />
+                              </Link>
+                            </SidebarMenuButton>
+                          </SidebarMenuItem>
+                        </RepositoryPluginNavigation>
+                      ),
+                    }
+                  }),
                 ]
                   .sort((a, b) => a.group - b.group || a.order - b.order)
                   .map((item) => item.node)}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
-        ) : null}
-        {canManage ? (
-          <RepositoryPluginSidebar {...coordinates} accountId={user.id} />
         ) : null}
       </SidebarContent>
       <SidebarFooter
@@ -497,6 +541,15 @@ function RepositorySidebar({
           showFooterBorder && 'border-sidebar-border',
         )}
       >
+        {canManage ? (
+          <RepositoryPluginSidebar {...coordinates} accountId={user.id} />
+        ) : null}
+        <RepositorySidebarFooter
+          key={`${user.id}:${owner}/${repo}/${branch}`}
+          {...coordinates}
+          accountId={user.id}
+          canManage={canManage}
+        />
         <div className="flex items-center justify-between gap-2">
           <AccountMenu isAdmin={isAdmin} user={user} align="start" side="top" />
           <AboutDialog />

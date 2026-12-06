@@ -14,6 +14,35 @@ describe('client plugin composition', () => {
     expect(deployment.ui.configurationEditor).toBe(load)
     expect(load).not.toHaveBeenCalled()
   })
+  it('composes named UI placements alongside a legacy sidebar contribution', () => {
+    const first = vi.fn(async () => ({ default: () => null }))
+    const second = vi.fn(async () => ({ default: () => null }))
+    const deployment = definePagesCmsClientDeployment({
+      apiVersion,
+      plugins: [
+        {
+          id: 'first',
+          ui: {
+            repositorySidebar: first,
+            slots: { repositorySidebarFooter: first },
+          },
+        },
+        { id: 'second', ui: { slots: { repositorySidebarFooter: second } } },
+      ],
+    })
+    expect(deployment.ui.repositorySidebar).toBe(first)
+    expect(
+      deployment.slots.map((slots) => slots.repositorySidebarFooter),
+    ).toEqual([first, second])
+    expect(first).not.toHaveBeenCalled()
+    expect(second).not.toHaveBeenCalled()
+    expect(() =>
+      definePagesCmsClientDeployment({
+        apiVersion,
+        plugins: [{ id: 'bad', ui: { slots: { unknown: first } as never } }],
+      }),
+    ).toThrow('Invalid UI placement')
+  })
   it('keeps pure definitions available without loading editor or view modules', () => {
     const editor = vi.fn(async () => ({ default: () => null }))
     const view = vi.fn(async () => ({ default: () => null }))
@@ -282,6 +311,30 @@ it('accepts lazy navigation badges and rejects non-function badges', () => {
       ],
     }),
   ).toThrow('Invalid repository page')
+})
+
+it('accepts conditional member access only on admin pages', () => {
+  const load = async () => ({ default: () => null })
+  const memberAccess = () => ({
+    queryKey: ['example'],
+    queryFn: async () => true,
+  })
+  const create = (access?: 'repository' | 'manager') =>
+    definePagesCmsClientDeployment({
+      apiVersion,
+      plugins: [
+        {
+          id: 'example',
+          repositoryPages: {
+            settings: { label: 'Settings', load, access, memberAccess },
+          },
+        },
+      ],
+    })
+  expect(create().repositoryPages['example/settings'].memberAccess).toBe(
+    memberAccess,
+  )
+  expect(() => create('repository')).toThrow('Invalid repository page')
 })
 
 it('accepts finite menu positions and rejects invalid ones', () => {
