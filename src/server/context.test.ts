@@ -89,6 +89,94 @@ describe('createRequestServices', () => {
     expect(services.beforeAccountDelete).toBeDefined()
   })
 
+  function workerAuth(init: () => Promise<void>) {
+    const database = createDatabase({ url: 'file::memory:' })
+    const deploymentServices = {
+      accessPolicy: undefined,
+      emailProvider: undefined,
+      mediaProviderResolver: undefined,
+      pluginRoutes: {},
+      pluginHandlers: [],
+      beforeAccountDelete: undefined,
+      authExtension: { plugins: [{ id: 'test-init', init }], schema: {} },
+    }
+    const keepAuthAlive = vi.fn<(promise: Promise<unknown>) => void>()
+    const request = () =>
+      createRequestServices(
+        {
+          BETTER_AUTH_SECRET: 'a-secure-auth-secret-with-32-characters',
+          BETTER_AUTH_URL: 'https://app.example',
+          DATABASE_URL: 'file::memory:',
+        },
+        new Headers(),
+        { database, deploymentServices, keepAuthAlive },
+      )
+    return { request, keepAuthAlive }
+  }
+
+  it('protects one Worker initialization across concurrent and warm requests', async () => {
+    let finish!: () => void
+    const pending = new Promise<void>((resolve) => {
+      finish = resolve
+    })
+    const init = vi.fn(() => pending)
+    const { request, keepAuthAlive } = workerAuth(init)
+    const first = request()
+    expect(keepAuthAlive).not.toHaveBeenCalled()
+    const auth = first.auth
+    expect(request().auth).toBe(auth)
+    expect(keepAuthAlive).toHaveBeenCalledOnce()
+    finish()
+    await keepAuthAlive.mock.calls[0][0]
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 120_000)
+    try {
+      expect(request().auth).toBe(auth)
+      expect(keepAuthAlive).toHaveBeenCalledOnce()
+      expect(init).toHaveBeenCalledOnce()
+    } finally {
+      clock.mockRestore()
+    }
+  })
+
+  it('preserves the initialization error and retries on the next request', async () => {
+    const error = new Error('test plugin init failed')
+    const init = vi.fn(async () => {}).mockRejectedValueOnce(error)
+    const { request, keepAuthAlive } = workerAuth(init)
+    const failed = request().auth
+    await Promise.all([
+      expect(failed.$context).rejects.toBe(error),
+      expect(keepAuthAlive.mock.calls[0][0]).rejects.toBe(error),
+    ])
+    const next = request().auth
+    expect(next).not.toBe(failed)
+    await next.$context
+    expect(init).toHaveBeenCalledTimes(2)
+  })
+
+  it('recovers an abandoned initialization without evicting its replacement', async () => {
+    let reject!: (error: Error) => void
+    const pending = new Promise<void>((_, fail) => {
+      reject = fail
+    })
+    const init = vi.fn(async () => {}).mockImplementationOnce(() => pending)
+    const { request, keepAuthAlive } = workerAuth(init)
+    const old = request().auth
+    await vi.waitFor(() => expect(init).toHaveBeenCalledOnce())
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 120_000)
+    try {
+      const replacement = request().auth
+      expect(replacement).not.toBe(old)
+      await keepAuthAlive.mock.calls[1][0]
+      const error = new Error('late failure')
+      reject(error)
+      await expect(keepAuthAlive.mock.calls[0][0]).rejects.toBe(error)
+      expect(request().auth).toBe(replacement)
+      expect(keepAuthAlive).toHaveBeenCalledTimes(2)
+    } finally {
+      clock.mockRestore()
+    }
+  })
+
   it('reuses one auth instance per deployment, database and auth settings', () => {
     const database = createDatabase({ url: 'file::memory:' })
     const deploymentServices = {

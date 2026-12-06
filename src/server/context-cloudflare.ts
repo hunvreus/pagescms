@@ -68,6 +68,7 @@ export function createRequestServicesForRequest(
     cacheSettings,
     auth,
     responseHeaders,
+    keepAuthAlive: waitUntil,
     authClientIpHeader: 'cf-connecting-ip',
     waitUntil,
   })
