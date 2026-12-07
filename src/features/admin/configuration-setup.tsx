@@ -25,7 +25,7 @@ export function ConfigurationSetup() {
         </p>
       </AlertDescription>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Button asChild variant="outline">
+        <Button asChild variant="outline" size="sm">
           <a
             href="https://pagescms.org/docs/configuration/"
             target="_blank"
