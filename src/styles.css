@@ -300,7 +300,8 @@ body {
   [data-slot='dialog-close'][data-variant='ghost']:is(:hover, :focus-visible) {
     color: var(--foreground);
   }
-  /* Popup containers also have tabindex; only interactive controls get this edge. */
+  /* Popup containers also have tabindex; only interactive controls get this edge.
+     The transparent OTP input shows focus through its active digit. */
   :is(
       button,
       a[href],
@@ -319,7 +320,8 @@ body {
       [role='menuitemradio'],
       [role='option'],
       [data-slot='input-group-control'],
-      [data-slot='combobox-chip-input']
+      [data-slot='combobox-chip-input'],
+      [data-slot='input-otp']
     ),
   [data-slot='input-otp-slot'][data-active='true'],
   .tiptap[contenteditable='true']:focus {

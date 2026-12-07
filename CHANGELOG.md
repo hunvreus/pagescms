@@ -10,6 +10,7 @@
 
 - Retry an existing entry save once if the browser loses the connection before a response arrives. ([#499](https://github.com/hunvreus/pagescms/issues/499))
 - Clear repository activity when GitHub reports that a repository was disconnected or the Pages CMS app was uninstalled.
+- Show the email sign-in focus outline around the active digit only.
 
 ## 3.1.0 - 2026-12-06
 
