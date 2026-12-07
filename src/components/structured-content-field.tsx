@@ -67,6 +67,7 @@ import X from '@hugeicons/core-free-icons/XIcon'
 
 import { Button } from '#/components/ui/button'
 import { EditorSkeleton } from '#/components/editor-skeleton'
+import { FieldDescriptionMarkdown } from '#/components/field-description-markdown'
 import { useMediaGitHubLink } from '#/hooks/use-media-github-link'
 import { Badge } from '#/components/ui/badge'
 import {
@@ -89,12 +90,7 @@ import { MediaThumbnail } from '#/components/media-thumbnail'
 import { MediaFileIcon } from '#/components/media-file-icon'
 import { LoadError } from '#/components/operation-error'
 import { ErrorAlert } from '#/components/error-alert'
-import {
-  Field,
-  FieldDescription,
-  FieldLabel,
-  FieldError,
-} from '#/components/ui/field'
+import { Field, FieldLabel, FieldError } from '#/components/ui/field'
 import { OptionCombobox } from '#/components/option-combobox'
 import { ToggleGroup, ToggleGroupItem } from '#/components/ui/toggle-group'
 import {
@@ -1136,7 +1132,7 @@ function ContentFieldControl({
       {fieldControl}
       <FieldError id={`${controlId}-error`} errors={validation.messages} />
       {!hideMetadata && description ? (
-        <FieldDescription>{description}</FieldDescription>
+        <FieldDescriptionMarkdown description={description} />
       ) : null}
     </Field>
   )
