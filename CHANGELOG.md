@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Show the email sign-in focus outline around the active digit only.
+
 ## 3.1.0 - 2026-12-06
 
 ### Added
