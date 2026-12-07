@@ -1607,6 +1607,10 @@ msgstr "Connect to access your GitHub repositories."
 msgid "Connected"
 msgstr "Connected"
 
+#: ../features/content/content-mutations.ts
+msgid "Connection lost. Retrying save…"
+msgstr "Connection lost. Retrying save…"
+
 #: ../features/editor/start-translation-dialog.tsx
 #~ msgid "content"
 #~ msgstr "content"

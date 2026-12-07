@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { QueryClient } from '@tanstack/react-query'
 import {
   confirmEntry,
@@ -6,7 +6,10 @@ import {
   hasPendingContentWrite,
   optimisticRows,
   removeEntryCache,
+  runContentSave,
 } from './content-mutations'
+import { ApiTransportError } from '#/client/api/index'
+import { CONTENT_CONFLICT } from '#/shared/content-conflict'
 import { collectionViewModel } from '#/features/collections/collection-model'
 import {
   collectionQueryOptions,
@@ -57,6 +60,81 @@ const job = (
   run: async () => {},
   confirmed: () => {},
   ...extra,
+})
+
+describe('save transport recovery', () => {
+  const lost = new ApiTransportError('Load failed')
+  const conflict = new Error(CONTENT_CONFLICT)
+
+  it.each([undefined, { sha: 'new' }])(
+    'reconciles a retry conflict only if the submitted content was saved (%s)',
+    async (saved) => {
+      const run = vi
+        .fn()
+        .mockRejectedValueOnce(lost)
+        .mockRejectedValueOnce(conflict)
+      const recoverSave = vi.fn().mockResolvedValue(saved)
+      const onRetry = vi.fn()
+      const result = runContentSave({ run, recoverSave }, () => {}, onRetry)
+      if (saved) await expect(result).resolves.toBe(saved)
+      else await expect(result).rejects.toBe(conflict)
+      expect(run).toHaveBeenCalledTimes(2)
+      expect(onRetry).toHaveBeenCalledTimes(1)
+      expect(recoverSave).toHaveBeenCalledTimes(1)
+    },
+  )
+
+  it.each([
+    [lost, false],
+    [conflict, true],
+    [new DOMException('Aborted', 'AbortError'), true],
+  ] as const)(
+    'does not retry an ineligible operation (%s, %s)',
+    async (error, eligible) => {
+      const run = vi.fn().mockRejectedValue(error)
+      const onRetry = vi.fn()
+      await expect(
+        runContentSave(
+          { run, recoverSave: eligible ? async () => undefined : undefined },
+          () => {},
+          onRetry,
+        ),
+      ).rejects.toBe(error)
+      expect(run).toHaveBeenCalledTimes(1)
+      expect(onRetry).not.toHaveBeenCalled()
+    },
+  )
+
+  it('does not retry after the account changes', async () => {
+    const run = vi.fn().mockRejectedValue(lost)
+    const onRetry = vi.fn()
+    const changed = new Error('Account changed')
+    await expect(
+      runContentSave(
+        { run, recoverSave: async () => undefined },
+        () => {
+          throw changed
+        },
+        onRetry,
+      ),
+    ).rejects.toBe(changed)
+    expect(run).toHaveBeenCalledTimes(1)
+    expect(onRetry).not.toHaveBeenCalled()
+  })
+
+  it('stops after a second dropped connection', async () => {
+    const run = vi.fn().mockRejectedValue(lost)
+    const recoverSave = vi.fn()
+    await expect(
+      runContentSave(
+        { run, recoverSave },
+        () => {},
+        () => {},
+      ),
+    ).rejects.toBe(lost)
+    expect(run).toHaveBeenCalledTimes(2)
+    expect(recoverSave).not.toHaveBeenCalled()
+  })
 })
 describe('pending content rows', () => {
   it('rolls back only its overlay, preserving other confirmed changes', () => {

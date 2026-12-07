@@ -33,6 +33,8 @@
 
 ## Editing and localization
 
+- Compare HTTP/2 and HTTP/3 in Safari on an idle hosted editor to isolate the initial save delay reported in [#499](https://github.com/hunvreus/pagescms/issues/499).
+
 - Preserve date precision and the original UTC offset when unrelated fields are saved. Decide which timezone to use for deliberate date-time edits (#247), including browser/server differences and daylight-saving transitions. Keep date-only values calendar dates.
 - Diagnose the link-text editing regression in Basecoat alert snippets before upgrading the pinned TipTap version in Pages CMS and the editor together.
 - Make draft recovery available from the setup screen when the branch configuration is missing or invalid. Reuse account-scoped download and revision-checked discard.

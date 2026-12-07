@@ -33,8 +33,12 @@ navigation, refreshing when local data or confirmed content changes.
 Ordinary saves use one GitHub Contents API write with the original file SHA and
 no preflight read. Existing entries remain editable while saving: the submitted
 snapshot is committed, and later edits remain in the draft with the confirmed
-SHA. A matching draft is cleared. Only one operation per file runs at a time;
-ordinary writes have no automatic retry or queue.
+SHA. A matching draft is cleared. Only one operation per file runs at a time.
+If the browser loses the connection before getting a response to an update,
+the editor retries once with the same snapshot and original SHA. If the
+retry conflicts, the editor checks whether the latest file already matches
+the submitted snapshot. Otherwise it uses normal conflict review. Creates
+are never retried, and there is no write queue.
 
 Navigation flushes the draft before leaving. A pending operation survives editor
 unmounting, and reopening shows its current state. Save/Create labels remain

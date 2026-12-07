@@ -3,6 +3,7 @@ import { CONTENT_CONFLICT } from '#/shared/content-conflict'
 
 export class ApiNotFoundError extends Error {}
 export class ApiAccountChangedError extends Error {}
+export class ApiTransportError extends TypeError {}
 
 let currentAccount: () => string | undefined = () => undefined
 export function bindApiAccount(getAccount: () => string | undefined) {
@@ -17,7 +18,15 @@ export async function readApi<T>(url: string, init?: RequestInit): Promise<T> {
     if (account) headers.set('x-pagescms-account', account)
     requestInit = { ...init, headers }
   }
-  const response = await fetch(url, { cache: 'no-store', ...requestInit })
+  // Only a rejection from fetch itself has no HTTP response to classify.
+  const response = await fetch(url, {
+    cache: 'no-store',
+    ...requestInit,
+  }).catch((error: unknown) => {
+    if (error instanceof TypeError && !requestInit?.signal?.aborted)
+      throw new ApiTransportError(error.message, { cause: error })
+    throw error
+  })
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null)
     if (
