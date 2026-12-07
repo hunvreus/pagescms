@@ -2,12 +2,16 @@
 
 ## Next release
 
-- Align activity visibility across Overview, action history, REST and MCP. Within a repository and branch they can access, collaborators with no role or an unrestricted role should see everyone’s content, media and action activity. For restricted roles, map each event to the items it reveals and show it only when the role has access to those items. Cover actions on restricted entries, moves between visible and hidden paths, and deleted items. Preserve manager-only access to collaborator and permission changes.
+- Update the lint dependency chains that resolve vulnerable versions of `cross-spawn` and `minimatch`. Verify that the full dependency audit passes ([cross-spawn advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), [minimatch advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249)).
+- Align activity visibility across Overview, action history, REST and MCP. Within a repository and branch they can access, collaborators with no role or an unrestricted role should see everyone’s content, media and action activity. For restricted roles, map each event to the items it reveals and show it only when the role has access to those items. Cover actions on restricted entries, moves between visible and hidden paths, and deleted items. Preserve manager-only access to collaborator and permission changes. Ensure a stale workflow row cannot claim an unrelated run ([#459](https://github.com/hunvreus/pagescms/issues/459)).
+- Reproduce GitHub sign-in after an account is recreated and intermittent repository access on the hosted app. Verify recovery without weakening account or repository identity checks ([#467](https://github.com/hunvreus/pagescms/issues/467), [#447](https://github.com/hunvreus/pagescms/issues/447), [#394](https://github.com/hunvreus/pagescms/issues/394)).
+- Reproduce cold loads on the reported large collections, including the 1,818-article case. Compare the default read path with `large: true` and verify that reference-heavy collections load without a gateway timeout ([#471](https://github.com/hunvreus/pagescms/issues/471), [#423](https://github.com/hunvreus/pagescms/issues/423), [#310](https://github.com/hunvreus/pagescms/issues/310)).
+- Preserve date precision and the original UTC offset when unrelated fields are saved. Decide which timezone to use for deliberate date-time edits ([#247](https://github.com/hunvreus/pagescms/issues/247)), including browser/server differences and daylight-saving transitions. Keep date-only values calendar dates.
 
 ## Release
 
 - Rehearse a clean install, GitHub App setup, sign-in, invitations and editing on public and private repositories. Include default and custom CLI output paths. Check the CI package artifacts, provider failures and tester acceptance before tagging stable.
-- Publish `pagescms` and `create-pagescms` 3.0.0 under the `latest` tag. Pin hosted to the published core package, regenerate its lockfile and verify a frozen install from npm. Run the package-consumer checks in CI and validate a packaged build on native Windows.
+- Run hosted package-consumer checks in CI and validate a packaged build on native Windows.
 - Run standalone and third-party plugin acceptance on Node and Workers. Cover mounted routes, auth and schema extensions, denied permissions, account lifecycle hooks and configuration editors with retained drafts and concurrent changes.
 - Decide whether loss of an inviter’s personal GitHub access should revoke existing collaborator grants.
 - Before production, check remaining directory refresh and manual cache operations for lookups by repository address where an admitted repository ID is available.
@@ -33,7 +37,6 @@
 
 ## Editing and localization
 
-- Preserve date precision and the original UTC offset when unrelated fields are saved. Decide which timezone to use for deliberate date-time edits (#247), including browser/server differences and daylight-saving transitions. Keep date-only values calendar dates.
 - Diagnose the link-text editing regression in Basecoat alert snippets before upgrading the pinned TipTap version in Pages CMS and the editor together.
 - Make draft recovery available from the setup screen when the branch configuration is missing or invalid. Reuse account-scoped download and revision-checked discard.
 - Check reopening an expired entry query while its draft session keeps the original snapshot. Preserve conflict detection. Evaluate richer text comparisons and list merges only with stable item identities.
