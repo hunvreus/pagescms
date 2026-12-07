@@ -628,3 +628,50 @@ it('validates rich-text preserve presets and literal delimiters', () => {
     expect(accepts(value)).toBe(false)
   }
 })
+
+it('validates maxsize on media libraries and image/file/rich-text fields', () => {
+  expect(
+    ConfigurationSchema.safeParse({
+      media: { input: 'images', output: '/images', maxsize: '2MB' },
+      content: [
+        {
+          name: 'page',
+          type: 'file',
+          path: 'page.md',
+          fields: [
+            { name: 'cover', type: 'image', options: { maxsize: '500 KB' } },
+            { name: 'pdf', type: 'file', options: { maxsize: 1048576 } },
+            { name: 'body', type: 'rich-text', options: { maxsize: '1MB' } },
+          ],
+        },
+      ],
+    }).success,
+  ).toBe(true)
+
+  expect(
+    ConfigurationSchema.safeParse({
+      media: { input: 'images', output: '/images', maxsize: 0 },
+    }).success,
+  ).toBe(false)
+
+  expect(
+    ConfigurationSchema.safeParse({
+      media: { input: 'images', output: '/images', maxsize: '2PX' },
+    }).success,
+  ).toBe(false)
+
+  expect(
+    ConfigurationSchema.safeParse({
+      content: [
+        {
+          name: 'page',
+          type: 'file',
+          path: 'page.md',
+          fields: [
+            { name: 'title', type: 'string', options: { maxsize: '2MB' } },
+          ],
+        },
+      ],
+    }).success,
+  ).toBe(false)
+})

@@ -22,6 +22,8 @@ In your host's secret store, set:
 - `DATABASE_URL` to a file on persistent storage, such as `file:/var/lib/pagescms/pagescms.db`, or a `libsql://` URL with `DATABASE_AUTH_TOKEN`.
 - `ADMIN_EMAILS` to your verified sign-in email for instance-wide Admin access. Separate multiple addresses with commas; if unset, no one is an instance administrator.
 
+- `PAGESCMS_MEDIA_MAX_BYTES` (optional): overrides the `20971520` byte (20 MiB) default for server-proxied media uploads (GitHub Contents API caps files at 100 MB, and recommends under 50 MB).
+
 See [Environment variables](/docs/self-hosting/environment-variables/) for the rest. Back up the database.
 
 ## 3. Build and start

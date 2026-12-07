@@ -393,6 +393,10 @@ msgstr "L’option « large » est réservée aux collections."
 msgid "“{filename}” already exists"
 msgstr "« {filename} » existe déjà"
 
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "“{filename}” was deleted"
+msgstr "« {filename} » a été supprimé"
+
 #: known-errors.ts
 msgid "“{value0}” became stale"
 msgstr "« {value0} » est devenu obsolète"
@@ -631,6 +635,10 @@ msgstr "{value0} autorise au maximum {value1} sélections"
 #: known-errors.ts
 msgid "{value0} collaborators added"
 msgstr "{value0} collaborateurs ajoutés"
+
+#: known-errors.ts
+msgid "{value0} exceeds the {value1} limit"
+msgstr "{value0} dépasse la limite de {value1}"
 
 #: known-errors.ts
 msgid "{value0} exceeds the 20 MB limit"
@@ -2296,6 +2304,10 @@ msgid "Describe image"
 msgstr "Décrire l’image"
 
 #: known-errors.ts
+msgid "Direct upload is required for this media storage"
+msgstr "Ce stockage multimédia nécessite un téléversement direct"
+
+#: known-errors.ts
 msgid "Direct upload is unavailable"
 msgstr "L’importation directe n’est pas disponible"
 
@@ -3858,6 +3870,10 @@ msgstr "Les entrées de média doivent être des objets"
 #: known-errors.ts
 msgid "Media file already exists at {path}"
 msgstr "Un fichier multimédia existe déjà à cet emplacement : {path}"
+
+#: known-errors.ts
+msgid "Media file exceeds the {value0} limit"
+msgstr "Le fichier multimédia dépasse la limite de {value0}"
 
 #: known-errors.ts
 msgid "Media file exceeds the 20 MB limit"
@@ -5663,6 +5679,14 @@ msgstr "Ce fichier n’existe pas et sa création est désactivée"
 msgid "This file extension is not allowed"
 msgstr "Cette extension de fichier n’est pas autorisée"
 
+#: ../features/media/media-entry.tsx
+msgid "This file is too large to rename or move."
+msgstr "Ce fichier est trop volumineux pour être renommé ou déplacé."
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "This file was deleted before your replacement finished. Upload it anyway to recreate the file, save it with a new name, or skip it."
+msgstr "Le fichier a été supprimé pendant son remplacement. Vous pouvez le téléverser pour le recréer, l’enregistrer sous un autre nom ou l’ignorer."
+
 #: ../features/account/invite-page.tsx
 #~ msgid "This invitation belongs to a different verified email address."
 #~ msgstr "Cette invitation est associée à une autre adresse e-mail vérifiée."
@@ -5892,6 +5916,10 @@ msgstr "Importer {label}"
 #: ../features/media/media-browser.tsx
 msgid "Upload a file or create a folder to get started."
 msgstr "Importez un fichier ou créez un dossier pour commencer."
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Upload anyway"
+msgstr "Téléverser quand même"
 
 #: ../components/ui/editor/index.tsx
 msgid "Upload failed"

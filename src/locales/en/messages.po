@@ -393,6 +393,10 @@ msgstr "'large' is only supported on collections."
 msgid "“{filename}” already exists"
 msgstr "“{filename}” already exists"
 
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "“{filename}” was deleted"
+msgstr "“{filename}” was deleted"
+
 #: known-errors.ts
 msgid "“{value0}” became stale"
 msgstr "“{value0}” became stale"
@@ -631,6 +635,10 @@ msgstr "{value0} allows at most {value1} selections"
 #: known-errors.ts
 msgid "{value0} collaborators added"
 msgstr "{value0} collaborators added"
+
+#: known-errors.ts
+msgid "{value0} exceeds the {value1} limit"
+msgstr "{value0} exceeds the {value1} limit"
 
 #: known-errors.ts
 msgid "{value0} exceeds the 20 MB limit"
@@ -2296,6 +2304,10 @@ msgid "Describe image"
 msgstr "Describe image"
 
 #: known-errors.ts
+msgid "Direct upload is required for this media storage"
+msgstr "Direct upload is required for this media storage"
+
+#: known-errors.ts
 msgid "Direct upload is unavailable"
 msgstr "Direct upload is unavailable"
 
@@ -3858,6 +3870,10 @@ msgstr "Media entries must be objects"
 #: known-errors.ts
 msgid "Media file already exists at {path}"
 msgstr "Media file already exists at {path}"
+
+#: known-errors.ts
+msgid "Media file exceeds the {value0} limit"
+msgstr "Media file exceeds the {value0} limit"
 
 #: known-errors.ts
 msgid "Media file exceeds the 20 MB limit"
@@ -5663,6 +5679,14 @@ msgstr "This file does not exist and creating it is disabled"
 msgid "This file extension is not allowed"
 msgstr "This file extension is not allowed"
 
+#: ../features/media/media-entry.tsx
+msgid "This file is too large to rename or move."
+msgstr "This file is too large to rename or move."
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "This file was deleted before your replacement finished. Upload it anyway to recreate the file, save it with a new name, or skip it."
+msgstr "This file was deleted before your replacement finished. Upload it anyway to recreate the file, save it with a new name, or skip it."
+
 #: ../features/account/invite-page.tsx
 #~ msgid "This invitation belongs to a different verified email address."
 #~ msgstr "This invitation belongs to a different verified email address."
@@ -5892,6 +5916,10 @@ msgstr "Upload {label}"
 #: ../features/media/media-browser.tsx
 msgid "Upload a file or create a folder to get started."
 msgstr "Upload a file or create a folder to get started."
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Upload anyway"
+msgstr "Upload anyway"
 
 #: ../components/ui/editor/index.tsx
 msgid "Upload failed"

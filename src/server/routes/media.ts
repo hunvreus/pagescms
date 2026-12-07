@@ -9,6 +9,7 @@ import {
   parseMediaDelete,
   parseMediaUploadInitiation,
   parseMediaUploadCompletion,
+  parseMediaUploadRenewal,
   parseMediaUploadAbort,
   parseMediaFolderCreate,
   parseMediaRename,
@@ -21,6 +22,7 @@ import {
   deleteMediaFile,
   initiateMediaUpload,
   confirmMediaUpload,
+  renewMediaUpload,
   abortMediaUpload,
   createMediaFolder,
   renameMedia,
@@ -61,6 +63,11 @@ router.post(
 router.post(
   '/api/media/uploads',
   validatedWrite(parseMediaUploadInitiation, initiateMediaUpload),
+)
+
+router.post(
+  '/api/media/uploads/parts',
+  validatedWrite(parseMediaUploadRenewal, renewMediaUpload),
 )
 
 router.patch(

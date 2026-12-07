@@ -19,11 +19,14 @@ import { Button } from '#/components/ui/button'
 import { MediaBrowser } from './media-browser'
 
 import type { MediaCoordinates } from './media-browser'
+import type { MediaFieldTarget } from './media-upload'
 
 export function MediaPickerDialog({
   coordinates,
   description,
   extensions,
+  maxsize,
+  field,
   initialPath,
   open,
   selected = [],
@@ -36,6 +39,8 @@ export function MediaPickerDialog({
   coordinates: MediaCoordinates
   description?: string
   extensions?: string[]
+  maxsize?: number
+  field?: MediaFieldTarget
   initialPath: string
   open: boolean
   selected?: string[]
@@ -95,6 +100,8 @@ export function MediaPickerDialog({
           <MediaBrowser
             coordinates={coordinates}
             extensions={extensions}
+            maxsize={maxsize}
+            field={field}
             path={path}
             selected={draftSelected}
             selectionLimit={selectionLimit}

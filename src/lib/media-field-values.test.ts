@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   allowedMediaFieldExtensions,
+  allowedMediaFieldMaxSize,
   allowedRichTextImageExtensions,
   mediaInputPath,
   mediaOutputPath,
@@ -254,4 +255,22 @@ it('round-trips escaped cloud file names', () => {
     const url = `https://cdn.example.com/images/${name}`
     expect(mediaOutputPath(mediaInputPath(url, cloud), cloud)).toBe(url)
   }
+})
+
+it('resolves the stricter maxsize between field options and media library', () => {
+  expect(
+    allowedMediaFieldMaxSize(
+      { name: 'cover', type: 'image', options: { maxsize: '2MB' } },
+      { maxsize: 5 * 1024 * 1024 },
+    ),
+  ).toBe(2 * 1024 * 1024)
+  expect(
+    allowedMediaFieldMaxSize(
+      { name: 'cover', type: 'image', options: { maxsize: 10 * 1024 * 1024 } },
+      { maxsize: 5 * 1024 * 1024 },
+    ),
+  ).toBe(5 * 1024 * 1024)
+  expect(
+    allowedMediaFieldMaxSize({ name: 'cover', type: 'image' }, {}),
+  ).toBeUndefined()
 })

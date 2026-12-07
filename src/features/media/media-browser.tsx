@@ -108,6 +108,8 @@ import { MediaUploadError, uploadMediaFiles } from './media-upload'
 
 import type { CollisionDetection, DragEndEvent } from '@dnd-kit/core'
 import type { MediaEntry, MediaView } from './media-model'
+import type { MediaFieldTarget } from './media-upload'
+import { parseMediaMaxSize } from '#/lib/media-size'
 
 export interface MediaCoordinates {
   repoId?: string
@@ -123,6 +125,8 @@ export interface MediaBrowserProps {
   path?: string
   onPathChange?: (path: string) => void
   extensions?: string[]
+  maxsize?: number
+  field?: MediaFieldTarget
   onSelect?: (path: string) => void
   onSelectMany?: (paths: string[]) => void
   selectionLimit?: number
@@ -223,6 +227,8 @@ export function MediaBrowser({
   path,
   onPathChange,
   extensions,
+  maxsize,
+  field,
   onSelect,
   onSelectMany,
   selected = [],
@@ -284,6 +290,18 @@ export function MediaBrowser({
   const configuredMedia = repository?.configuration?.object
     ? findMediaSchema(repository.configuration.object, coordinates.name)
     : undefined
+  let configuredMediaMaxSize: number | undefined
+  if (configuredMedia?.maxsize !== undefined) {
+    try {
+      configuredMediaMaxSize = parseMediaMaxSize(configuredMedia.maxsize)
+    } catch {
+      configuredMediaMaxSize = undefined
+    }
+  }
+  const effectiveMaxSize =
+    maxsize !== undefined && configuredMediaMaxSize !== undefined
+      ? Math.min(maxsize, configuredMediaMaxSize)
+      : (maxsize ?? configuredMediaMaxSize)
   const configuredLabel =
     typeof configuredMedia?.label === 'string' && configuredMedia.label
       ? configuredMedia.label
@@ -362,10 +380,16 @@ export function MediaBrowser({
     ],
   )
   const visible = useMemo(
-    () => mediaEntries(entries, { search, extensions }),
-    [entries, extensions, search],
+    () => mediaEntries(entries, { search, extensions, maxsize }),
+    [entries, extensions, maxsize, search],
   )
-  const pageScope = JSON.stringify([directoryPath, search, extensions, view])
+  const pageScope = JSON.stringify([
+    directoryPath,
+    search,
+    extensions,
+    maxsize,
+    view,
+  ])
   const pageCount = Math.max(1, Math.ceil(visible.length / 100))
   const page = Math.min(
     pagination.scope === pageScope ? pagination.page : 0,
@@ -475,6 +499,8 @@ export function MediaBrowser({
             notificationId: id,
             coordinates: repositoryRequest(coordinates),
             extensions,
+            maxsize: effectiveMaxSize,
+            field,
             isActive: active,
             files: values,
             path: directoryPath,
@@ -551,7 +577,14 @@ export function MediaBrowser({
   async function rename() {
     const entry = renameEntry
     const filename = renameValue.trim()
-    if (!canRename || !entry?.sha || !filename || renaming) return
+    if (
+      !canRename ||
+      !entry?.sha ||
+      tooLargeToMove(entry) ||
+      !filename ||
+      renaming
+    )
+      return
     const origin = currentView.current
     const destination = [mediaParent(entry.path), filename]
       .filter(Boolean)
@@ -629,6 +662,7 @@ export function MediaBrowser({
     const sourceDirectory = mediaParent(entry.path)
     if (
       !canMove ||
+      tooLargeToMove(entry) ||
       !entry.sha ||
       entry.type !== 'file' ||
       destination === sourceDirectory ||
@@ -682,6 +716,16 @@ export function MediaBrowser({
     if (entry && typeof destination === 'string') void move(entry, destination)
   }
 
+  function tooLargeToMove(entry: MediaEntry) {
+    const limit = data?.media.capabilities.maxMoveBytes
+    return (
+      entry.type === 'file' &&
+      limit !== undefined &&
+      entry.size !== null &&
+      entry.size > limit
+    )
+  }
+
   function entryProps(entry: MediaEntry) {
     return {
       coordinates,
@@ -689,6 +733,7 @@ export function MediaBrowser({
       entry,
       pending: pending.get(entry.path),
       selected: selectedPaths.has(entry.path),
+      tooLargeToMove: tooLargeToMove(entry),
       canMove,
       canRename,
       canDelete,

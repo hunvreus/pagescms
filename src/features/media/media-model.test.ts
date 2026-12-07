@@ -76,3 +76,12 @@ it('navigates one level up in repository-root media', () => {
   expect(parentMediaPath('images/nested', '')).toBe('images')
   expect(parentMediaPath('images', '')).toBe('')
 })
+
+it('filters oversized files when maxsize is set while keeping folders', () => {
+  expect(
+    mediaEntries(entries, { maxsize: 20 }).map((entry) => entry.name),
+  ).toEqual(['Archive', 'b.jpg', 'z.jpg'])
+  expect(
+    mediaEntries(entries, { maxsize: 15 }).map((entry) => entry.name),
+  ).toEqual(['Archive', 'z.jpg'])
+})

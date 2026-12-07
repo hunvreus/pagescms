@@ -1,6 +1,6 @@
 import { configurationStoreFor } from '#/server/cache/configuration-access'
 import { UserError } from '#/server/http'
-import { MediaNotFoundError } from '#/shared/media-error'
+import { MediaNotFoundError, MediaUploadConflict } from '#/shared/media-error'
 import type { MediaVariant } from '#/lib/media-variants'
 import {
   findRepositoryIdentity,
@@ -14,9 +14,18 @@ import {
 import { schemaActions } from '#/lib/actions'
 import { base64ByteLength } from '#/lib/base64'
 import {
+  configuredMediaSchemas,
+  findContentFieldSchema,
   findMediaSchema,
   mediaDirectoryPath,
 } from '#/shared/configuration-content'
+import { formatMediaMaxSize, parseMediaMaxSize } from '#/lib/media-size'
+import {
+  allowedMediaFieldMaxSize,
+  resolveFieldMedia,
+} from '#/lib/media-field-values'
+import { defaultServerMediaMaxBytes } from '#/server/runtime-config'
+import { isRecord } from '#/shared/json'
 import { getFileExtension } from '#/lib/file-types'
 import { normalizeGitPath } from '#/shared/git-path'
 import { mediaUploadFilename, parseUploadRename } from '#/lib/media-upload-name'
@@ -49,6 +58,7 @@ import type {
   MediaAsset,
   MediaOrigin,
   MediaDeliveryLease,
+  MediaPreviewFile,
   MediaProviderResolver,
   MediaProviderSelection,
 } from './provider'
@@ -470,13 +480,14 @@ export async function loadMediaPreview(
     variant?: MediaVariant
     revision?: string
   },
-) {
+): Promise<MediaPreviewFile | { redirectUrl: string }> {
   const { schema, storage, delivery } = await context(input)
   const path = mediaDirectoryPath(schema, input.path)
   if (path === normalizeGitPath(schema.input))
     throw new UserError('Media asset path must identify a file')
   if (!allowedExtension(schema, path))
     throw new UserError('This file extension is not allowed')
+  if (storage.previewUrl) return { redirectUrl: await storage.previewUrl(path) }
   if (input.variant && input.variant !== 'original' && delivery.preview) {
     let manifest = await storage.list(immediateParent(path))
     if (
@@ -532,12 +543,27 @@ export async function uploadMedia(
     parent?: string
     filename: string
     content: string
+    field?: { content: string; path: string[] }
+    maxBytes?: number
   },
 ) {
-  if (base64ByteLength(input.content) > 20 * 1024 * 1024) {
-    throw new UserError('Media file exceeds the 20 MB limit')
+  const serverMaxBytes = input.maxBytes ?? defaultServerMediaMaxBytes
+  const byteLength = base64ByteLength(input.content)
+  if (byteLength > serverMaxBytes) {
+    throw new UserError(
+      `Media file exceeds the ${formatMediaMaxSize(serverMaxBytes)} limit`,
+    )
   }
-  const { path, storage, metadata, invalidate } = await mediaUploadTarget(input)
+  const { path, storage, metadata, invalidate, configuredMaxBytes } =
+    await mediaUploadTarget(input)
+  if (storage.directUpload) {
+    throw new UserError('Direct upload is required for this media storage')
+  }
+  if (configuredMaxBytes !== undefined && byteLength > configuredMaxBytes) {
+    throw new UserError(
+      `Media file exceeds the ${formatMediaMaxSize(configuredMaxBytes)} limit`,
+    )
+  }
   const file = { path, content: input.content }
   const result = await storage
     .write({
@@ -548,10 +574,10 @@ export async function uploadMedia(
       metadata: metadata(input.expectedVersion ? 'update' : 'create'),
     })
     .catch((error: unknown) => {
-      if (!input.expectedVersion || !(error instanceof MediaNotFoundError))
-        throw error
-      // Retry once as create-only. A new occupant must get its own conflict prompt.
-      return storage.write({ ...file, metadata: metadata('create') })
+      if (input.expectedVersion && error instanceof MediaNotFoundError) {
+        throw new MediaUploadConflict(path, null, true)
+      }
+      throw error
     })
   await invalidate([path], result.revision)
   return result
@@ -562,9 +588,39 @@ async function mediaUploadTarget(
     user: RepositoryUser & { name: string }
     parent?: string
     filename: string
+    field?: { content: string; path: string[] }
   },
 ) {
   const { configuration, schema, storage, invalidate } = await context(input)
+  const mediaMaxBytes =
+    schema.maxsize !== undefined ? parseMediaMaxSize(schema.maxsize) : undefined
+  let configuredMaxBytes = mediaMaxBytes
+  if (input.field) {
+    const fieldSchema = findContentFieldSchema(
+      configuration.object,
+      input.field.content,
+      input.field.path,
+    )
+    if (
+      !fieldSchema ||
+      !isRecord(fieldSchema) ||
+      typeof fieldSchema.type !== 'string' ||
+      !['image', 'file', 'rich-text'].includes(fieldSchema.type)
+    ) {
+      throw new UserError('Invalid media field target')
+    }
+    const targetMedia = resolveFieldMedia(
+      fieldSchema as Record<string, never>,
+      configuredMediaSchemas(configuration.object),
+    )
+    if (!targetMedia || targetMedia.name !== schema.name) {
+      throw new UserError('Invalid media field target')
+    }
+    configuredMaxBytes = allowedMediaFieldMaxSize(
+      fieldSchema as Record<string, never>,
+      { maxsize: mediaMaxBytes },
+    )
+  }
   const parent = mediaDirectoryPath(schema, input.parent)
   const original = normalizeGitPath(input.filename.trim())
   if (!original || original.includes('/')) {
@@ -593,6 +649,7 @@ async function mediaUploadTarget(
     path,
     storage,
     invalidate,
+    configuredMaxBytes,
     metadata: (action: 'create' | 'update') => ({
       message: resolveCommitMessage({
         configuration: configuration.object,
@@ -624,23 +681,81 @@ export async function prepareMediaUpload(
     filename: string
     size: number
     contentType: string
+    field?: { content: string; path: string[] }
+    maxBytes?: number
   },
 ) {
-  const { path, storage, metadata } = await mediaUploadTarget(input)
+  const { path, storage, metadata, configuredMaxBytes } =
+    await mediaUploadTarget(input)
+  const directUpload = storage.directUpload
+  const serverMaxBytes = input.maxBytes ?? defaultServerMediaMaxBytes
+  const effectiveMaxBytes = directUpload
+    ? configuredMaxBytes
+    : configuredMaxBytes !== undefined
+      ? Math.min(configuredMaxBytes, serverMaxBytes)
+      : serverMaxBytes
+  if (effectiveMaxBytes !== undefined && input.size > effectiveMaxBytes) {
+    throw new UserError(
+      `Media file exceeds the ${formatMediaMaxSize(effectiveMaxBytes)} limit`,
+    )
+  }
   return {
     path,
-    direct:
-      storage.directUpload && !input.expectedVersion
-        ? (reservationId: string) =>
-            storage.directUpload!.initiate({
-              path,
-              size: input.size,
-              contentType: input.contentType,
+    ...(directUpload ? {} : { maximumBytes: effectiveMaxBytes }),
+    direct: directUpload
+      ? async (reservationId: string) => {
+          const request = {
+            path,
+            size: input.size,
+            actorId: input.user.id,
+            contentType: input.contentType,
+            reservationId,
+          }
+          if (!input.expectedVersion) {
+            return directUpload.initiate({
+              ...request,
               metadata: metadata('create'),
-              reservationId,
             })
-        : null,
+          }
+          try {
+            return await directUpload.initiate({
+              ...request,
+              expectedVersion: input.expectedVersion,
+              metadata: metadata('update'),
+            })
+          } catch (error) {
+            if (error instanceof MediaNotFoundError) {
+              throw new MediaUploadConflict(path, null, true)
+            }
+            throw error
+          }
+        }
+      : null,
   }
+}
+
+function recheckReplacement(input: MediaInput, path: string) {
+  return async () => {
+    if (!input.authorizeReplace)
+      throw new UserError('Replacing files is unavailable')
+    await input.authorizeReplace(path)
+  }
+}
+
+export async function renewMediaUploadParts(
+  input: MediaInput & { path: string; ticket: string; firstPart: number },
+) {
+  const { schema, storage } = await context(input)
+  const path = mediaDirectoryPath(schema, input.path)
+  if (!storage.directUpload?.renew)
+    throw new UserError('Direct upload is unavailable')
+  return storage.directUpload.renew({
+    path,
+    actorId: input.user.id,
+    ticket: input.ticket,
+    firstPart: input.firstPart,
+    authorizeReplace: recheckReplacement(input, path),
+  })
 }
 
 export async function completeMediaUpload(
@@ -657,6 +772,8 @@ export async function completeMediaUpload(
     path: expectedPath,
     ticket: input.ticket,
     parts: input.parts,
+    actorId: input.user.id,
+    authorizeReplace: recheckReplacement(input, expectedPath),
   })
   if (completed.result.path !== expectedPath) {
     throw new UserError('Completed upload path does not match its request')
@@ -668,16 +785,22 @@ export async function completeMediaUpload(
 export async function abortMediaUpload(
   input: MediaInput & { path: string; ticket: string },
 ) {
-  const { schema, storage } = await context(input)
+  const { schema, storage, invalidate } = await context(input)
   const expectedPath = mediaDirectoryPath(schema, input.path)
   if (!storage.directUpload) throw new UserError('Direct upload is unavailable')
   const aborted = await storage.directUpload.abort({
+    actorId: input.user.id,
     path: expectedPath,
     ticket: input.ticket,
   })
-  if (aborted.path !== expectedPath) {
+  if (
+    aborted.path !== expectedPath ||
+    (aborted.completed && aborted.completed.path !== expectedPath)
+  ) {
     throw new UserError('Aborted upload path does not match its request')
   }
+  if (aborted.completed)
+    await invalidate([expectedPath], aborted.completed.revision)
   return aborted
 }
 

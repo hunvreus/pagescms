@@ -65,10 +65,11 @@ Fields use the first library unless they pick one with `options.media`:
 | `categories` | Allowed file types by category: `image`, `document`, `video`, `audio`, `compressed`, `code`, `font`, `spreadsheet`.              |
 | `extensions` | Allowed extensions, such as `[jpg, png, webp]`. Overrides `categories`.                                                          |
 | `rename`     | Rename uploads: `false` keeps the original name (default), `true` or `safe` makes it URL-safe, `random` generates a unique name. |
+| `maxsize`    | Maximum file size for uploads, in bytes (`2097152`) or size units such as `500KB`, `2MB`, or `1GB` (multiples of 1024).          |
 | `commit`     | Commit messages and identity for this library. See [Settings](/docs/configuration/settings/#commit-messages).                    |
 | `actions`    | Action buttons on the library page. See [Actions](/docs/configuration/actions/).                                                 |
 
-Image, file and rich-text fields can override the allowed types and `rename` for that field.
+Image, file and rich-text fields can override the allowed types, `rename` and `maxsize` for that field.
 
 ## Cloud storage
 

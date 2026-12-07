@@ -42,3 +42,29 @@ it('marks a fetch rejection as a transport failure, but not a failed response bo
   fetcher.mockResolvedValueOnce(response)
   await expect(readApi('/api/entries')).rejects.toBe(failure)
 })
+
+it.each([undefined, true])(
+  'preserves confirmed absence on an upload conflict (%s)',
+  async (missing) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json(
+          {
+            code: 'media_upload_conflict',
+            path: 'photo',
+            version: null,
+            missing,
+          },
+          { status: 409 },
+        ),
+      ),
+    )
+    await expect(readApi('/api/media')).rejects.toMatchObject({
+      name: 'MediaUploadConflict',
+      path: 'photo',
+      version: null,
+      missing: missing === true,
+    })
+  },
+)

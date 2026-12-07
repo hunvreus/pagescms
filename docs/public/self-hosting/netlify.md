@@ -36,6 +36,6 @@ npm run setup:github-app -- --base-url cms.example.com --output terminal
 
 ## Notes
 
-- **Uploads.** Files are sent as base64, so uploads top out around 4 MB. See [function limits](https://docs.netlify.com/build/functions/configuration/).
+- **Uploads.** Files are sent as base64, and Netlify caps function payloads at 6 MB, so set `PAGESCMS_MEDIA_MAX_BYTES` to `4194304` (4 MiB) or lower. See [function limits](https://docs.netlify.com/build/functions/configuration/).
 - **Plugin endpoints.** `/api/*` and `/.well-known/*` go to the function. For other plugin paths, add them to `config.path` in `netlify/functions/api.mjs`.
 - **Previews.** Use a separate database and separate credentials.

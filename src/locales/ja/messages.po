@@ -367,6 +367,10 @@ msgstr "'large' はコレクションでのみ使用できます。"
 msgid "“{filename}” already exists"
 msgstr "「{filename}」はすでに存在します"
 
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "“{filename}” was deleted"
+msgstr "「{filename}」は削除されました"
+
 #: known-errors.ts
 msgid "“{value0}” became stale"
 msgstr "「{value0}」の情報が古くなりました"
@@ -605,6 +609,10 @@ msgstr "{value0} で選択できるのは最大 {value1} 件です"
 #: known-errors.ts
 msgid "{value0} collaborators added"
 msgstr "{value0} 人の共同編集者を追加しました"
+
+#: known-errors.ts
+msgid "{value0} exceeds the {value1} limit"
+msgstr "{value0} は上限の {value1} を超えています"
 
 #: known-errors.ts
 msgid "{value0} exceeds the 20 MB limit"
@@ -2098,6 +2106,10 @@ msgstr "区切り文字は文字列でなければなりません"
 #: ../components/ui/editor/index.tsx
 msgid "Describe image"
 msgstr "画像の説明を入力"
+
+#: known-errors.ts
+msgid "Direct upload is required for this media storage"
+msgstr "このメディアストレージには直接アップロードが必要です"
 
 #: known-errors.ts
 msgid "Direct upload is unavailable"
@@ -3595,6 +3607,10 @@ msgstr "メディアエントリーはオブジェクトでなければなりま
 #: known-errors.ts
 msgid "Media file already exists at {path}"
 msgstr "{path} にメディアファイルがすでに存在します"
+
+#: known-errors.ts
+msgid "Media file exceeds the {value0} limit"
+msgstr "メディアファイルは上限の {value0} を超えています"
 
 #: known-errors.ts
 msgid "Media file exceeds the 20 MB limit"
@@ -5278,6 +5294,14 @@ msgstr "このファイルは存在せず、作成も無効になっています
 msgid "This file extension is not allowed"
 msgstr "このファイルの拡張子は許可されていません"
 
+#: ../features/media/media-entry.tsx
+msgid "This file is too large to rename or move."
+msgstr "このファイルはサイズが大きすぎるため、名前の変更や移動ができません。"
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "This file was deleted before your replacement finished. Upload it anyway to recreate the file, save it with a new name, or skip it."
+msgstr "置き換えが完了する前にファイルが削除されました。アップロードして再作成するか、別の名前で保存するか、スキップしてください。"
+
 #: known-errors.ts
 msgid "This media item already has an operation in progress."
 msgstr "このメディア項目ではすでに操作が進行中です。"
@@ -5471,6 +5495,10 @@ msgstr "{label}をアップロード"
 #: ../features/media/media-browser.tsx
 msgid "Upload a file or create a folder to get started."
 msgstr "開始するには、ファイルをアップロードするかフォルダーを作成してください。"
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Upload anyway"
+msgstr "そのままアップロード"
 
 #: ../components/ui/editor/index.tsx
 msgid "Upload failed"

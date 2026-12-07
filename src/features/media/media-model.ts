@@ -12,10 +12,12 @@ export function mediaEntries(
     search = '',
     sort = 'name-asc',
     extensions,
+    maxsize,
   }: {
     search?: string
     sort?: MediaSort
     extensions?: string[]
+    maxsize?: number
   } = {},
 ) {
   const query = search.trim().toLocaleLowerCase()
@@ -23,7 +25,15 @@ export function mediaEntries(
   return entries
     .filter((entry) => {
       if (query && !entry.name.toLocaleLowerCase().includes(query)) return false
-      if (entry.type === 'dir' || !allowed) return true
+      if (entry.type === 'dir') return true
+      if (
+        maxsize !== undefined &&
+        entry.size !== null &&
+        entry.size > maxsize
+      ) {
+        return false
+      }
+      if (!allowed) return true
       return allowed.includes(entry.name.split('.').at(-1)?.toLowerCase() ?? '')
     })
     .sort((left, right) => {

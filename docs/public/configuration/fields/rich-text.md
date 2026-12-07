@@ -27,6 +27,7 @@ intro: 'Welcome to **our** site.'
 | `media`      | The [media library](/docs/configuration/media/) for inserted images, or `false` to disable images. |
 | `path`       | Folder to open first when inserting an image, as a repository path inside the library's `input`.   |
 | `extensions` | Allowed image extensions.                                                                          |
+| `maxsize`    | Maximum uploaded image size, in bytes or units such as `500KB` or `2MB`.                           |
 | `rename`     | Rename uploads: `false`, `safe` (or `true`) or `random`.                                           |
 | `snippets`   | Reusable content editors insert with `/`. See [Snippets](#snippets).                               |
 | `html`       | Which HTML elements to keep, unwrap or drop. See [HTML elements](#html-elements).                  |

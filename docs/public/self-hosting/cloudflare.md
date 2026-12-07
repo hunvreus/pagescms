@@ -57,6 +57,7 @@ Open your URL and sign in with GitHub.
 
 ## Notes
 
+- **Uploads.** Non-S3 media uploads default to `20971520` bytes (20 MiB) via `PAGESCMS_MEDIA_MAX_BYTES`, sized to stay safely inside Cloudflare Workers' 128 MB isolate memory limit when base64-encoding JSON requests.
 - **Separate cache database.** Create a second D1 database and add it to `d1_databases` with the binding `CACHE_DATABASE` and the same migration settings.
 - **Local secrets.** The build may copy your local variables into `dist/worker/.dev.vars` for preview. Keep `dist/` out of shared build artifacts.
 - **Plan limits.** Workers Free allows 10 ms of CPU per request, which large saves and webhooks can exceed, and D1 Free limits daily row writes. Use Workers Paid for a team. See [Workers limits](https://developers.cloudflare.com/workers/platform/limits/).

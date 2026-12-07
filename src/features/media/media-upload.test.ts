@@ -11,6 +11,7 @@ import {
 
 const mediaFunctions = vi.hoisted(() => ({
   abortMediaUpload: vi.fn(),
+  renewMediaUpload: vi.fn(),
   confirmMediaUpload: vi.fn(),
   createMedia: vi.fn(),
   initiateMediaUpload: vi.fn(),
@@ -51,6 +52,23 @@ describe('validateMediaUpload', () => {
       validateMediaUpload({ name: 'document.pdf', size: 10 }, ['jpg']),
     ).toThrow('document.pdf uses a disallowed file extension')
   })
+
+  it('rejects files exceeding configured maxsize', () => {
+    expect(() =>
+      validateMediaUpload(
+        { name: 'hero.png', size: 2 * 1024 * 1024 + 1 },
+        ['png'],
+        2 * 1024 * 1024,
+      ),
+    ).toThrow('hero.png exceeds the 2 MB limit')
+    expect(() =>
+      validateMediaUpload(
+        { name: 'hero.png', size: 2 * 1024 * 1024 },
+        ['png'],
+        2 * 1024 * 1024,
+      ),
+    ).not.toThrow()
+  })
 })
 
 function largeVideo() {
@@ -63,6 +81,29 @@ it('rejects oversized API uploads before encoding the file', async () => {
   await expect(
     uploadMediaFiles({ coordinates, files: [largeVideo()], path: 'videos' }),
   ).rejects.toThrow('large.mp4 exceeds the 20 MB limit')
+  expect(mediaFunctions.createMedia).not.toHaveBeenCalled()
+})
+
+it('enforces server-supplied maximumBytes and forwards field target during upload', async () => {
+  const file = new File(['photo'], 'hero.png', { type: 'image/png' })
+  Object.defineProperty(file, 'size', { value: 4 * 1024 * 1024 })
+  mediaFunctions.initiateMediaUpload.mockResolvedValueOnce({
+    kind: 'server',
+    maximumBytes: 3 * 1024 * 1024,
+  })
+  await expect(
+    uploadMediaFiles({
+      coordinates,
+      files: [file],
+      path: 'images',
+      field: { content: 'posts', path: ['cover'] },
+    }),
+  ).rejects.toThrow('hero.png exceeds the 3 MB limit')
+  expect(mediaFunctions.initiateMediaUpload).toHaveBeenCalledWith(
+    expect.objectContaining({
+      field: { content: 'posts', path: ['cover'] },
+    }),
+  )
   expect(mediaFunctions.createMedia).not.toHaveBeenCalled()
 })
 
@@ -183,6 +224,140 @@ describe('uploadMediaFiles direct uploads', () => {
     await expect(result).resolves.toEqual(['images/photo.jpg'])
     expect(mediaFunctions.confirmMediaUpload).toHaveBeenCalledTimes(2)
     expect(mediaFunctions.abortMediaUpload).not.toHaveBeenCalled()
+  })
+
+  it('replaces a 25 MiB file via direct multipart upload without calling createMedia', async () => {
+    const file = new File(['video-bytes'], 'clip.mp4', { type: 'video/mp4' })
+    const size = 25 * 1024 * 1024
+    Object.defineProperty(file, 'size', { value: size })
+    const sliceSpy = vi.spyOn(file, 'slice')
+
+    mediaFunctions.initiateMediaUpload.mockResolvedValue({
+      kind: 'direct',
+      path: 'videos/clip.mp4',
+      plan: {
+        kind: 'multipart',
+        ticket: 'replace-multipart-ticket',
+        partSize: 10 * 1024 * 1024,
+        parts: [
+          { number: 1, url: 'https://bucket.example.test/part-1' },
+          { number: 2, url: 'https://bucket.example.test/part-2' },
+          { number: 3, url: 'https://bucket.example.test/part-3' },
+        ],
+      },
+    })
+    const transfer = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async (url) => {
+        const part = String(url).slice(-1)
+        return new Response(null, {
+          status: 200,
+          headers: { etag: `"etag-${part}"` },
+        })
+      })
+    mediaFunctions.confirmMediaUpload.mockResolvedValue({
+      path: 'videos/clip.mp4',
+      version: 'v2',
+    })
+    const resolveConflict = vi.fn().mockResolvedValue({ action: 'replace' })
+
+    await expect(
+      uploadMediaFiles({
+        coordinates,
+        path: 'videos',
+        files: [file],
+        directory: {
+          entries: [{ name: 'clip.mp4', type: 'file', sha: 'v1' }],
+          media: { capabilities: { replace: true } },
+        },
+        resolveConflict,
+      }),
+    ).resolves.toEqual(['videos/clip.mp4'])
+
+    expect(resolveConflict).toHaveBeenCalledWith(
+      expect.objectContaining({ filename: 'clip.mp4', canReplace: true }),
+    )
+    expect(mediaFunctions.initiateMediaUpload).toHaveBeenCalledWith(
+      expect.objectContaining({
+        expectedVersion: 'v1',
+        filename: 'clip.mp4',
+        size,
+      }),
+    )
+    expect(sliceSpy).toHaveBeenCalledTimes(3)
+    expect(transfer).toHaveBeenCalledTimes(3)
+    expect(mediaFunctions.confirmMediaUpload).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: 'videos/clip.mp4',
+        ticket: 'replace-multipart-ticket',
+        parts: expect.arrayContaining([
+          { number: 1, etag: '"etag-1"' },
+          { number: 2, etag: '"etag-2"' },
+          { number: 3, etag: '"etag-3"' },
+        ]),
+      }),
+    )
+    expect(mediaFunctions.createMedia).not.toHaveBeenCalled()
+  })
+
+  it('replaces a small file directly and never falls back to createMedia when direct initiation fails', async () => {
+    const file = new File(['small'], 'photo.jpg', { type: 'image/jpeg' })
+    mediaFunctions.initiateMediaUpload.mockResolvedValueOnce({
+      kind: 'direct',
+      path: 'images/photo.jpg',
+      plan: {
+        kind: 'post',
+        url: 'https://bucket.example.test/post',
+        fields: { key: 'staged' },
+        ticket: 'replace-post-ticket',
+      },
+    })
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(null, { status: 204 }),
+    )
+    mediaFunctions.confirmMediaUpload.mockResolvedValueOnce({
+      path: 'images/photo.jpg',
+      version: 'v2',
+    })
+
+    await expect(
+      uploadMediaFiles({
+        coordinates,
+        path: 'images',
+        files: [file],
+        directory: {
+          entries: [{ name: 'photo.jpg', type: 'file', sha: 'v1' }],
+          media: { capabilities: { replace: true } },
+        },
+        resolveConflict: vi.fn().mockResolvedValue({ action: 'replace' }),
+      }),
+    ).resolves.toEqual(['images/photo.jpg'])
+
+    expect(mediaFunctions.initiateMediaUpload).toHaveBeenCalledWith(
+      expect.objectContaining({ expectedVersion: 'v1', filename: 'photo.jpg' }),
+    )
+    expect(mediaFunctions.createMedia).not.toHaveBeenCalled()
+
+    mediaFunctions.initiateMediaUpload.mockRejectedValueOnce(
+      new Error(
+        'The storage provider does not support conditional direct uploads',
+      ),
+    )
+    await expect(
+      uploadMediaFiles({
+        coordinates,
+        path: 'images',
+        files: [file],
+        directory: {
+          entries: [{ name: 'photo.jpg', type: 'file', sha: 'v2' }],
+          media: { capabilities: { replace: true } },
+        },
+        resolveConflict: vi.fn().mockResolvedValue({ action: 'replace' }),
+      }),
+    ).rejects.toThrow(
+      'The storage provider does not support conditional direct uploads',
+    )
+    expect(mediaFunctions.createMedia).not.toHaveBeenCalled()
   })
 })
 
@@ -495,4 +670,135 @@ it('stops on a server-reported account change before client session data refresh
   ).rejects.toThrow('Account changed')
   expect(onFailed).not.toHaveBeenCalled()
   expect(mediaFunctions.initiateMediaUpload).toHaveBeenCalledOnce()
+})
+
+it('renews expired and missing part URLs and retries a rejected URL once', async () => {
+  const path = 'videos/clip.mp4'
+  const file = new File(['video'], 'clip.mp4')
+  const future = new Date(Date.now() + 900000).toISOString()
+  mediaFunctions.initiateMediaUpload.mockResolvedValueOnce({
+    kind: 'direct',
+    path,
+    plan: {
+      kind: 'multipart',
+      partCount: 2,
+      partSize: 3,
+      ticket: 'ticket',
+      parts: [{ number: 1, url: 'expired' }],
+      partUrlTtlSeconds: 0,
+      expiresAt: future,
+    },
+  })
+  mediaFunctions.renewMediaUpload
+    .mockResolvedValueOnce({
+      ttlSeconds: 900,
+      parts: [
+        { number: 1, url: 'first' },
+        { number: 2, url: 'second' },
+      ],
+    })
+    .mockResolvedValueOnce({
+      ttlSeconds: 900,
+      parts: [{ number: 1, url: 'retry' }],
+    })
+  const send = vi
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(async (url) =>
+      String(url) === 'first'
+        ? new Response(null, { status: 403 })
+        : new Response(null, { headers: { etag: '"part"' } }),
+    )
+  mediaFunctions.confirmMediaUpload.mockResolvedValueOnce({ path })
+  await expect(
+    uploadMediaFiles({ coordinates, path: 'videos', files: [file] }),
+  ).resolves.toEqual([path])
+  expect(send.mock.calls.map((call) => call[0]).sort()).toEqual([
+    'first',
+    'retry',
+    'second',
+  ])
+  expect(mediaFunctions.renewMediaUpload).toHaveBeenCalledTimes(2)
+  expect(mediaFunctions.createMedia).not.toHaveBeenCalled()
+})
+
+describe('multipart part retries', () => {
+  const path = 'images/photo.jpg'
+  const run = () =>
+    uploadMediaFiles({
+      coordinates,
+      files: [new File(['abcdef'], 'photo.jpg')],
+      path: 'images',
+    })
+  function plan() {
+    vi.useFakeTimers()
+    mediaFunctions.initiateMediaUpload.mockResolvedValue({
+      kind: 'direct',
+      path,
+      plan: {
+        kind: 'multipart',
+        ticket: 'retry',
+        partSize: 3,
+        parts: [1, 2].map((number) => ({
+          number,
+          url: 'https://bucket.test/' + number,
+        })),
+      },
+    })
+    mediaFunctions.confirmMediaUpload.mockResolvedValue({ path })
+  }
+  it.each([429, 503, 'network', 'RequestTimeout'] as const)(
+    'retries only the failed part after %s',
+    async (failure) => {
+      plan()
+      const calls: string[] = []
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+        const firstFailure =
+          String(url).endsWith('/2') && !calls.includes(String(url))
+        calls.push(String(url))
+        if (firstFailure) {
+          if (failure === 'network') throw new TypeError('Network error')
+          if (failure === 'RequestTimeout')
+            return new Response('<Error><Code>RequestTimeout</Code></Error>', {
+              status: 400,
+            })
+          return new Response(null, { status: failure })
+        }
+        return new Response(null, { headers: { ETag: String(url).slice(-1) } })
+      })
+      const result = run()
+      await vi.runAllTimersAsync()
+      await expect(result).resolves.toEqual([path])
+      expect(calls.filter((url) => url.endsWith('/1'))).toHaveLength(1)
+      expect(calls.filter((url) => url.endsWith('/2'))).toHaveLength(2)
+      expect(mediaFunctions.confirmMediaUpload).toHaveBeenCalledOnce()
+      expect(mediaFunctions.abortMediaUpload).not.toHaveBeenCalled()
+    },
+  )
+  it.each([
+    [503, 3, 'ServiceUnavailable'],
+    [400, 1, 'BadDigest'],
+    [400, 3, 'RequestTimeout'],
+  ] as const)(
+    'stops after the expected attempts for HTTP %i (%i calls, %s)',
+    async (status, count, code) => {
+      plan()
+      const put = vi
+        .spyOn(globalThis, 'fetch')
+        .mockImplementation(async (url) =>
+          String(url).endsWith('/1')
+            ? new Response('<Error><Code>' + code + '</Code></Error>', {
+                status,
+              })
+            : new Response(null, { headers: { ETag: '2' } }),
+        )
+      const rejected = expect(run()).rejects.toThrow('status ' + status)
+      await vi.runAllTimersAsync()
+      await rejected
+      expect(
+        put.mock.calls.filter(([url]) => String(url).endsWith('/1')),
+      ).toHaveLength(count)
+      expect(mediaFunctions.abortMediaUpload).toHaveBeenCalledOnce()
+      expect(mediaFunctions.confirmMediaUpload).not.toHaveBeenCalled()
+    },
+  )
 })

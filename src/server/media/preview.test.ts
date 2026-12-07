@@ -47,6 +47,44 @@ beforeEach(() => {
 })
 
 describe('media preview security', () => {
+  it('redirects to the signed URL without a body or a cacheable response', async () => {
+    const url = 'https://bucket.example/images/test.svg?signature=test'
+    asset.mockResolvedValueOnce({ redirectUrl: url })
+    const response = await mediaPreviewResponse(
+      new Request('https://cms.example/media'),
+      services(),
+      params,
+    )
+    expect(response.status).toBe(302)
+    expect(response.headers.get('location')).toBe(url)
+    expect(response.headers.get('cache-control')).toContain('no-store')
+    expect(response.headers.get('referrer-policy')).toBe('no-referrer')
+    expect(response.body).toBeNull()
+  })
+
+  it.each([
+    'http://bucket.example/file',
+    '/relative',
+    'https://user:pass@bucket.example/file',
+  ])(
+    'rejects an invalid preview destination without disclosing it',
+    async (redirectUrl) => {
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+      try {
+        asset.mockResolvedValueOnce({ redirectUrl })
+        const response = await mediaPreviewResponse(
+          new Request('https://cms.example/media'),
+          services(),
+          params,
+        )
+        expect(response.status).toBe(500)
+        expect(response.headers.has('location')).toBe(false)
+        expect(await response.text()).not.toContain(redirectUrl)
+      } finally {
+        log.mockRestore()
+      }
+    },
+  )
   it('sandboxes SVG and preserves security headers on conditional responses', async () => {
     const service = services()
     const response = await mediaPreviewResponse(

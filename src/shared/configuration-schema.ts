@@ -14,6 +14,7 @@ import { z } from 'zod'
 import type { ZodType } from 'zod'
 
 import { normalizeGitPath } from '#/shared/git-path'
+import { parseMediaMaxSize } from '#/lib/media-size'
 import { customFieldDefinition } from '#/fields/registry'
 import clientDeployment from '#pagescms/deployment/client'
 import type { ConfigurationSchemaContribution } from '#/plugins/client'
@@ -242,6 +243,25 @@ const CommitIdentitySchema = z.enum(['app', 'user'], {
 })
 
 // Media configuration object schema (for single object)
+const MediaMaxSizeSchema = z
+  .union([z.number(), z.string()], {
+    message:
+      "'maxsize' must be a positive integer or size string such as 500KB or 2MB.",
+  })
+  .superRefine((value, ctx) => {
+    try {
+      parseMediaMaxSize(value)
+    } catch (error) {
+      ctx.addIssue({
+        code: 'custom',
+        message:
+          error instanceof Error
+            ? error.message
+            : "'maxsize' must be a positive integer or size string such as 500KB or 2MB.",
+      })
+    }
+  })
+
 const MediaConfigObject = z
   .object({
     input: z
@@ -329,6 +349,7 @@ const MediaConfigObject = z
     name: z.string().optional(),
     label: z.string().optional(),
     icon: ConfigurationIconSchema,
+    maxsize: MediaMaxSizeSchema.optional(),
     actions: z
       .array(ActionSchema, {
         message: "'actions' must be an array of action definitions.",
@@ -547,6 +568,7 @@ const generateFieldObjectSchema = (
           .optional(),
         options: z
           .object({
+            maxsize: MediaMaxSizeSchema.optional(),
             preserve: z
               .array(
                 z.union([
@@ -664,6 +686,20 @@ const generateFieldObjectSchema = (
             message:
               "'blockKey' attribute is only valid when 'type' is 'block'.",
             path: ['blockKey'],
+          })
+        }
+
+        if (
+          isRecord(data.options) &&
+          data.options.maxsize !== undefined &&
+          typeof data.type === 'string' &&
+          !['image', 'file', 'rich-text'].includes(data.type)
+        ) {
+          ctx.addIssue({
+            code: 'custom',
+            message:
+              "'maxsize' option is only valid on 'image', 'file', and 'rich-text' fields.",
+            path: ['options', 'maxsize'],
           })
         }
       }),

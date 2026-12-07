@@ -118,6 +118,16 @@ it('settles quota only after storage confirms or aborts an upload', async () => 
     path: input.path,
   })
   expect(f.settleQuota).toHaveBeenCalledWith({ id: 'reservation' }, 'released')
+  mocks.abort.mockResolvedValueOnce({
+    path: input.path,
+    reservationId: 'reservation',
+    completed: { path: input.path, revision: 'v1' },
+  })
+  await abortMediaUpload(f.services, user, input)
+  expect(f.settleQuota).toHaveBeenLastCalledWith(
+    { id: 'reservation' },
+    'committed',
+  )
   mocks.complete.mockRejectedValue(new Error('invalid ticket'))
   f.settleQuota.mockClear()
   await expect(confirmMediaUpload(f.services, user, input)).rejects.toThrow(

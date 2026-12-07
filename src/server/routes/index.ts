@@ -71,6 +71,7 @@ api.onError((error, context) => {
         code: 'media_upload_conflict',
         path: error.path,
         version: error.version,
+        ...(error.missing ? { missing: true } : {}),
       },
       { status: 409 },
     )

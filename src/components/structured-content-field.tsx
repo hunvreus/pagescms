@@ -122,6 +122,7 @@ import { parseUploadRename } from '#/lib/media-upload-name'
 import { customFieldEditors } from '#/features/editor/fields/custom-field-components'
 import {
   allowedMediaFieldExtensions,
+  allowedMediaFieldMaxSize,
   relativeMediaPath,
   resolveFieldMedia,
 } from '#/lib/media-field-values'
@@ -137,6 +138,7 @@ const CodeField = lazy(loadCodeField)
 function RichTextRenderer({
   disabled,
   field,
+  schemaPath,
   id,
   label,
   referenceContext,
@@ -181,6 +183,7 @@ function RichTextRenderer({
       <RichTextField
         disabled={disabled}
         field={field}
+        schemaPath={schemaPath}
         id={id}
         label={label}
         mode={mode}
@@ -421,6 +424,7 @@ function SortableListItem({
 
 function ListFieldControl({
   path,
+  schemaPath,
   field,
   value,
   disabled,
@@ -435,6 +439,7 @@ function ListFieldControl({
   onChange: (value: JsonValue) => void
   renderField: FieldRendererProps['renderField']
   path: string
+  schemaPath: string[]
 }) {
   const { t: _t } = useUiMessages()
 
@@ -665,6 +670,7 @@ function ListFieldControl({
                                 hideMetadata
                                 blockHeaderInList
                                 path={`${path}.${index}`}
+                                schemaPath={schemaPath}
                                 field={itemField}
                                 inheritedReadonly={disabled}
                                 referenceContext={referenceContext}
@@ -682,6 +688,7 @@ function ListFieldControl({
                               embedded
                               hideMetadata
                               path={`${path}.${index}`}
+                              schemaPath={schemaPath}
                               field={itemField}
                               inheritedReadonly={disabled}
                               referenceContext={referenceContext}
@@ -741,6 +748,7 @@ function ListFieldControl({
 
 function ObjectFieldControl({
   path,
+  schemaPath,
   disabled = false,
   field,
   value,
@@ -749,6 +757,7 @@ function ObjectFieldControl({
   onChange,
 }: {
   path: string
+  schemaPath: string[]
   disabled?: boolean
   field: JsonObject
   value: JsonValue | undefined
@@ -771,6 +780,7 @@ function ObjectFieldControl({
         return (
           <StructuredContentField
             path={`${path}.${name}`}
+            schemaPath={[...schemaPath, name]}
             inheritedReadonly={
               disabled || (field.readonly === true && child.readonly !== true)
             }
@@ -795,6 +805,7 @@ function ObjectFieldControl({
 
 function BlockFieldControl({
   path,
+  schemaPath,
   field,
   value,
   disabled,
@@ -804,6 +815,7 @@ function BlockFieldControl({
   onChange,
 }: {
   path: string
+  schemaPath: string[]
   field: JsonObject
   value: JsonValue | undefined
   disabled: boolean
@@ -858,6 +870,7 @@ function BlockFieldControl({
           >
             <ObjectFieldControl
               path={path}
+              schemaPath={[...schemaPath, selectedName]}
               embedded
               disabled={disabled && field.readonly !== true}
               field={
@@ -983,6 +996,7 @@ export const StructuredContentField = memo(function StructuredContentField(
 
 function ContentFieldControl({
   path: fieldPath,
+  schemaPath,
   field,
   value,
   referenceContext,
@@ -993,6 +1007,7 @@ function ContentFieldControl({
   onChange: onValueChange,
 }: {
   path?: string
+  schemaPath?: string[]
   field: JsonObject
   value: JsonValue | undefined
   referenceContext?: ReferenceContext
@@ -1005,6 +1020,7 @@ function ContentFieldControl({
   const localeContext = useContext(LocaleContext)
   const name = String(field.name)
   const path = fieldPath ?? name
+  const resolvedSchemaPath = schemaPath ?? [name]
   const validation = useFieldIssues(
     path,
     !field.list && field.type !== 'object' && field.type !== 'block',
@@ -1145,6 +1161,7 @@ function ContentFieldControl({
     return (
       <ListFieldControl
         path={path}
+        schemaPath={resolvedSchemaPath}
         disabled={disabled}
         field={field}
         referenceContext={referenceContext}
@@ -1170,6 +1187,7 @@ function ContentFieldControl({
           }
           disabled={disabled}
           field={field}
+          schemaPath={resolvedSchemaPath}
           id={controlId}
           label={label ?? name}
           referenceContext={referenceContext}
@@ -1184,6 +1202,7 @@ function ContentFieldControl({
     control = (
       <ObjectFieldControl
         path={path}
+        schemaPath={resolvedSchemaPath}
         disabled={disabled && field.readonly !== true}
         embedded={embedded}
         field={field}
@@ -1196,6 +1215,7 @@ function ContentFieldControl({
     control = (
       <BlockFieldControl
         path={path}
+        schemaPath={resolvedSchemaPath}
         embedded={embedded}
         headerInList={blockHeaderInList}
         disabled={disabled}
@@ -1226,6 +1246,7 @@ function ContentFieldControl({
     control = (
       <MediaFieldControl
         context={referenceContext}
+        schemaPath={resolvedSchemaPath}
         disabled={disabled}
         field={field}
         image={type === 'image'}
@@ -1256,6 +1277,7 @@ function ContentFieldControl({
         errorId={validation.messages.length ? `${controlId}-error` : undefined}
         disabled={disabled}
         field={field}
+        schemaPath={resolvedSchemaPath}
         id={controlId}
         label={label ?? name}
         referenceContext={referenceContext}
@@ -1401,6 +1423,7 @@ function ImageFieldThumbnail({
 
 function MediaFieldControl({
   context,
+  schemaPath,
   field,
   value,
   disabled,
@@ -1408,6 +1431,7 @@ function MediaFieldControl({
   onChange,
 }: {
   context: ReferenceContext
+  schemaPath?: string[]
   field: JsonObject
   value: JsonValue | undefined
   disabled: boolean
@@ -1464,6 +1488,11 @@ function MediaFieldControl({
       ? settings.path
       : mediaInput
   const allowedExtensions = allowedMediaFieldExtensions(field, media)
+  const allowedMaxSize = allowedMediaFieldMaxSize(field, media)
+  const fieldTarget =
+    context.name && schemaPath?.length
+      ? { content: context.name, path: schemaPath }
+      : undefined
   const selectedItems = keyedMediaValues(selected)
   function select(pathValue: string) {
     if (!multiple) {
@@ -1500,6 +1529,8 @@ function MediaFieldControl({
           name: mediaName,
         },
         extensions: allowedExtensions,
+        maxsize: allowedMaxSize,
+        field: fieldTarget,
         files,
         rename: parseUploadRename(settings.rename),
         limit: multiple ? Math.max(0, max - selected.length) : 1,
@@ -1755,6 +1786,8 @@ function MediaFieldControl({
           name: mediaName,
         }}
         extensions={allowedExtensions}
+        maxsize={allowedMaxSize}
+        field={fieldTarget}
         initialPath={configuredStartPath}
         open={open}
         selected={selected}

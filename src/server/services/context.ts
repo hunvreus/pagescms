@@ -17,7 +17,8 @@ export type ServiceContext = Pick<
   | 'cacheDatabase'
   | 'mediaProviderResolver'
   | 'repositories'
->
+> &
+  Partial<Pick<RequestServices, 'configuration'>>
 
 /** The current account an operation runs for. Never a synthetic session. */
 export interface ServiceUser extends RepositoryUser {

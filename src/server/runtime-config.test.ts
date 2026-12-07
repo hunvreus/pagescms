@@ -46,6 +46,7 @@ describe('parseRuntimeConfiguration', () => {
   it('uses DATABASE_URL and defaults deployments to self-hosted', () => {
     expect(parseRuntimeConfiguration(base)).toEqual({
       inviteLimits: { batch: 50, senderDaily: 100, repositoryDaily: 200 },
+      mediaMaxBytes: 20 * 1024 * 1024,
       adminEmails: [],
       defaultLanguage: 'en',
       auth: {
@@ -210,8 +211,19 @@ describe('parseRuntimeConfiguration', () => {
       { ...base, PAGESCMS_REQUIRE_ACCESS_POLICY: 'mystery' },
       'PAGESCMS_REQUIRE_ACCESS_POLICY',
     ],
+    [{ ...base, PAGESCMS_MEDIA_MAX_BYTES: '0' }, 'PAGESCMS_MEDIA_MAX_BYTES'],
+    [{ ...base, PAGESCMS_MEDIA_MAX_BYTES: '2MB' }, 'PAGESCMS_MEDIA_MAX_BYTES'],
     [{ ...base, GITHUB_APP_NAME: '../bad' }, 'GitHub App slug'],
   ])('rejects invalid runtime configuration', (input, message) => {
     expect(() => parseRuntimeConfiguration(input)).toThrow(message)
+  })
+
+  it('reads positive PAGESCMS_MEDIA_MAX_BYTES overrides', () => {
+    expect(
+      parseRuntimeConfiguration({
+        ...base,
+        PAGESCMS_MEDIA_MAX_BYTES: '5242880',
+      }).mediaMaxBytes,
+    ).toBe(5 * 1024 * 1024)
   })
 })

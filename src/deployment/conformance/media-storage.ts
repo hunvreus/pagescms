@@ -2,6 +2,7 @@ import type {
   MediaDirectUploadPlan,
   MediaStorage,
 } from '#/server/media/provider'
+import { MediaUploadConflict } from '#/shared/media-error'
 
 export interface MediaStorageConformanceOptions {
   root: string
@@ -150,11 +151,71 @@ export async function verifyMediaDirectUploadConformance({
   if (new TextDecoder().decode(stored.bytes) !== 'pagescms-direct-upload') {
     throw new Error('Direct upload did not preserve file bytes')
   }
-  await storage.remove({
-    path,
-    version: completed.result.version,
-    metadata: { message: 'Remove direct upload conformance fixture' },
-  })
+  if (storage.capabilities.replace) {
+    const replacementBytes = new TextEncoder().encode(
+      'pagescms-direct-upload-v2',
+    )
+    const replacePlan = await storage.directUpload.initiate({
+      path,
+      size: replacementBytes.length,
+      contentType: 'text/plain',
+      metadata: { message: 'Pages CMS direct upload replace conformance' },
+      reservationId: 'media-conformance-replace',
+      expectedVersion: completed.result.version,
+    })
+    const replaceParts = await upload(replacePlan, replacementBytes)
+    const replaced = await storage.directUpload.complete({
+      path,
+      ticket: replacePlan.ticket,
+      authorizeReplace: async () => {},
+      parts: replaceParts,
+    })
+    if (replaced.result.path !== path || !replaced.result.version) {
+      throw new Error('Direct upload replacement returned invalid metadata')
+    }
+    const updated = await storage.read(path)
+    if (
+      new TextDecoder().decode(updated.bytes) !== 'pagescms-direct-upload-v2'
+    ) {
+      throw new Error('Direct upload replacement did not update file bytes')
+    }
+    let conflicted = false
+    try {
+      const stalePlan = await storage.directUpload.initiate({
+        path,
+        size: bytes.length,
+        contentType: 'text/plain',
+        metadata: { message: 'Pages CMS direct upload stale replace' },
+        reservationId: 'media-conformance-stale',
+        expectedVersion: 'stale-version-mismatch',
+      })
+      const staleParts = await upload(stalePlan, bytes)
+      await storage.directUpload.complete({
+        path,
+        ticket: stalePlan.ticket,
+        authorizeReplace: async () => {},
+        parts: staleParts,
+      })
+    } catch (error) {
+      conflicted = error instanceof MediaUploadConflict
+    }
+    if (!conflicted) {
+      throw new Error(
+        'Direct upload replacement must reject mismatched expected versions',
+      )
+    }
+    await storage.remove({
+      path,
+      version: replaced.result.version,
+      metadata: { message: 'Remove direct upload conformance fixture' },
+    })
+  } else {
+    await storage.remove({
+      path,
+      version: completed.result.version,
+      metadata: { message: 'Remove direct upload conformance fixture' },
+    })
+  }
 
   const abortedPath = join(root, 'direct-upload-abort.txt')
   const abortedPlan = await storage.directUpload.initiate({

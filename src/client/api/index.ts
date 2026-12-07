@@ -62,7 +62,11 @@ export async function readApi<T>(url: string, init?: RequestInit): Promise<T> {
           'version' in body &&
           (body.version === null || typeof body.version === 'string')
         )
-          throw new MediaUploadConflict(body.path, body.version)
+          throw new MediaUploadConflict(
+            body.path,
+            body.version,
+            'missing' in body && body.missing === true,
+          )
         if (body.code === 'content_conflict') throw new Error(CONTENT_CONFLICT)
         if (body.code === 'account_changed')
           throw new ApiAccountChangedError(

@@ -1,4 +1,5 @@
 import { readLimitedBody, RequestTooLarge } from '#/server/request-body'
+import { defaultServerMediaMaxBytes } from '#/server/runtime-config'
 import type { Context } from 'hono'
 import { sameOriginRequest } from '#/server/csrf'
 import type { ServiceUser } from '#/server/services/context'
@@ -23,11 +24,15 @@ const bodyLimits: Readonly<Record<string, number>> = {
   '/api/references': 6 * MiB,
 }
 
-export async function readRequestJson(request: Request): Promise<unknown> {
+export async function readRequestJson(
+  request: Request,
+  mediaMaxBytes = defaultServerMediaMaxBytes,
+): Promise<unknown> {
   const path = new URL(request.url).pathname
+  const mediaUploadLimit = Math.ceil(mediaMaxBytes / 3) * 4 + MiB
   const limit =
     request.method === 'POST' && path === '/api/media/files'
-      ? 28 * MiB
+      ? mediaUploadLimit
       : (bodyLimits[path] ?? MiB)
   const body = await readLimitedBody(request, limit)
   return JSON.parse(new TextDecoder().decode(body)) as unknown
@@ -91,7 +96,10 @@ export function validatedWrite<T>(
       return Response.json({ code: 'account_changed' }, { status: 409 })
     let input: T
     try {
-      input = parse(await readRequestJson(context.req.raw))
+      const configuration = (services as Partial<RequestServices>).configuration
+      input = parse(
+        await readRequestJson(context.req.raw, configuration?.mediaMaxBytes),
+      )
     } catch (error) {
       if (error instanceof RequestTooLarge) throw error
       return Response.json({ code: 'invalid_request' }, { status: 400 })

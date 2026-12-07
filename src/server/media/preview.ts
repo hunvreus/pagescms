@@ -94,6 +94,25 @@ export async function mediaPreviewResponse(
             new URL(request.url).searchParams.get('revision') ?? undefined,
         }),
     )
+    if ('redirectUrl' in file) {
+      const target = URL.parse(file.redirectUrl)
+      if (
+        !target ||
+        target.protocol !== 'https:' ||
+        target.username ||
+        target.password
+      )
+        throw new Error('Invalid media preview destination')
+      return new Response(null, {
+        status: 302,
+        headers: {
+          ...previewSecurityHeaders,
+          location: target.href,
+          'cache-control': 'private, no-store',
+          'referrer-policy': 'no-referrer',
+        },
+      })
+    }
     const headers = {
       'cache-control': 'private, max-age=60, stale-while-revalidate=300',
       'content-type': file.contentType ?? mediaContentType(path),

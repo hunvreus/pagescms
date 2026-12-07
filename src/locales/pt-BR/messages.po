@@ -368,6 +368,10 @@ msgstr "A opção “large” só pode ser usada em coleções."
 msgid "“{filename}” already exists"
 msgstr "“{filename}” já existe"
 
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "“{filename}” was deleted"
+msgstr "“{filename}” foi excluído"
+
 #: known-errors.ts
 msgid "“{value0}” became stale"
 msgstr "“{value0}” ficou obsoleto"
@@ -606,6 +610,10 @@ msgstr "{value0} permite no máximo {value1} seleções"
 #: known-errors.ts
 msgid "{value0} collaborators added"
 msgstr "{value0} colaboradores adicionados"
+
+#: known-errors.ts
+msgid "{value0} exceeds the {value1} limit"
+msgstr "{value0} excede o limite de {value1}"
 
 #: known-errors.ts
 msgid "{value0} exceeds the 20 MB limit"
@@ -2210,6 +2218,10 @@ msgid "Describe image"
 msgstr "Descrever imagem"
 
 #: known-errors.ts
+msgid "Direct upload is required for this media storage"
+msgstr "Este armazenamento de mídia requer upload direto"
+
+#: known-errors.ts
 msgid "Direct upload is unavailable"
 msgstr "O upload direto não está disponível"
 
@@ -3737,6 +3749,10 @@ msgstr "As entradas de mídia devem ser objetos"
 #: known-errors.ts
 msgid "Media file already exists at {path}"
 msgstr "Já existe um arquivo de mídia em {path}"
+
+#: known-errors.ts
+msgid "Media file exceeds the {value0} limit"
+msgstr "O arquivo de mídia excede o limite de {value0}"
 
 #: known-errors.ts
 msgid "Media file exceeds the 20 MB limit"
@@ -5501,6 +5517,14 @@ msgstr "Este arquivo não existe e sua criação está desabilitada"
 msgid "This file extension is not allowed"
 msgstr "Esta extensão de arquivo não é permitida"
 
+#: ../features/media/media-entry.tsx
+msgid "This file is too large to rename or move."
+msgstr "Este arquivo é grande demais para ser renomeado ou movido."
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "This file was deleted before your replacement finished. Upload it anyway to recreate the file, save it with a new name, or skip it."
+msgstr "O arquivo foi excluído antes da conclusão da substituição. Envie-o mesmo assim para recriá-lo, salve-o com outro nome ou ignore-o."
+
 #: known-errors.ts
 msgid "This media item already has an operation in progress."
 msgstr "Este item de mídia já possui uma operação em andamento."
@@ -5694,6 +5718,10 @@ msgstr "Enviar {label}"
 #: ../features/media/media-browser.tsx
 msgid "Upload a file or create a folder to get started."
 msgstr "Envie um arquivo ou crie uma pasta para começar."
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Upload anyway"
+msgstr "Enviar mesmo assim"
 
 #: ../components/ui/editor/index.tsx
 msgid "Upload failed"

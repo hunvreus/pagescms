@@ -36,6 +36,10 @@ export const initiateMediaUpload = apiMutation<
   unknown,
   Awaited<ReturnType<typeof operations.initiateMediaUpload>>
 >('/api/media/uploads')
+export const renewMediaUpload = apiMutation<
+  unknown,
+  Awaited<ReturnType<typeof operations.renewMediaUpload>>
+>('/api/media/uploads/parts')
 export const confirmMediaUpload = apiMutation<
   unknown,
   Awaited<ReturnType<typeof operations.confirmMediaUpload>>
