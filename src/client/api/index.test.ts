@@ -28,3 +28,29 @@ it('sends the active account with an API write', async () => {
   const headers = new Headers(fetcher.mock.calls[0][1]?.headers)
   expect(headers.get('x-pagescms-account')).toBe('alice')
 })
+
+it.each([undefined, true])(
+  'preserves confirmed absence on an upload conflict (%s)',
+  async (missing) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json(
+          {
+            code: 'media_upload_conflict',
+            path: 'photo',
+            version: null,
+            missing,
+          },
+          { status: 409 },
+        ),
+      ),
+    )
+    await expect(readApi('/api/media')).rejects.toMatchObject({
+      name: 'MediaUploadConflict',
+      path: 'photo',
+      version: null,
+      missing: missing === true,
+    })
+  },
+)

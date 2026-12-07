@@ -53,7 +53,7 @@ function UploadConflictDialog({
   choose: (choice: ConflictChoice) => void
 }) {
   const [all, setAll] = useState(false)
-  const { filename, changed, canReplace, moreConflicts } = prompt
+  const { filename, changed, canReplace, moreConflicts, missing } = prompt
   function select(action: ConflictChoice['action']) {
     choose({ action, all: all && moreConflicts })
     setAll(false)
@@ -68,10 +68,20 @@ function UploadConflictDialog({
       <DialogContent showCloseButton={false} className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            <Trans>“{filename}” already exists</Trans>
+            {missing ? (
+              <Trans>“{filename}” was deleted</Trans>
+            ) : (
+              <Trans>“{filename}” already exists</Trans>
+            )}
           </DialogTitle>
           <DialogDescription>
-            {changed ? (
+            {missing ? (
+              <Trans>
+                This file was deleted before your replacement finished. Upload
+                it anyway to recreate the file, save it with a new name, or skip
+                it.
+              </Trans>
+            ) : changed ? (
               <Trans>
                 The file changed while you were uploading. Choose what to do
                 with this version.
@@ -107,14 +117,24 @@ function UploadConflictDialog({
           >
             <Trans>Skip</Trans>
           </Button>
-          {canReplace && (
+          {missing ? (
             <Button
               type="button"
               variant="outline"
-              onClick={() => select('replace')}
+              onClick={() => select('recreate')}
             >
-              <Trans>Replace</Trans>
+              <Trans>Upload anyway</Trans>
             </Button>
+          ) : (
+            canReplace && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => select('replace')}
+              >
+                <Trans>Replace</Trans>
+              </Button>
+            )
           )}
           <Button type="button" onClick={() => select('keep')}>
             <Trans>Keep Both</Trans>

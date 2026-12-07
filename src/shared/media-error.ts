@@ -16,6 +16,7 @@ export class MediaUploadConflict extends Error {
   constructor(
     readonly path: string,
     readonly version: string | null,
+    readonly missing = false,
   ) {
     super(`Media file already exists at ${path}`)
     this.name = 'MediaUploadConflict'

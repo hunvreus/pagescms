@@ -76,6 +76,34 @@ function uploadVersion(value: unknown) {
   return { expectedVersion: value }
 }
 
+function uploadFieldTarget(value: unknown) {
+  if (value === undefined) return {}
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error('Invalid media field target')
+  }
+  const target = value as Record<string, unknown>
+  if (
+    typeof target.content !== 'string' ||
+    !target.content ||
+    target.content.length > 200 ||
+    !Array.isArray(target.path) ||
+    target.path.length === 0 ||
+    target.path.length > 32 ||
+    target.path.some(
+      (segment) =>
+        typeof segment !== 'string' || !segment || segment.length > 200,
+    )
+  ) {
+    throw new Error('Invalid media field target')
+  }
+  return {
+    field: {
+      content: target.content,
+      path: target.path as string[],
+    },
+  }
+}
+
 export function parseMediaUpload(input: unknown) {
   const media = parseMediaRequest(input)
   const value = input as Record<string, unknown>
@@ -93,6 +121,7 @@ export function parseMediaUpload(input: unknown) {
     filename: value.filename,
     content: value.content,
     ...uploadVersion(value.expectedVersion),
+    ...uploadFieldTarget(value.field),
     rename: parseUploadRename(value.rename),
     idempotencyKey: value.idempotencyKey,
     ...(media.path ? { parent: media.path } : {}),
@@ -121,6 +150,7 @@ export function parseMediaUploadInitiation(input: unknown) {
     filename: value.filename,
     size: value.size,
     ...uploadVersion(value.expectedVersion),
+    ...uploadFieldTarget(value.field),
     rename: parseUploadRename(value.rename),
     contentType: value.contentType,
     idempotencyKey: value.idempotencyKey,
@@ -170,11 +200,25 @@ export function parseMediaUploadCompletion(input: unknown) {
   }
 }
 
+export function parseMediaUploadRenewal(input: unknown) {
+  const media = parseMediaUploadAbort(input)
+  const { firstPart } = input as Record<string, unknown>
+  if (
+    typeof firstPart !== 'number' ||
+    !Number.isInteger(firstPart) ||
+    firstPart < 1 ||
+    firstPart > 10_000
+  )
+    throw new Error('Invalid multipart part number')
+  return { ...media, firstPart }
+}
+
 export function parseMediaUploadAbort(input: unknown) {
   const completed = parseMediaUploadCompletion(input)
   return {
     owner: completed.owner,
     repo: completed.repo,
+    ...(completed.repoId ? { repoId: completed.repoId } : {}),
     branch: completed.branch,
     name: completed.name,
     path: completed.path,

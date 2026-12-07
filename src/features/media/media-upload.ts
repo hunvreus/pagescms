@@ -6,12 +6,14 @@ import {
   readMedia,
   abortMediaUpload,
   confirmMediaUpload,
+  renewMediaUpload,
   createMedia,
   initiateMediaUpload,
 } from '#/client/api/media'
 
 import { mediaQueryOptions } from '#/client/queries/content'
 import type { QueryClient } from '@tanstack/react-query'
+import { formatMediaMaxSize } from '#/lib/media-size'
 import { MediaUploadConflict } from '#/shared/media-error'
 import { uploadInOrder } from './upload-conflicts'
 import type {
@@ -24,19 +26,29 @@ import type { UploadRename } from '#/lib/media-upload-name'
 
 export const MEDIA_UPLOAD_LIMIT = 20 * 1024 * 1024
 
+export type MediaFieldTarget = { content: string; path: string[] }
+
 export function validateMediaUpload(
   file: Pick<File, 'name' | 'size'>,
   extensions?: string[],
+  maxsize?: number,
 ) {
   const extension = file.name.split('.').at(-1)?.toLowerCase() ?? ''
   const allowed = extensions?.map((value) => value.toLowerCase())
   if (allowed && !allowed.includes(extension))
     throw new Error(`${file.name} uses a disallowed file extension`)
+  if (maxsize !== undefined && file.size > maxsize) {
+    throw new Error(
+      `${file.name} exceeds the ${formatMediaMaxSize(maxsize)} limit`,
+    )
+  }
 }
 
-export function mediaFileBase64(file: File) {
-  if (file.size > MEDIA_UPLOAD_LIMIT)
-    throw new Error(`${file.name} exceeds the 20 MB limit`)
+export function mediaFileBase64(file: File, limit = MEDIA_UPLOAD_LIMIT) {
+  if (file.size > limit)
+    throw new Error(
+      `${file.name} exceeds the ${formatMediaMaxSize(limit)} limit`,
+    )
 
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
@@ -85,6 +97,73 @@ async function confirmDirectUpload(
   throw lastError
 }
 
+const PART_RETRY_DELAYS_MS = [250, 1000] as const
+
+function waitForPartRetry(ms: number, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    signal.throwIfAborted()
+    const abort = () => {
+      clearTimeout(timer)
+      reject(signal.reason)
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', abort)
+      resolve()
+    }, ms)
+    signal.addEventListener('abort', abort, { once: true })
+  })
+}
+
+async function putUploadPart(
+  blob: Blob,
+  getUrl: () => Promise<string>,
+  refresh: (() => void) | undefined,
+  checkAccount: () => void,
+  signal: AbortSignal,
+) {
+  let refreshed = false
+  for (let retries = 0; ;) {
+    signal.throwIfAborted()
+    const url = await getUrl()
+    checkAccount()
+    let response: Response | undefined
+    try {
+      response = await fetch(url, {
+        method: 'PUT',
+        body: blob,
+        redirect: 'error',
+        signal,
+      })
+    } catch (error) {
+      if (
+        signal.aborted ||
+        !(error instanceof TypeError) ||
+        retries === PART_RETRY_DELAYS_MS.length
+      )
+        throw error
+    }
+    if (response) {
+      if (response.status === 403 && refresh && !refreshed) {
+        await response.body?.cancel()
+        refreshed = true
+        refresh()
+        continue
+      }
+      // S3 also reports an idle upload socket as a 400 RequestTimeout.
+      const retryable =
+        response.status === 429 ||
+        response.status >= 500 ||
+        (response.status === 400 &&
+          /<Code>\s*RequestTimeout\s*<\/Code>/.test(
+            await response.text().catch(() => ''),
+          ))
+      if (!retryable || retries === PART_RETRY_DELAYS_MS.length) return response
+      if (!response.bodyUsed) await response.body?.cancel()
+    }
+    await waitForPartRetry(PART_RETRY_DELAYS_MS[retries++], signal)
+  }
+}
+
 async function uploadDirectFile(
   file: File,
   direct: Extract<
@@ -114,32 +193,84 @@ async function uploadDirectFile(
       )
     } else {
       const completed: Array<{ number: number; etag: string }> = []
-      let next = 0
-      const workers = Array.from(
-        { length: Math.min(3, plan.parts.length) },
-        async () => {
-          while (next < plan.parts.length) {
-            checkAccount()
-            const part = plan.parts[next++]
-            const start = (part.number - 1) * plan.partSize
-            const response = await requireUploadResponse(
-              await fetch(part.url, {
-                redirect: 'error',
-                method: 'PUT',
-                body: file.slice(start, start + plan.partSize),
-              }),
-              `${file.name} part ${part.number}`,
-            )
-            const etag = response.headers.get('etag')
-            if (!etag)
-              throw new Error(
-                `Upload response omitted the ETag for ${file.name}`,
-              )
-            completed.push({ number: part.number, etag })
-          }
-        },
+      const { partUrlTtlSeconds } = plan
+      // Use elapsed time so an incorrect browser clock cannot invalidate freshly signed URLs.
+      const refreshAt = (ttl: number) =>
+        performance.now() + 1000 * (ttl - Math.min(30, ttl / 4))
+      const total = plan.partCount ?? plan.parts.length
+      let next = 1
+      const leases = new Map(
+        plan.parts.map((part) => [
+          part.number,
+          {
+            url: part.url,
+            expiry:
+              partUrlTtlSeconds === undefined
+                ? Infinity
+                : refreshAt(partUrlTtlSeconds),
+          },
+        ]),
       )
-      await Promise.all(workers)
+      let pending: Promise<void> | undefined
+      async function partUrl(number: number) {
+        for (;;) {
+          checkAccount()
+          const lease = leases.get(number)
+          if (lease && lease.expiry > performance.now()) return lease.url
+          if (!pending) {
+            pending = renewMediaUpload({
+              ...direct.coordinates,
+              path: direct.path,
+              ticket: plan.ticket,
+              firstPart: number,
+            })
+              .then((batch) => {
+                const expiry = refreshAt(batch.ttlSeconds)
+                if (
+                  !batch.parts.some((p) => p.number === number) ||
+                  !Number.isFinite(expiry) ||
+                  batch.ttlSeconds <= 0
+                )
+                  throw new Error('Invalid multipart upload URLs')
+                for (const part of batch.parts)
+                  leases.set(part.number, { url: part.url, expiry })
+              })
+              .finally(() => {
+                pending = undefined
+              })
+          }
+          await pending
+        }
+      }
+      const controller = new AbortController()
+      const workers = Array.from({ length: Math.min(3, total) }, async () => {
+        while (next <= total && !controller.signal.aborted) {
+          const number = next++
+          const start = (number - 1) * plan.partSize
+          const response = await putUploadPart(
+            file.slice(start, start + plan.partSize),
+            () => partUrl(number),
+            partUrlTtlSeconds === undefined
+              ? undefined
+              : () => leases.delete(number),
+            checkAccount,
+            controller.signal,
+          )
+          await requireUploadResponse(response, `${file.name} part ${number}`)
+          const etag = response.headers.get('etag')
+          if (!etag)
+            throw new Error(`Upload response omitted the ETag for ${file.name}`)
+          completed.push({ number, etag })
+          leases.delete(number)
+        }
+      })
+      try {
+        await Promise.all(workers)
+      } catch (error) {
+        controller.abort()
+        await Promise.allSettled(workers)
+        throw error
+      }
       completedParts = completed
     }
     confirming = true
@@ -184,6 +315,8 @@ export async function uploadMediaFiles({
   coordinates,
   notificationId,
   extensions,
+  maxsize,
+  field,
   files,
   limit,
   path,
@@ -199,6 +332,8 @@ export async function uploadMediaFiles({
   coordinates: MediaCoordinates
   notificationId?: string
   extensions?: string[]
+  maxsize?: number
+  field?: MediaFieldTarget
   files: FileList | File[]
   limit?: number
   path: string
@@ -271,10 +406,15 @@ export async function uploadMediaFiles({
         toast.loading(`Uploading ${index + 1} of ${values.length} files…`, {
           id: notification,
         })
-        validateMediaUpload(file, extensions)
+        validateMediaUpload(file, extensions, maxsize)
       },
       async write(file, target) {
-        const request = { ...coordinates, path, ...target }
+        const request = {
+          ...coordinates,
+          path,
+          ...target,
+          ...(field ? { field } : {}),
+        }
         const initiation = await initiateMediaUpload({
           ...request,
           size: file.size,
@@ -287,7 +427,10 @@ export async function uploadMediaFiles({
             { ...initiation, coordinates },
             checkAccount,
           )
-        const content = await mediaFileBase64(file)
+        const content = await mediaFileBase64(
+          file,
+          initiation.maximumBytes ?? MEDIA_UPLOAD_LIMIT,
+        )
         checkAccount()
         return createMedia({ ...request, content })
       },

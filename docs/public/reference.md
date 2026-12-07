@@ -52,6 +52,8 @@ Collections can set `view.fields`, `view.primary`, sorting and layout; preserve 
 
 `fields` is a list of `{name, type, label?, description?, required?, hidden?, readonly?, default?, list?, options?, fields?, localized?}`. Fields are optional unless `required: true`. Do not infer required flags, hidden fields or editorial defaults from sample values alone. A field may instead reference `{name, component: componentName, ...overrides}`.
 
+Field `description` supports inline Markdown for bold, italics, code, and absolute HTTPS links.
+
 Built-in types: `string`, `text`, `number`, `boolean`, `date`, `image`, `file`, `rich-text`, `code`, `object`, `block`, `select`, `reference`, `uuid`. Preserve the union of observed fields across representative samples; omission in one file does not imply the field is unused.
 
 - On `rich-text` fields, set `options.preserve: [hugo-shortcodes]` for Hugo shortcode tags. For simple Liquid output expressions and control tags, use `{ start: "{{", end: "}}" }` and `{ start: "{%", end: "%}" }`. Markdown fields preserve GitHub alert markers automatically.

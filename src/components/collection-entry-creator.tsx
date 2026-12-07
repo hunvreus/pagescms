@@ -438,6 +438,7 @@ export function CollectionEntryCreator({
                 {fields.length ? (
                   initial.collection.localized ? (
                     <StructuredContentField
+                      schemaPath={[]}
                       field={{
                         name: 'translations',
                         label: false,
@@ -461,6 +462,7 @@ export function CollectionEntryCreator({
                     />
                   ) : initial.collection.list ? (
                     <StructuredContentField
+                      schemaPath={[]}
                       field={{
                         name: 'items',
                         label: false,

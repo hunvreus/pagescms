@@ -30,5 +30,6 @@ brochure: /files/brochure.pdf
 | `multiple`   | `true`, or `{ max: 5 }`, to allow several files, stored as a list.                                                             |
 | `unique`     | With `multiple`, `true` to prevent picking the same file twice.                                                                |
 | `rename`     | Rename uploads: `false`, `safe` (or `true`) or `random`. Overrides the library setting.                                        |
+| `maxsize`    | Maximum file size, in bytes or units such as `500KB` or `2MB`. Combined with the library `maxsize` using the smaller limit.    |
 | `categories` | Allowed file types: `image`, `document`, `video`, `audio`, `compressed`, `code`, `font`, `spreadsheet`.                        |
 | `extensions` | Allowed extensions, such as `[pdf, zip]`. Overrides `categories`.                                                              |

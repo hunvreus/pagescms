@@ -367,6 +367,10 @@ msgstr "'large' wird nur für Sammlungen unterstützt."
 msgid "“{filename}” already exists"
 msgstr "„{filename}“ ist bereits vorhanden"
 
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "“{filename}” was deleted"
+msgstr "„{filename}“ wurde gelöscht"
+
 #: known-errors.ts
 msgid "“{value0}” became stale"
 msgstr "„{value0}“ ist veraltet"
@@ -605,6 +609,10 @@ msgstr "{value0} erlaubt höchstens {value1} ausgewählte Werte"
 #: known-errors.ts
 msgid "{value0} collaborators added"
 msgstr "{value0} Mitarbeiter hinzugefügt"
+
+#: known-errors.ts
+msgid "{value0} exceeds the {value1} limit"
+msgstr "{value0} überschreitet das Limit von {value1}"
 
 #: known-errors.ts
 msgid "{value0} exceeds the 20 MB limit"
@@ -2094,6 +2102,10 @@ msgstr "Trennzeichen müssen Strings sein"
 #: ../components/ui/editor/index.tsx
 msgid "Describe image"
 msgstr "Bild beschreiben"
+
+#: known-errors.ts
+msgid "Direct upload is required for this media storage"
+msgstr "Dieser Medienspeicher erfordert direkte Uploads"
 
 #: known-errors.ts
 msgid "Direct upload is unavailable"
@@ -3591,6 +3603,10 @@ msgstr "Medieneinträge müssen Objekte sein"
 #: known-errors.ts
 msgid "Media file already exists at {path}"
 msgstr "Unter {path} ist bereits eine Mediendatei vorhanden"
+
+#: known-errors.ts
+msgid "Media file exceeds the {value0} limit"
+msgstr "Die Mediendatei überschreitet das Limit von {value0}"
 
 #: known-errors.ts
 msgid "Media file exceeds the 20 MB limit"
@@ -5274,6 +5290,14 @@ msgstr "Diese Datei existiert nicht und ihre Erstellung ist deaktiviert"
 msgid "This file extension is not allowed"
 msgstr "Diese Dateiendung ist nicht erlaubt"
 
+#: ../features/media/media-entry.tsx
+msgid "This file is too large to rename or move."
+msgstr "Diese Datei ist zu groß zum Umbenennen oder Verschieben."
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "This file was deleted before your replacement finished. Upload it anyway to recreate the file, save it with a new name, or skip it."
+msgstr "Die Datei wurde während des Ersetzens gelöscht. Lade sie erneut hoch, um sie wiederherzustellen, speichere sie unter einem neuen Namen oder überspringe sie."
+
 #: known-errors.ts
 msgid "This media item already has an operation in progress."
 msgstr "Für dieses Medienelement läuft bereits ein Vorgang."
@@ -5467,6 +5491,10 @@ msgstr "{label} hochladen"
 #: ../features/media/media-browser.tsx
 msgid "Upload a file or create a folder to get started."
 msgstr "Laden Sie eine Datei hoch oder erstellen Sie einen Ordner, um zu beginnen."
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Upload anyway"
+msgstr "Trotzdem hochladen"
 
 #: ../components/ui/editor/index.tsx
 msgid "Upload failed"

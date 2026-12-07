@@ -84,6 +84,8 @@ export interface MediaStorageCapabilities {
   directUpload: boolean
   upload: boolean
   move: boolean
+  /** Maximum file size for move and rename. Omit for unrestricted providers. */
+  maxMoveBytes?: number
   rename: boolean
   remove: boolean
 }
@@ -105,19 +107,34 @@ export type MediaDirectUploadPlan =
       kind: 'multipart'
       ticket: string
       partSize: number
+      /** Renewable providers can issue an initial subset of the parts. */
+      partCount?: number
+      partUrlTtlSeconds?: number
       parts: readonly MediaUploadPart[]
       expiresAt: string
     }>
 
 export interface MediaDirectUpload {
   initiate: (input: {
+    actorId?: string
     path: string
     size: number
     contentType: string
     metadata: MediaMutationMetadata
     reservationId: string
+    expectedVersion?: string
   }) => Promise<MediaDirectUploadPlan>
+  renew?: (input: {
+    path: string
+    ticket: string
+    firstPart: number
+    actorId?: string
+    authorizeReplace?: () => Promise<void>
+  }) => Promise<{ parts: readonly MediaUploadPart[]; ttlSeconds: number }>
   complete: (input: {
+    actorId?: string
+    /** Recheck the signed upload intent before publishing a replacement. */
+    authorizeReplace?: () => Promise<void>
     /** Authorized canonical destination; verify against the signed ticket before side effects. */
     path: string
     ticket: string
@@ -126,9 +143,15 @@ export interface MediaDirectUpload {
     result: MediaMutationResult
     reservationId: string
   }>
-  abort: (input: { path: string; ticket: string }) => Promise<{
+  abort: (input: {
+    path: string
+    ticket: string
+    actorId?: string
+  }) => Promise<{
     path: string
     reservationId: string
+    /** The upload had already committed before the abort. */
+    completed?: MediaMutationResult
   }>
 }
 
@@ -144,6 +167,8 @@ export interface MediaStorage {
     paths: string[],
     options?: { forceRefresh?: boolean },
   ) => Promise<MediaOrigin[]>
+  /** Serve every preview variant directly from a trusted HTTPS origin, without reading the file on the server. */
+  previewUrl?: (path: string) => Promise<string>
   read: (path: string) => Promise<MediaStoredFile>
   preview?: (path: string, ifNoneMatch?: string) => Promise<MediaPreviewFile>
   /** Create exclusively, or replace the expected version. Signal a confirmed missing target with MediaNotFoundError. */
@@ -241,6 +266,10 @@ function isStorageCapabilities(
       typeof capabilities.replace === 'boolean') &&
     typeof capabilities.directUpload === 'boolean' &&
     typeof capabilities.upload === 'boolean' &&
+    (capabilities.maxMoveBytes === undefined ||
+      (typeof capabilities.maxMoveBytes === 'number' &&
+        Number.isSafeInteger(capabilities.maxMoveBytes) &&
+        capabilities.maxMoveBytes > 0)) &&
     typeof capabilities.move === 'boolean' &&
     typeof capabilities.rename === 'boolean' &&
     typeof capabilities.remove === 'boolean'
@@ -265,6 +294,8 @@ function isStorage(value: unknown): value is MediaStorage {
     typeof storage.list === 'function' &&
     typeof storage.resolveOrigins === 'function' &&
     typeof storage.read === 'function' &&
+    (storage.previewUrl === undefined ||
+      typeof storage.previewUrl === 'function') &&
     (storage.preview === undefined || typeof storage.preview === 'function') &&
     typeof storage.write === 'function' &&
     typeof storage.createDirectory === 'function' &&

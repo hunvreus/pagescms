@@ -371,3 +371,50 @@ it('distinguishes a system media label from an explicit author label', () => {
     media: [{ defaultLabel: 'media' }],
   })
 })
+
+it('normalizes maxsize on media and media-capable fields', () => {
+  const normalized = normalizeConfiguration({
+    media: { input: 'images', output: '/images', maxsize: '5MB' },
+    content: [
+      {
+        type: 'collection',
+        name: 'posts',
+        path: 'posts',
+        fields: [
+          { name: 'cover', type: 'image', options: { maxsize: '500KB' } },
+          {
+            name: 'sections',
+            type: 'block',
+            blocks: [
+              {
+                name: 'hero',
+                fields: [
+                  { name: 'video', type: 'file', options: { maxsize: 2048 } },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  })
+  expect(normalized.media).toEqual([
+    expect.objectContaining({ maxsize: 5 * 1024 * 1024 }),
+  ])
+  expect(normalized.content).toMatchObject([
+    {
+      fields: [
+        { name: 'cover', options: { maxsize: 500 * 1024 } },
+        {
+          name: 'sections',
+          blocks: [
+            {
+              name: 'hero',
+              fields: [{ name: 'video', options: { maxsize: 2048 } }],
+            },
+          ],
+        },
+      ],
+    },
+  ])
+})

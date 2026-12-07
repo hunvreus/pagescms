@@ -368,6 +368,10 @@ msgstr "“large” 仅适用于集合。"
 msgid "“{filename}” already exists"
 msgstr "“{filename}”已存在"
 
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "“{filename}” was deleted"
+msgstr "“{filename}”已删除"
+
 #: known-errors.ts
 msgid "“{value0}” became stale"
 msgstr "“{value0}”已过期"
@@ -606,6 +610,10 @@ msgstr "{value0} 最多允许选择 {value1} 项"
 #: known-errors.ts
 msgid "{value0} collaborators added"
 msgstr "已添加 {value0} 位协作者"
+
+#: known-errors.ts
+msgid "{value0} exceeds the {value1} limit"
+msgstr "{value0} 超过了 {value1} 的限制"
 
 #: known-errors.ts
 msgid "{value0} exceeds the 20 MB limit"
@@ -2206,6 +2214,10 @@ msgid "Describe image"
 msgstr "描述图像"
 
 #: known-errors.ts
+msgid "Direct upload is required for this media storage"
+msgstr "此媒体存储需要直接上传"
+
+#: known-errors.ts
 msgid "Direct upload is unavailable"
 msgstr "无法直接上传"
 
@@ -3733,6 +3745,10 @@ msgstr "媒体条目必须是对象"
 #: known-errors.ts
 msgid "Media file already exists at {path}"
 msgstr "{path} 处已有媒体文件"
+
+#: known-errors.ts
+msgid "Media file exceeds the {value0} limit"
+msgstr "媒体文件超过了 {value0} 的限制"
 
 #: known-errors.ts
 msgid "Media file exceeds the 20 MB limit"
@@ -5497,6 +5513,14 @@ msgstr "该文件不存在，且已禁止创建"
 msgid "This file extension is not allowed"
 msgstr "不允许使用此文件扩展名"
 
+#: ../features/media/media-entry.tsx
+msgid "This file is too large to rename or move."
+msgstr "此文件太大，无法重命名或移动。"
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "This file was deleted before your replacement finished. Upload it anyway to recreate the file, save it with a new name, or skip it."
+msgstr "替换完成前文件已被删除。你可以继续上传以重新创建文件、另存为其他名称，或跳过此文件。"
+
 #: known-errors.ts
 msgid "This media item already has an operation in progress."
 msgstr "该媒体项目已有一项正在进行的操作。"
@@ -5690,6 +5714,10 @@ msgstr "上传{label}"
 #: ../features/media/media-browser.tsx
 msgid "Upload a file or create a folder to get started."
 msgstr "上传文件或创建文件夹即可开始。"
+
+#: ../features/media/upload-conflict-dialog.tsx
+msgid "Upload anyway"
+msgstr "仍然上传"
 
 #: ../components/ui/editor/index.tsx
 msgid "Upload failed"

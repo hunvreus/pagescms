@@ -859,6 +859,7 @@ function StructuredEntryEditor({
               <FieldError errors={validation.unrenderedIssues} />
               {initial.localized ? (
                 <StructuredContentField
+                  schemaPath={[]}
                   field={{
                     name: 'translations',
                     label: false,
@@ -884,6 +885,7 @@ function StructuredEntryEditor({
                 />
               ) : initial.mode === 'structured-list' ? (
                 <StructuredContentField
+                  schemaPath={[]}
                   field={{
                     name: 'items',
                     label: false,

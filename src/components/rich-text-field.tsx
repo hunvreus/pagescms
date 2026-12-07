@@ -21,6 +21,7 @@ import {
 import { mediaAssetUrl } from '#/lib/media-assets'
 import { parseUploadRename } from '#/lib/media-upload-name'
 import {
+  allowedMediaFieldMaxSize,
   allowedRichTextImageExtensions,
   resolveFieldMedia,
 } from '#/lib/media-field-values'
@@ -84,6 +85,7 @@ function editorSnippets(value: JsonValue | undefined): EditorSnippet[] {
 
 export default function RichTextField({
   field,
+  schemaPath,
   id,
   label,
   value,
@@ -94,6 +96,7 @@ export default function RichTextField({
   onPendingUploadsChange,
 }: {
   field: JsonObject
+  schemaPath?: string[]
   id: string
   label: string
   value: JsonValue | undefined
@@ -144,6 +147,11 @@ export default function RichTextField({
   const pickerExtensions = media
     ? allowedRichTextImageExtensions(field, media)
     : undefined
+  const pickerMaxSize = allowedMediaFieldMaxSize(field, media)
+  const fieldTarget =
+    referenceContext?.name && schemaPath?.length
+      ? { content: referenceContext.name, path: schemaPath }
+      : undefined
   const canUseImages = !media || Boolean(pickerExtensions?.length)
   const [pickerOpen, setPickerOpen] = useState(false)
   const pickerResolver = useRef<
@@ -192,6 +200,8 @@ export default function RichTextField({
           name: mediaContext.name,
         },
         extensions: pickerExtensions,
+        maxsize: pickerMaxSize,
+        field: fieldTarget,
         files,
         path: pickerPath,
         onSkipped: (index) => settle(index, null),
@@ -279,7 +289,11 @@ export default function RichTextField({
             onRequestImage={
               mediaContext && canUseImages ? requestImage : undefined
             }
-            maxImageBytes={MEDIA_UPLOAD_LIMIT}
+            maxImageBytes={
+              pickerMaxSize !== undefined
+                ? Math.min(pickerMaxSize, MEDIA_UPLOAD_LIMIT)
+                : MEDIA_UPLOAD_LIMIT
+            }
             onUploadImages={
               mediaContext && canUseImages ? uploadImages : undefined
             }
@@ -305,6 +319,8 @@ export default function RichTextField({
             name: media.name,
           }}
           extensions={pickerExtensions}
+          maxsize={pickerMaxSize}
+          field={fieldTarget}
           initialPath={pickerPath}
           open={pickerOpen}
           title={_t({ message: 'Choose an image' })}

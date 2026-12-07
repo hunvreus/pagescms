@@ -93,3 +93,38 @@ it('requires a fresh decision for a replacement that changed after Apply to All'
   ])
   expect(options.uploaded).toHaveBeenCalledTimes(1)
 })
+
+it('prompts before recreating when a replacement target was deleted', async () => {
+  const { options, run } = setup(['a.png'], ['a.png'])
+  options.resolveConflict
+    .mockResolvedValueOnce({ action: 'replace' })
+    .mockResolvedValueOnce({ action: 'recreate' })
+  options.write
+    .mockRejectedValueOnce(new MediaUploadConflict('a.png', null, true))
+    .mockResolvedValueOnce({ path: 'a.png', version: 'recreated' })
+  await run()
+  expect(options.resolveConflict).toHaveBeenCalledTimes(2)
+  expect(options.resolveConflict.mock.calls[1][0]).toMatchObject({
+    filename: 'a.png',
+    canReplace: false,
+    changed: true,
+    missing: true,
+  })
+  expect(options.write).toHaveBeenCalledTimes(2)
+  expect(options.write.mock.calls[0][1].expectedVersion).toBe('original')
+  expect(options.write.mock.calls[1][1]).not.toHaveProperty('expectedVersion')
+  expect(options.uploaded).toHaveBeenCalledTimes(1)
+})
+
+it('offers no recreate or replace action when the file became a folder', async () => {
+  const { options, run } = setup(['a.png'], ['a.png'])
+  options.resolveConflict
+    .mockResolvedValueOnce({ action: 'replace' })
+    .mockResolvedValueOnce({ action: 'keep' })
+  options.write.mockRejectedValueOnce(new MediaUploadConflict('a.png', null))
+  await run()
+  const prompt = options.resolveConflict.mock.calls[1][0]
+  expect(prompt.canReplace).toBe(false)
+  expect(prompt.missing).toBeFalsy()
+  expect(options.write.mock.calls[1][1].filename).toBe('a-1.png')
+})

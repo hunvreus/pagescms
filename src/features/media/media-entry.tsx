@@ -37,6 +37,7 @@ export interface MediaEntryProps {
   pending?: string
   selected: boolean
   canMove: boolean
+  tooLargeToMove?: boolean
   canRename: boolean
   canDelete: boolean
   source?: string
@@ -130,6 +131,7 @@ function EntryActions({
   canDelete,
   canMove,
   canRename,
+  tooLargeToMove,
   onMove,
   onRename,
   onDelete,
@@ -140,6 +142,7 @@ function EntryActions({
   | 'entry'
   | 'canDelete'
   | 'canRename'
+  | 'tooLargeToMove'
   | 'canMove'
   | 'onMove'
   | 'onRename'
@@ -185,15 +188,26 @@ function EntryActions({
           <DropdownMenuSeparator />
         ) : null}
         {canRename ? (
-          <DropdownMenuItem onSelect={() => onRename(entry)}>
+          <DropdownMenuItem
+            disabled={tooLargeToMove}
+            onSelect={() => onRename(entry)}
+          >
             <UiTrans>Rename</UiTrans>
           </DropdownMenuItem>
         ) : null}
         {canMove && entry.sha ? (
-          <DropdownMenuItem onSelect={() => onMove(entry)}>
+          <DropdownMenuItem
+            disabled={tooLargeToMove}
+            onSelect={() => onMove(entry)}
+          >
             <UiTrans>Move to…</UiTrans>
           </DropdownMenuItem>
         ) : null}
+        {tooLargeToMove && (canRename || canMove) && (
+          <p className="px-2 py-1 text-xs text-muted-foreground">
+            <UiTrans>This file is too large to rename or move.</UiTrans>
+          </p>
+        )}
         {canDelete ? (
           <DropdownMenuItem
             variant="destructive"
@@ -215,6 +229,7 @@ export const MediaGridEntry = memo(function MediaGridEntry({
   selected,
   canMove,
   canRename,
+  tooLargeToMove,
   canDelete,
   source,
   onNavigate,
@@ -223,7 +238,7 @@ export const MediaGridEntry = memo(function MediaGridEntry({
   onRename,
   onDelete,
 }: MediaEntryProps) {
-  const dnd = useMediaDnd(entry, canMove && !pending)
+  const dnd = useMediaDnd(entry, canMove && !pending && !tooLargeToMove)
   const select = pending ? undefined : onSelect
   return (
     <div
@@ -308,6 +323,7 @@ export const MediaGridEntry = memo(function MediaGridEntry({
                   canMove={canMove}
                   onMove={onMove}
                   canRename={canRename}
+                  tooLargeToMove={tooLargeToMove}
                   coordinates={coordinates}
                   entry={entry}
                   onDelete={onDelete}
@@ -339,6 +355,7 @@ export const MediaTableRow = memo(function MediaTableRow({
   selected,
   canMove,
   canRename,
+  tooLargeToMove,
   canDelete,
   source,
   onNavigate,
@@ -347,7 +364,7 @@ export const MediaTableRow = memo(function MediaTableRow({
   onRename,
   onDelete,
 }: MediaEntryProps) {
-  const dnd = useMediaDnd(entry, canMove && !pending)
+  const dnd = useMediaDnd(entry, canMove && !pending && !tooLargeToMove)
   return (
     <TableRow
       data-media-path={entry.path}
@@ -371,7 +388,7 @@ export const MediaTableRow = memo(function MediaTableRow({
             'flex min-w-0 items-center gap-3 text-left',
             entry.type === 'dir'
               ? 'cursor-pointer'
-              : canMove
+              : canMove && !tooLargeToMove
                 ? 'cursor-grab active:cursor-grabbing'
                 : onSelect && 'cursor-pointer',
           )}
@@ -404,6 +421,7 @@ export const MediaTableRow = memo(function MediaTableRow({
               canMove={canMove}
               onMove={onMove}
               canRename={canRename}
+              tooLargeToMove={tooLargeToMove}
               coordinates={coordinates}
               entry={entry}
               onDelete={onDelete}

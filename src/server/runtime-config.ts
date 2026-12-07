@@ -16,7 +16,9 @@ export const defaultInviteLimits: InviteLimits = {
   repositoryDaily: 200,
 }
 
-function inviteLimit(
+export const defaultServerMediaMaxBytes = 20 * 1024 * 1024
+
+function positiveIntegerSetting(
   environment: Record<string, unknown>,
   key: string,
   fallback: number,
@@ -49,6 +51,7 @@ export type AuthRuntimeConfiguration = Readonly<{
 
 export type RuntimeConfiguration = Readonly<{
   inviteLimits?: InviteLimits
+  mediaMaxBytes?: number
   adminEmails: readonly string[]
   defaultLanguage: Locale
   auth: AuthRuntimeConfiguration
@@ -235,22 +238,27 @@ export function parseRuntimeConfiguration(
       ),
     defaultLanguage,
     inviteLimits: {
-      batch: inviteLimit(
+      batch: positiveIntegerSetting(
         environment,
         'PAGESCMS_INVITE_BATCH_LIMIT',
         defaultInviteLimits.batch,
       ),
-      senderDaily: inviteLimit(
+      senderDaily: positiveIntegerSetting(
         environment,
         'PAGESCMS_INVITE_SENDER_DAILY_LIMIT',
         defaultInviteLimits.senderDaily,
       ),
-      repositoryDaily: inviteLimit(
+      repositoryDaily: positiveIntegerSetting(
         environment,
         'PAGESCMS_INVITE_REPOSITORY_DAILY_LIMIT',
         defaultInviteLimits.repositoryDaily,
       ),
     },
+    mediaMaxBytes: positiveIntegerSetting(
+      environment,
+      'PAGESCMS_MEDIA_MAX_BYTES',
+      defaultServerMediaMaxBytes,
+    ),
     auth: {
       baseUrl: parseBaseUrl(environment.BETTER_AUTH_URL),
       secret,

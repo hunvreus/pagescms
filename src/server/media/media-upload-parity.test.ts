@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { prepareMediaUpload, uploadMedia } from './media'
-import { MediaNotFoundError, MediaUploadConflict } from '#/shared/media-error'
+import { MediaNotFoundError } from '#/shared/media-error'
 import type { Database } from '#/server/db/client'
 import type { RepositoryAccessService } from '#/server/access/repository'
 
@@ -8,6 +8,13 @@ const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   write: vi.fn(),
   invalidate: vi.fn(),
+  directUpload: undefined as
+    | {
+        initiate: ReturnType<typeof vi.fn>
+        complete: ReturnType<typeof vi.fn>
+        abort: ReturnType<typeof vi.fn>
+      }
+    | undefined,
 }))
 vi.mock('#/server/cache/configuration', () => ({
   createConfigurationStore: () => ({ get: mocks.get }),
@@ -23,6 +30,7 @@ vi.mock('./provider', () => ({
   createGitHubMediaStorage: () => ({
     capabilities: { replace: true },
     write: mocks.write,
+    ...(mocks.directUpload ? { directUpload: mocks.directUpload } : {}),
   }),
   createDirectMediaDelivery: () => ({}),
   resolveMediaProvider: ({
@@ -53,6 +61,7 @@ const input = {
 }
 beforeEach(() => {
   vi.clearAllMocks()
+  mocks.directUpload = undefined
   mocks.get.mockResolvedValue({
     repositoryId: 42,
     object: {
@@ -130,43 +139,207 @@ it('checks Replace for the confined destination on the actual upload before writ
   )
 })
 
-it('creates once without a revision when the approved file disappeared', async () => {
+it('returns a conflict instead of recreating when an approved buffered replacement disappeared', async () => {
   const path = 'assets/my-photo.png'
   mocks.write.mockRejectedValueOnce(new MediaNotFoundError(path))
   const authorizeReplace = vi.fn(async () => {})
-  const result = await uploadMedia({
-    ...input,
-    expectedVersion: 'old-sha',
-    authorizeReplace,
-  })
-  expect(result.path).toBe(path)
-  expect(authorizeReplace).toHaveBeenCalledExactlyOnceWith(path)
-  const [replace, create] = mocks.write.mock.calls.map(([request]) => request)
-  expect(replace).toMatchObject({
-    path,
-    expectedVersion: 'old-sha',
-    content: input.content,
-  })
-  expect(create).toMatchObject({ path, content: input.content })
-  expect(create).not.toHaveProperty('expectedVersion')
-  expect(create.metadata.message).not.toBe(replace.metadata.message)
-  expect(mocks.invalidate).toHaveBeenCalledTimes(1)
-})
-
-it('returns the new occupant for review when a create-only retry loses the name', async () => {
-  const path = 'assets/my-photo.png'
-  const winner = new MediaUploadConflict(path, 'new-owner-sha')
-  mocks.write
-    .mockRejectedValueOnce(new MediaNotFoundError(path))
-    .mockRejectedValueOnce(winner)
   await expect(
     uploadMedia({
       ...input,
       expectedVersion: 'old-sha',
-      authorizeReplace: vi.fn(),
+      authorizeReplace,
     }),
-  ).rejects.toBe(winner)
-  expect(mocks.write).toHaveBeenCalledTimes(2)
-  expect(mocks.write.mock.calls[1][0]).not.toHaveProperty('expectedVersion')
+  ).rejects.toMatchObject({
+    name: 'MediaUploadConflict',
+    path,
+    version: null,
+  })
+  expect(authorizeReplace).toHaveBeenCalledExactlyOnceWith(path)
+  expect(mocks.write).toHaveBeenCalledTimes(1)
+  expect(mocks.write.mock.calls[0][0]).toMatchObject({
+    path,
+    expectedVersion: 'old-sha',
+    content: input.content,
+  })
   expect(mocks.invalidate).not.toHaveBeenCalled()
+})
+
+describe('direct upload replacement and buffered upload guard', () => {
+  it('initiates direct replacement with expectedVersion and update metadata', async () => {
+    const initiate = vi.fn().mockResolvedValue({
+      kind: 'post',
+      url: 'https://uploads.example.test',
+      fields: {},
+      ticket: 't1',
+    })
+    mocks.directUpload = { initiate, complete: vi.fn(), abort: vi.fn() }
+    const authorizeReplace = vi.fn(async () => {})
+    const prepared = await prepareMediaUpload({
+      ...input,
+      expectedVersion: 'etag-1',
+      authorizeReplace,
+      size: 25 * 1024 * 1024,
+      contentType: 'image/png',
+    })
+    expect(prepared.direct).not.toBeNull()
+    await prepared.direct!('res-1')
+    expect(authorizeReplace).toHaveBeenCalledWith('assets/my-photo.png')
+    expect(initiate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: 'assets/my-photo.png',
+        expectedVersion: 'etag-1',
+        size: 25 * 1024 * 1024,
+        contentType: 'image/png',
+        reservationId: 'res-1',
+        metadata: expect.objectContaining({
+          message: 'Update assets/my-photo.png (via Pages CMS)',
+        }),
+      }),
+    )
+  })
+
+  it('returns a conflict instead of recreating when the direct replacement target disappeared', async () => {
+    const path = 'assets/my-photo.png'
+    const initiate = vi.fn().mockRejectedValueOnce(new MediaNotFoundError(path))
+    mocks.directUpload = { initiate, complete: vi.fn(), abort: vi.fn() }
+    const prepared = await prepareMediaUpload({
+      ...input,
+      expectedVersion: 'etag-1',
+      authorizeReplace: vi.fn(async () => {}),
+      size: 12,
+      contentType: 'image/png',
+    })
+    await expect(prepared.direct!('res-2')).rejects.toMatchObject({
+      name: 'MediaUploadConflict',
+      path,
+      version: null,
+    })
+    expect(initiate).toHaveBeenCalledTimes(1)
+    expect(initiate.mock.calls[0][0]).toMatchObject({
+      path,
+      expectedVersion: 'etag-1',
+      metadata: { message: `Update ${path} (via Pages CMS)` },
+    })
+  })
+
+  it('rejects buffered uploadMedia calls for direct-upload storage', async () => {
+    mocks.directUpload = {
+      initiate: vi.fn(),
+      complete: vi.fn(),
+      abort: vi.fn(),
+    }
+    await expect(
+      uploadMedia({
+        ...input,
+        expectedVersion: 'etag-1',
+        authorizeReplace: vi.fn(async () => {}),
+      }),
+    ).rejects.toThrow('Direct upload is required for this media storage')
+    expect(mocks.write).not.toHaveBeenCalled()
+  })
+})
+
+describe('media size limits', () => {
+  it('enforces custom runtime maxBytes on non-S3 initiation and buffered upload', async () => {
+    const prepared = await prepareMediaUpload({
+      ...input,
+      size: 4000,
+      contentType: 'image/png',
+      maxBytes: 5000,
+    })
+    expect(prepared.maximumBytes).toBe(5000)
+
+    await expect(
+      prepareMediaUpload({
+        ...input,
+        size: 5001,
+        contentType: 'image/png',
+        maxBytes: 5000,
+      }),
+    ).rejects.toThrow('Media file exceeds the')
+
+    await expect(
+      uploadMedia({
+        ...input,
+        content: btoa('a'.repeat(5001)),
+        maxBytes: 5000,
+      }),
+    ).rejects.toThrow('Media file exceeds the')
+    expect(mocks.write).not.toHaveBeenCalled()
+  })
+
+  it('enforces media and field maxsize on both direct and buffered uploads', async () => {
+    const initiate = vi.fn().mockResolvedValue({
+      kind: 'post',
+      url: 'https://uploads.example.test',
+      fields: {},
+      ticket: 't1',
+    })
+    mocks.directUpload = { initiate, complete: vi.fn(), abort: vi.fn() }
+    mocks.get.mockResolvedValue({
+      repositoryId: 42,
+      object: {
+        media: [
+          {
+            name: 'images',
+            input: 'assets',
+            output: '/assets',
+            rename: 'safe',
+            maxsize: 5 * 1024 * 1024,
+          },
+        ],
+        content: [
+          {
+            type: 'collection',
+            name: 'posts',
+            path: 'posts',
+            fields: [
+              {
+                name: 'cover',
+                type: 'image',
+                options: { media: 'images', maxsize: 2 * 1024 * 1024 },
+              },
+            ],
+          },
+        ],
+      },
+    })
+
+    await expect(
+      prepareMediaUpload({
+        ...input,
+        size: 2 * 1024 * 1024 + 1,
+        contentType: 'image/png',
+        field: { content: 'posts', path: ['cover'] },
+      }),
+    ).rejects.toThrow('Media file exceeds the 2 MB limit')
+    expect(initiate).not.toHaveBeenCalled()
+
+    await expect(
+      prepareMediaUpload({
+        ...input,
+        size: 5 * 1024 * 1024 + 1,
+        contentType: 'image/png',
+      }),
+    ).rejects.toThrow('Media file exceeds the 5 MB limit')
+    expect(initiate).not.toHaveBeenCalled()
+
+    await expect(
+      prepareMediaUpload({
+        ...input,
+        size: 1024,
+        contentType: 'image/png',
+        field: { content: 'posts', path: ['missing'] },
+      }),
+    ).rejects.toThrow('Invalid media field target')
+
+    const ok = await prepareMediaUpload({
+      ...input,
+      size: 2 * 1024 * 1024,
+      contentType: 'image/png',
+      field: { content: 'posts', path: ['cover'] },
+    })
+    await ok.direct!('res-size')
+    expect(initiate).toHaveBeenCalledOnce()
+  })
 })

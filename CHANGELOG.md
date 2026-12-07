@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Allow storage providers to serve authenticated previews directly from their own origin.
+- Disable move and rename for files beyond the storage provider’s copy limit.
+- Retry individual multipart upload parts after temporary failures, including S3 idle timeouts. Only offer to recreate a file when storage confirms it was deleted.
+- Direct multipart uploads can renew part URLs as they go and recheck replace permission before publishing.
+
 ## 3.1.0 - 2026-12-06
 
 ### Added

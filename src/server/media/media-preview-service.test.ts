@@ -10,6 +10,8 @@ import type * as Provider from './provider'
 import type { Database } from '#/server/db/client'
 
 const state = vi.hoisted(() => ({
+  directPreview: false,
+  previewUrl: vi.fn(),
   list: vi.fn(),
   read: vi.fn(),
   resolve: vi.fn(),
@@ -40,6 +42,7 @@ vi.mock('./provider', async (original) => ({
     return {
       storage: {
         id: 'fixture',
+        ...(state.directPreview ? { previewUrl: state.previewUrl } : {}),
         list: state.list,
         read: state.read,
         resolveOrigins: state.resolveOrigins,
@@ -79,6 +82,7 @@ const asset = {
 }
 beforeEach(() => {
   vi.clearAllMocks()
+  state.directPreview = false
   state.list.mockResolvedValue({ directory: 'images', assets: [asset] })
   state.read.mockResolvedValue({ version: 'v1', bytes: new Uint8Array(4) })
   state.resolveAssets.mockResolvedValue([
@@ -139,6 +143,27 @@ describe('identity-based media previews', () => {
     }
   })
 
+  it.each(['original', 'thumbnail', 'preview'] as const)(
+    'uses only the provider URL for direct %s previews',
+    async (variant) => {
+      state.directPreview = true
+      const url = 'https://storage.example.org/images/a.png?signature=test'
+      state.previewUrl.mockResolvedValueOnce(url)
+      await expect(loadMediaPreview({ ...input, variant })).resolves.toEqual({
+        redirectUrl: url,
+      })
+      expect(state.previewUrl).toHaveBeenCalledWith(input.path)
+      state.previewUrl.mockRejectedValueOnce(
+        new Error('Could not sign preview'),
+      )
+      await expect(loadMediaPreview({ ...input, variant })).rejects.toThrow(
+        'Could not sign preview',
+      )
+      expect(state.read).not.toHaveBeenCalled()
+      expect(state.preview).not.toHaveBeenCalled()
+    },
+  )
+
   it('mints variant URLs without resolving raw origin URLs', async () => {
     const result = await loadMediaDelivery({
       ...input,
@@ -167,6 +192,8 @@ describe('identity-based media previews', () => {
       variant: 'thumbnail',
       revision: 'v1',
     })
+    if ('redirectUrl' in result)
+      throw new Error('Expected a transformed preview')
     expect(result.contentType).toBe('image/webp')
     await result.body?.cancel()
     const notModified = await loadMediaPreview({

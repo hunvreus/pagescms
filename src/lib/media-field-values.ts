@@ -1,6 +1,8 @@
 import { extensionCategories, getFileExtension } from './file-types'
 import { customFieldDefinition } from '#/fields/registry'
 
+import { parseMediaMaxSize } from './media-size'
+
 import type { JsonObject, JsonValue } from '#/shared/json'
 import type { FieldIssue } from './field-values'
 import { normalizeFieldValue } from './field-value-shapes'
@@ -10,6 +12,7 @@ export interface FieldMediaSchema {
   input: string
   output: string
   extensions: string[]
+  maxsize?: number
 }
 
 type Field = JsonObject
@@ -85,6 +88,29 @@ export function allowedMediaFieldExtensions(
       : mediaExtensions.length
         ? mediaExtensions
         : undefined
+}
+
+export function allowedMediaFieldMaxSize(
+  field: Field,
+  media: Pick<FieldMediaSchema, 'maxsize'> | undefined,
+): number | undefined {
+  const settings = options(field)
+  let fieldMax: number | undefined
+  if (settings?.maxsize !== undefined) {
+    try {
+      fieldMax = parseMediaMaxSize(settings.maxsize)
+    } catch {
+      fieldMax = undefined
+    }
+  }
+  const mediaMax =
+    typeof media?.maxsize === 'number' && media.maxsize > 0
+      ? media.maxsize
+      : undefined
+  if (fieldMax !== undefined && mediaMax !== undefined) {
+    return Math.min(fieldMax, mediaMax)
+  }
+  return fieldMax ?? mediaMax
 }
 
 function isExternalPath(path: string) {

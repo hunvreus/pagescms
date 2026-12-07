@@ -85,9 +85,56 @@ export function configuredMediaSchemas(configuration: Record<string, unknown>) {
               (extension): extension is string => typeof extension === 'string',
             )
           : [],
+        ...(typeof value.maxsize === 'number' && value.maxsize > 0
+          ? { maxsize: value.maxsize }
+          : {}),
       },
     ]
   })
+}
+
+export function findContentFieldSchema(
+  configuration: Record<string, unknown>,
+  contentName: string,
+  fieldPath: readonly string[],
+): Record<string, unknown> | undefined {
+  if (!fieldPath.length) return undefined
+  const content = findContentSchema(configuration, contentName)
+  if (!content || !Array.isArray(content.fields)) return undefined
+  let currentFields: unknown[] = content.fields
+  let resolved: Record<string, unknown> | undefined
+  let index = 0
+  while (index < fieldPath.length) {
+    const segment = fieldPath[index]
+    const match = currentFields.find(
+      (candidate): candidate is Record<string, unknown> =>
+        isRecord(candidate) && candidate.name === segment,
+    )
+    if (!match) return undefined
+    index++
+    if (index === fieldPath.length) {
+      resolved = match
+      break
+    }
+    if (match.type === 'object' && Array.isArray(match.fields)) {
+      currentFields = match.fields
+      continue
+    }
+    if (match.type === 'block' && Array.isArray(match.blocks)) {
+      const blockName = fieldPath[index]
+      const block = match.blocks.find(
+        (candidate): candidate is Record<string, unknown> =>
+          isRecord(candidate) && candidate.name === blockName,
+      )
+      if (!block || !Array.isArray(block.fields)) return undefined
+      index++
+      if (index === fieldPath.length) return undefined
+      currentFields = block.fields
+      continue
+    }
+    return undefined
+  }
+  return resolved
 }
 
 export function mediaDirectoryPath(

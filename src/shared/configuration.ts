@@ -12,6 +12,7 @@ import {
 } from '#/lib/i18n'
 import { extensionCategories, getFileExtension } from '#/lib/file-types'
 import type { ExtensionCategory } from '#/lib/file-types'
+import { parseMediaMaxSize } from '#/lib/media-size'
 import { normalizeGitPath } from '#/shared/git-path'
 
 export const CONFIGURATION_VERSION = '3.10'
@@ -81,6 +82,10 @@ function normalizeMediaConfiguration(value: unknown): ConfigurationRecord[] {
     if (typeof normalized.output === 'string')
       normalized.output = normalizeMediaOutput(normalized.output)
 
+    if (normalized.maxsize !== undefined) {
+      normalized.maxsize = parseMediaMaxSize(normalized.maxsize)
+    }
+
     if (normalized.categories !== undefined) {
       if (normalized.extensions !== undefined) {
         delete normalized.categories
@@ -96,6 +101,24 @@ function normalizeMediaConfiguration(value: unknown): ConfigurationRecord[] {
 
     return normalized
   })
+}
+
+function normalizeFieldSizeLimits(field: unknown): unknown {
+  if (!isRecord(field)) return field
+  const next: ConfigurationRecord = { ...field }
+  if (isRecord(next.options) && next.options.maxsize !== undefined) {
+    next.options = {
+      ...next.options,
+      maxsize: parseMediaMaxSize(next.options.maxsize),
+    }
+  }
+  if (Array.isArray(next.fields)) {
+    next.fields = next.fields.map(normalizeFieldSizeLimits)
+  }
+  if (Array.isArray(next.blocks)) {
+    next.blocks = next.blocks.map(normalizeFieldSizeLimits)
+  }
+  return next
 }
 
 function normalizeContentEntry(
@@ -167,7 +190,7 @@ function normalizeContentEntry(
 
   if (Array.isArray(entry.fields)) {
     entry.fields = entry.fields.map((field) =>
-      resolveComponentRecord(field, components),
+      normalizeFieldSizeLimits(resolveComponentRecord(field, components)),
     )
   }
 

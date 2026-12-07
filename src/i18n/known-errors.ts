@@ -2734,5 +2734,23 @@ export const errors: readonly ErrorTranslation[] = [
     pattern: /^([\s\S]*?) must be a list of valid values$/,
     values: ['value0'],
   },
+  {
+    source: 'Direct upload is required for this media storage',
+    message: msg({
+      message: 'Direct upload is required for this media storage',
+    }),
+  },
+  {
+    source: 'Media file exceeds the {value0} limit',
+    message: msg({ message: 'Media file exceeds the {value0} limit' }),
+    pattern: new RegExp('^Media file exceeds the ([\\s\\S]*?) limit$'),
+    values: ['value0'],
+  },
+  {
+    source: '{value0} exceeds the {value1} limit',
+    message: msg({ message: '{value0} exceeds the {value1} limit' }),
+    pattern: new RegExp('^([\\s\\S]*?) exceeds the ([\\s\\S]*?) limit$'),
+    values: ['value0', 'value1'],
+  },
   { source: 'Invalid value', message: msg({ message: 'Invalid value' }) },
 ]

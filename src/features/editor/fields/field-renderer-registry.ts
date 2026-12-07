@@ -7,6 +7,7 @@ export interface FieldRendererProps {
   errorId?: string
   disabled: boolean
   field: JsonObject
+  schemaPath?: string[]
   id: string
   label: string
   referenceContext?: ReferenceContext

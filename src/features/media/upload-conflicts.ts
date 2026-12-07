@@ -3,13 +3,14 @@ import { mediaUploadFilename } from '#/lib/media-upload-name'
 import { MediaUploadConflict } from '#/shared/media-error'
 import type { UploadRename } from '#/lib/media-upload-name'
 
-type Action = 'keep' | 'replace' | 'skip' | 'stop'
+type Action = 'keep' | 'replace' | 'recreate' | 'skip' | 'stop'
 export type ConflictChoice = { action: Action; all?: boolean }
 export type ConflictPrompt = {
   filename: string
   canReplace: boolean
   moreConflicts: boolean
   changed: boolean
+  missing?: boolean
 }
 export type UploadDirectory = {
   entries: readonly { name: string; type: string; sha: string | null }[]
@@ -74,6 +75,7 @@ export async function uploadInOrder<
     let name = base
     let suffix = 0
     let changed = false
+    let missing = false
     for (;;) {
       options.checkActive()
       if (occupied.has(name)) {
@@ -86,7 +88,11 @@ export async function uploadInOrder<
           directory?.media.capabilities.replace && version,
         )
         let action =
-          changed || (apply === 'replace' && !canReplace) ? undefined : apply
+          changed ||
+          (apply === 'replace' && !canReplace) ||
+          (apply === 'recreate' && !missing)
+            ? undefined
+            : apply
         if (!action && suffix === 0) {
           if (!options.resolveConflict)
             throw new MediaUploadConflict(name, version ?? null)
@@ -107,6 +113,7 @@ export async function uploadInOrder<
             canReplace,
             moreConflicts,
             changed,
+            ...(missing ? { missing: true } : {}),
           })
           options.checkActive()
           action = choice.action
@@ -121,6 +128,15 @@ export async function uploadInOrder<
           do {
             name = numberedName(base, ++suffix)
           } while (occupied.has(name))
+          target = {
+            filename: name,
+            rename: false,
+            idempotencyKey: crypto.randomUUID(),
+          }
+        } else if (missing && (action === 'recreate' || action === 'replace')) {
+          missing = false
+          changed = false
+          occupied.delete(name)
           target = {
             filename: name,
             rename: false,
@@ -147,7 +163,8 @@ export async function uploadInOrder<
           throw error
         name = error.path.split('/').at(-1)!
         if (!suffix) base = name
-        changed = Boolean(target.expectedVersion)
+        missing = Boolean(target.expectedVersion && error.missing)
+        changed = Boolean(target.expectedVersion && (missing || error.version))
         occupied.set(name, error.version)
       }
     }

@@ -7,12 +7,14 @@ import {
   loadMediaDirectory,
   moveMediaFile,
   prepareMediaUpload,
+  renewMediaUploadParts,
   renameMediaFile,
   uploadMedia,
 } from '#/server/media/media'
 import type { MediaVariant } from '#/lib/media-variants'
 import type {
   parseMediaUploadInitiation,
+  parseMediaUploadRenewal,
   parseMediaUploadCompletion,
   parseMediaUploadAbort,
   parseMediaFolderCreate,
@@ -40,6 +42,7 @@ export type MediaOperationInput = {
 
 type MediaUploadFields = {
   expectedVersion?: string
+  field?: { content: string; path: string[] }
   filename: string
   parent?: string
   rename?: UploadRename
@@ -232,6 +235,7 @@ export async function uploadMediaFile(
     filename: string
     content: string
     expectedVersion?: string
+    field?: { content: string; path: string[] }
     rename?: UploadRename
     idempotencyKey: string
     parent?: string
@@ -266,6 +270,9 @@ export async function uploadMediaFile(
             repositoryAccess: services.repositoryAccess,
             user,
             ...data,
+            ...(services.configuration?.mediaMaxBytes !== undefined
+              ? { maxBytes: services.configuration.mediaMaxBytes }
+              : {}),
           })
         },
       )
@@ -325,8 +332,12 @@ export async function initiateMediaUpload(
         repositoryAccess: services.repositoryAccess,
         user,
         ...data,
+        ...(services.configuration?.mediaMaxBytes !== undefined
+          ? { maxBytes: services.configuration.mediaMaxBytes }
+          : {}),
       })
-      if (!prepared.direct) return { kind: 'server' as const }
+      if (!prepared.direct)
+        return { kind: 'server' as const, maximumBytes: prepared.maximumBytes }
       const reservation = await services.access.reserveQuota(
         request,
         data.idempotencyKey,
@@ -345,6 +356,36 @@ export async function initiateMediaUpload(
         }
         throw error
       }
+    },
+  )
+}
+
+export async function renewMediaUpload(
+  services: ServiceContext,
+  user: ServiceUser,
+  data: ReturnType<typeof parseMediaUploadRenewal>,
+) {
+  return services.repositoryAccess.executeMutation(
+    user,
+    data,
+    'multi',
+    async () => {
+      const request = await mediaAccessRequest(
+        data,
+        'media.write',
+        services,
+        user,
+      )
+      await services.access.authorize(request)
+      return renewMediaUploadParts({
+        ...data,
+        database: services.cacheDatabase,
+        identityDatabase: services.database,
+        mediaProviderResolver: services.mediaProviderResolver,
+        repositoryAccess: services.repositoryAccess,
+        user,
+        authorizeReplace: authorizeReplace(services, request),
+      })
     },
   )
 }
@@ -369,6 +410,7 @@ export async function confirmMediaUpload(
         { ...request, facts: { ...request.facts, activityKey: data.ticket } },
         async () => {
           const completed = await completeMediaUpload({
+            authorizeReplace: authorizeReplace(services, request),
             database: services.cacheDatabase,
             identityDatabase: services.database,
             mediaProviderResolver: services.mediaProviderResolver,
@@ -410,7 +452,7 @@ export async function abortMediaUpload(
           })
           await services.access.settleQuota(
             { id: aborted.reservationId },
-            'released',
+            aborted.completed ? 'committed' : 'released',
           )
           return { path: aborted.path }
         },

@@ -36,6 +36,6 @@ npm run setup:github-app -- --base-url cms.example.com --output terminal
 
 ## Notes
 
-- **Uploads.** Files are sent as base64, and Vercel rejects requests above about 4.5 MB, so uploads top out around 3 MB. See [function limits](https://vercel.com/docs/functions/limitations).
+- **Uploads.** Files are sent as base64, and Vercel rejects requests above about 4.5 MB, so set `PAGESCMS_MEDIA_MAX_BYTES` to `3145728` (3 MiB) or lower so oversized uploads fail before hitting Vercel's body limit. See [function limits](https://vercel.com/docs/functions/limitations).
 - **Plugin endpoints.** `/api/*` and `/.well-known/*` go to the function. For other plugin paths, add a rewrite to `/api` in `vercel.json` before the SPA fallback.
 - **Previews.** Use a separate database and separate credentials.
