@@ -1,6 +1,45 @@
 import { expect, test } from './test'
 
 const href = '/github/pagescms/fixture/main/file/regression-controls'
+
+test('field descriptions render inline Markdown and keep untrusted markup inert', async ({
+  page,
+}) => {
+  const mediaRequests: string[] = []
+  await page.route('https://description-test.invalid/**', (route) => {
+    mediaRequests.push(route.request().url())
+    return route.abort()
+  })
+  await page.goto(href)
+  const title = page.locator(
+    '[data-field-path="title"] [data-slot="field-description"]',
+  )
+  await expect(title.locator('strong').first()).toHaveText('clear title')
+  await expect(title.locator('em')).toHaveText('keep it short')
+  await expect(title.locator('code')).toHaveText('draft')
+  await expect(title).toContainText('Use "[*]" for a footnote.')
+  const guide = title.getByRole('link', { name: 'the writing guide' })
+  await expect(guide.locator('strong')).toHaveText('writing guide')
+  await expect(guide).toHaveAttribute('href', 'https://example.com/guide')
+  await expect(guide).toHaveAttribute('target', '_blank')
+  await expect(guide).toHaveAttribute('rel', 'noopener noreferrer')
+
+  const summary = page.locator(
+    '[data-field-path="summary"] [data-slot="field-description"]',
+  )
+  await expect(summary).toContainText(
+    '<span style="display:none">Literal HTML</span>',
+  )
+  await expect(summary).toContainText('![Image]')
+  await expect(summary).toContainText('[Script]')
+  await expect(summary).toContainText('[Data]')
+  await expect(summary.locator('span, img, iframe, [style]')).toHaveCount(0)
+  const links = summary.getByRole('link')
+  await expect(links).toHaveCount(1)
+  await expect(links).toHaveAttribute('href', 'https://example.com/outer')
+  expect(mediaRequests).toEqual([])
+})
+
 test('clearing a list cell preserves its row; validation opens nested items and focuses the error', async ({
   page,
 }) => {

@@ -20,6 +20,23 @@ function renderToStaticMarkup(element: ReactNode, client = new QueryClient()) {
 }
 
 describe('StructuredContentField', () => {
+  it('keeps oversized field descriptions as plain text', () => {
+    const html = renderToStaticMarkup(
+      <TestI18n>
+        <StructuredContentField
+          field={{
+            name: 'title',
+            type: 'string',
+            description: '**Title guidance** ' + 'text '.repeat(500),
+          }}
+          value="Draft"
+          onChange={() => undefined}
+        />
+      </TestI18n>,
+    )
+    expect(html).toContain('**Title guidance** ')
+  })
+
   it('distinguishes clearing a selected block from removing its list item', () => {
     const html = renderToStaticMarkup(
       <TestI18n>

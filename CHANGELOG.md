@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Field descriptions support inline bold, italics, code, and HTTPS links. ([#473](https://github.com/hunvreus/pagescms/issues/473))
+
 ### Fixed
 
 - Retry an existing entry save once if the browser loses the connection before a response arrives. ([#499](https://github.com/hunvreus/pagescms/issues/499))

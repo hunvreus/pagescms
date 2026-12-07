@@ -54,6 +54,14 @@ Self-hosted instances can add their own types with [plugins](/docs/extending/cus
 | `localized`   | Store one value per language. See [Localization](/docs/configuration/localization/).          |
 | `options`     | Settings specific to the type. See each type's page.                                          |
 
+Field descriptions support inline Markdown for bold, italics, code, and links to absolute HTTPS URLs. Links open in a new tab. HTML tags and image syntax display as text. Descriptions longer than 2,048 characters display as plain text.
+
+```yaml
+- name: slug
+  type: string
+  description: 'Use **lowercase** letters and `-` between words. See the [writing guide](https://example.com/style).'
+```
+
 ## The `body` field
 
 In Markdown and other front matter files, a field named `body` holds the content below the front matter, not a front matter key. Any field type works, but `rich-text` is the usual choice:

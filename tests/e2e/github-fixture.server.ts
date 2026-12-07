@@ -261,6 +261,10 @@ content:
       - name: title
         label: Regression title
         type: string
+        description: >-
+          Use a **clear title**, *keep it short*, and enter \`draft\` if needed.
+          See [the **writing guide**](https://example.com/guide).
+          Use "[\\*]" for a footnote.
       - name: numbers
         label: Numbers
         type: number
@@ -284,6 +288,13 @@ content:
       - name: summary
         label: Summary
         type: text
+        description: >-
+          <span style="display:none">Literal HTML</span>
+          <iframe src="https://description-test.invalid/frame"></iframe>
+          ![Image](https://description-test.invalid/image.png)
+          [Script](javascript:void(0)) [Data](data:text/plain,example)
+          [Relative](/settings) [HTTP](http://example.com)
+          [Outer <https://example.com/inner>](https://example.com/outer)
         options:
           minlength: 3
           maxlength: 30
