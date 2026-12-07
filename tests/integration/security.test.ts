@@ -18,6 +18,7 @@ import {
   listCollaborators,
   removeCollaborator,
 } from '#/server/__tests__/credentials'
+import { readActivity, recordActivity } from '#/server/activity/store'
 import { handleGitHubWebhook } from '#/server/github/webhook'
 import { encryptSecret } from '#/server/auth/secret-crypto'
 import { observeRepositoryIdentity } from '#/server/access/repository-identity'
@@ -318,7 +319,19 @@ integration('security boundaries against SQLite', () => {
     }
   })
 
-  it('revokes installation access before cache cleanup, allowing retries', async () => {
+  it('revokes access and clears activity before separate cache cleanup, allowing retries', async () => {
+    const scope = { ...coordinates, branch: 'main' }
+    await recordActivity(database!, [
+      {
+        ...scope,
+        kind: 'edited',
+        area: 'collection',
+        resource: 'posts',
+        origin: 'cms',
+        path: 'posts/a.md',
+        occurredAt: new Date(),
+      },
+    ])
     const cache = {} as Database
     registerAtomicExecutor(cache, async () => {
       throw new Error('cache unavailable')
@@ -330,6 +343,7 @@ integration('security boundaries against SQLite', () => {
     await expect(
       handleGitHubWebhook(database!, 'installation', payload, undefined, cache),
     ).rejects.toThrow('cache unavailable')
+    expect(await readActivity(database!, scope)).toEqual([])
     expect(await database!.select().from(collaboratorTable)).toEqual([])
     await handleGitHubWebhook(database!, 'installation', payload)
     expect(await database!.select().from(collaboratorTable)).toEqual([])

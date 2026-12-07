@@ -74,7 +74,7 @@ Review generated SQL and snapshots before committing them. Do not edit an alread
 
 Current SQLite migrations live in `drizzle/`.
 
-The baseline reflects the current schema. Revocation deletes the grant and matching invite together; removal events remain in the activity feed, and reinvitations receive new membership IDs.
+The baseline reflects the current schema. Revocation deletes the grant and matching invite together; individual removal events remain in the activity feed, and reinvitations receive new membership IDs. GitHub App disconnection clears the affected activity feeds in the same transaction as membership removal, even when the cache uses a separate database.
 
 ## Applying local migrations
 

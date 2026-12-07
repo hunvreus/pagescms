@@ -11,6 +11,8 @@ owner, repository and branch. These are events: editing one file repeatedly keep
 separate entries, up to the retention limit. The feed starts collecting when this
 feature is installed; it does not backfill Git history.
 
+Removing a repository from the GitHub App clears its activity across all branches, including repository-wide events. Uninstalling the app clears activity for the installation’s account. Reconnecting starts a fresh feed. Deleting a user account leaves shared history intact.
+
 A synthetic 10,000-event SQLite measurement of this schema, including its indexes but before optional profile image URLs were added,
 used approximately 480 bytes per event, or 24 KB per 50-event scope. Actual storage
 depends on path, actor and repository-name lengths; this is not a production or
@@ -84,4 +86,4 @@ Reliable delivery must persist pending publication atomically with the event, re
 queue publication and deduplicate consumers by event ID. Feed pruning must remain
 independent of pending notifications; retaining 50 rows is not a delivery guarantee.
 
-Membership services own collaborator event capture, including bulk removals and revocation webhooks. The generic operation observer must not record these events again.
+Membership services record collaborator changes while the repository stays connected. Disconnect webhooks revoke memberships and erase the feed in one application database transaction without creating removal events. The generic operation observer must not record these events again.
