@@ -153,6 +153,103 @@ for (const adapter of ['SQLite', 'D1'] as const)
       )
     })
 
+    it('clears all activity for the uninstalled account and preserves other owners and providers', async () => {
+      await observeRepositoryIdentity(database, {
+        id: 8001,
+        ownerId: 800,
+        owner: 'old-login',
+        repo: 'one',
+      })
+      await observeRepositoryIdentity(database, {
+        id: 8002,
+        ownerId: 801,
+        owner: 'disconnect',
+        repo: 'different-owner',
+      })
+      await recordActivity(database, [
+        event(1, { owner: 'old-login', repo: 'one' }),
+        event(2, { owner: 'disconnect', branch: 'preview' }),
+        event(3, { owner: 'disconnect', branch: '' }),
+        event(4, { owner: 'disconnect', repo: 'different-owner' }),
+        event(5, { owner: 'disconnect', source: 'other' }),
+      ])
+      await database.insert(collaboratorTable).values({
+        type: 'User',
+        installationId: 80,
+        ownerId: 800,
+        repoId: 8003,
+        owner: 'disconnect',
+        repo: 'repo',
+        email: 'member@example.com',
+      })
+      const pending: Promise<unknown>[] = []
+      await handleGitHubWebhook(
+        database,
+        'installation',
+        {
+          action: 'deleted',
+          installation: { id: 80, account: { id: 800, login: 'Disconnect' } },
+        },
+        undefined,
+        database,
+        undefined,
+        (task) => {
+          pending.push(task)
+        },
+      )
+      await Promise.all(pending)
+      expect(await database.select().from(collaboratorTable)).toEqual([])
+      const rows = await database.select().from(activityTable)
+      expect(rows.map((row) => row.commitSha).sort()).toEqual([
+        'commit-4',
+        'commit-5',
+      ])
+    })
+
+    it('clears only disconnected repositories across branches, including repeated deliveries', async () => {
+      await observeRepositoryIdentity(database, {
+        id: 8101,
+        ownerId: 810,
+        owner: 'team',
+        repo: 'renamed',
+      })
+      await observeRepositoryIdentity(database, {
+        id: 8102,
+        ownerId: 810,
+        owner: 'team',
+        repo: 'original',
+      })
+      await observeRepositoryIdentity(database, {
+        id: 8103,
+        ownerId: 811,
+        owner: 'new-team',
+        repo: 'transferred',
+      })
+      await recordActivity(database, [
+        event(1, { owner: 'team', repo: 'renamed' }),
+        event(2, { owner: 'team', repo: 'renamed', branch: '' }),
+        event(3, { owner: 'team', repo: 'second', branch: 'preview' }),
+        event(4, { owner: 'team', repo: 'original' }),
+        event(5, { owner: 'new-team', repo: 'transferred' }),
+      ])
+      const payload = {
+        action: 'removed',
+        installation: { id: 81, account: { id: 810 } },
+        repositories_removed: [
+          { id: 8101, full_name: 'team/original' },
+          { id: 8104, full_name: 'Team/Second' },
+          { id: 8103, full_name: 'team/transferred' },
+        ],
+      }
+      await handleGitHubWebhook(database, 'installation_repositories', payload)
+      await handleGitHubWebhook(database, 'installation_repositories', payload)
+      const rows = await database.select().from(activityTable)
+      expect(rows.map((row) => row.commitSha).sort()).toEqual([
+        'commit-4',
+        'commit-5',
+      ])
+    })
+
     it('retains 50 actual events, not just one version of each file', async () => {
       await recordActivity(
         database,

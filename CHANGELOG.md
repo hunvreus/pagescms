@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Clear repository activity when GitHub reports that a repository was disconnected or the Pages CMS app was uninstalled.
+
 ## 3.1.0 - 2026-12-06
 
 ### Added

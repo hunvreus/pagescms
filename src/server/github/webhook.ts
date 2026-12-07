@@ -428,7 +428,6 @@ async function handleInstallation(
   database: Database,
   cacheDatabase: Database,
   payload: Record<string, unknown>,
-  waitUntil?: (promise: Promise<unknown>) => void,
 ) {
   if (payload.action !== 'deleted') return
   const installation = record(payload.installation)
@@ -436,16 +435,23 @@ async function handleInstallation(
   const account = record(installation?.account)
   const owner = string(account?.login)
   if (installationId === null) return
-  // Application and cache databases can be separate: revoke access first,
-  // then perform idempotent cache cleanup so a retry can safely finish it.
-  await revokeCollaborators(
-    database,
-    { sql: 'collaborator.installation_id = ?', args: [installationId] },
-    undefined,
-    undefined,
-    undefined,
-    waitUntil,
-  )
+  const ownerId = number(account?.id)
+  const source = DEFAULT_REPOSITORY_SOURCE
+  // Disconnects remove the feed itself. Recording collaborator revocations
+  // asynchronously here could recreate entries after cleanup.
+  await executeAtomic(database, [
+    {
+      sql: 'DELETE FROM collaborator WHERE installation_id = ?',
+      args: [installationId],
+    },
+    {
+      sql: `DELETE FROM activity WHERE source = ? AND repository_id IN (
+        SELECT id FROM repository WHERE source = ? AND
+          coalesce(owner_id = ?, lower(owner) = lower(?))
+      )`,
+      args: [source, source, ownerId === null ? null : String(ownerId), owner],
+    },
+  ])
   invalidateInstallationToken(installationId)
   await executeAtomic(cacheDatabase, [
     {
@@ -462,7 +468,6 @@ async function handleInstallationRepositories(
   database: Database,
   cacheDatabase: Database,
   payload: Record<string, unknown>,
-  waitUntil?: (promise: Promise<unknown>) => void,
 ) {
   if (payload.action !== 'removed') return
   const repositories = Array.isArray(payload.repositories_removed)
@@ -470,35 +475,54 @@ async function handleInstallationRepositories(
         const repository = record(value)
         const id = number(repository?.id)
         const fullName = string(repository?.full_name)
-        return id === null ? [] : [{ id, fullName }]
+        if (id === null) return []
+        const [owner, repo] = fullName?.split('/') ?? []
+        return [{ id, owner, repo }]
       })
     : []
   if (!repositories.length) return
-  const removedRepositories = {
-    sql: `collaborator.repo_id IN (${repositories.map(() => '?').join(', ')})`,
-    args: repositories.map((repository) => repository.id),
-  }
-  await revokeCollaborators(
-    database,
-    removedRepositories,
-    undefined,
-    undefined,
-    undefined,
-    waitUntil,
-  )
+  const source = DEFAULT_REPOSITORY_SOURCE
+  const installation = record(payload.installation)
+  const installationId = number(installation?.id)
+  const ownerId = number(record(installation?.account)?.id)
+  const removed = JSON.stringify(repositories)
+  // Match by address only for repositories without a verified GitHub ID.
+  // A delayed removal must not erase history after a transfer or name reuse.
+  await executeAtomic(database, [
+    {
+      sql: `DELETE FROM collaborator WHERE (? IS NULL OR installation_id = ?)
+        AND repo_id IN (SELECT json_extract(value, '$.id') FROM json_each(?))`,
+      args: [installationId, installationId, removed],
+    },
+    {
+      sql: `WITH removed AS (
+        SELECT CAST(json_extract(value, '$.id') AS TEXT) AS external_id,
+          lower(json_extract(value, '$.owner')) AS owner,
+          lower(json_extract(value, '$.repo')) AS repo
+        FROM json_each(?)
+      )
+      DELETE FROM activity WHERE source = ? AND repository_id IN (
+        SELECT r.id FROM removed JOIN repository r ON r.external_id = removed.external_id
+        WHERE r.source = ? AND coalesce(r.owner_id = ?, 1)
+        UNION ALL
+        SELECT r.id FROM removed JOIN repository_address a
+          ON a.owner = removed.owner AND a.repo = removed.repo
+        JOIN repository r ON r.id = a.repository_id
+        WHERE a.source = ? AND r.external_id IS NULL
+      )`,
+      args: [
+        removed,
+        source,
+        source,
+        ownerId === null ? null : String(ownerId),
+        source,
+      ],
+    },
+  ])
   await Promise.all(
-    repositories.flatMap(({ fullName }) => {
-      if (!fullName) return []
-      const separator = fullName.indexOf('/')
-      if (separator <= 0) return []
-      return [
-        clearRepository(
-          cacheDatabase,
-          fullName.slice(0, separator),
-          fullName.slice(separator + 1),
-        ),
-      ]
-    }),
+    repositories.map(({ owner, repo }) =>
+      owner && repo ? clearRepository(cacheDatabase, owner, repo) : undefined,
+    ),
   )
 }
 
@@ -724,14 +748,9 @@ export async function handleGitHubWebhook(
     case 'workflow_run':
       return handleWorkflowRun(database, data)
     case 'installation':
-      return handleInstallation(database, cacheDatabase, data, waitUntil)
+      return handleInstallation(database, cacheDatabase, data)
     case 'installation_repositories':
-      return handleInstallationRepositories(
-        database,
-        cacheDatabase,
-        data,
-        waitUntil,
-      )
+      return handleInstallationRepositories(database, cacheDatabase, data)
     case 'delete':
       return handleDelete(cacheDatabase, data)
     case 'repository': {
