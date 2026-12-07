@@ -557,9 +557,11 @@ test('a failed reviewed save retains choices and allows a new selection before r
     const request = new Promise<Route>((resolve) => {
       release = resolve
     })
-    await page.route('**/*', async (route) => {
-      if (route.request().method() === 'PATCH') release(route)
-      else await route.continue()
+    const saveRoute = '**/api/entries/structured'
+    let attempts = 0
+    await page.route(saveRoute, async (route) => {
+      if (++attempts === 1) release(route)
+      else await route.abort('failed')
     })
     await review(page)
       .getByRole('button', { name: 'Save changes', exact: true })
@@ -573,10 +575,11 @@ test('a failed reviewed save retains choices and allows a new selection before r
     ).toBeDisabled()
     await expect(review(page).getByRole('radio').first()).toBeDisabled()
     await pending.abort('failed')
-    await page.unroute('**/*')
     await expect(
       review(page).getByRole('button', { name: 'Save changes', exact: true }),
     ).toBeEnabled()
+    expect(attempts).toBe(2)
+    await page.unroute(saveRoute)
     await expect(
       page
         .locator('[data-sonner-toast]')

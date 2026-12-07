@@ -13,15 +13,19 @@ const resumeDraft = (page: Page) =>
 const overview = (page: Page) =>
   page.getByRole('link', { name: 'Overview', exact: true })
 test.setTimeout(60_000)
-async function holdWrite(page: Page) {
+async function holdWrite(page: Page, abortRetriedSave = false) {
+  let held = false
   let release!: (route: Route) => void
   const request = new Promise<Route>((resolve) => {
     release = resolve
   })
   await page.route('**/*', async (route) => {
-    if (['POST', 'PATCH', 'DELETE'].includes(route.request().method()))
-      release(route)
-    else await route.continue()
+    const method = route.request().method()
+    if (!['POST', 'PATCH', 'DELETE'].includes(method)) return route.continue()
+    if (held && abortRetriedSave && method === 'PATCH')
+      return route.abort('failed')
+    held = true
+    release(route)
   })
   return request
 }
@@ -95,17 +99,17 @@ test('a failed background save retains edits and reports failure when reopened',
   await page.goto(entry)
   await expect(title(page)).toBeVisible()
   await title(page).fill('Recover failed save')
-  const held = holdWrite(page)
+  const held = holdWrite(page, true)
   await save(page).click()
   const route = await held
   await overview(page).click()
   await route.abort('failed')
-  await page.unroute('**/*')
   await expect(
     page.getByText(
       'Could not complete the file operation. Your local draft is retained.',
     ),
   ).toBeVisible()
+  await page.unroute('**/*')
   await resumeDraft(page).click()
   await expect(title(page)).toHaveValue('Recover failed save')
   await expect(save(page)).toBeEnabled()
@@ -241,7 +245,7 @@ test('a lost save response reconciles newer edits on reload without another writ
   await page.goto(entry)
   await expect(title(page)).toBeVisible()
   await title(page).fill('Committed before response was lost')
-  const held = holdWrite(page)
+  const held = holdWrite(page, true)
   await save(page).click()
   const route = await held
   await title(page).fill('Later edit retained across reload')
