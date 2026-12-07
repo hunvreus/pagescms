@@ -32,10 +32,13 @@ import type { DraftSession } from '#/features/drafts/draft-session'
 import {
   confirmContentWrite,
   confirmEntry,
+  entrySaveRecovery,
   refreshContent,
   useContentActivity,
   useContentMutation,
 } from '#/features/content/content-mutations'
+import type { SavedEntry } from '#/features/content/content-mutations'
+import { sameDraftValue } from '#/features/drafts/draft-session'
 import { useCommitMessage } from '#/features/editor/commit-message-dialog'
 import { useContentDraft } from '#/features/drafts/use-content-draft'
 import { useDraftMerge } from '#/features/drafts/use-draft-merge'
@@ -241,8 +244,7 @@ function RawEntryEditor({
   const commitMessage = useCommitMessage(initial.allowCustomMessage)
   const [messagePending, setMessagePending] = useState(false)
   const requestLock = useRef(false)
-  const mutation =
-    useContentMutation<Awaited<ReturnType<typeof updateRawEntry>>>()
+  const mutation = useContentMutation<SavedEntry>()
   const activity = useContentActivity(coordinates)
   const saving =
     messagePending || (activity.pending && activity.kind === 'save')
@@ -270,6 +272,7 @@ function RawEntryEditor({
     if (!session)
       throw new Error('Your draft is not ready. Reload and try again.')
     const { value: submitted, baseSha } = session.getSnapshot()
+    const target = { ...coordinates, repoId: session.summary.target.repoId }
     await mutation.run({
       id: session.key,
       coordinates,
@@ -279,10 +282,14 @@ function RawEntryEditor({
       expectedAccount: session.summary.account,
       retain: () => session.retain(),
       prepare: () => session.beginSave(submitted),
+      recoverSave: entrySaveRecovery(
+        target,
+        baseSha,
+        (entry) => entry.mode === initial.mode && entry.source === submitted,
+      ),
       run: () =>
         updateRawEntry({
-          ...coordinates,
-          repoId: session.summary.target.repoId,
+          ...target,
           source: submitted,
           sha: baseSha,
           message,
@@ -451,8 +458,7 @@ function StructuredEntryEditor({
   const commitMessage = useCommitMessage(initial.allowCustomMessage)
   const [messagePending, setMessagePending] = useState(false)
   const requestLock = useRef(false)
-  const mutation =
-    useContentMutation<Awaited<ReturnType<typeof updateStructuredEntry>>>()
+  const mutation = useContentMutation<SavedEntry>()
   const activity = useContentActivity(coordinates)
   const saving =
     messagePending || (activity.pending && activity.kind === 'save')
@@ -597,6 +603,7 @@ function StructuredEntryEditor({
       throw new Error('Your draft is not ready. Reload and try again.')
     const { value: submitted, baseSha } = session.getSnapshot()
     validation.assert(submitted)
+    const target = { ...coordinates, repoId: session.summary.target.repoId }
     await mutation.run({
       id: session.key,
       coordinates,
@@ -615,10 +622,17 @@ function StructuredEntryEditor({
       expectedAccount: session.summary.account,
       retain: () => session.retain(),
       prepare: () => session.beginSave(submitted),
+      recoverSave: entrySaveRecovery(
+        target,
+        baseSha,
+        (entry) =>
+          entry.mode !== 'raw' &&
+          entry.mode === initial.mode &&
+          sameDraftValue(entry.content, submitted),
+      ),
       run: () =>
         updateStructuredEntry({
-          ...coordinates,
-          repoId: session.summary.target.repoId,
+          ...target,
           content: submitted,
           sha: baseSha,
           message,

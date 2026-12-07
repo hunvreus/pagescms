@@ -1520,6 +1520,10 @@ msgstr "接続して GitHub リポジトリにアクセスします。"
 msgid "Connected"
 msgstr "接続済み"
 
+#: ../features/content/content-mutations.ts
+msgid "Connection lost. Retrying save…"
+msgstr "接続が切断されました。保存を再試行しています…"
+
 #: ../components/collection-entry-creator.tsx
 #: ../components/content-entry-editor.tsx
 #: ../components/repository-shell.tsx

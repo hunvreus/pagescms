@@ -86,6 +86,8 @@ Plugin repository pages have internal identities and unique public slugs resolve
 
 ## Client
 
+An existing entry save can replay its original snapshot and SHA once after a browser transport failure. The original revision protects concurrent edits, and a fresh read can reconcile a lost response after a retry conflict. [Saving and navigation](docs/features/local-drafts.md#saving-and-navigation)
+
 Route loaders and components share TanStack Query options. Cache keys include account and repository scope. Loading placeholders use authorized schema labels, never cached file values. Once a write commits, a later cache or acknowledgement failure must not trigger a duplicate submission.
 
 UI modules load lazily. Speculative component preloading is separate from route loaders and authorization, and a failed speculative import can be retried by normal navigation. A single notification boundary owns each action failure; field validation, conflict recovery and failed reads have their own presentation paths.

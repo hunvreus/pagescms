@@ -25,6 +25,8 @@ import {
   OperationAcknowledgementError,
 } from '#/lib/notifications'
 import { authenticationQueryOptions } from '#/client/queries/session'
+import { ApiTransportError } from '#/client/api/index'
+import { readEntry } from '#/client/api/entries'
 import {
   entryQueryOptions,
   fixedFileQueryOptions,
@@ -66,11 +68,15 @@ export interface ContentJob<T> {
   destination?: string
   fields?: JsonValue
   run: () => Promise<T>
+  recoverSave?: () => Promise<T | undefined>
+  retryToastId?: string
   confirmed: (result: T, isActiveAccount: () => boolean) => Promise<void> | void
   retain?: () => () => void
   handledError?: (error: unknown) => boolean
 }
 const mutationKey = ['pagescms', 'content-mutations'] as const
+let nextRetryToastId = 0
+
 export function sameContent(a: ContentCoordinates, b: ContentCoordinates) {
   return sameBranch(a, b) && a.name === b.name
 }
@@ -166,6 +172,31 @@ export function hasPendingContentWrite(
     })
 }
 
+export async function runContentSave<T>(
+  job: Pick<ContentJob<T>, 'run' | 'recoverSave'>,
+  assertAccount: () => void,
+  onRetry: () => void,
+) {
+  try {
+    return await job.run()
+  } catch (error) {
+    if (!job.recoverSave || !(error instanceof ApiTransportError)) throw error
+  }
+
+  assertAccount()
+  onRetry()
+  try {
+    return await job.run()
+  } catch (error) {
+    if (!isContentConflict(error)) throw error
+    assertAccount()
+    const saved = await job.recoverSave().catch(() => undefined)
+    assertAccount()
+    if (saved === undefined) throw error
+    return saved
+  }
+}
+
 export function useContentMutation<T>() {
   const { t: _t } = useUiMessages()
 
@@ -192,7 +223,22 @@ export function useContentMutation<T>() {
         })
       }
     },
-    mutationFn: (job) => runAccountOperation(client, job),
+    mutationFn: (job) =>
+      runAccountOperation(client, {
+        ...job,
+        run: () =>
+          runContentSave(
+            job,
+            () => assertOperationAccount(client, job.account),
+            () =>
+              toast.loading(
+                _t({ message: 'Connection lost. Retrying save…' }),
+                {
+                  id: job.retryToastId,
+                },
+              ),
+          ),
+      }),
     onSuccess: async (result, job) => {
       if (
         job.kind === 'create' &&
@@ -221,6 +267,7 @@ export function useContentMutation<T>() {
               message:
                 'The file operation completed, but local recovery data could not be updated.',
             }),
+            { id: job.retryToastId },
           )
       }
       if (
@@ -236,6 +283,7 @@ export function useContentMutation<T>() {
               rename: _t({ message: 'File renamed' }),
               delete: _t({ message: 'File deleted' }),
             }[job.kind],
+            { id: job.retryToastId },
           )
       }
     },
@@ -243,16 +291,21 @@ export function useContentMutation<T>() {
       job.fields = undefined
       job.prepare = undefined
       job.retain = undefined
+      job.recoverSave = undefined
       job.run = async () => {
         throw new Error('Completed content operations cannot be replayed.')
       }
       job.confirmed = () => {}
     },
   })
-  async function run(job: Omit<ContentJob<T>, 'account'>) {
+  async function run(job: Omit<ContentJob<T>, 'account' | 'retryToastId'>) {
     const account = client.getQueryData(authenticationQueryOptions().queryKey)
       ?.user?.id
     const handledError = job.handledError
+    const retryToastId = job.recoverSave
+      ? `content-save-retry-${++nextRetryToastId}`
+      : undefined
+    const activeAccount = account ? accountIsActive(client, account) : undefined
     return withErrorNotification(
       async () => {
         job = { ...job, coordinates: repositoryRequest(job.coordinates) }
@@ -273,7 +326,7 @@ export function useContentMutation<T>() {
         }
         const release = job.retain?.()
         try {
-          return await mutation.mutateAsync({ ...job, account })
+          return await mutation.mutateAsync({ ...job, account, retryToastId })
         } finally {
           release?.()
         }
@@ -283,13 +336,19 @@ export function useContentMutation<T>() {
           'Could not complete the file operation. Your local draft is retained.',
       }),
       {
-        active: account ? accountIsActive(client, account) : () => true,
-        handled: (error) =>
-          handledError?.(error) ||
-          (job.kind === 'save' &&
-            (isContentConflict(error) ||
-              Boolean(fieldValidationIssues(error)))) ||
-          (job.kind === 'create' && Boolean(fieldValidationIssues(error))),
+        id: retryToastId,
+        active: activeAccount,
+        handled: (error) => {
+          const handled =
+            handledError?.(error) ||
+            (job.kind === 'save' &&
+              (isContentConflict(error) ||
+                Boolean(fieldValidationIssues(error)))) ||
+            (job.kind === 'create' && Boolean(fieldValidationIssues(error)))
+          if (retryToastId && (handled || activeAccount?.() === false))
+            toast.dismiss(retryToastId)
+          return handled
+        },
       },
     )
   }
@@ -297,6 +356,26 @@ export function useContentMutation<T>() {
 }
 
 type EntryData = Awaited<ReturnType<typeof getRawEntry>>
+export type SavedEntry = { path: string; sha: string; entry?: EntryData }
+
+export function entrySaveRecovery(
+  coordinates: Parameters<typeof readEntry>[0],
+  baseSha: string | null,
+  matches: (entry: EntryData) => boolean,
+): (() => Promise<SavedEntry | undefined>) | undefined {
+  if (!baseSha?.trim()) return
+  return async () => {
+    const entry = await readEntry(coordinates)
+    if (
+      entry.path === coordinates.path &&
+      entry.sha &&
+      entry.sha !== baseSha &&
+      matches(entry)
+    )
+      return { path: entry.path, sha: entry.sha, entry }
+  }
+}
+
 type CollectionData = Awaited<ReturnType<typeof getCollection>>
 export function confirmContentWrite(
   client: QueryClient,

@@ -1557,6 +1557,10 @@ msgstr "连接以访问您的 GitHub 仓库。"
 msgid "Connected"
 msgstr "已连接"
 
+#: ../features/content/content-mutations.ts
+msgid "Connection lost. Retrying save…"
+msgstr "连接已断开。正在重试保存…"
+
 #: ../components/collection-entry-creator.tsx
 #: ../components/content-entry-editor.tsx
 #: ../components/repository-shell.tsx

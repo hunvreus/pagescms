@@ -1557,6 +1557,10 @@ msgstr "Conecte-se para acessar seus repositórios GitHub."
 msgid "Connected"
 msgstr "Conectado"
 
+#: ../features/content/content-mutations.ts
+msgid "Connection lost. Retrying save…"
+msgstr "Conexão perdida. Tentando salvar novamente…"
+
 #: ../components/collection-entry-creator.tsx
 #: ../components/content-entry-editor.tsx
 #: ../components/repository-shell.tsx

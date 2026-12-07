@@ -1611,6 +1611,10 @@ msgstr "Connecté"
 #~ msgid "content"
 #~ msgstr "contenu"
 
+#: ../features/content/content-mutations.ts
+msgid "Connection lost. Retrying save…"
+msgstr "Connexion perdue. Nouvelle tentative d’enregistrement…"
+
 #: ../components/collection-entry-creator.tsx
 #: ../components/content-entry-editor.tsx
 #: ../components/repository-shell.tsx

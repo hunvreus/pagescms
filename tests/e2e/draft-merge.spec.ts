@@ -14,6 +14,54 @@ const review = (page: Page) =>
 
 test.setTimeout(90_000)
 
+test('recovers a lost save without crypto.randomUUID and keeps later edits', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window.crypto, 'randomUUID', { value: undefined })
+  })
+  await page.goto(entry)
+  let releaseRetry!: () => void
+  const retry = new Promise<void>((resolve) => {
+    releaseRetry = resolve
+  })
+  const writes: (string | null)[] = []
+  await page.route('**/api/entries/structured', async (route) => {
+    writes.push(route.request().postData())
+    if (writes.length === 1) {
+      const committed = await route.fetch()
+      expect(committed.ok()).toBe(true)
+      await route.abort('connectionreset')
+    } else {
+      await retry
+      const conflict = await route.fetch()
+      expect(conflict.status()).toBe(409)
+      await route.fulfill({ response: conflict })
+    }
+  })
+
+  try {
+    await field(page, 'Title').fill('Already committed')
+    await save(page)
+    await expect(
+      page.getByText('Connection lost. Retrying save…'),
+    ).toBeVisible()
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(1)
+    await expect(
+      page.getByRole('button', { name: 'Save', exact: true }),
+    ).toHaveAttribute('aria-busy', 'true')
+    await field(page, 'Title').fill('Edit made during retry')
+  } finally {
+    releaseRetry()
+  }
+  await expect(page.getByText('File saved', { exact: true })).toBeVisible()
+  await expect(page.locator('[data-sonner-toast]')).toHaveCount(1)
+  await expect(review(page)).toBeHidden()
+  await expect(field(page, 'Title')).toHaveValue('Edit made during retry')
+  expect(writes).toHaveLength(2)
+  expect(writes[1]).toBe(writes[0])
+})
+
 test('nested field choices save directly while preserving disjoint changes', async ({
   page,
   browser,
