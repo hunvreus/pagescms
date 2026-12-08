@@ -13,6 +13,9 @@ Public documentation is authored in [docs/public](./public/index.md). The [compa
 
 ## Development
 
+- [Writing public documentation](./development/writing.md)
+- [Interface conventions](./development/interface.md)
+
 - [Testing](./development/testing.md)
 - [Database](./development/database.md)
 - [Authentication](./development/authentication.md)
