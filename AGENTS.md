@@ -1,36 +1,35 @@
-# Agent rules
-
-Keep changes focused and communicate in concise, plain language.
+# Pages CMS core
 
 ## Architecture and code
 
-- Read `ARCHITECTURE.md` before changing system boundaries or invariants. Record cross-cutting decisions and their rationale there. Comment on non-obvious intent, constraints, and contracts.
-- Put routing, loaders, guards, search validation, and pending/error boundaries in `src/routes`. Put product UI and client-side feature logic in `src/features/<domain>`, reusable cross-feature UI in `src/components`, client fetchers and queries in `src/client`, and request parsers in `src/shared/requests`.
-- Keep API handlers thin. Put validation, permissions, and database behavior in server services. Runtime Drizzle imports belong in `src/server/db` and `src/server/auth` (test fixtures excepted).
-- Prefer small functions, clear names, explicit boundary types and failures, and simple control flow. Normalize loose inputs at module boundaries. Use top-level type imports, verify external contracts, and limit and explain any unavoidable `any`.
-- Reuse established patterns and keep configuration controls data-driven. Remove the old pattern when replacing it, and ask before removing intentional behavior. Preserve compatibility for released installations and provide forward migrations for persisted changes that require them.
+- Read [ARCHITECTURE.md](ARCHITECTURE.md) before changing subsystem boundaries. Record consequential or surprising decisions and their rationale there.
+- Core must work independently of hosted. Expose generic extension contracts. Keep paid behavior and hosted providers in hosted.
+- Keep routes thin. Put routing and loaders in `src/routes`, domain UI in `src/features`, reusable UI in `src/components`, client queries in `src/client` and shared request parsers in `src/shared/requests`.
+- Enforce permissions and database behavior in server services. Confine runtime Drizzle imports to `src/server/db` and `src/server/auth` outside test fixtures.
+- Prefer small functions, clear names, simple control flow and explicit failures. Comment on non-obvious intent, constraints and contracts.
+- Validate external inputs, use explicit boundary types and top-level type imports, and explain unavoidable `any`.
+- Keep configuration controls data-driven. Remove superseded code. Ask before removing intentional behavior. Preserve released contracts and add forward migrations for persisted changes.
+- For UI work, follow the [interface conventions](docs/development/interface.md). Reuse existing components first. Add missing primitives from the shadcn/ui registry. Preserve loaded data, localize feedback and test slow and failed reads on desktop and mobile.
 
-## Interface
+## Testing
 
-- Check existing components and the [shadcn registry](https://ui.shadcn.com/) first. Keep feature folders in `src/features` and `src/components/ui` for registry primitives. Preserve primitive styles unless an official pattern or the user calls for a change. Adapt shadcn blocks to thin routes, feature components, and explicit state flow. Add shared layouts for real reuse or route boundaries and name them for the route or domain.
-- Use medium-weight headings and `text-base` for section headings. Use 32px controls in headers and section toolbars, including icon buttons. Use small controls for individual records, input-group sizes for input actions, and `SearchInput` for leading-icon searches.
-- Use text-only, borderless empty states with a medium-weight title, muted description, and small actions. Use primary setup actions and outline actions for clearing or retrying. Keep copy direct. Show repository names and owner avatars in recent project shortcuts.
-- Reuse `AccountMenu` with identity, then Admin when authorized, Account and Help, then Sign out. Open About from the header or repository sidebar logo.
-- Render known content immediately. Match skeletons to the loaded layout and show localized busy or error feedback. Disable controls while values or permissions are unknown, retain existing data during refreshes, and reveal independent sections separately. Name loading regions and hide decorative placeholders from assistive technology. Verify route fallbacks and slow, failed, and cached reads on desktop and mobile.
-- Use the shadcn Spinner for pending button actions. Keep labels and leading icons stable, put the spinner at the end or in place of an icon-only button's icon, and expose `aria-busy`.
-- Give each action one error-notification owner. Use `FieldError` for input validation, `notifyError` / `withErrorNotification` for discrete failures, and inline retry for failed reads. Keep table headers and existing data visible. Show empty states for confirmed empty data. Reserve banners for consequential conditions. Localize user-facing copy, use semantic styles for errors, and log server failures as structured events. Treat disconnects as cancellations.
-
-## Testing and releases
-
-- Cover behavior changes with focused tests, including permission, persistence, and public API edge cases. Fix failures or update stale expectations with a reason. Start with targeted checks, then run `pnpm typecheck`, `pnpm test`, and `pnpm build` for cross-cutting changes.
-- Open one PR per independent fix. Keep release preparation in its own PR with the changelog and matching package versions. Run CI on a branch when pre-merge CI is needed. After merge, wait for the exact commit's successful `main` CI, then publish via the stable tag. Follow the [release checklist](docs/development/testing.md#publishing-a-release).
-- Get explicit approval for the exact live GitHub App and settings before changing grants, subscriptions, callbacks, credentials, or installations. Keep default grants minimal. Compare requested permissions with installation grants, document effects and deployed-code compatibility, and validate on a dedicated non-production App first.
+- Cover changed behavior at the narrowest useful level. For bugs, reproduce the failure in a regression test. Reuse nearby fixtures and run every changed test. Fix failures or explain why an expectation is stale when updating it.
+- Put Vitest cases beside the implementation in `*.test.ts`. Run a file with `pnpm exec vitest run <path>`. Cover denied access and invalid inputs where relevant.
+- Put database cases in `tests/integration/`. Run `pnpm test:integration` for isolated persistence checks, including SQLite and D1.
+- Put browser flows in `tests/e2e/*.spec.ts`. Run `pnpm test:e2e <path>`.
+- Run `pnpm validate` for routine checks. Run affected integration and browser suites separately. For cross-cutting changes, also run `pnpm build` to check the Node build. Use `pnpm test:package` for installed package and plugin contracts. See [testing](docs/development/testing.md) for runtime coverage.
 
 ## Documentation
 
-- Use sentence-case headings and avoid bold in callouts. Update relevant docs, examples, the changelog, and the unresolved work in `TODO.md` with the change. Keep temporary notes in `.tmp/`, issues, or temporary branches.
-- Use `README.md` for setup and `ARCHITECTURE.md` for decisions. Start docs at `docs/index.md`. Put product invariants in `docs/features/`, public contracts in `docs/api/`, and engineering workflows in `docs/development/`. Keep OpenAPI for validated, stable external contracts.
-- Write public pages and navigation in the owning product repository's `docs/public/`. Keep Fields at the top level, editing tasks in Guides, and implementation details in development docs.
-- Give pages `title` and `description` frontmatter. Treat the description as metadata and write any introduction in the body. Use `availability: hosted` for hosted-only features, including Free. Use `plan: pro` when the page's primary feature requires Pro. Explain partial hosted or paid requirements at the relevant section. Set Pro status from the feature requirements.
-- Give navigation groups stable, unique IDs and use identical properties when extending a group. Verify slugs resolve and add new public pages to the owning `docs/public/docs.json` unless intentionally unlisted.
-- Regenerate public reference and website docs from source. Run `pnpm reference:build` in both product repos, `pnpm reference:check` in core, then `npm test` and `npm run build` in the website.
+- Update affected docs and examples with the change. Write public pages in `docs/public/` in the product that owns the feature. Keep internal procedures out of public artifacts.
+- Give each page one primary purpose. Walk learners through a visible result, solve a task, describe a contract for lookup, or explain why something works. Link related pages.
+- Address the reader directly. Use sentence case, exact names and working examples. Show how to verify procedures. Avoid bold in callouts.
+- Follow nearby frontmatter and register listed pages in `docs/public/docs.json`. Keep Fields at the top level and editing tasks in Guides. Keep group IDs stable when extending navigation.
+- Hosted availability and pricing are independent. Use `plan: pro` only when the main feature requires Pro. Explain partial limits inline.
+- Run `pnpm reference:build` and `pnpm reference:check`. Never edit generated files by hand. With both references rebuilt, run `npm run validate:local` in the website and check navigation, availability and exports. The default website check uses the previous release archive.
+
+## Git and releases
+
+- Keep independent changes in separate PRs. Update the changelog and outstanding work when affected. External contributors should [open issues](CONTRIBUTING.md).
+- Follow [RELEASE.md](RELEASE.md) when preparing, publishing or recovering a release. Obtain explicit approval before publishing packages, pushing release tags or deploying to production.
+- Obtain explicit approval for the exact live GitHub App and settings before changing grants, subscriptions, callbacks, credentials or installations. Follow the [GitHub App guidance](docs/development/authentication.md#github-app-registration).

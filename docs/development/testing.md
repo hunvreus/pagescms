@@ -79,14 +79,4 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm build` and `pnpm test:package`. The pac
 
 The package check opens and edits a deferred rich-text field in Node development, Node production, Cloudflare development and Cloudflare preview. Dependency caches are separated by runtime, build/serve command and mode, so another build cannot replace chunks used by an active development server. Fixture and package checks do not replace acceptance on a real repository and its deployed runtime.
 
-## Publishing a release
-
-Open one PR per independent fix. Run the **CI** workflow manually on a fix branch when it needs pre-merge checks. Merge verified fixes into `main`, then open a release PR to finalize the changelog, update both package manifests and the version in `packages/create-pagescms/create.mjs`, and regenerate the versioned reference with `pnpm reference:build`.
-
-Wait for CI on `main` to pass, then push a stable tag such as `3.0.1` on that commit. The release uses the npm artifacts from successful `main` CI for the exact tagged commit. If that run or its artifacts are unavailable, the release runs all CI checks and packs both packages again. The workflow publishes the tested `pagescms` and `create-pagescms` packages to npm under `latest`, then creates the GitHub Release.
-
-Both npm packages use the GitHub Actions trusted publisher `hunvreus/pagescms`, workflow `release.yml`, with direct publishing enabled. If publishing is interrupted, rerun the failed jobs on the same Actions run to reuse the selected tarballs. If those artifacts are gone, rerun all jobs to repeat artifact selection. The workflow accepts an already-published version only when its tarball integrity matches.
-
-The last job announces the GitHub Release in Discord. Create an incoming webhook for `#pagescms-updates` and save its URL as the repository's `DISCORD_WEBHOOK_URL` Actions secret. If Discord rejects the announcement, rerun the failed job after correcting the webhook.
-
-To announce an existing release, open **Actions → Publish npm packages → Run workflow** and enter the published release tag. A manual run only sends the Discord announcement.
+For publishing, follow the [release checklist](../../RELEASE.md).
