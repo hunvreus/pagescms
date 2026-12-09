@@ -26,7 +26,7 @@
 - Address the reader directly. Use sentence case, exact names and working examples. Show how to verify procedures. Avoid bold in callouts.
 - Follow nearby frontmatter and register listed pages in `docs/public/docs.json`. Keep Fields at the top level and editing tasks in Guides. Keep group IDs stable when extending navigation.
 - Hosted availability and pricing are independent. Use `plan: pro` only when the main feature requires Pro. Explain partial limits inline.
-- Run `pnpm reference:build` and `pnpm reference:check`. Never edit generated files by hand. Verify navigation, availability and exports in the website using both rebuilt references.
+- Run `pnpm reference:build` and `pnpm reference:check`. Never edit generated files by hand. With both references rebuilt, run `npm run validate:local` in the website and check navigation, availability and exports. The default website check uses the previous release archive.
 
 ## Git and releases
 
