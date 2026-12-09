@@ -32,6 +32,8 @@ The sign-in page uses the supported browser language or the configured instance 
 
 ## GitHub App registration
 
+Before changing a live App, compare requested permissions with existing installation grants. Keep defaults minimal, document the effect on deployed versions and verify the change on a dedicated non-production App. Obtain approval for the exact live App and settings.
+
 ```sh
 pnpm setup:github-app
 # Preview without opening GitHub, creating an App, or writing files:

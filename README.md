@@ -57,8 +57,7 @@ Open [localhost:3000](http://localhost:3000). Run `pnpm validate` to check your 
 ## Support the project
 
 - [Sponsor Pages CMS](https://github.com/sponsors/hunvreus)
-- [Report an issue](https://github.com/hunvreus/pagescms/issues)
-- [Contribute code](https://github.com/hunvreus/pagescms/pulls)
+- [Report a bug or request a feature](https://github.com/hunvreus/pagescms/blob/main/CONTRIBUTING.md)
 - [Star the repository](https://github.com/hunvreus/pagescms)
 - [Join the Discord](https://pagescms.org/chat)
 
