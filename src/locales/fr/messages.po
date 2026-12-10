@@ -1963,6 +1963,10 @@ msgstr "Impossible de préparer le changement de nom."
 msgid "Could not read {value0}"
 msgstr "Impossible de lire {value0}"
 
+#: ../features/account/github-reconnect-actions.tsx
+msgid "Could not reconnect GitHub. Try again."
+msgstr "Impossible de reconnecter GitHub. Réessayez."
+
 #: known-errors.ts
 msgid "Could not record action run"
 msgstr "Impossible d’enregistrer l’exécution de l’action"
@@ -5834,6 +5838,7 @@ msgstr "Essayez une autre recherche."
 #: ../components/file-editor-history.tsx
 #: ../components/operation-error.tsx
 #: ../components/ui/table.tsx
+#: ../features/account/github-reconnect-actions.tsx
 #: ../features/dashboard/repository-selector.tsx
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
@@ -6130,6 +6135,10 @@ msgstr "Votre brouillon est conservé pendant le chargement de la vérification.
 #: ../components/content-entry-editor.tsx
 msgid "Your draft is retained. Try saving again to review the latest changes."
 msgstr "Votre brouillon est conservé. Essayez d’enregistrer à nouveau pour vérifier les dernières modifications."
+
+#: ../features/account/github-reconnect-actions.tsx
+msgid "Your GitHub email address must match your Pages CMS email address."
+msgstr "L’adresse e-mail de votre compte GitHub doit correspondre à celle de votre compte Pages CMS."
 
 #: ../features/drafts/draft-save-button.tsx
 msgid "Your local draft needs attention. Open Draft for details."

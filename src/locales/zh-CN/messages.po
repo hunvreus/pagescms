@@ -1885,6 +1885,10 @@ msgstr "无法准备重命名操作。"
 msgid "Could not read {value0}"
 msgstr "无法读取{value0}"
 
+#: ../features/account/github-reconnect-actions.tsx
+msgid "Could not reconnect GitHub. Try again."
+msgstr "无法重新连接 GitHub。请重试。"
+
 #: known-errors.ts
 msgid "Could not record action run"
 msgstr "无法记录操作运行"
@@ -5640,6 +5644,7 @@ msgstr "尝试不同的搜索。"
 #: ../components/file-editor-history.tsx
 #: ../components/operation-error.tsx
 #: ../components/ui/table.tsx
+#: ../features/account/github-reconnect-actions.tsx
 #: ../features/dashboard/repository-selector.tsx
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
@@ -5924,6 +5929,10 @@ msgstr "加载审阅时，您的草稿会保留。"
 #: ../components/content-entry-editor.tsx
 msgid "Your draft is retained. Try saving again to review the latest changes."
 msgstr "您的草稿已保留。请再次保存以查看最新更改。"
+
+#: ../features/account/github-reconnect-actions.tsx
+msgid "Your GitHub email address must match your Pages CMS email address."
+msgstr "你的 GitHub 邮箱地址必须与 Pages CMS 的邮箱地址一致。"
 
 #: ../features/drafts/draft-save-button.tsx
 msgid "Your local draft needs attention. Open Draft for details."

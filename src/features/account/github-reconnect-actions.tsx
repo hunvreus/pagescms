@@ -1,14 +1,30 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { useLocation } from '@tanstack/react-router'
 import { Trans, useLingui } from '@lingui/react/macro'
 
 import { Button } from '#/components/ui/button'
 import { Spinner } from '#/components/ui/spinner'
 
-export function GitHubReconnectActions() {
+export function GitHubReconnectActions({
+  retry,
+  retrying,
+}: {
+  retry: () => Promise<void>
+  retrying: boolean
+}) {
   const { t } = useLingui()
   const queryClient = useQueryClient()
+  const callbackError = useLocation({
+    select: ({ searchStr }) => {
+      const search = new URLSearchParams(searchStr)
+      return search.get('githubReconnect') === 'true'
+        ? search.get('error')
+        : null
+    },
+  })
   const [pending, setPending] = useState<'reconnect' | 'sign-out' | null>(null)
+  const busy = pending !== null || retrying
 
   async function recover(action: 'reconnect' | 'sign-out') {
     setPending(action)
@@ -18,7 +34,7 @@ export function GitHubReconnectActions() {
         const result = await authClient.linkSocial({
           provider: 'github',
           callbackURL: '/',
-          errorCallbackURL: '/',
+          errorCallbackURL: '/?githubReconnect=true',
           disableRedirect: true,
         })
         if (result.error || !result.data.url)
@@ -44,11 +60,29 @@ export function GitHubReconnectActions() {
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center justify-center gap-2">
+      {callbackError ? (
+        <p className="mb-2 w-full text-sm text-destructive" role="alert">
+          {callbackError === 'email_does_not_match'
+            ? t`Your GitHub email address must match your Pages CMS email address.`
+            : t`Could not reconnect GitHub. Try again.`}
+        </p>
+      ) : null}
       <Button
         type="button"
         size="sm"
-        disabled={pending !== null}
+        disabled={busy}
+        aria-busy={retrying}
+        onClick={() => void retry()}
+      >
+        <Trans>Try again</Trans>
+        {retrying ? <Spinner aria-hidden="true" /> : null}
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={busy}
         aria-busy={pending === 'reconnect'}
         onClick={() => void recover('reconnect')}
       >
@@ -59,7 +93,7 @@ export function GitHubReconnectActions() {
         type="button"
         size="sm"
         variant="outline"
-        disabled={pending !== null}
+        disabled={busy}
         aria-busy={pending === 'sign-out'}
         onClick={() => void recover('sign-out')}
       >

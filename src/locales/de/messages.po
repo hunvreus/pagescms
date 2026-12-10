@@ -1807,6 +1807,10 @@ msgstr "Die Umbenennung konnte nicht vorbereitet werden."
 msgid "Could not read {value0}"
 msgstr "{value0} konnte nicht gelesen werden"
 
+#: ../features/account/github-reconnect-actions.tsx
+msgid "Could not reconnect GitHub. Try again."
+msgstr "GitHub konnte nicht erneut verbunden werden. Versuche es noch einmal."
+
 #: known-errors.ts
 msgid "Could not record action run"
 msgstr "Aktionsausführung konnte nicht aufgezeichnet werden"
@@ -5417,6 +5421,7 @@ msgstr "Versuchen Sie eine andere Suche."
 #: ../components/file-editor-history.tsx
 #: ../components/operation-error.tsx
 #: ../components/ui/table.tsx
+#: ../features/account/github-reconnect-actions.tsx
 #: ../features/dashboard/repository-selector.tsx
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
@@ -5701,6 +5706,10 @@ msgstr "Ihr Entwurf bleibt erhalten, während die Überprüfung geladen wird."
 #: ../components/content-entry-editor.tsx
 msgid "Your draft is retained. Try saving again to review the latest changes."
 msgstr "Ihr Entwurf bleibt erhalten. Speichern Sie erneut, um die neuesten Änderungen zu prüfen."
+
+#: ../features/account/github-reconnect-actions.tsx
+msgid "Your GitHub email address must match your Pages CMS email address."
+msgstr "Die E-Mail-Adresse deines GitHub-Kontos muss mit der deines Pages-CMS-Kontos übereinstimmen."
 
 #: ../features/drafts/draft-save-button.tsx
 msgid "Your local draft needs attention. Open Draft for details."

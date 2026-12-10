@@ -49,7 +49,7 @@ export function RootError({ error, reset }: ErrorComponentProps) {
         </EmptyHeader>
         <EmptyContent>
           {reconnect ? (
-            <GitHubReconnectActions />
+            <GitHubReconnectActions retry={retry} retrying={retrying} />
           ) : (
             <div className="flex items-center gap-2">
               <Button
