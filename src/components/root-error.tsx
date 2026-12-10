@@ -4,6 +4,9 @@ import { useLingui } from '@lingui/react'
 
 import { Link } from '@tanstack/react-router'
 
+import { GitHubReconnectActions } from '#/features/account/github-reconnect-actions'
+import { localizeErrorMessage } from '#/i18n/errors'
+import { GitHubReconnectRequiredError } from '#/shared/github-auth-error'
 import { Button } from '#/components/ui/button'
 import {
   Empty,
@@ -15,9 +18,10 @@ import {
 
 import type { ErrorComponentProps } from '@tanstack/react-router'
 
-export function RootError({ reset }: ErrorComponentProps) {
+export function RootError({ error, reset }: ErrorComponentProps) {
   const { i18n: fallbackI18n } = useLingui()
   const { retry, retrying } = useRouteRetry(reset)
+  const reconnect = error instanceof GitHubReconnectRequiredError
 
   return (
     <main className="flex min-h-screen items-center justify-center p-4 md:p-6">
@@ -32,44 +36,50 @@ export function RootError({ reset }: ErrorComponentProps) {
             )}
           </EmptyTitle>
           <EmptyDescription>
-            {fallbackI18n._(
-              /* i18n */ {
-                id: 'core.fallback.f05238b4c5',
-                message:
-                  "We couldn't load this page. Try again or return to your projects.",
-              },
-            )}
+            {reconnect
+              ? localizeErrorMessage(fallbackI18n, error.message)
+              : fallbackI18n._(
+                  /* i18n */ {
+                    id: 'core.fallback.f05238b4c5',
+                    message:
+                      "We couldn't load this page. Try again or return to your projects.",
+                  },
+                )}
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <div className="flex items-center gap-2">
-            <Button
-              onClick={() => void retry()}
-              disabled={retrying}
-              aria-busy={retrying}
-              size="sm"
-              type="button"
-              variant="outline"
-            >
-              {fallbackI18n._(
-                /* i18n */ {
-                  id: 'core.fallback.042c862e44',
-                  message: 'Try again',
-                },
-              )}
-              {retrying ? <Spinner /> : null}
-            </Button>
-            <Button asChild size="sm" variant="outline">
-              <Link to="/">
+          {reconnect ? (
+            <GitHubReconnectActions retry={retry} retrying={retrying} />
+          ) : (
+            <div className="flex items-center gap-2">
+              <Button
+                onClick={() => void retry()}
+                disabled={retrying}
+                aria-busy={retrying}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
                 {fallbackI18n._(
                   /* i18n */ {
-                    id: 'core.fallback.0559813da2',
-                    message: 'Back to projects',
+                    id: 'core.fallback.042c862e44',
+                    message: 'Try again',
                   },
                 )}
-              </Link>
-            </Button>
-          </div>
+                {retrying ? <Spinner /> : null}
+              </Button>
+              <Button asChild size="sm" variant="outline">
+                <Link to="/">
+                  {fallbackI18n._(
+                    /* i18n */ {
+                      id: 'core.fallback.0559813da2',
+                      message: 'Back to projects',
+                    },
+                  )}
+                </Link>
+              </Button>
+            </div>
+          )}
         </EmptyContent>
       </Empty>
     </main>

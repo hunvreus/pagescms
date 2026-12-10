@@ -1,5 +1,9 @@
 import { MediaUploadConflict } from '#/shared/media-error'
 import { CONTENT_CONFLICT } from '#/shared/content-conflict'
+import {
+  GITHUB_RECONNECT_REQUIRED,
+  GitHubReconnectRequiredError,
+} from '#/shared/github-auth-error'
 
 export class ApiNotFoundError extends Error {}
 export class ApiAccountChangedError extends Error {}
@@ -77,6 +81,13 @@ export async function readApi<T>(url: string, init?: RequestInit): Promise<T> {
     }
     if (response.status === 404) throw new ApiNotFoundError('Not found')
     if (response.status === 403) {
+      if (
+        typeof body === 'object' &&
+        body !== null &&
+        'code' in body &&
+        body.code === GITHUB_RECONNECT_REQUIRED
+      )
+        throw new GitHubReconnectRequiredError()
       const error = Object.assign(new Error('Access denied'), body)
       error.name = 'AccessDeniedError'
       throw error

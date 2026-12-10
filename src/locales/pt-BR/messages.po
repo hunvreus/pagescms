@@ -1885,6 +1885,10 @@ msgstr "Não foi possível preparar a alteração do nome."
 msgid "Could not read {value0}"
 msgstr "Não foi possível ler {value0}"
 
+#: ../features/account/github-reconnect-actions.tsx
+msgid "Could not reconnect GitHub. Try again."
+msgstr "Não foi possível reconectar o GitHub. Tente novamente."
+
 #: known-errors.ts
 msgid "Could not record action run"
 msgstr "Não foi possível registrar a execução da ação"
@@ -2013,6 +2017,7 @@ msgstr "Não foi possível fazer login. Tente novamente."
 
 #: ../features/account/account-menu.tsx
 #: ../features/account/delete-account.tsx
+#: ../features/account/github-reconnect-actions.tsx
 #: known-errors.ts
 msgid "Could not sign out. Try again."
 msgstr "Não foi possível sair. Tente novamente."
@@ -2783,6 +2788,7 @@ msgstr "A autenticação do GitHub é necessária"
 msgid "GitHub connection actions"
 msgstr "Ações de conexão do GitHub"
 
+#: ../features/account/github-reconnect-actions.tsx
 #: ../features/settings/user-settings.tsx
 msgid "GitHub connection is temporarily unavailable."
 msgstr "A conexão GitHub está temporariamente indisponível."
@@ -4384,6 +4390,10 @@ msgstr "Visitado recentemente"
 msgid "Recently visited and drafts"
 msgstr "Visitados recentemente e rascunhos"
 
+#: ../features/account/github-reconnect-actions.tsx
+msgid "Reconnect GitHub"
+msgstr "Reconectar o GitHub"
+
 #: known-errors.ts
 msgid "Reference collection {value0} was not found"
 msgstr "Coleção de referência {value0} não encontrada"
@@ -5065,6 +5075,7 @@ msgid "Sign in with Google"
 msgstr "Entrar com Google"
 
 #: ../features/account/account-menu.tsx
+#: ../features/account/github-reconnect-actions.tsx
 msgid "Sign out"
 msgstr "Sair"
 
@@ -5633,6 +5644,7 @@ msgstr "Tente uma pesquisa diferente."
 #: ../components/file-editor-history.tsx
 #: ../components/operation-error.tsx
 #: ../components/ui/table.tsx
+#: ../features/account/github-reconnect-actions.tsx
 #: ../features/dashboard/repository-selector.tsx
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
@@ -5917,6 +5929,10 @@ msgstr "Seu rascunho é mantido enquanto a revisão é carregada."
 #: ../components/content-entry-editor.tsx
 msgid "Your draft is retained. Try saving again to review the latest changes."
 msgstr "Seu rascunho foi mantido. Tente salvar novamente para revisar as alterações mais recentes."
+
+#: ../features/account/github-reconnect-actions.tsx
+msgid "Your GitHub email address must match your Pages CMS email address."
+msgstr "O e-mail da sua conta do GitHub deve ser o mesmo da sua conta do Pages CMS."
 
 #: ../features/drafts/draft-save-button.tsx
 msgid "Your local draft needs attention. Open Draft for details."
