@@ -2013,6 +2013,7 @@ msgstr "无法登录。请重试。"
 
 #: ../features/account/account-menu.tsx
 #: ../features/account/delete-account.tsx
+#: ../features/account/github-reconnect-actions.tsx
 #: known-errors.ts
 msgid "Could not sign out. Try again."
 msgstr "无法退出登录。请重试。"
@@ -2783,6 +2784,7 @@ msgstr "需要 GitHub 身份验证"
 msgid "GitHub connection actions"
 msgstr "GitHub 连接操作"
 
+#: ../features/account/github-reconnect-actions.tsx
 #: ../features/settings/user-settings.tsx
 msgid "GitHub connection is temporarily unavailable."
 msgstr "GitHub 连接暂时不可用。"
@@ -4384,6 +4386,10 @@ msgstr "最近访问过"
 msgid "Recently visited and drafts"
 msgstr "最近访问和草稿"
 
+#: ../features/account/github-reconnect-actions.tsx
+msgid "Reconnect GitHub"
+msgstr "重新连接 GitHub"
+
 #: known-errors.ts
 msgid "Reference collection {value0} was not found"
 msgstr "未找到引用集合 {value0}"
@@ -5065,6 +5071,7 @@ msgid "Sign in with Google"
 msgstr "使用 Google 登录"
 
 #: ../features/account/account-menu.tsx
+#: ../features/account/github-reconnect-actions.tsx
 msgid "Sign out"
 msgstr "退出登录"
 

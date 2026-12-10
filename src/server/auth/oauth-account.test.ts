@@ -9,8 +9,92 @@ import { createPagesCmsAuth } from '#/server/auth/index'
 import { createLibSqlDatabase } from '#/server/db/client'
 import { accountTable, userTable } from '#/server/db/schema'
 import { createGitHubAccountReader } from '#/server/auth/oauth-account'
+import { GitHubReconnectRequiredError } from '#/shared/github-auth-error'
 
 const secret = 'test-oauth-token-encryption-secret-at-least-32'
+
+it('uses the saved GitHub token when concurrent requests race to refresh it', async () => {
+  const client = createClient({ url: 'file::memory:' })
+  let finishFirstRefresh!: () => void
+  const firstRefresh = new Promise<void>((resolve) => {
+    finishFirstRefresh = resolve
+  })
+  try {
+    const database = createLibSqlDatabase(client)
+    await migrate(database, { migrationsFolder: './drizzle' })
+    await database.insert(userTable).values({
+      id: 'u',
+      name: 'User',
+      email: 'user@example.test',
+      emailVerified: true,
+    })
+    const auth = createPagesCmsAuth({
+      database,
+      configuration: {
+        baseUrl: 'https://cms.test',
+        secret,
+        github: { clientId: 'client', clientSecret: 'secret' },
+      },
+    })
+    const context = await auth.$context
+    const account = await context.internalAdapter.createAccount({
+      userId: 'u',
+      accountId: '1',
+      providerId: 'github',
+      accessToken: 'ghu_expired',
+      accessTokenExpiresAt: new Date(0),
+    })
+    const refresh = vi.fn((body: { userId: string; accountId: string }) =>
+      auth.api.getAccessToken({ body }),
+    )
+    const read = createGitHubAccountReader(database, secret, refresh)
+    await expect(read('u')).rejects.toBeInstanceOf(GitHubReconnectRequiredError)
+    expect(refresh).not.toHaveBeenCalled()
+
+    await context.internalAdapter.updateAccount(account.id, {
+      refreshToken: 'refresh_old',
+    })
+    const fetcher = vi
+      .fn()
+      .mockImplementationOnce(async () => {
+        await firstRefresh
+        return Response.json({
+          access_token: 'ghu_refreshed',
+          token_type: 'bearer',
+          expires_in: 3600,
+          refresh_token: 'refresh_rotated',
+          refresh_token_expires_in: 7200,
+        })
+      })
+      .mockResolvedValueOnce(
+        Response.json({ error: 'bad_refresh_token' }, { status: 400 }),
+      )
+    vi.stubGlobal('fetch', fetcher)
+    const reads = Promise.all([read('u'), read('u')])
+    try {
+      await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2))
+    } finally {
+      finishFirstRefresh()
+    }
+    const refreshed = { id: account.id, accessToken: 'ghu_refreshed' }
+    await expect(reads).resolves.toEqual([refreshed, refreshed])
+    expect(String(fetcher.mock.calls[0]?.[1]?.body)).toContain(
+      'refresh_token=refresh_old',
+    )
+    const stored = await database.query.accountTable.findFirst()
+    expect(isPagesCmsToken(stored!.accessToken!)).toBe(true)
+    expect(isPagesCmsToken(stored!.refreshToken!)).toBe(true)
+    expect(await decryptOAuthToken(stored!.refreshToken!, secret)).toBe(
+      'refresh_rotated',
+    )
+    await expect(read('u')).resolves.toEqual(refreshed)
+    expect(refresh).toHaveBeenCalledTimes(2)
+  } finally {
+    finishFirstRefresh()
+    vi.unstubAllGlobals()
+    client.close()
+  }
+})
 
 it('chooses the oldest linked GitHub account consistently', async () => {
   const client = createClient({ url: 'file::memory:' })

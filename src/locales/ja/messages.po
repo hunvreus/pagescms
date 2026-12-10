@@ -1907,6 +1907,7 @@ msgstr "サインインできませんでした。もう一度お試しくださ
 
 #: ../features/account/account-menu.tsx
 #: ../features/account/delete-account.tsx
+#: ../features/account/github-reconnect-actions.tsx
 #: known-errors.ts
 msgid "Could not sign out. Try again."
 msgstr "サインアウトできませんでした。もう一度お試しください。"
@@ -2661,6 +2662,7 @@ msgstr "GitHub 認証が必要です"
 msgid "GitHub connection actions"
 msgstr "GitHub 接続アクション"
 
+#: ../features/account/github-reconnect-actions.tsx
 #: ../features/settings/user-settings.tsx
 msgid "GitHub connection is temporarily unavailable."
 msgstr "GitHub に一時的に接続できません。"
@@ -4226,6 +4228,10 @@ msgstr "最近開いた項目"
 msgid "Recently visited and drafts"
 msgstr "最近開いた項目と下書き"
 
+#: ../features/account/github-reconnect-actions.tsx
+msgid "Reconnect GitHub"
+msgstr "GitHub に再接続"
+
 #: known-errors.ts
 msgid "Reference collection {value0} was not found"
 msgstr "参照コレクション {value0} が見つかりませんでした"
@@ -4866,6 +4872,7 @@ msgid "Sign in with Google"
 msgstr "Google でサインイン"
 
 #: ../features/account/account-menu.tsx
+#: ../features/account/github-reconnect-actions.tsx
 msgid "Sign out"
 msgstr "サインアウト"
 

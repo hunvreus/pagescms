@@ -2013,6 +2013,7 @@ msgstr "Não foi possível fazer login. Tente novamente."
 
 #: ../features/account/account-menu.tsx
 #: ../features/account/delete-account.tsx
+#: ../features/account/github-reconnect-actions.tsx
 #: known-errors.ts
 msgid "Could not sign out. Try again."
 msgstr "Não foi possível sair. Tente novamente."
@@ -2783,6 +2784,7 @@ msgstr "A autenticação do GitHub é necessária"
 msgid "GitHub connection actions"
 msgstr "Ações de conexão do GitHub"
 
+#: ../features/account/github-reconnect-actions.tsx
 #: ../features/settings/user-settings.tsx
 msgid "GitHub connection is temporarily unavailable."
 msgstr "A conexão GitHub está temporariamente indisponível."
@@ -4384,6 +4386,10 @@ msgstr "Visitado recentemente"
 msgid "Recently visited and drafts"
 msgstr "Visitados recentemente e rascunhos"
 
+#: ../features/account/github-reconnect-actions.tsx
+msgid "Reconnect GitHub"
+msgstr "Reconectar o GitHub"
+
 #: known-errors.ts
 msgid "Reference collection {value0} was not found"
 msgstr "Coleção de referência {value0} não encontrada"
@@ -5065,6 +5071,7 @@ msgid "Sign in with Google"
 msgstr "Entrar com Google"
 
 #: ../features/account/account-menu.tsx
+#: ../features/account/github-reconnect-actions.tsx
 msgid "Sign out"
 msgstr "Sair"
 
