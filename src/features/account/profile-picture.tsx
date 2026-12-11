@@ -18,8 +18,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '#/components/ui/alert-dialog'
-import { Avatar, AvatarImage } from '#/components/ui/avatar'
-import { GradientAvatarFallback } from '#/components/gradient-avatar-fallback'
+import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar'
 import { Button } from '#/components/ui/button'
 import { FieldError } from '#/components/ui/field'
 import {
@@ -186,10 +185,9 @@ export function ProfilePicture({
                       src={image ?? undefined}
                       draggable={false}
                     />
-                    <GradientAvatarFallback
-                      identity={email}
-                      initials={(name || email).slice(0, 2).toUpperCase()}
-                    />
+                    <AvatarFallback>
+                      {(name || email).slice(0, 2).toUpperCase()}
+                    </AvatarFallback>
                   </Avatar>
                   <span
                     data-slot="profile-picture-overlay"

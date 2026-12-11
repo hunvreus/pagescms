@@ -58,6 +58,16 @@ function AvatarFallback({
   )
 }
 
+// Keep the published fallback compatible with existing plugin imports.
+function GradientAvatarFallback({
+  initials,
+}: {
+  identity: string
+  initials: string
+}) {
+  return <AvatarFallback>{initials}</AvatarFallback>
+}
+
 function AvatarBadge({ className, ...props }: React.ComponentProps<'span'>) {
   return (
     <span
@@ -107,6 +117,7 @@ export {
   Avatar,
   AvatarImage,
   AvatarFallback,
+  GradientAvatarFallback,
   AvatarGroup,
   AvatarGroupCount,
   AvatarBadge,

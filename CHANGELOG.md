@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Show initials when a user has no profile image.
+
 ## 3.2.1 - 2026-12-11
 
 ### Fixed

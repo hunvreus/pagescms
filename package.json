@@ -173,8 +173,8 @@
       "import": "./src/components/code-editor.tsx"
     },
     "./components/gradient-avatar-fallback": {
-      "types": "./dist/types/components/gradient-avatar-fallback.d.ts",
-      "import": "./src/components/gradient-avatar-fallback.tsx"
+      "types": "./dist/types/components/ui/avatar.d.ts",
+      "import": "./src/components/ui/avatar.tsx"
     }
   },
   "imports": {
