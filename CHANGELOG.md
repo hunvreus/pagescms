@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Recover email sign-in when verification succeeded and the browser can still use the new session. ([#483](https://github.com/hunvreus/pagescms/issues/483))
+
 ## 3.2.0 - 2026-12-07
 
 ### Added
