@@ -2,7 +2,11 @@ import { decryptOAuthToken } from '#/server/auth/oauth-token-crypto'
 import type { Database } from '#/server/db/client'
 import type { ConfigurationRow } from '#/server/cache/configuration'
 import { first } from '#/server/db/sql'
-import { GitHubReconnectRequiredError } from '#/shared/github-auth-error'
+import {
+  GITHUB_REFRESH_FAILED,
+  GITHUB_RECONNECT_REQUIRED,
+  GitHubCredentialError,
+} from '#/shared/github-auth-error'
 
 type RefreshGitHubToken = (account: {
   userId: string
@@ -34,7 +38,9 @@ async function readRefreshedToken(
     )
     if (stored?.accessToken) return stored.accessToken
   }
-  throw new GitHubReconnectRequiredError()
+  // Better Auth reports both provider outages and rejected refreshes as a
+  // failed token request. A failed request alone does not establish revocation.
+  throw new GitHubCredentialError(GITHUB_REFRESH_FAILED)
 }
 
 export type GitHubAccountReader = (
@@ -65,6 +71,7 @@ export function createGitHubAccountReader(
       accessToken: string | null
       expiresAt: number | null
       hasRefreshToken: number
+      refreshExpiresAt: number | null
       repositoryId?: number | null
       repositorySource?: string
       repositoryExternalId?: string | null
@@ -83,7 +90,8 @@ export function createGitHubAccountReader(
       database,
       `SELECT account.id, account.access_token AS accessToken,
         account.access_token_expires_at AS expiresAt,
-        NULLIF(account.refresh_token, '') IS NOT NULL AS hasRefreshToken${
+        NULLIF(account.refresh_token, '') IS NOT NULL AS hasRefreshToken,
+        account.refresh_token_expires_at AS refreshExpiresAt${
           repository
             ? `,
         r.id AS repositoryId, r.source AS repositorySource,
@@ -152,8 +160,13 @@ export function createGitHubAccountReader(
       }
     let storedToken = account.accessToken
     if (account.expiresAt != null && account.expiresAt <= Date.now()) {
-      if (!refresh || !account.hasRefreshToken)
-        throw new GitHubReconnectRequiredError()
+      if (
+        !account.hasRefreshToken ||
+        (account.refreshExpiresAt != null &&
+          account.refreshExpiresAt <= Date.now())
+      )
+        throw new GitHubCredentialError(GITHUB_RECONNECT_REQUIRED)
+      if (!refresh) throw new GitHubCredentialError(GITHUB_REFRESH_FAILED)
       storedToken = await readRefreshedToken(
         database,
         userId,

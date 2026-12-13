@@ -4,6 +4,14 @@ import type { ErrorTranslation } from './errors'
 
 export const errors: readonly ErrorTranslation[] = [
   {
+    source:
+      'We couldn’t refresh your GitHub connection. Try again. If the problem persists, reconnect GitHub.',
+    message: msg({
+      message:
+        'We couldn’t refresh your GitHub connection. Try again. If the problem persists, reconnect GitHub.',
+    }),
+  },
+  {
     source: 'GitHub credentials have expired. Reconnect GitHub.',
     message: msg({
       message: 'GitHub credentials have expired. Reconnect GitHub.',

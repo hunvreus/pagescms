@@ -9,7 +9,10 @@ import { createPagesCmsAuth } from '#/server/auth/index'
 import { createLibSqlDatabase } from '#/server/db/client'
 import { accountTable, userTable } from '#/server/db/schema'
 import { createGitHubAccountReader } from '#/server/auth/oauth-account'
-import { GitHubReconnectRequiredError } from '#/shared/github-auth-error'
+import {
+  GITHUB_RECONNECT_REQUIRED,
+  GITHUB_REFRESH_FAILED,
+} from '#/shared/github-auth-error'
 
 const secret = 'test-oauth-token-encryption-secret-at-least-32'
 
@@ -48,7 +51,9 @@ it('uses the saved GitHub token when concurrent requests race to refresh it', as
       auth.api.getAccessToken({ body }),
     )
     const read = createGitHubAccountReader(database, secret, refresh)
-    await expect(read('u')).rejects.toBeInstanceOf(GitHubReconnectRequiredError)
+    await expect(read('u')).rejects.toMatchObject({
+      code: GITHUB_RECONNECT_REQUIRED,
+    })
     expect(refresh).not.toHaveBeenCalled()
 
     await context.internalAdapter.updateAccount(account.id, {
@@ -92,6 +97,43 @@ it('uses the saved GitHub token when concurrent requests race to refresh it', as
   } finally {
     finishFirstRefresh()
     vi.unstubAllGlobals()
+    client.close()
+  }
+})
+
+it('offers retry after a failed refresh and reconnect for a known expired refresh token', async () => {
+  const client = createClient({ url: 'file::memory:' })
+  try {
+    const database = createLibSqlDatabase(client)
+    await migrate(database, { migrationsFolder: './drizzle' })
+    await database.insert(userTable).values({
+      id: 'u',
+      name: 'User',
+      email: 'user@example.test',
+      emailVerified: true,
+    })
+    await database.insert(accountTable).values({
+      id: 'a',
+      accountId: '1',
+      userId: 'u',
+      providerId: 'github',
+      accessToken: 'expired',
+      accessTokenExpiresAt: new Date(0),
+      refreshToken: 'refresh',
+    })
+    const refresh = vi.fn().mockRejectedValue(new Error('GitHub unavailable'))
+    const read = createGitHubAccountReader(database, secret, refresh)
+    await expect(read('u')).rejects.toMatchObject({
+      code: GITHUB_REFRESH_FAILED,
+    })
+    await database
+      .update(accountTable)
+      .set({ refreshTokenExpiresAt: new Date(0) })
+    await expect(read('u')).rejects.toMatchObject({
+      code: GITHUB_RECONNECT_REQUIRED,
+    })
+    expect(refresh).toHaveBeenCalledTimes(1)
+  } finally {
     client.close()
   }
 })

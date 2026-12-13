@@ -5865,6 +5865,10 @@ msgstr "Não foi possível carregar esta página do projeto. Tente novamente ou 
 msgid "We couldn't read {0}. Some fields may be missing."
 msgstr "Não foi possível ler {0}. Alguns campos podem estar ausentes."
 
+#: known-errors.ts
+msgid "We couldn’t refresh your GitHub connection. Try again. If the problem persists, reconnect GitHub."
+msgstr "Não foi possível renovar sua conexão com o GitHub. Tente novamente. Se o problema persistir, reconecte o GitHub."
+
 #: ../routes/auth.error.tsx
 msgid "We couldn’t sign you in"
 msgstr "Não foi possível fazer seu login"

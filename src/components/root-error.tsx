@@ -6,7 +6,7 @@ import { Link } from '@tanstack/react-router'
 
 import { GitHubReconnectActions } from '#/features/account/github-reconnect-actions'
 import { localizeErrorMessage } from '#/i18n/errors'
-import { GitHubReconnectRequiredError } from '#/shared/github-auth-error'
+import { GitHubCredentialError } from '#/shared/github-auth-error'
 import { Button } from '#/components/ui/button'
 import {
   Empty,
@@ -21,7 +21,7 @@ import type { ErrorComponentProps } from '@tanstack/react-router'
 export function RootError({ error, reset }: ErrorComponentProps) {
   const { i18n: fallbackI18n } = useLingui()
   const { retry, retrying } = useRouteRetry(reset)
-  const reconnect = error instanceof GitHubReconnectRequiredError
+  const reconnect = error instanceof GitHubCredentialError
 
   return (
     <main className="flex min-h-screen items-center justify-center p-4 md:p-6">

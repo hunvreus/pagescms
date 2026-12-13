@@ -108,4 +108,4 @@ GitHub credential fallback applies to lost repository access, not rate limits. T
 
 OAuth access and refresh tokens are encrypted at rest using AES-GCM with a key derived from `BETTER_AUTH_SECRET`. Account hooks encrypt every token Better Auth writes, and the adapter decrypts on read; any other stored format is rejected. Back up the database and its secret together: changing the secret makes stored tokens unreadable, and users must reconnect.
 
-The repository account reader refreshes expired GitHub user tokens through Better Auth's internal API. It reads the saved credentials after refresh so it can use the winning update when requests race to rotate a token. If GitHub access needs to be reauthorized, the error screen lets the user reconnect GitHub or sign out.
+The repository account reader refreshes expired GitHub user tokens through Better Auth's internal API. It reads the saved credentials after refresh so it can use the winning update when requests race to rotate a token. A missing or expired refresh token requires reconnection. If renewal fails for an unknown reason, the error screen suggests retrying first and keeps reconnection and sign-out available.

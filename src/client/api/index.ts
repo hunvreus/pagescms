@@ -2,7 +2,8 @@ import { MediaUploadConflict } from '#/shared/media-error'
 import { CONTENT_CONFLICT } from '#/shared/content-conflict'
 import {
   GITHUB_RECONNECT_REQUIRED,
-  GitHubReconnectRequiredError,
+  GITHUB_REFRESH_FAILED,
+  GitHubCredentialError,
 } from '#/shared/github-auth-error'
 
 export class ApiNotFoundError extends Error {}
@@ -80,14 +81,15 @@ export async function readApi<T>(url: string, init?: RequestInit): Promise<T> {
       throw new Error('Internal server error')
     }
     if (response.status === 404) throw new ApiNotFoundError('Not found')
+    if (
+      typeof body === 'object' &&
+      body !== null &&
+      'code' in body &&
+      ((response.status === 403 && body.code === GITHUB_RECONNECT_REQUIRED) ||
+        (response.status === 503 && body.code === GITHUB_REFRESH_FAILED))
+    )
+      throw new GitHubCredentialError(body.code)
     if (response.status === 403) {
-      if (
-        typeof body === 'object' &&
-        body !== null &&
-        'code' in body &&
-        body.code === GITHUB_RECONNECT_REQUIRED
-      )
-        throw new GitHubReconnectRequiredError()
       const error = Object.assign(new Error('Access denied'), body)
       error.name = 'AccessDeniedError'
       throw error

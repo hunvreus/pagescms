@@ -1,3 +1,7 @@
+import {
+  GitHubCredentialError,
+  GITHUB_REFRESH_FAILED,
+} from '#/shared/github-auth-error'
 import { UserError } from '#/server/http'
 import { isContentConflict } from '#/shared/content-conflict'
 import { fieldValidationIssues } from '#/shared/field-validation-error'
@@ -95,6 +99,11 @@ export function classifyOperationError(
       return { kind: 'quota_exceeded', message: error.message }
     return { kind: 'forbidden', message: 'Access denied' }
   }
+  if (
+    error instanceof GitHubCredentialError &&
+    error.code === GITHUB_REFRESH_FAILED
+  )
+    return { kind: 'unavailable', message: error.message }
   if (error instanceof InvalidConfigurationError)
     return {
       kind: 'configuration_invalid',

@@ -5642,6 +5642,10 @@ msgstr "このプロジェクトページを読み込めませんでした。も
 msgid "We couldn't read {0}. Some fields may be missing."
 msgstr "{0} を読み込めませんでした。一部のフィールドが表示されない可能性があります。"
 
+#: known-errors.ts
+msgid "We couldn’t refresh your GitHub connection. Try again. If the problem persists, reconnect GitHub."
+msgstr "GitHub との接続を更新できませんでした。もう一度お試しください。問題が解決しない場合は、GitHub に再接続してください。"
+
 #: ../routes/auth.error.tsx
 msgid "We couldn’t sign you in"
 msgstr "サインインできませんでした"

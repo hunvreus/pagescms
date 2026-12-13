@@ -7,7 +7,7 @@ import { matchPluginHandler } from '#/plugins/compose.server'
 import { CONTENT_CONFLICT } from '#/shared/content-conflict'
 import {
   GITHUB_RECONNECT_REQUIRED,
-  GitHubReconnectRequiredError,
+  GitHubCredentialError,
 } from '#/shared/github-auth-error'
 import {
   MediaNotFoundError,
@@ -91,8 +91,11 @@ api.onError((error, context) => {
       { code: 'operation_error', message: error.message },
       { status: 409 },
     )
-  if (error instanceof GitHubReconnectRequiredError)
-    return Response.json({ code: GITHUB_RECONNECT_REQUIRED }, { status: 403 })
+  if (error instanceof GitHubCredentialError)
+    return Response.json(
+      { code: error.code },
+      { status: error.code === GITHUB_RECONNECT_REQUIRED ? 403 : 503 },
+    )
   if (error instanceof AccessDeniedError)
     return Response.json(
       {

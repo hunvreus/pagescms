@@ -5865,6 +5865,10 @@ msgstr "无法加载此项目页面。请重试或返回概览。"
 msgid "We couldn't read {0}. Some fields may be missing."
 msgstr "无法读取 {0}。部分字段可能缺失。"
 
+#: known-errors.ts
+msgid "We couldn’t refresh your GitHub connection. Try again. If the problem persists, reconnect GitHub."
+msgstr "无法刷新 GitHub 连接。请重试。如果问题仍然存在，请重新连接 GitHub。"
+
 #: ../routes/auth.error.tsx
 msgid "We couldn’t sign you in"
 msgstr "无法登录"

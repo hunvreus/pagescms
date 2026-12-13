@@ -6067,6 +6067,10 @@ msgstr "We couldn’t load this project page. Try again or return to its overvie
 msgid "We couldn't read {0}. Some fields may be missing."
 msgstr "We couldn't read {0}. Some fields may be missing."
 
+#: known-errors.ts
+msgid "We couldn’t refresh your GitHub connection. Try again. If the problem persists, reconnect GitHub."
+msgstr "We couldn’t refresh your GitHub connection. Try again. If the problem persists, reconnect GitHub."
+
 #: ../routes/auth.error.tsx
 msgid "We couldn’t sign you in"
 msgstr "We couldn’t sign you in"

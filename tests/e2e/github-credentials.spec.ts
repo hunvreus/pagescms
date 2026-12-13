@@ -22,11 +22,29 @@ test('an expired GitHub token supports retry, reconnection feedback and sign-out
     expect(expired.status()).toBe(403)
     expect(await expired.json()).toEqual({ code: 'github_reconnect_required' })
 
+    await page.route(
+      '**/api/dashboard',
+      (route) =>
+        route.fulfill({
+          status: 503,
+          json: { code: 'github_refresh_failed' },
+        }),
+      { times: 1 },
+    )
     await page.goto('/')
     const reconnect = page.getByRole('button', { name: 'Reconnect GitHub' })
     const signOut = page.getByRole('button', { name: 'Sign out' })
     const retry = page.getByRole('button', { name: 'Try again' })
     await expect(retry).toBeEnabled()
+    await expect(
+      page.getByText(
+        'We couldn’t refresh your GitHub connection. Try again. If the problem persists, reconnect GitHub.',
+      ),
+    ).toBeVisible()
+    await retry.click()
+    await expect(
+      page.getByText('GitHub credentials have expired. Reconnect GitHub.'),
+    ).toBeVisible()
 
     await page.route('**/api/auth/link-social', (route) => {
       expect(route.request().postDataJSON()).toMatchObject({
