@@ -13,6 +13,7 @@ import { Button } from '#/components/ui/button'
 import { Field, FieldError } from '#/components/ui/field'
 import { Input } from '#/components/ui/input'
 import { emailOtp, signIn } from '#/client/api/auth'
+import { readAuthenticationState } from '#/client/api/authentication'
 
 import type { AuthenticationState } from '#/lib/authentication'
 
@@ -36,6 +37,19 @@ function authenticationError(error: unknown, fallback: string) {
     return new Error('That code has expired. Request a new one.')
   }
   return new Error(fallback)
+}
+
+async function hasMatchingSession(email: string) {
+  const controller = new AbortController()
+  const timeout = window.setTimeout(() => controller.abort(), 5_000)
+  try {
+    const { user } = await readAuthenticationState(controller.signal)
+    return user?.email.toLowerCase() === email
+  } catch {
+    return false
+  } finally {
+    window.clearTimeout(timeout)
+  }
 }
 
 export function SignInForm({
@@ -114,6 +128,7 @@ export function SignInForm({
   }
 
   async function verifyCode() {
+    if (busy) return
     if (!/^\d{6}$/.test(otp)) {
       setValidationError('Enter the 6-digit code.')
       return
@@ -126,7 +141,20 @@ export function SignInForm({
       if (result.error) throw result.error
       window.location.assign(callbackUrl)
     } catch (cause) {
-      if (['INVALID_OTP', 'OTP_EXPIRED'].includes(errorCode(cause) ?? ''))
+      const code = errorCode(cause)
+      const interrupted =
+        cause instanceof TypeError ||
+        (cause instanceof Error && cause.name === 'AbortError')
+      // A successful verification can consume the code before the browser receives its response.
+      if (
+        (interrupted || code === 'INVALID_OTP') &&
+        (await hasMatchingSession(email))
+      ) {
+        window.location.assign(callbackUrl)
+        return
+      }
+      if (interrupted) setOtp('')
+      if (code === 'INVALID_OTP' || code === 'OTP_EXPIRED')
         setValidationError(
           authenticationError(cause, 'Could not verify the code.').message,
         )

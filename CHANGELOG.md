@@ -2,9 +2,19 @@
 
 ## Unreleased
 
+### Changed
+
+- Show initials when a user has no profile image.
+
 ### Fixed
 
 - Refresh expired GitHub user tokens and offer reconnection when a new sign-in grant is needed. ([#511](https://github.com/hunvreus/pagescms/issues/511))
+
+## 3.2.1 - 2026-12-11
+
+### Fixed
+
+- Recover email sign-in when verification succeeded and the browser can still use the new session. ([#483](https://github.com/hunvreus/pagescms/issues/483))
 
 ## 3.2.0 - 2026-12-07
 

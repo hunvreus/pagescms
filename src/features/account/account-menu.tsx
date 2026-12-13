@@ -9,8 +9,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import ArrowUpRight from '@hugeicons/core-free-icons/ArrowUpRight01Icon'
 
-import { Avatar, AvatarImage } from '#/components/ui/avatar'
-import { GradientAvatarFallback } from '#/components/gradient-avatar-fallback'
+import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar'
 import { Button } from '#/components/ui/button'
 import {
   DropdownMenu,
@@ -73,10 +72,7 @@ export function AccountMenu({
               alt={user.name || user.email}
               src={user.image ?? undefined}
             />
-            <GradientAvatarFallback
-              identity={user.email}
-              initials={initials(user.name || user.email)}
-            />
+            <AvatarFallback>{initials(user.name || user.email)}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
