@@ -62,6 +62,14 @@ test('clearing a list cell preserves its row; validation opens nested items and 
   await expect(page.locator('[data-sonner-toast]')).toHaveCount(0)
   await numbers.locator('input').first().fill('3')
   await page.getByLabel('Section title', { exact: true }).fill('Repaired')
+  const invalidSections = page.locator(
+    '[data-field-path^="sections"][data-invalid="true"]',
+  )
+  await expect(invalidSections).toHaveCount(1)
+  await expect(invalidSections).toHaveAttribute(
+    'data-field-path',
+    'sections.0.count',
+  )
   await page.getByLabel('Section count', { exact: true }).fill('0')
   await expect(page.getByLabel('Broken date', { exact: true })).toHaveValue(
     'invalid date',

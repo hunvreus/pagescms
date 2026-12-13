@@ -27,15 +27,14 @@ const FieldValidationContext = createContext<{
 
 export function useFieldIssues(path: string, includeChildren = false) {
   const context = useContext(FieldValidationContext)
+  const messages = context.issues.filter(
+    (issue) =>
+      issue.path === path ||
+      (includeChildren && issue.path.startsWith(`${path}.`)),
+  )
   return {
-    messages: context.issues.filter(
-      (issue) =>
-        issue.path === path ||
-        (includeChildren && issue.path.startsWith(`${path}.`)),
-    ),
-    hasErrors: context.issues.some(
-      (issue) => issue.path === path || issue.path.startsWith(`${path}.`),
-    ),
+    messages,
+    hasErrors: messages.length > 0,
     clear: context.clear,
     issues: context.issues,
   }

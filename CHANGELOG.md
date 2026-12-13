@@ -6,6 +6,10 @@
 
 - Show initials when a user has no profile image.
 
+### Fixed
+
+- Highlight only the invalid nested field and its message when validating entries. ([#515](https://github.com/hunvreus/pagescms/issues/515))
+
 ## 3.2.1 - 2026-12-11
 
 ### Fixed
