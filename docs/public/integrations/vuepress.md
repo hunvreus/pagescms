@@ -1,0 +1,36 @@
+---
+title: VuePress
+description: Edit VuePress guides and public images without exposing site configuration.
+---
+
+Use this setup for VuePress rooted at `docs`. The guide index lives in `README.md`. Public images go under the default `.vuepress/public` folder.
+
+## Configure the collection
+
+[Connect the repository](/docs/quick-start/#1-open-your-repository) and add this to `.pages.yml` at its root. If you already have a configuration, add the collection under `content` and check the media paths.
+
+```yaml title=".pages.yml"
+media:
+  input: docs/.vuepress/public/images
+  output: /images
+content:
+  - name: guides
+    label: Guides
+    type: collection
+    path: docs/guide
+    filename: '{primary}.md'
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: description, type: text }
+      - { name: body, type: code, options: { format: markdown } }
+```
+
+## Keep the guide index
+
+[VuePress](https://vuepress.vuejs.org/guide/page.html) maps `docs/guide/README.md` to `/guide/`. Edit the existing file to change the introduction. Creating a new entry named “Guide” would give you a separate page. Add new pages to the sidebar separately if the theme uses manual navigation.
+
+Use the code field for custom Vue components. For an image uploaded to `docs/.vuepress/public/images/map.png`, use `/images/map.png` in Markdown. In Vue templates, check the [public asset rules](https://vuepress.vuejs.org/guide/assets.html) for your deployment base.
+
+## Check the index route
+
+Commit the configuration. In **Guides**, edit the introduction in `README.md`, add an image and save. Pull the commit and run `npx vuepress dev docs`. Open `/guide/` and verify the introduction, image and any embedded components. Check a nested page as well to catch relative image URLs.

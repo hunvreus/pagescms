@@ -80,6 +80,24 @@
     },
     {
       "type": "group",
+      "id": "integrations",
+      "label": "Framework guides",
+      "items": [
+        "integrations/astro",
+        "integrations/hugo",
+        "integrations/jekyll",
+        "integrations/eleventy",
+        "integrations/nextjs",
+        "integrations/nuxt",
+        "integrations/sveltekit",
+        "integrations/docusaurus",
+        "integrations/vitepress",
+        "integrations/vuepress",
+        "integrations/gatsby"
+      ]
+    },
+    {
+      "type": "group",
       "id": "guides",
       "label": "Guides",
       "items": [
