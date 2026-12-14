@@ -169,6 +169,7 @@ export function createRequestServices(
   const readGitHubAccount = createGitHubAccountReader(
     database,
     authConfiguration.secret,
+    (account) => getAuth().api.getAccessToken({ body: account }),
   )
   const repositoryAccess = createRepositoryAccessService({
     database,

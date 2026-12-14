@@ -1885,6 +1885,10 @@ msgstr "无法准备重命名操作。"
 msgid "Could not read {value0}"
 msgstr "无法读取{value0}"
 
+#: ../features/account/github-reconnect-actions.tsx
+msgid "Could not reconnect GitHub. Try again."
+msgstr "无法重新连接 GitHub。请重试。"
+
 #: known-errors.ts
 msgid "Could not record action run"
 msgstr "无法记录操作运行"
@@ -2013,6 +2017,7 @@ msgstr "无法登录。请重试。"
 
 #: ../features/account/account-menu.tsx
 #: ../features/account/delete-account.tsx
+#: ../features/account/github-reconnect-actions.tsx
 #: known-errors.ts
 msgid "Could not sign out. Try again."
 msgstr "无法退出登录。请重试。"
@@ -2783,6 +2788,7 @@ msgstr "需要 GitHub 身份验证"
 msgid "GitHub connection actions"
 msgstr "GitHub 连接操作"
 
+#: ../features/account/github-reconnect-actions.tsx
 #: ../features/settings/user-settings.tsx
 msgid "GitHub connection is temporarily unavailable."
 msgstr "GitHub 连接暂时不可用。"
@@ -4384,6 +4390,10 @@ msgstr "最近访问过"
 msgid "Recently visited and drafts"
 msgstr "最近访问和草稿"
 
+#: ../features/account/github-reconnect-actions.tsx
+msgid "Reconnect GitHub"
+msgstr "重新连接 GitHub"
+
 #: known-errors.ts
 msgid "Reference collection {value0} was not found"
 msgstr "未找到引用集合 {value0}"
@@ -5065,6 +5075,7 @@ msgid "Sign in with Google"
 msgstr "使用 Google 登录"
 
 #: ../features/account/account-menu.tsx
+#: ../features/account/github-reconnect-actions.tsx
 msgid "Sign out"
 msgstr "退出登录"
 
@@ -5633,6 +5644,7 @@ msgstr "尝试不同的搜索。"
 #: ../components/file-editor-history.tsx
 #: ../components/operation-error.tsx
 #: ../components/ui/table.tsx
+#: ../features/account/github-reconnect-actions.tsx
 #: ../features/dashboard/repository-selector.tsx
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
@@ -5853,6 +5865,10 @@ msgstr "无法加载此项目页面。请重试或返回概览。"
 msgid "We couldn't read {0}. Some fields may be missing."
 msgstr "无法读取 {0}。部分字段可能缺失。"
 
+#: known-errors.ts
+msgid "We couldn’t refresh your GitHub connection. Try again. If the problem persists, reconnect GitHub."
+msgstr "无法刷新 GitHub 连接。请重试。如果问题仍然存在，请重新连接 GitHub。"
+
 #: ../routes/auth.error.tsx
 msgid "We couldn’t sign you in"
 msgstr "无法登录"
@@ -5917,6 +5933,10 @@ msgstr "加载审阅时，您的草稿会保留。"
 #: ../components/content-entry-editor.tsx
 msgid "Your draft is retained. Try saving again to review the latest changes."
 msgstr "您的草稿已保留。请再次保存以查看最新更改。"
+
+#: ../features/account/github-reconnect-actions.tsx
+msgid "Your GitHub email address must match your Pages CMS email address."
+msgstr "你的 GitHub 邮箱地址必须与 Pages CMS 的邮箱地址一致。"
 
 #: ../features/drafts/draft-save-button.tsx
 msgid "Your local draft needs attention. Open Draft for details."

@@ -12,6 +12,7 @@
 
 ### Fixed
 
+- Refresh expired GitHub user tokens and offer reconnection when a new sign-in grant is needed. ([#511](https://github.com/hunvreus/pagescms/issues/511))
 - Highlight only the invalid nested field and its message when validating entries. ([#515](https://github.com/hunvreus/pagescms/issues/515))
 
 ## 3.2.1 - 2026-12-11

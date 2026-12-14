@@ -6,6 +6,10 @@ import { CollaboratorRequestError } from '#/server/collaborators/collaborators'
 import { matchPluginHandler } from '#/plugins/compose.server'
 import { CONTENT_CONFLICT } from '#/shared/content-conflict'
 import {
+  GITHUB_RECONNECT_REQUIRED,
+  GitHubCredentialError,
+} from '#/shared/github-auth-error'
+import {
   MediaNotFoundError,
   MediaUploadConflict,
   MEDIA_COPY_CONFLICT,
@@ -86,6 +90,11 @@ api.onError((error, context) => {
     return Response.json(
       { code: 'operation_error', message: error.message },
       { status: 409 },
+    )
+  if (error instanceof GitHubCredentialError)
+    return Response.json(
+      { code: error.code },
+      { status: error.code === GITHUB_RECONNECT_REQUIRED ? 403 : 503 },
     )
   if (error instanceof AccessDeniedError)
     return Response.json(

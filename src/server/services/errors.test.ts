@@ -1,3 +1,8 @@
+import {
+  GitHubCredentialError,
+  GITHUB_REFRESH_FAILED,
+  GITHUB_RECONNECT_REQUIRED,
+} from '#/shared/github-auth-error'
 import { UserError } from '#/server/http'
 import { describe, expect, it } from 'vitest'
 import { CONTENT_CONFLICT } from '#/shared/content-conflict'
@@ -16,6 +21,8 @@ describe('classifyOperationError', () => {
       new AccessDeniedError({ allowed: false, reason: 'feature_unavailable' }),
       'feature_unavailable',
     ],
+    [new GitHubCredentialError(GITHUB_REFRESH_FAILED), 'unavailable'],
+    [new GitHubCredentialError(GITHUB_RECONNECT_REQUIRED), 'forbidden'],
     [new Error(CONTENT_CONFLICT), 'conflict'],
     [new RepositoryProviderError('Not Found', 404), 'not_found'],
     [new RepositoryProviderError('already exists', 422), 'conflict'],

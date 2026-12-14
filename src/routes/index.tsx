@@ -5,6 +5,7 @@ import { pageTitle } from '#/lib/page-title'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { getSignInUrl } from '#/lib/auth-redirect'
+import { GitHubCredentialError } from '#/shared/github-auth-error'
 
 import { RepositoryDashboard } from '#/features/dashboard/repository-dashboard'
 import { RepositoryDashboardSkeleton } from '#/features/dashboard/repository-loading'
@@ -38,7 +39,9 @@ function Dashboard() {
   const { data, error } = useQuery({
     ...dashboardQueryOptions(),
     retry: (failures, failure) =>
-      failure.message !== 'Authentication required' && failures < 3,
+      failure.message !== 'Authentication required' &&
+      !(failure instanceof GitHubCredentialError) &&
+      failures < 3,
   })
   const sessionExpired = error?.message === 'Authentication required'
   const accountChanged = Boolean(data && data.user.id !== userId)
