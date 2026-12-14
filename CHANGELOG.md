@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Add setup guides and tested configuration examples for eleven site frameworks.
+
 ### Changed
 
 - Show initials when a user has no profile image.

@@ -13,6 +13,8 @@ You need write access to a GitHub repository. Self-hosting? [Set up your instanc
 
 ## 2. Describe your content
 
+For a working example, see [Astro](/docs/integrations/astro/), [Hugo](/docs/integrations/hugo/), [Jekyll](/docs/integrations/jekyll/) or the other frameworks in **Framework guides**.
+
 ### Set up with a coding agent
 
 Open your site’s repository in Claude Code, Cursor or Codex and paste this prompt.
