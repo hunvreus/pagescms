@@ -37,6 +37,8 @@ The [filename tokens](/docs/configuration/content/filename/#tokens) use the crea
 
 For a GitHub Pages project at `/my-repo/`, a Markdown image pointing to `/assets/uploads/photo.jpg` may miss the project path. Include the prefix in `output` if the site doesn't add it. If a layout already applies `relative_url`, keep the unprefixed value.
 
+To run the starter’s pinned Jekyll version on GitHub Pages, select **GitHub Actions** in the repository’s Pages settings. Use the [Jekyll workflow](https://github.com/actions/starter-workflows/blob/main/pages/jekyll.yml) with Ruby 3.4 and your default branch. The built-in branch build uses [GitHub’s bundled version](https://pages.github.com/versions/).
+
 ## Check a Liquid expression
 
 Commit the configuration. In **Posts**, create a post and add `{{ page.title }}` in **Source**. Switch back to the visual editor, change the surrounding text and save. Check that the commit contains the literal expression and a [dated filename](https://jekyllrb.com/docs/posts/).

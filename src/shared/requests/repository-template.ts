@@ -1,3 +1,4 @@
+import { repositoryNameIssue } from '#/shared/repository-name'
 import { REPOSITORY_TEMPLATES } from '#/shared/repository-templates'
 import { parseRepositorySearch } from '#/shared/repository-search'
 
@@ -11,14 +12,10 @@ export function parseTemplateCopy(input: unknown) {
     (candidate) => candidate.repository === value.template,
   )
   if (!template) throw new Error('Invalid project template')
-  if (
-    typeof value.name !== 'string' ||
-    !/^(?!\.|\.\.|.*\/|.*\/\.|.*\.\.)(?!@)(?!.*[~^:?*[\]{}()<>#%&!\\$'"|;,])[^\x20\x7f]*[^\x20\x7f.]$/.test(
-      value.name,
-    )
-  ) {
+  if (typeof value.name !== 'string' || repositoryNameIssue(value.name))
     throw new Error('Invalid repository name')
-  }
+  if (value.private !== undefined && typeof value.private !== 'boolean')
+    throw new Error('Invalid repository visibility')
   const [templateOwner, templateRepo] = template.repository.split('/') as [
     string,
     string,
@@ -26,6 +23,7 @@ export function parseTemplateCopy(input: unknown) {
   return {
     account,
     name: value.name,
+    private: value.private === true,
     templateOwner,
     templateRepo,
   }

@@ -49,6 +49,12 @@ In the GitHub App settings, turn off **Expire user authorization tokens**. Pages
 
 Webhook events: `push`, `delete`, `repository`, `installation_target` and `workflow_run`. Webhooks are delivered to `/api/webhook/github` and verified with `GITHUB_APP_WEBHOOK_SECRET`.
 
+## Creating sites from templates
+
+Pages CMS checks the GitHub App permissions for each account. To create repositories from templates, the installation needs **Contents** read access and either **Repository creation** or **Administration** write access. See [GitHub’s template permissions](https://docs.github.com/en/rest/repos/repos#create-a-repository-using-a-template).
+
+For a new app, the setup script accepts `--templates` to request **Administration** write access. For an existing app, grant the narrower **Repository creation** permission if available. The installation owner must approve the change. Existing repositories remain editable without repository creation access.
+
 ## Changing permissions later
 
 When an app's permissions change, each installation's owner must approve the new permissions on GitHub. Until they do, features that depend on them won't work for that installation.

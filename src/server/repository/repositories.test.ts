@@ -44,6 +44,44 @@ describe('mergeProjectAccounts', () => {
 })
 
 describe('createRepositoryService', () => {
+  it('rechecks template creation permission before calling GitHub', async () => {
+    const database = {
+      query: {
+        accountTable: { findFirst: async () => ({ accessToken: 'token' }) },
+      },
+    } as unknown as Database
+    const createRepositoryFromTemplate = vi.fn()
+    const service = createRepositoryService(
+      database,
+      database,
+      {} as RepositoryAccessService,
+      (() => ({
+        listInstallations: async () => [
+          {
+            id: 1,
+            account: { login: 'owner', type: 'User' },
+            repositorySelection: 'all',
+            canCreateRepositories: false,
+          },
+        ],
+        createRepositoryFromTemplate,
+      })) as unknown as GitHubApiFactory,
+    )
+    await expect(
+      service.createFromTemplate(
+        { id: 'user', email: 'user@example.com', githubUsername: 'owner' },
+        {
+          owner: 'owner',
+          repo: 'blog',
+          private: true,
+          installationId: 1,
+          templateOwner: 'pagescms',
+          templateRepo: 'astro-blog-template',
+        },
+      ),
+    ).rejects.toThrow('cannot create repositories')
+    expect(createRepositoryFromTemplate).not.toHaveBeenCalled()
+  })
   it('shows up to five editable repositories from ten search results', async () => {
     const database = {
       $client: { execute: vi.fn(async () => ({ rows: [] })) },

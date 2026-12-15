@@ -411,6 +411,66 @@ describe('createGitHubApi', () => {
     expect(fetcher).toHaveBeenCalledOnce()
   })
 
+  it.each([
+    [{ contents: 'read', repository_creation: 'write' }, true],
+    [{ contents: 'write', administration: 'write' }, true],
+    [{ contents: 'write', administration: 'read' }, false],
+    [{ repository_creation: 'write' }, false],
+    [{}, false],
+  ] as const)(
+    'reads template creation access from %j',
+    async (permissions, expected) => {
+      const api = createGitHubApi('token', async () =>
+        jsonResponse({
+          total_count: 1,
+          installations: [
+            {
+              id: 1,
+              account: { login: 'acme', type: 'Organization' },
+              repository_selection: 'all',
+              permissions,
+            },
+          ],
+        }),
+      )
+      expect((await api.listInstallations())[0].canCreateRepositories).toBe(
+        expected,
+      )
+    },
+  )
+
+  it.each([
+    [{ field: 'name', code: 'already_exists' }, 409],
+    [
+      {
+        field: 'name',
+        code: 'custom',
+        message: 'name already exists on this account',
+      },
+      409,
+    ],
+    [{ field: 'private', code: 'invalid' }, 422],
+  ] as const)(
+    'only treats duplicate repository names as conflicts: %j',
+    async (issue, status) => {
+      const api = createGitHubApi('token', async () =>
+        jsonResponse(
+          { message: 'Validation Failed', errors: [issue] },
+          { status: 422 },
+        ),
+      )
+      await expect(
+        api.createRepositoryFromTemplate({
+          templateOwner: 'pagescms',
+          templateRepo: 'astro-blog-template',
+          owner: 'acme',
+          repo: 'first',
+          private: true,
+        }),
+      ).rejects.toMatchObject({ status })
+    },
+  )
+
   it('maps writable installation repositories without an SDK dependency', async () => {
     const fetcher = vi.fn(async () =>
       jsonResponse({ total_count: 1, repositories: [repository] }),
@@ -1275,41 +1335,45 @@ describe('createGitHubApi', () => {
     expect(fetcher).toHaveBeenCalledOnce()
   })
 
-  it('creates a repository from an approved template', async () => {
-    let request: { url?: string; method?: string; body?: unknown } = {}
-    const fetcher = vi.fn(
-      async (input: RequestInfo | URL, init?: RequestInit) => {
-        request = {
-          url: String(input),
-          method: init?.method,
-          body: JSON.parse(String(init?.body)),
-        }
-        return jsonResponse({
-          owner: { login: 'PagesCMS' },
-          name: 'my-blog',
-          default_branch: 'main',
-        })
-      },
-    )
+  it.each([false, true])(
+    'creates a repository from an approved template with private=%s',
+    async (isPrivate) => {
+      let request: { url?: string; method?: string; body?: unknown } = {}
+      const fetcher = vi.fn(
+        async (input: RequestInfo | URL, init?: RequestInit) => {
+          request = {
+            url: String(input),
+            method: init?.method,
+            body: JSON.parse(String(init?.body)),
+          }
+          return jsonResponse({
+            owner: { login: 'PagesCMS' },
+            name: 'my-blog',
+            default_branch: 'main',
+          })
+        },
+      )
 
-    await expect(
-      createGitHubApi('token', fetcher).createRepositoryFromTemplate({
-        templateOwner: 'pagescms',
-        templateRepo: 'astro-blog-template',
+      await expect(
+        createGitHubApi('token', fetcher).createRepositoryFromTemplate({
+          templateOwner: 'pagescms',
+          templateRepo: 'astro-blog-template',
+          private: isPrivate,
+          owner: 'PagesCMS',
+          repo: 'my-blog',
+        }),
+      ).resolves.toEqual({
         owner: 'PagesCMS',
         repo: 'my-blog',
-      }),
-    ).resolves.toEqual({
-      owner: 'PagesCMS',
-      repo: 'my-blog',
-      defaultBranch: 'main',
-    })
-    expect(request).toEqual({
-      url: 'https://api.github.com/repos/pagescms/astro-blog-template/generate',
-      method: 'POST',
-      body: { owner: 'PagesCMS', name: 'my-blog' },
-    })
-  })
+        defaultBranch: 'main',
+      })
+      expect(request).toEqual({
+        url: 'https://api.github.com/repos/pagescms/astro-blog-template/generate',
+        method: 'POST',
+        body: { owner: 'PagesCMS', name: 'my-blog', private: isPrivate },
+      })
+    },
+  )
 
   it('loads and cancels workflow runs by ID without an SDK', async () => {
     const requests: Array<{ url: string; method: string }> = []

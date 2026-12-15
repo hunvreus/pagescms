@@ -27,6 +27,8 @@ content:
 
 ## Keep links working
 
+The Pages CMS starter uses the title field for the page heading, sidebar and homepage. Begin sections in the body with `##`. Rebuild after adding, renaming or deleting a guide to refresh the navigation.
+
 [VitePress routes](https://vitepress.dev/guide/routing) follow filenames. Changing the heading in `install.md` leaves its URL intact. Renaming the file requires updating links and any manual sidebar entries. If you set `srcDir`, resolve the guide and [public image](https://vitepress.dev/guide/asset-handling) paths from that source directory.
 
 Use the code field for Vue syntax, custom containers and code group markers. For guides containing only standard Markdown, use `{ name: body, type: rich-text }`.

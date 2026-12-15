@@ -34,6 +34,7 @@ export interface RepositoryAccount {
   repositorySelection: 'all' | 'selected'
   installationId: number
   collaboratorOnly?: true
+  canCreateRepositories?: boolean
 }
 
 export interface RepositorySummary {
@@ -70,6 +71,7 @@ export function mergeRepositoryAccounts(
       type: installation.account.type === 'User' ? 'user' : 'org',
       repositorySelection: installation.repositorySelection,
       installationId: installation.id,
+      canCreateRepositories: installation.canCreateRepositories,
     }
     accounts.set(accountKey(account), account)
   }
@@ -222,6 +224,7 @@ export function createRepositoryService(
         repo: string
         templateOwner: string
         templateRepo: string
+        private: boolean
       },
     ) {
       const token = (await readGitHubAccount(user.id))?.accessToken
@@ -237,6 +240,10 @@ export function createRepositoryService(
       )
       if (!installation)
         throw new UserError('GitHub installation was not found')
+      if (installation.canCreateRepositories === false)
+        throw new UserError(
+          'The GitHub App cannot create repositories in this account.',
+        )
       return api.createRepositoryFromTemplate(input)
     },
 

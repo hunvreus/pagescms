@@ -3,7 +3,9 @@ title: Next.js
 description: Edit MDX posts while keeping imports and JSX in source.
 ---
 
-Use this when the blog reads `content/posts/*.mdx` and parses YAML front matter. The default `@next/mdx` integration does not parse front matter on its own. Keep your existing loader or use the source-only option below.
+The [Next.js starter](https://github.com/pagescms/nextjs-blog-template) reads Markdown files with the `.md` extension. Keep its included configuration for that setup.
+
+Use the example below when the blog reads `content/posts/*.mdx` and parses YAML front matter. The default `@next/mdx` integration does not parse front matter on its own. Keep your existing loader or use the source-only option below.
 
 ## Configure the collection
 

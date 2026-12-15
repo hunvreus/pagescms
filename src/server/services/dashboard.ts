@@ -67,6 +67,7 @@ export async function copyTemplate(
         installationId: data.account.installationId,
         owner: data.account.login,
         repo: data.name,
+        private: data.private,
         templateOwner: data.templateOwner,
         templateRepo: data.templateRepo,
       }),

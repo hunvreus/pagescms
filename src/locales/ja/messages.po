@@ -464,7 +464,6 @@ msgstr "{0} 件を選択中"
 #: ../components/repository-shell.tsx
 #: ../features/dashboard/recent-repository-list.tsx
 #: ../features/dashboard/repository-selector.tsx
-#: ../features/dashboard/repository-templates.tsx
 msgid "{0}'s avatar"
 msgstr "{0}のアバター"
 
@@ -1008,6 +1007,10 @@ msgstr "管理者に GitHub App の設定を依頼してください。"
 msgid "Authentication required"
 msgstr "認証が必要です"
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "Avoid leading, trailing or consecutive periods and the .git suffix."
+msgstr "先頭や末尾のピリオド、連続するピリオド、末尾の .git は使用できません。"
+
 #: ../components/settings-back-link.tsx
 msgid "Back"
 msgstr "戻る"
@@ -1045,6 +1048,14 @@ msgstr "ブロックスタイル"
 msgid "Blocks must have a ''fields'' attribute or inherit one from a component."
 msgstr "ブロックには ''fields'' 属性を指定するか、コンポーネントから継承する必要があります。"
 
+#: ../features/dashboard/template-carousel.tsx
+msgid "Blog"
+msgstr "ブログ"
+
+#: ../features/dashboard/repository-templates.tsx
+#~ msgid "Blogs"
+#~ msgstr "ブログ"
+
 #: ../components/ui/editor/index.tsx
 msgid "Bold"
 msgstr "太字"
@@ -1080,6 +1091,10 @@ msgstr "ブランチ"
 #: ../components/ui/breadcrumb.tsx
 msgid "breadcrumb"
 msgstr "パンくずリスト"
+
+#: ../features/dashboard/repository-template-preview.tsx
+msgid "Browse templates"
+msgstr "テンプレートを見る"
 
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Bulk import"
@@ -1189,6 +1204,10 @@ msgstr "メディアのプロパティ {value1} に対して {value0} を実行�
 msgid "Cannot encode an empty route segment"
 msgstr "空のルートセグメントはエンコードできません"
 
+#: ../features/dashboard/repository-templates.tsx
+#~ msgid "Change"
+#~ msgstr "変更"
+
 #. placeholder {0}: renaming?.name
 #: ../features/collections/collection-page.tsx
 msgid "Change the filename for {0}."
@@ -1235,6 +1254,10 @@ msgstr "5 MB 未満の画像を選択してください。"
 msgid "Choose a PNG, JPEG or WebP picture."
 msgstr "PNG、JPEG、WebP のいずれかの画像を選択してください。"
 
+#: ../features/dashboard/repository-templates.tsx
+#~ msgid "Choose a template"
+#~ msgstr "テンプレートを選択"
+
 #: known-errors.ts
 msgid "Choose a version for every conflicting field."
 msgstr "競合しているすべてのフィールドについて、使用するバージョンを選択してください。"
@@ -1246,6 +1269,14 @@ msgstr "画像を選択"
 #: ../components/structured-content-field.tsx
 msgid "Choose files"
 msgstr "ファイルを選択"
+
+#: ../features/dashboard/repository-template-preview.tsx
+msgid "Choose from {count} blog and docs templates for Astro, Next.js, Hugo, VitePress, and more."
+msgstr "Astro、Next.js、Hugo、VitePress など、ブログやドキュメント向けの {count} 種類のテンプレートから選べます。"
+
+#: ../features/dashboard/repository-template-preview.tsx
+#~ msgid "Choose from {count} blog and documentation templates."
+#~ msgstr "ブログやドキュメント用のテンプレートを {count} 種類から選べます。"
 
 #: ../components/structured-content-field.tsx
 msgid "Choose images"
@@ -1520,6 +1551,7 @@ msgstr "スタンドアロンページの名前空間 {value0} が競合して�
 msgid "Connect"
 msgstr "接続"
 
+#: ../features/dashboard/repository-dashboard.tsx
 #: ../features/settings/user-settings.tsx
 msgid "Connect to access your GitHub repositories."
 msgstr "接続して GitHub リポジトリにアクセスします。"
@@ -1624,8 +1656,8 @@ msgid "Copy saved content from {0} to {label}. This replaces the current languag
 msgstr "{0} の保存済みの内容を {label} にコピーします。現在の言語の下書きは未保存の変更も含めて置き換わります。コピー元の言語には影響しません。確認してから保存してください。"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Copy template"
-msgstr "テンプレートをコピー"
+#~ msgid "Copy template"
+#~ msgstr "テンプレートをコピー"
 
 #: known-errors.ts
 msgid "Could not cancel “{value0}”"
@@ -1956,8 +1988,8 @@ msgstr "サインインコードを確認できませんでした。もう一度
 
 #. placeholder {0}: template.repository
 #: ../features/dashboard/repository-templates.tsx
-msgid "Create {0} under one of your GitHub accounts."
-msgstr "{0} をいずれかの GitHub アカウントで作成してください。"
+#~ msgid "Create {0} under one of your GitHub accounts."
+#~ msgstr "{0} をいずれかの GitHub アカウントで作成してください。"
 
 #: ../routes/github.$owner.$repo.index.tsx
 msgid "Create a branch and add a .pages.yml file to configure this repository."
@@ -1988,8 +2020,8 @@ msgid "Create branch…"
 msgstr "ブランチを作成…"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Create copy"
-msgstr "コピーを作成"
+#~ msgid "Create copy"
+#~ msgstr "コピーを作成"
 
 #: ../components/collection-entry-creator.tsx
 msgid "Create entry"
@@ -2001,8 +2033,16 @@ msgid "Create folder"
 msgstr "フォルダーを作成"
 
 #: ../features/dashboard/repository-template-preview.tsx
-msgid "Create from a template"
-msgstr "テンプレートから作成"
+#~ msgid "Create from a template"
+#~ msgstr "テンプレートから作成"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "Create site"
+msgstr "サイトを作成"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "Create your site"
+msgstr "サイトを作成"
 
 #: known-errors.ts
 msgid "Creating entries is disabled for this collection"
@@ -2165,8 +2205,13 @@ msgid "Displays the mobile sidebar."
 msgstr "モバイルサイドバーを表示します。"
 
 #: ../features/dashboard/about-dialog.tsx
+#: ../features/dashboard/template-carousel.tsx
 msgid "Docs"
 msgstr "ドキュメント"
+
+#: ../features/dashboard/repository-templates.tsx
+#~ msgid "Documentation"
+#~ msgstr "ドキュメント"
 
 #: ../features/admin/allowlist-table.tsx
 #: ../features/admin/sign-in-allowlist.tsx
@@ -2303,6 +2348,10 @@ msgstr "暗号化キーはちょうど 32 バイトである必要がありま�
 #: ../features/account/delete-account.tsx
 msgid "Enter {0} to confirm"
 msgstr "確認のため {0} を入力してください"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "Enter a name between 1 and 100 characters."
+msgstr "名前は 1 〜 100 文字で入力してください。"
 
 #: ../components/collaborator-invite-input.tsx
 #: known-errors.ts
@@ -2667,7 +2716,7 @@ msgid "GitHub connection actions"
 msgstr "GitHub 接続アクション"
 
 #: ../features/account/github-reconnect-actions.tsx
-#: ../features/settings/user-settings.tsx
+#: ../features/account/use-connect-github.ts
 msgid "GitHub connection is temporarily unavailable."
 msgstr "GitHub に一時的に接続できません。"
 
@@ -2763,6 +2812,10 @@ msgstr "GitHub から無効なコミットが返されました"
 #: known-errors.ts
 msgid "GitHub returned invalid directory entries"
 msgstr "GitHub から無効なディレクトリエントリーが返されました"
+
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "GitHub sign-in is disabled. Ask an administrator to enable it to create a site."
+msgstr "GitHub ログインが無効です。サイトを作成するには、管理者に有効化を依頼してください。"
 
 #: ../features/admin/actions-page.tsx
 msgid "GitHub will stop the workflow if it is still running."
@@ -3359,6 +3412,10 @@ msgstr "空欄の場合は設定済みのメッセージを使用します"
 msgid "Leave project"
 msgstr "プロジェクトから退出"
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "Leave unchecked to create a public repository."
+msgstr "チェックを外すと公開リポジトリが作成されます。"
+
 #: ../features/settings/shared-projects.tsx
 msgid "Leaving removes your collaborator access. You’ll need a new invitation to rejoin."
 msgstr "退出すると、共同編集者としてのアクセス権がなくなります。再参加には新しい招待が必要です。"
@@ -3791,6 +3848,10 @@ msgstr "新しい翻訳"
 msgid "Next"
 msgstr "次へ"
 
+#: ../features/dashboard/template-carousel.tsx
+msgid "Next templates"
+msgstr "次のテンプレート"
+
 #: ../features/collections/collection-cell.tsx
 msgid "No"
 msgstr "いいえ"
@@ -3974,6 +4035,10 @@ msgstr "キャッシュを管理できるのは GitHub ユーザーのみです"
 msgid "Only GitHub users can run this action again"
 msgstr "このアクションを再実行できるのは GitHub ユーザーのみです"
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "Only people with access can view it."
+msgstr "アクセス権のあるユーザーのみ閲覧できます。"
+
 #: ../features/admin/admin-page.tsx
 #: ../features/dashboard/recent-repository-list.tsx
 #: ../features/dashboard/repository-selector.tsx
@@ -4055,6 +4120,10 @@ msgstr "ページが見つかりません"
 msgid "Pages CMS social card"
 msgstr "Pages CMS ソーシャルカード"
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "Pages CMS will copy the template to a new GitHub repository."
+msgstr "Pages CMS が新しい GitHub リポジトリにテンプレートをコピーします。"
+
 #: known-errors.ts
 msgid "PAGESCMS_REQUIRE_ACCESS_POLICY must be true or false"
 msgstr "PAGESCMS_REQUIRE_ACCESS_POLICY は true または false で指定してください"
@@ -4135,8 +4204,8 @@ msgstr "コマンドを使うには '/' を押します"
 
 #. placeholder {0}: template.name
 #: ../features/dashboard/repository-template-preview.tsx
-msgid "Preview for {0}"
-msgstr "{0}のプレビュー"
+#~ msgid "Preview for {0}"
+#~ msgstr "{0}のプレビュー"
 
 #: ../components/table-pager.tsx
 #: ../components/ui/pagination.tsx
@@ -4147,6 +4216,10 @@ msgstr "{0}のプレビュー"
 msgid "Previous"
 msgstr "前へ"
 
+#: ../features/dashboard/template-carousel.tsx
+msgid "Previous templates"
+msgstr "前のテンプレート"
+
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "Previously "
 #~ msgstr "以前： "
@@ -4154,6 +4227,10 @@ msgstr "前へ"
 #: ../features/activity/activity-feed-item.tsx
 msgid "Previously {previousPath}"
 msgstr "以前：{previousPath}"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "Private repository"
+msgstr "非公開リポジトリ"
 
 #: ../features/account/profile-settings.tsx
 #: ../features/settings/settings-navigation.ts
@@ -4500,6 +4577,10 @@ msgstr "下書きにはリポジトリの識別情報が必要です"
 msgid "Repository mutation is already running"
 msgstr "リポジトリの変更処理はすでに実行中です"
 
+#: ../features/dashboard/repository-templates.tsx
+#~ msgid "Repository name"
+#~ msgstr "リポジトリ名"
+
 #: ../features/repository/repository-unavailable-error.tsx
 msgid "Repository not found"
 msgstr "リポジトリが見つかりません"
@@ -4753,6 +4834,11 @@ msgstr "実行履歴を検索…"
 msgid "Search users"
 msgstr "ユーザーを検索"
 
+#. placeholder {0}: selected.name
+#: ../features/dashboard/repository-templates.tsx
+msgid "See {0} template on GitHub"
+msgstr "GitHub で {0} のテンプレートを見る"
+
 #: ../features/collections/collection-page.tsx
 msgid "See all files"
 msgstr "すべてのファイルを見る"
@@ -4868,6 +4954,7 @@ msgid "Sign in to Pages CMS"
 msgstr "Pages CMS にサインイン"
 
 #: ../components/sign-in-form.tsx
+#: ../features/dashboard/repository-dashboard.tsx
 msgid "Sign in with GitHub"
 msgstr "GitHub でサインイン"
 
@@ -4959,6 +5046,10 @@ msgstr "{language}の翻訳を開始"
 msgid "Start a blank draft or copy the content you are viewing, including unsaved changes. An existing local draft will be resumed. Nothing is published until you save."
 msgstr "空の下書きから始めるか、表示中のコンテンツ（未保存の変更を含む）をコピーします。既存のローカルの下書きがある場合は再開されます。保存するまでは何も公開されません。"
 
+#: ../features/dashboard/repository-template-preview.tsx
+msgid "Start a new site"
+msgstr "新しいサイトを作成"
+
 #: ../features/account/content-editing-preferences.tsx
 msgid "Start blank"
 msgstr "空の状態から始める"
@@ -5021,6 +5112,10 @@ msgstr "システム"
 #: ../components/ui/editor/slash-command/suggestion.tsx
 msgid "Table"
 msgstr "テーブル"
+
+#: ../features/dashboard/template-carousel.tsx
+msgid "Template"
+msgstr "テンプレート"
 
 #: ../components/ui/editor/index.tsx
 #: ../components/ui/editor/slash-command/suggestion.tsx
@@ -5114,6 +5209,10 @@ msgstr "ファイル名またはフォルダーが予約済みのロケール名
 #: known-errors.ts
 msgid "The files scheme requires i18n.path"
 msgstr "files 方式では i18n.path が必要です"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "The GitHub App can’t create repositories in this account. Choose another account or ask an administrator to enable repository creation."
+msgstr "GitHub App にはこのアカウントでリポジトリを作成する権限がありません。別のアカウントを選ぶか、管理者に権限の付与を依頼してください。"
 
 #: known-errors.ts
 msgid "The invitation batch limit is {limit}."
@@ -5316,6 +5415,10 @@ msgstr "置き換えが完了する前にファイルが削除されました。
 #: known-errors.ts
 msgid "This media item already has an operation in progress."
 msgstr "このメディア項目ではすでに操作が進行中です。"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "This name is already taken in the selected account."
+msgstr "この名前は選択したアカウントですでに使われています。"
 
 #: known-errors.ts
 msgid "This operation is already in progress."
@@ -5557,6 +5660,10 @@ msgstr "自分の変更をすべて使用"
 msgid "Use latest saved version"
 msgstr "最新の保存バージョンを使用"
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "Use letters A–Z, numbers, hyphens, underscores and periods. Spaces aren’t allowed."
+msgstr "半角英数字、ハイフン、アンダースコア、ピリオドを使用してください。スペースは使用できません。"
+
 #: ../features/drafts/draft-merge-dialog.tsx
 msgid "Use my changes"
 msgstr "自分の変更を使用"
@@ -5649,6 +5756,10 @@ msgstr "GitHub との接続を更新できませんでした。もう一度お�
 #: ../routes/auth.error.tsx
 msgid "We couldn’t sign you in"
 msgstr "サインインできませんでした"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "We'll use this name for your new GitHub repository. It must be unique within the selected account."
+msgstr "この名前で GitHub リポジトリを作成します。選択したアカウントでまだ使用されていない名前を入力してください。"
 
 #: ../features/dashboard/about-dialog.tsx
 msgid "Website"

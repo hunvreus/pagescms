@@ -1,6 +1,13 @@
+import {
+  findRepositoryTemplate,
+  installationState,
+} from '#/shared/repository-templates'
 import type { RequestServices } from '#/server/context'
 
-export function githubAppInstall(services: RequestServices) {
+export function githubAppInstall(
+  services: RequestServices,
+  templateId?: string,
+) {
   const appName = services.configuration.githubAppName
   if (!appName) {
     return Response.json(
@@ -8,8 +15,10 @@ export function githubAppInstall(services: RequestServices) {
       { status: 503 },
     )
   }
-  return Response.redirect(
+  const url = new URL(
     `https://github.com/apps/${encodeURIComponent(appName)}/installations/new`,
-    302,
   )
+  const template = findRepositoryTemplate(templateId)
+  if (template) url.searchParams.set('state', installationState(template))
+  return Response.redirect(url, 302)
 }

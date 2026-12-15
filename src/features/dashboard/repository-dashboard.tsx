@@ -4,6 +4,9 @@ import {
 } from '@lingui/react/macro'
 import { Fragment, useEffect, useState } from 'react'
 
+import type { RepositoryTemplate } from '#/shared/repository-templates'
+import { useConnectGithub } from '#/features/account/use-connect-github'
+import { Spinner } from '#/components/ui/spinner'
 import { Button } from '#/components/ui/button'
 import {
   Empty,
@@ -38,6 +41,8 @@ type RepositoryDashboardData = {
   accounts: readonly RepositoryAccount[]
   githubAppInstallAvailable: boolean
   githubConnected: boolean
+  githubAvailable?: boolean
+  template?: RepositoryTemplate
   isAdmin: boolean
   user: CurrentUser
 }
@@ -80,6 +85,8 @@ function RepositoryDashboardContent({
   accounts,
   githubAppInstallAvailable,
   githubConnected,
+  githubAvailable,
+  template,
   user,
 }: RepositoryDashboardData) {
   const { t: _t } = useUiMessages()
@@ -106,9 +113,18 @@ function RepositoryDashboardContent({
     )
   }, [accounts, user.githubUsername, user.id])
   const email = user.email
+  const installations = accounts.filter((account) => !account.collaboratorOnly)
+  const needsSetup = template && (!githubConnected || !installations.length)
 
   return (
     <>
+      {needsSetup && !githubConnected ? (
+        <TemplateConnection
+          userId={user.id}
+          template={template}
+          available={githubAvailable}
+        />
+      ) : null}
       {accounts.length ? (
         <div className="space-y-8">
           <section className="space-y-4">
@@ -126,20 +142,26 @@ function RepositoryDashboardContent({
               githubConnected={githubConnected}
             />
           </section>
-          {githubConnected ? (
+          {githubConnected && installations.length ? (
             <RepositoryTemplates
-              accounts={accounts}
-              defaultAccount={selectedAccount}
+              accounts={installations}
+              defaultAccount={
+                selectedAccount?.collaboratorOnly ? null : selectedAccount
+              }
+              selected={template}
             />
           ) : null}
         </div>
-      ) : githubConnected ? (
+      ) : null}
+      {githubConnected && (!accounts.length || needsSetup) ? (
         <Empty className="border-0">
           <EmptyHeader>
             <EmptyTitle>
-              {githubAppInstallAvailable
-                ? _t({ message: 'Install the GitHub App' })
-                : _t({ message: 'GitHub App unavailable' })}
+              {template
+                ? template.name
+                : githubAppInstallAvailable
+                  ? _t({ message: 'Install the GitHub App' })
+                  : _t({ message: 'GitHub App unavailable' })}
             </EmptyTitle>
             <EmptyDescription>
               {githubAppInstallAvailable
@@ -156,14 +178,20 @@ function RepositoryDashboardContent({
           {githubAppInstallAvailable ? (
             <EmptyContent>
               <Button asChild size="sm">
-                <a href="/api/github-app/install">
+                <a
+                  href={
+                    template
+                      ? `/api/github-app/install?template=${template.id}`
+                      : '/api/github-app/install'
+                  }
+                >
                   <UiTrans>Install GitHub App</UiTrans>
                 </a>
               </Button>
             </EmptyContent>
           ) : null}
         </Empty>
-      ) : (
+      ) : !accounts.length && !githubConnected && !template ? (
         <Empty className="border-0">
           <EmptyHeader>
             <EmptyTitle>
@@ -180,7 +208,53 @@ function RepositoryDashboardContent({
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
-      )}
+      ) : null}
     </>
+  )
+}
+
+function TemplateConnection({
+  userId,
+  template,
+  available,
+}: {
+  userId: string
+  template: RepositoryTemplate
+  available?: boolean
+}) {
+  const { connecting, connectGithub } = useConnectGithub(
+    userId,
+    `/?template=${template.id}`,
+  )
+  return (
+    <Empty className="border-0">
+      <EmptyHeader>
+        <EmptyTitle>{template.name}</EmptyTitle>
+        <EmptyDescription>
+          {available ? (
+            <UiTrans>Connect to access your GitHub repositories.</UiTrans>
+          ) : (
+            <UiTrans>
+              GitHub sign-in is disabled. Ask an administrator to enable it to
+              create a site.
+            </UiTrans>
+          )}
+        </EmptyDescription>
+      </EmptyHeader>
+      {available ? (
+        <EmptyContent>
+          <Button
+            type="button"
+            size="sm"
+            aria-busy={connecting}
+            disabled={connecting}
+            onClick={() => void connectGithub()}
+          >
+            <UiTrans>Sign in with GitHub</UiTrans>
+            {connecting ? <Spinner aria-hidden="true" /> : null}
+          </Button>
+        </EmptyContent>
+      ) : null}
+    </Empty>
   )
 }

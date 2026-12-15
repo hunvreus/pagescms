@@ -161,3 +161,26 @@ test('recent projects render while repository discovery is still loading', async
     page.getByRole('link', { name: 'recent-only', exact: true }),
   ).toBeVisible()
 })
+
+test('site creation starts with the active account and preserves a manual override', async ({
+  page,
+}) => {
+  const projects = page
+    .getByRole('heading', { name: 'Open a project', exact: true })
+    .locator('..')
+  await projects.getByRole('button', { name: /pagescms/ }).click()
+  await page.getByRole('menuitem', { name: /studio/ }).click()
+  await expect(
+    projects.getByRole('link', { name: 'studio-project', exact: true }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Browse templates' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: 'Account studio' }).click()
+  await page.getByRole('menuitem', { name: /pagescms/ }).click()
+  await dialog.getByText('Hugo', { exact: true }).click()
+  await expect(
+    dialog.getByRole('button', { name: 'Account pagescms' }),
+  ).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(projects.getByRole('button', { name: /studio/ })).toBeVisible()
+})
