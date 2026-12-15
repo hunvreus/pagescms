@@ -490,7 +490,6 @@ msgstr "{0} sélectionné(s)"
 #: ../components/repository-shell.tsx
 #: ../features/dashboard/recent-repository-list.tsx
 #: ../features/dashboard/repository-selector.tsx
-#: ../features/dashboard/repository-templates.tsx
 msgid "{0}'s avatar"
 msgstr "Avatar de {0}"
 
@@ -1058,6 +1057,10 @@ msgstr "Demandez à votre administrateur de configurer la GitHub App."
 msgid "Authentication required"
 msgstr "Authentification requise"
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "Avoid leading, trailing or consecutive periods and the .git suffix."
+msgstr "Évitez les points au début ou à la fin du nom, les points consécutifs et le suffixe .git."
+
 #: ../components/settings-back-link.tsx
 msgid "Back"
 msgstr "Retour"
@@ -1108,6 +1111,14 @@ msgstr "Style de bloc"
 msgid "Blocks must have a ''fields'' attribute or inherit one from a component."
 msgstr "Les blocs doivent avoir un attribut ''fields'' ou en hériter d’un composant."
 
+#: ../features/dashboard/template-carousel.tsx
+msgid "Blog"
+msgstr "Blog"
+
+#: ../features/dashboard/repository-templates.tsx
+#~ msgid "Blogs"
+#~ msgstr "Blogs"
+
 #: ../components/ui/editor/index.tsx
 msgid "Bold"
 msgstr "Gras"
@@ -1143,6 +1154,10 @@ msgstr "Branches"
 #: ../components/ui/breadcrumb.tsx
 msgid "breadcrumb"
 msgstr "fil d’Ariane"
+
+#: ../features/dashboard/repository-template-preview.tsx
+msgid "Browse templates"
+msgstr "Voir les modèles"
 
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Bulk import"
@@ -1256,6 +1271,10 @@ msgstr "Impossible de {value0} la propriété média {value1}"
 msgid "Cannot encode an empty route segment"
 msgstr "Impossible d’encoder un segment de route vide"
 
+#: ../features/dashboard/repository-templates.tsx
+#~ msgid "Change"
+#~ msgstr "Changer"
+
 #: ../features/collections/collection-page.tsx
 #~ msgid "Change the filename for "
 #~ msgstr "Modifier le nom de fichier de "
@@ -1314,6 +1333,10 @@ msgstr "Choisissez une image de moins de 5 Mo."
 msgid "Choose a PNG, JPEG or WebP picture."
 msgstr "Choisissez une image PNG, JPEG ou WebP."
 
+#: ../features/dashboard/repository-templates.tsx
+#~ msgid "Choose a template"
+#~ msgstr "Choisir un modèle"
+
 #: known-errors.ts
 msgid "Choose a version for every conflicting field."
 msgstr "Choisissez une version pour chaque champ en conflit."
@@ -1325,6 +1348,14 @@ msgstr "Choisir une image"
 #: ../components/structured-content-field.tsx
 msgid "Choose files"
 msgstr "Choisir des fichiers"
+
+#: ../features/dashboard/repository-template-preview.tsx
+msgid "Choose from {count} blog and docs templates for Astro, Next.js, Hugo, VitePress, and more."
+msgstr "Choisissez parmi {count} modèles de blog et de documentation pour Astro, Next.js, Hugo, VitePress et bien d’autres."
+
+#: ../features/dashboard/repository-template-preview.tsx
+#~ msgid "Choose from {count} blog and documentation templates."
+#~ msgstr "Choisissez parmi {count} modèles de blog et de documentation."
 
 #: ../components/structured-content-field.tsx
 msgid "Choose images"
@@ -1607,6 +1638,7 @@ msgstr "Espace de noms de page autonome en conflit : {value0}"
 msgid "Connect"
 msgstr "Connecter"
 
+#: ../features/dashboard/repository-dashboard.tsx
 #: ../features/settings/user-settings.tsx
 msgid "Connect to access your GitHub repositories."
 msgstr "Connectez-vous pour accéder à vos dépôts GitHub."
@@ -1735,8 +1767,8 @@ msgstr "Copiez le contenu enregistré de {0} vers {label}. Cette opération remp
 #~ msgstr "Copie enregistrée dans {destination}."
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Copy template"
-msgstr "Copier le modèle"
+#~ msgid "Copy template"
+#~ msgstr "Copier le modèle"
 
 #: ../features/account/invite-page.tsx
 #~ msgid "Could not accept invitation."
@@ -2144,8 +2176,8 @@ msgstr "Impossible de vérifier le code de connexion. Réessayez."
 
 #. placeholder {0}: template.repository
 #: ../features/dashboard/repository-templates.tsx
-msgid "Create {0} under one of your GitHub accounts."
-msgstr "Créez {0} sous l’un de vos comptes GitHub."
+#~ msgid "Create {0} under one of your GitHub accounts."
+#~ msgstr "Créez {0} sous l’un de vos comptes GitHub."
 
 #: ../routes/github.$owner.$repo.index.tsx
 msgid "Create a branch and add a .pages.yml file to configure this repository."
@@ -2180,8 +2212,8 @@ msgid "Create branch…"
 msgstr "Créer une branche…"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Create copy"
-msgstr "Créer une copie"
+#~ msgid "Create copy"
+#~ msgstr "Créer une copie"
 
 #: ../components/collection-entry-creator.tsx
 msgid "Create entry"
@@ -2193,8 +2225,16 @@ msgid "Create folder"
 msgstr "Créer le dossier"
 
 #: ../features/dashboard/repository-template-preview.tsx
-msgid "Create from a template"
-msgstr "Créer à partir d’un modèle"
+#~ msgid "Create from a template"
+#~ msgstr "Créer à partir d’un modèle"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "Create site"
+msgstr "Créer le site"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "Create your site"
+msgstr "Créer votre site"
 
 #: known-errors.ts
 msgid "Creating entries is disabled for this collection"
@@ -2361,8 +2401,13 @@ msgid "Displays the mobile sidebar."
 msgstr "Affiche la barre latérale mobile."
 
 #: ../features/dashboard/about-dialog.tsx
+#: ../features/dashboard/template-carousel.tsx
 msgid "Docs"
 msgstr "Documentation"
+
+#: ../features/dashboard/repository-templates.tsx
+#~ msgid "Documentation"
+#~ msgstr "Documentation"
 
 #: ../features/admin/allowlist-table.tsx
 #: ../features/admin/sign-in-allowlist.tsx
@@ -2507,6 +2552,10 @@ msgstr "La clé de chiffrement doit contenir exactement 32 octets"
 #: ../features/account/delete-account.tsx
 msgid "Enter {0} to confirm"
 msgstr "Saisissez {0} pour confirmer"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "Enter a name between 1 and 100 characters."
+msgstr "Saisissez un nom de 1 à 100 caractères."
 
 #: ../components/collaborator-invite-input.tsx
 #: known-errors.ts
@@ -2883,7 +2932,7 @@ msgid "GitHub connection actions"
 msgstr "Actions de la connexion GitHub"
 
 #: ../features/account/github-reconnect-actions.tsx
-#: ../features/settings/user-settings.tsx
+#: ../features/account/use-connect-github.ts
 msgid "GitHub connection is temporarily unavailable."
 msgstr "La connexion à GitHub est temporairement indisponible."
 
@@ -2979,6 +3028,10 @@ msgstr "GitHub a renvoyé des commits non valides"
 #: known-errors.ts
 msgid "GitHub returned invalid directory entries"
 msgstr "GitHub a renvoyé des entrées de dossier non valides"
+
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "GitHub sign-in is disabled. Ask an administrator to enable it to create a site."
+msgstr "La connexion via GitHub est désactivée. Demandez à un administrateur de l’activer pour créer un site."
 
 #: ../features/admin/actions-page.tsx
 msgid "GitHub will stop the workflow if it is still running."
@@ -3604,6 +3657,10 @@ msgstr "Laissez vide pour utiliser le message configuré"
 msgid "Leave project"
 msgstr "Quitter le projet"
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "Leave unchecked to create a public repository."
+msgstr "Laissez cette case décochée pour créer un dépôt public."
+
 #: ../features/settings/shared-projects.tsx
 msgid "Leaving removes your collaborator access. You’ll need a new invitation to rejoin."
 msgstr "En quittant ce projet, vous perdez votre accès en tant que collaborateur. Vous aurez besoin d’une nouvelle invitation pour le rejoindre."
@@ -4054,6 +4111,10 @@ msgstr "Nouvelles traductions"
 msgid "Next"
 msgstr "Suivant"
 
+#: ../features/dashboard/template-carousel.tsx
+msgid "Next templates"
+msgstr "Modèles suivants"
+
 #: ../features/collections/collection-cell.tsx
 msgid "No"
 msgstr "Non"
@@ -4253,6 +4314,10 @@ msgstr "Seuls les utilisateurs GitHub peuvent gérer le cache"
 msgid "Only GitHub users can run this action again"
 msgstr "Seuls les utilisateurs GitHub peuvent relancer cette action"
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "Only people with access can view it."
+msgstr "Seules les personnes autorisées pourront le consulter."
+
 #: ../features/admin/sign-in-allowlist.tsx
 #~ msgid "Only users whose email matches an allowed address, domain, or pattern can sign in. Without any rules, anyone can sign in."
 #~ msgstr "Seuls les utilisateurs dont l’adresse e-mail correspond à une adresse, un domaine ou un motif autorisé peuvent se connecter. Sans règle, tout le monde peut se connecter."
@@ -4342,6 +4407,10 @@ msgstr "Page introuvable"
 msgid "Pages CMS social card"
 msgstr "Image de partage de Pages CMS"
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "Pages CMS will copy the template to a new GitHub repository."
+msgstr "Pages CMS copiera le modèle dans un nouveau dépôt GitHub."
+
 #: known-errors.ts
 msgid "PAGESCMS_REQUIRE_ACCESS_POLICY must be true or false"
 msgstr "PAGESCMS_REQUIRE_ACCESS_POLICY doit valoir true ou false"
@@ -4422,8 +4491,8 @@ msgstr "Appuyez sur '/' pour les commandes"
 
 #. placeholder {0}: template.name
 #: ../features/dashboard/repository-template-preview.tsx
-msgid "Preview for {0}"
-msgstr "Aperçu de {0}"
+#~ msgid "Preview for {0}"
+#~ msgstr "Aperçu de {0}"
 
 #: ../components/table-pager.tsx
 #: ../components/ui/pagination.tsx
@@ -4434,6 +4503,10 @@ msgstr "Aperçu de {0}"
 msgid "Previous"
 msgstr "Précédent"
 
+#: ../features/dashboard/template-carousel.tsx
+msgid "Previous templates"
+msgstr "Modèles précédents"
+
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "Previously "
 #~ msgstr "Auparavant "
@@ -4441,6 +4514,10 @@ msgstr "Précédent"
 #: ../features/activity/activity-feed-item.tsx
 msgid "Previously {previousPath}"
 msgstr "Auparavant : {previousPath}"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "Private repository"
+msgstr "Dépôt privé"
 
 #: ../features/account/profile-settings.tsx
 #: ../features/settings/settings-navigation.ts
@@ -4815,6 +4892,10 @@ msgstr "L’identité du dépôt est requise pour un brouillon"
 msgid "Repository mutation is already running"
 msgstr "Une modification du dépôt est déjà en cours"
 
+#: ../features/dashboard/repository-templates.tsx
+#~ msgid "Repository name"
+#~ msgstr "Nom du dépôt"
+
 #: ../features/repository/repository-unavailable-error.tsx
 msgid "Repository not found"
 msgstr "Dépôt introuvable"
@@ -5086,6 +5167,11 @@ msgstr "Rechercher des exécutions…"
 msgid "Search users"
 msgstr "Rechercher des utilisateurs"
 
+#. placeholder {0}: selected.name
+#: ../features/dashboard/repository-templates.tsx
+msgid "See {0} template on GitHub"
+msgstr "Voir le modèle {0} sur GitHub"
+
 #: ../features/collections/collection-page.tsx
 msgid "See all files"
 msgstr "Voir tous les fichiers"
@@ -5225,6 +5311,7 @@ msgid "Sign in to Pages CMS"
 msgstr "Se connecter à Pages CMS"
 
 #: ../components/sign-in-form.tsx
+#: ../features/dashboard/repository-dashboard.tsx
 msgid "Sign in with GitHub"
 msgstr "Se connecter avec GitHub"
 
@@ -5332,6 +5419,10 @@ msgstr "Démarrer une traduction en {language}"
 msgid "Start a blank draft or copy the content you are viewing, including unsaved changes. An existing local draft will be resumed. Nothing is published until you save."
 msgstr "Commencez un brouillon vierge ou copiez le contenu affiché, y compris les modifications non enregistrées. Tout brouillon local existant sera repris. Rien n’est publié tant que vous n’enregistrez pas."
 
+#: ../features/dashboard/repository-template-preview.tsx
+msgid "Start a new site"
+msgstr "Créer un nouveau site"
+
 #: ../features/account/content-editing-preferences.tsx
 msgid "Start blank"
 msgstr "Commencer sans contenu"
@@ -5394,6 +5485,10 @@ msgstr "Système"
 #: ../components/ui/editor/slash-command/suggestion.tsx
 msgid "Table"
 msgstr "Tableau"
+
+#: ../features/dashboard/template-carousel.tsx
+msgid "Template"
+msgstr "Modèle"
 
 #: ../components/ui/editor/index.tsx
 #: ../components/ui/editor/slash-command/suggestion.tsx
@@ -5487,6 +5582,10 @@ msgstr "Le nom du fichier ou du dossier entre en conflit avec un nom de langue r
 #: known-errors.ts
 msgid "The files scheme requires i18n.path"
 msgstr "Le schéma files nécessite i18n.path"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "The GitHub App can’t create repositories in this account. Choose another account or ask an administrator to enable repository creation."
+msgstr "L’application GitHub ne peut pas créer de dépôts dans ce compte. Choisissez un autre compte ou demandez à un administrateur d’autoriser la création de dépôts."
 
 #: known-errors.ts
 msgid "The invitation batch limit is {limit}."
@@ -5713,6 +5812,10 @@ msgstr "Le fichier a été supprimé pendant son remplacement. Vous pouvez le t�
 #: known-errors.ts
 msgid "This media item already has an operation in progress."
 msgstr "Une opération est déjà en cours sur ce média."
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "This name is already taken in the selected account."
+msgstr "Ce nom est déjà utilisé dans le compte sélectionné."
 
 #: known-errors.ts
 msgid "This operation is already in progress."
@@ -5978,6 +6081,10 @@ msgstr "Utiliser toutes mes modifications"
 msgid "Use latest saved version"
 msgstr "Utiliser la dernière version enregistrée"
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "Use letters A–Z, numbers, hyphens, underscores and periods. Spaces aren’t allowed."
+msgstr "Utilisez les lettres de A à Z, les chiffres, les traits d’union, les tirets bas et les points. Les espaces sont interdits."
+
 #: ../features/drafts/draft-merge-dialog.tsx
 msgid "Use my changes"
 msgstr "Utiliser mes modifications"
@@ -6074,6 +6181,10 @@ msgstr "Impossible de renouveler votre connexion à GitHub. Réessayez. Si le pr
 #: ../routes/auth.error.tsx
 msgid "We couldn’t sign you in"
 msgstr "Impossible de vous connecter"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "We'll use this name for your new GitHub repository. It must be unique within the selected account."
+msgstr "Ce nom sera celui de votre nouveau dépôt GitHub. Il doit être unique pour le compte sélectionné."
 
 #: ../features/dashboard/about-dialog.tsx
 msgid "Website"

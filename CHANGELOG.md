@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Choose from 12 blog and documentation templates in Projects. Links such as `/?template=astro-blog` open the creation dialog with a template selected after sign-in and GitHub setup. Choose a public or private repository and see name and permission issues before creating it.
+
 ### Fixed
 
 - Show a consistent gradient when a profile picture is missing or fails to load.

@@ -465,7 +465,6 @@ msgstr "已选择 {0} 项"
 #: ../components/repository-shell.tsx
 #: ../features/dashboard/recent-repository-list.tsx
 #: ../features/dashboard/repository-selector.tsx
-#: ../features/dashboard/repository-templates.tsx
 msgid "{0}'s avatar"
 msgstr "{0}的头像"
 
@@ -1024,6 +1023,10 @@ msgstr "请让管理员配置 GitHub App。"
 msgid "Authentication required"
 msgstr "需要身份验证"
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "Avoid leading, trailing or consecutive periods and the .git suffix."
+msgstr "名称不能以点开头或结尾，不能包含连续的点，也不能以 .git 结尾。"
+
 #: ../components/settings-back-link.tsx
 msgid "Back"
 msgstr "返回"
@@ -1070,6 +1073,14 @@ msgstr "块样式"
 msgid "Blocks must have a ''fields'' attribute or inherit one from a component."
 msgstr "块必须具有 ''fields'' 属性或从组件继承一个属性。"
 
+#: ../features/dashboard/template-carousel.tsx
+msgid "Blog"
+msgstr "博客"
+
+#: ../features/dashboard/repository-templates.tsx
+#~ msgid "Blogs"
+#~ msgstr "博客"
+
 #: ../components/ui/editor/index.tsx
 msgid "Bold"
 msgstr "粗体"
@@ -1105,6 +1116,10 @@ msgstr "分支"
 #: ../components/ui/breadcrumb.tsx
 msgid "breadcrumb"
 msgstr "面包屑导航"
+
+#: ../features/dashboard/repository-template-preview.tsx
+msgid "Browse templates"
+msgstr "浏览模板"
 
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Bulk import"
@@ -1214,6 +1229,10 @@ msgstr "无法对媒体属性 {value1} 执行 {value0}"
 msgid "Cannot encode an empty route segment"
 msgstr "无法编码空的路由段"
 
+#: ../features/dashboard/repository-templates.tsx
+#~ msgid "Change"
+#~ msgstr "更换"
+
 #. placeholder {0}: renaming?.name
 #: ../features/collections/collection-page.tsx
 msgid "Change the filename for {0}."
@@ -1264,6 +1283,10 @@ msgstr "选择小于 5 MB 的图片。"
 msgid "Choose a PNG, JPEG or WebP picture."
 msgstr "选择 PNG、JPEG 或 WebP 图片。"
 
+#: ../features/dashboard/repository-templates.tsx
+#~ msgid "Choose a template"
+#~ msgstr "选择模板"
+
 #: known-errors.ts
 msgid "Choose a version for every conflicting field."
 msgstr "为每个冲突字段选择一个版本。"
@@ -1275,6 +1298,14 @@ msgstr "选择图像"
 #: ../components/structured-content-field.tsx
 msgid "Choose files"
 msgstr "选择文件"
+
+#: ../features/dashboard/repository-template-preview.tsx
+msgid "Choose from {count} blog and docs templates for Astro, Next.js, Hugo, VitePress, and more."
+msgstr "从 {count} 个博客和文档模板中选择，支持 Astro、Next.js、Hugo、VitePress 等框架。"
+
+#: ../features/dashboard/repository-template-preview.tsx
+#~ msgid "Choose from {count} blog and documentation templates."
+#~ msgstr "从 {count} 个博客和文档模板中选择。"
 
 #: ../components/structured-content-field.tsx
 msgid "Choose images"
@@ -1557,6 +1588,7 @@ msgstr "独立页面命名空间 {value0} 冲突"
 msgid "Connect"
 msgstr "连接"
 
+#: ../features/dashboard/repository-dashboard.tsx
 #: ../features/settings/user-settings.tsx
 msgid "Connect to access your GitHub repositories."
 msgstr "连接以访问您的 GitHub 仓库。"
@@ -1661,8 +1693,8 @@ msgid "Copy saved content from {0} to {label}. This replaces the current languag
 msgstr "将保存的内容从{0}复制到{label}。这将替换当前语言的草稿，包括未保存的更改。源语言保持不变。准备好后保存。"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Copy template"
-msgstr "复制模板"
+#~ msgid "Copy template"
+#~ msgstr "复制模板"
 
 #: known-errors.ts
 msgid "Could not cancel “{value0}”"
@@ -2066,8 +2098,8 @@ msgstr "无法验证登录验证码。请重试。"
 
 #. placeholder {0}: template.repository
 #: ../features/dashboard/repository-templates.tsx
-msgid "Create {0} under one of your GitHub accounts."
-msgstr "在您的某个 GitHub 账户下创建 {0}。"
+#~ msgid "Create {0} under one of your GitHub accounts."
+#~ msgstr "在您的某个 GitHub 账户下创建 {0}。"
 
 #: ../routes/github.$owner.$repo.index.tsx
 msgid "Create a branch and add a .pages.yml file to configure this repository."
@@ -2098,8 +2130,8 @@ msgid "Create branch…"
 msgstr "创建分支…"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Create copy"
-msgstr "创建副本"
+#~ msgid "Create copy"
+#~ msgstr "创建副本"
 
 #: ../components/collection-entry-creator.tsx
 msgid "Create entry"
@@ -2111,8 +2143,16 @@ msgid "Create folder"
 msgstr "创建文件夹"
 
 #: ../features/dashboard/repository-template-preview.tsx
-msgid "Create from a template"
-msgstr "从模板创建"
+#~ msgid "Create from a template"
+#~ msgstr "从模板创建"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "Create site"
+msgstr "创建网站"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "Create your site"
+msgstr "创建您的网站"
 
 #: known-errors.ts
 msgid "Creating entries is disabled for this collection"
@@ -2275,8 +2315,13 @@ msgid "Displays the mobile sidebar."
 msgstr "显示移动端侧边栏。"
 
 #: ../features/dashboard/about-dialog.tsx
+#: ../features/dashboard/template-carousel.tsx
 msgid "Docs"
 msgstr "文档"
+
+#: ../features/dashboard/repository-templates.tsx
+#~ msgid "Documentation"
+#~ msgstr "文档"
 
 #: ../features/admin/allowlist-table.tsx
 #: ../features/admin/sign-in-allowlist.tsx
@@ -2417,6 +2462,10 @@ msgstr "加密密钥必须恰好包含 32 个字节"
 #: ../features/account/delete-account.tsx
 msgid "Enter {0} to confirm"
 msgstr "输入{0}确认"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "Enter a name between 1 and 100 characters."
+msgstr "请输入 1 到 100 个字符的名称。"
 
 #: ../components/collaborator-invite-input.tsx
 #: known-errors.ts
@@ -2789,7 +2838,7 @@ msgid "GitHub connection actions"
 msgstr "GitHub 连接操作"
 
 #: ../features/account/github-reconnect-actions.tsx
-#: ../features/settings/user-settings.tsx
+#: ../features/account/use-connect-github.ts
 msgid "GitHub connection is temporarily unavailable."
 msgstr "GitHub 连接暂时不可用。"
 
@@ -2885,6 +2934,10 @@ msgstr "GitHub 返回无效提交"
 #: known-errors.ts
 msgid "GitHub returned invalid directory entries"
 msgstr "GitHub 返回无效的目录条目"
+
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "GitHub sign-in is disabled. Ask an administrator to enable it to create a site."
+msgstr "GitHub 登录已停用。请联系管理员启用此功能后再创建网站。"
 
 #: ../features/admin/actions-page.tsx
 msgid "GitHub will stop the workflow if it is still running."
@@ -3501,6 +3554,10 @@ msgstr "留空以使用配置的消息"
 msgid "Leave project"
 msgstr "退出项目"
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "Leave unchecked to create a public repository."
+msgstr "不勾选将创建公开仓库。"
+
 #: ../features/settings/shared-projects.tsx
 msgid "Leaving removes your collaborator access. You’ll need a new invitation to rejoin."
 msgstr "退出后，你将失去协作者访问权限。重新加入需要新的邀请。"
@@ -3933,6 +3990,10 @@ msgstr "新翻译"
 msgid "Next"
 msgstr "下一步"
 
+#: ../features/dashboard/template-carousel.tsx
+msgid "Next templates"
+msgstr "下一组模板"
+
 #: ../features/collections/collection-cell.tsx
 msgid "No"
 msgstr "否"
@@ -4128,6 +4189,10 @@ msgstr "只有 GitHub 用户可以管理缓存"
 msgid "Only GitHub users can run this action again"
 msgstr "只有 GitHub 用户可以再次运行此操作"
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "Only people with access can view it."
+msgstr "仅有访问权限的人可以查看。"
+
 #: ../features/admin/sign-in-allowlist.tsx
 #~ msgid "Only users whose email matches an allowed address, domain, or pattern can sign in. Without any rules, anyone can sign in."
 #~ msgstr "只有电子邮件与允许的地址、域名或模式匹配的用户才能登录。没有规则时，任何人都可以登录。"
@@ -4213,6 +4278,10 @@ msgstr "找不到页面"
 msgid "Pages CMS social card"
 msgstr "Pages CMS 社交卡"
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "Pages CMS will copy the template to a new GitHub repository."
+msgstr "Pages CMS 会将模板复制到新的 GitHub 仓库。"
+
 #: known-errors.ts
 msgid "PAGESCMS_REQUIRE_ACCESS_POLICY must be true or false"
 msgstr "PAGESCMS_REQUIRE_ACCESS_POLICY 必须为 true 或 false"
@@ -4293,8 +4362,8 @@ msgstr "按 '/' 打开命令"
 
 #. placeholder {0}: template.name
 #: ../features/dashboard/repository-template-preview.tsx
-msgid "Preview for {0}"
-msgstr "{0} 的预览"
+#~ msgid "Preview for {0}"
+#~ msgstr "{0} 的预览"
 
 #: ../components/table-pager.tsx
 #: ../components/ui/pagination.tsx
@@ -4305,6 +4374,10 @@ msgstr "{0} 的预览"
 msgid "Previous"
 msgstr "上一页"
 
+#: ../features/dashboard/template-carousel.tsx
+msgid "Previous templates"
+msgstr "上一组模板"
+
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "Previously "
 #~ msgstr "原路径："
@@ -4312,6 +4385,10 @@ msgstr "上一页"
 #: ../features/activity/activity-feed-item.tsx
 msgid "Previously {previousPath}"
 msgstr "原路径：{previousPath}"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "Private repository"
+msgstr "私有仓库"
 
 #: ../features/account/profile-settings.tsx
 #: ../features/settings/settings-navigation.ts
@@ -4669,6 +4746,10 @@ msgstr "草稿需要仓库标识"
 msgid "Repository mutation is already running"
 msgstr "仓库变更操作已在运行"
 
+#: ../features/dashboard/repository-templates.tsx
+#~ msgid "Repository name"
+#~ msgstr "仓库名称"
+
 #: ../features/repository/repository-unavailable-error.tsx
 msgid "Repository not found"
 msgstr "未找到仓库"
@@ -4936,6 +5017,11 @@ msgstr "搜索运行记录…"
 msgid "Search users"
 msgstr "搜索用户"
 
+#. placeholder {0}: selected.name
+#: ../features/dashboard/repository-templates.tsx
+msgid "See {0} template on GitHub"
+msgstr "在 GitHub 上查看 {0} 模板"
+
 #: ../features/collections/collection-page.tsx
 msgid "See all files"
 msgstr "查看所有文件"
@@ -5067,6 +5153,7 @@ msgid "Sign in to Pages CMS"
 msgstr "登录 Pages CMS"
 
 #: ../components/sign-in-form.tsx
+#: ../features/dashboard/repository-dashboard.tsx
 msgid "Sign in with GitHub"
 msgstr "使用 GitHub 登录"
 
@@ -5170,6 +5257,10 @@ msgstr "开始{language}翻译"
 msgid "Start a blank draft or copy the content you are viewing, including unsaved changes. An existing local draft will be resumed. Nothing is published until you save."
 msgstr "开始一份空白草稿，或复制您正在查看的内容（包括未保存的更改）。如有现有的本地草稿，将继续编辑该草稿。保存之前不会发布任何内容。"
 
+#: ../features/dashboard/repository-template-preview.tsx
+msgid "Start a new site"
+msgstr "新建网站"
+
 #: ../features/account/content-editing-preferences.tsx
 msgid "Start blank"
 msgstr "从空白开始"
@@ -5232,6 +5323,10 @@ msgstr "系统"
 #: ../components/ui/editor/slash-command/suggestion.tsx
 msgid "Table"
 msgstr "表"
+
+#: ../features/dashboard/template-carousel.tsx
+msgid "Template"
+msgstr "模板"
 
 #: ../components/ui/editor/index.tsx
 #: ../components/ui/editor/slash-command/suggestion.tsx
@@ -5325,6 +5420,10 @@ msgstr "文件名或文件夹与保留的语言区域名称冲突"
 #: known-errors.ts
 msgid "The files scheme requires i18n.path"
 msgstr "files 方案需要 i18n.path"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "The GitHub App can’t create repositories in this account. Choose another account or ask an administrator to enable repository creation."
+msgstr "GitHub App 无权在此账户下创建仓库。请选择其他账户，或请管理员授予创建仓库的权限。"
 
 #: known-errors.ts
 msgid "The invitation batch limit is {limit}."
@@ -5539,6 +5638,10 @@ msgstr "替换完成前文件已被删除。你可以继续上传以重新创建
 #: known-errors.ts
 msgid "This media item already has an operation in progress."
 msgstr "该媒体项目已有一项正在进行的操作。"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "This name is already taken in the selected account."
+msgstr "所选账户下已存在同名仓库。"
 
 #: known-errors.ts
 msgid "This operation is already in progress."
@@ -5780,6 +5883,10 @@ msgstr "使用我所有的更改"
 msgid "Use latest saved version"
 msgstr "使用最新保存的版本"
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "Use letters A–Z, numbers, hyphens, underscores and periods. Spaces aren’t allowed."
+msgstr "请使用英文字母、数字、连字符、下划线和点。不能包含空格。"
+
 #: ../features/drafts/draft-merge-dialog.tsx
 msgid "Use my changes"
 msgstr "使用我的更改"
@@ -5872,6 +5979,10 @@ msgstr "无法刷新 GitHub 连接。请重试。如果问题仍然存在，请�
 #: ../routes/auth.error.tsx
 msgid "We couldn’t sign you in"
 msgstr "无法登录"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "We'll use this name for your new GitHub repository. It must be unique within the selected account."
+msgstr "我们将用此名称创建 GitHub 仓库。名称不能与所选账户下的其他仓库重名。"
 
 #: ../features/dashboard/about-dialog.tsx
 msgid "Website"

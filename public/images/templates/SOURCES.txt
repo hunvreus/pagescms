@@ -1,0 +1,4 @@
+Astro, Docusaurus, Gatsby, Next.js, Nuxt and Svelte marks from SVGL (MIT).
+https://github.com/pheralb/svgl/blob/main/LICENSE
+Eleventy, Hugo, Jekyll, VitePress, VuePress and Zola marks from the Pages CMS website framework directory.
+All trademarks belong to their respective owners.

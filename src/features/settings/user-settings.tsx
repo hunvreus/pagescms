@@ -32,7 +32,8 @@ import {
   AccountAccessTable,
   accountAccessCellClassName,
 } from './account-access-table'
-import { authClient, signIn } from '#/client/api/auth'
+import { useConnectGithub } from '#/features/account/use-connect-github'
+import { authClient } from '#/client/api/auth'
 import { queryKeys } from '#/client/queries/keys'
 import { UserSettingsSkeleton } from './user-settings-skeleton'
 import { SharedProjects } from './shared-projects'
@@ -87,32 +88,11 @@ function AccountSettings({
 
   const queryClient = useQueryClient()
   const installationAccountId = useId()
-  const [connecting, setConnecting] = useState(false)
+  const { connecting, connectGithub } = useConnectGithub(
+    user.id,
+    '/settings#security',
+  )
   const [disconnecting, setDisconnecting] = useState(false)
-
-  async function connectGithub() {
-    setConnecting(true)
-    try {
-      const result = await signIn.social({
-        provider: 'github',
-        callbackURL: '/settings#security',
-        errorCallbackURL: '/settings#security',
-        disableRedirect: true,
-      })
-      if (result.error) throw result.error
-      if (!result.data.url) throw new Error('OAuth authorization URL missing')
-      window.location.assign(result.data.url)
-    } catch {
-      notifyError(
-        null,
-        _t({ message: 'GitHub connection is temporarily unavailable.' }),
-        {
-          account: user.id,
-        },
-      )
-      setConnecting(false)
-    }
-  }
 
   async function disconnectGithub() {
     if (!window.confirm(_t({ message: 'Disconnect your GitHub account?' })))

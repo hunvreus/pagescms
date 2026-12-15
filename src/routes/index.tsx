@@ -5,6 +5,10 @@ import { pageTitle } from '#/lib/page-title'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { getSignInUrl } from '#/lib/auth-redirect'
+import {
+  findRepositoryTemplate,
+  templateSearch,
+} from '#/shared/repository-templates'
 import { GitHubCredentialError } from '#/shared/github-auth-error'
 
 import { RepositoryDashboard } from '#/features/dashboard/repository-dashboard'
@@ -16,6 +20,7 @@ import {
 } from '#/client/queries/session'
 
 export const Route = createFileRoute('/')({
+  validateSearch: templateSearch,
   loader: async ({ context, location }) => {
     const auth = await context.queryClient.ensureQueryData(
       authenticationQueryOptions(),
@@ -23,7 +28,7 @@ export const Route = createFileRoute('/')({
     if (!auth.user)
       throw redirect({ href: getSignInUrl(location.href), replace: true })
     checkConfirmedProfile(auth, location.href)
-    return { userId: auth.user.id }
+    return { userId: auth.user.id, githubAvailable: auth.methods.github }
   },
   pendingMs: 120,
   pendingComponent: RepositoryDashboardSkeleton,
@@ -35,7 +40,8 @@ export const Route = createFileRoute('/')({
 })
 
 function Dashboard() {
-  const { userId } = Route.useLoaderData()
+  const { userId, githubAvailable } = Route.useLoaderData()
+  const { template } = Route.useSearch()
   const { data, error } = useQuery({
     ...dashboardQueryOptions(),
     retry: (failures, failure) =>
@@ -59,7 +65,11 @@ function Dashboard() {
   if (sessionExpired || accountChanged) return null
   if (error && !data) throw error
   return data ? (
-    <RepositoryDashboard {...data} />
+    <RepositoryDashboard
+      {...data}
+      githubAvailable={githubAvailable}
+      template={findRepositoryTemplate(template)}
+    />
   ) : (
     <RepositoryDashboard pendingUserId={userId} />
   )

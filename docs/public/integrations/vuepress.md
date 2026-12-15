@@ -18,6 +18,7 @@ content:
     label: Guides
     type: collection
     path: docs/guide
+    exclude: [README.md]
     filename: '{primary}.md'
     fields:
       - { name: title, type: string, required: true }
@@ -27,10 +28,10 @@ content:
 
 ## Keep the guide index
 
-[VuePress](https://vuepress.vuejs.org/guide/page.html) maps `docs/guide/README.md` to `/guide/`. Edit the existing file to change the introduction. Creating a new entry named “Guide” would give you a separate page. Add new pages to the sidebar separately if the theme uses manual navigation.
+[VuePress](https://vuepress.vuejs.org/guide/page.html) maps `docs/guide/README.md` to `/guide/`. The collection excludes this file to protect the index. Change its introduction directly in GitHub. In the starter, the index and sidebar link to each guide automatically. The title field supplies the page heading, so start sections with `##`. Add new pages to the sidebar separately if the theme uses manual navigation.
 
 Use the code field for custom Vue components. For an image uploaded to `docs/.vuepress/public/images/map.png`, use `/images/map.png` in Markdown. In Vue templates, check the [public asset rules](https://vuepress.vuejs.org/guide/assets.html) for your deployment base.
 
 ## Check the index route
 
-Commit the configuration. In **Guides**, edit the introduction in `README.md`, add an image and save. Pull the commit and run `npx vuepress dev docs`. Open `/guide/` and verify the introduction, image and any embedded components. Check a nested page as well to catch relative image URLs.
+Commit the configuration. In **Guides**, change a guide title, add an image and save. Pull the commit and run `npx vuepress dev docs`. Open `/guide/` and follow the updated link. Check the heading, image and any embedded components.

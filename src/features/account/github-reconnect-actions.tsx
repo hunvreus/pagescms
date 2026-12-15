@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useLocation } from '@tanstack/react-router'
 import { Trans, useLingui } from '@lingui/react/macro'
 
+import { templateSearch } from '#/shared/repository-templates'
 import { Button } from '#/components/ui/button'
 import { Spinner } from '#/components/ui/spinner'
 
@@ -15,12 +16,14 @@ export function GitHubReconnectActions({
 }) {
   const { t } = useLingui()
   const queryClient = useQueryClient()
-  const callbackError = useLocation({
+  const { callbackError, template } = useLocation({
     select: ({ searchStr }) => {
       const search = new URLSearchParams(searchStr)
-      return search.get('githubReconnect') === 'true'
-        ? search.get('error')
-        : null
+      return {
+        callbackError:
+          search.get('githubReconnect') === 'true' ? search.get('error') : null,
+        template: templateSearch(Object.fromEntries(search)).template,
+      }
     },
   })
   const [pending, setPending] = useState<'reconnect' | 'sign-out' | null>(null)
@@ -33,8 +36,10 @@ export function GitHubReconnectActions({
       if (action === 'reconnect') {
         const result = await authClient.linkSocial({
           provider: 'github',
-          callbackURL: '/',
-          errorCallbackURL: '/?githubReconnect=true',
+          callbackURL: template ? `/?template=${template}` : '/',
+          errorCallbackURL: template
+            ? `/?githubReconnect=true&template=${template}`
+            : '/?githubReconnect=true',
           disableRedirect: true,
         })
         if (result.error || !result.data.url)

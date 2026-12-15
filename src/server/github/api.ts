@@ -1,5 +1,6 @@
 import { fillCollectionEntries } from './large-collection'
 import { isRecord } from '#/shared/json'
+import { REPOSITORY_NAME_TAKEN } from '#/shared/repository-name'
 import { HISTORY_PAGE_SIZE, historyPage } from '#/lib/file-history'
 import {
   registerRepositoryReader,
@@ -20,6 +21,7 @@ import type {
 const GITHUB_API_URL = 'https://api.github.com'
 
 export interface GitHubInstallation {
+  canCreateRepositories?: boolean
   id: number
   repositorySelection: 'all' | 'selected'
   account: {
@@ -123,7 +125,15 @@ function parseInstallation(value: unknown): GitHubInstallation {
     throw new Error('GitHub returned an unsupported repository selection')
   }
 
+  // A missing permission map is unknown. GitHub still authorizes each request.
+  const permissions = value.permissions
+  const canCreateRepositories = isRecord(permissions)
+    ? (permissions.contents === 'read' || permissions.contents === 'write') &&
+      (permissions.repository_creation === 'write' ||
+        permissions.administration === 'write')
+    : undefined
   return {
+    canCreateRepositories,
     id: requiredNumber(value.id, 'installation id'),
     repositorySelection,
     account: {
@@ -220,6 +230,21 @@ async function githubRequest(
       typeof githubMessage === 'string'
         ? githubMessage
         : `GitHub request failed with status ${response.status}`
+    if (
+      response.status === 422 &&
+      path.endsWith('/generate') &&
+      isRecord(body) &&
+      Array.isArray(body.errors) &&
+      body.errors.some(
+        (issue) =>
+          isRecord(issue) &&
+          issue.field === 'name' &&
+          (issue.code === 'already_exists' ||
+            (typeof issue.message === 'string' &&
+              /already exists|already taken/i.test(issue.message))),
+      )
+    )
+      throw new GitHubApiError(REPOSITORY_NAME_TAKEN, 409)
     const reset = Number(response.headers.get('x-ratelimit-reset'))
     const retryAfter =
       response.headers.get('retry-after') ??
@@ -574,6 +599,7 @@ export function createGitHubApi(
       templateRepo: string
       owner: string
       repo: string
+      private: boolean
     }): Promise<GitHubCreatedRepository> {
       const body = requiredRecord(
         await githubRequest(
@@ -582,7 +608,11 @@ export function createGitHubApi(
           `/repos/${encodeURIComponent(input.templateOwner)}/${encodeURIComponent(input.templateRepo)}/generate`,
           {
             method: 'POST',
-            body: JSON.stringify({ owner: input.owner, name: input.repo }),
+            body: JSON.stringify({
+              owner: input.owner,
+              name: input.repo,
+              private: input.private,
+            }),
           },
         ),
         'created repository',

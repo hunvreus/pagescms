@@ -20,7 +20,7 @@ import {
 const router = new Hono<ApiEnvironment>()
 
 router.get('/api/github-app/install', (context) =>
-  githubAppInstall(context.env.getServices()),
+  githubAppInstall(context.env.getServices(), context.req.query('template')),
 )
 
 router.post(

@@ -57,6 +57,17 @@ describe('parseTemplateCopy', () => {
     installationId: 42,
   }
 
+  it('keeps a private repository request private', () => {
+    expect(
+      parseTemplateCopy({
+        account,
+        name: 'blog.test_1',
+        private: true,
+        template: 'pagescms/zola-blog-template',
+      }).private,
+    ).toBe(true)
+  })
+
   it('accepts a known template and repository name', () => {
     expect(
       parseTemplateCopy({
@@ -67,12 +78,26 @@ describe('parseTemplateCopy', () => {
     ).toEqual({
       account,
       name: 'my-blog',
+      private: false,
       templateOwner: 'pagescms',
       templateRepo: 'astro-blog-template',
     })
   })
 
   it.each([
+    ...[
+      '',
+      'My blog',
+      'bad..name',
+      'trailing.',
+      'test.GIT',
+      'a'.repeat(101),
+    ].map((name) => ({ name, template: 'pagescms/astro-blog-template' })),
+    {
+      name: 'my-blog',
+      private: 'false',
+      template: 'pagescms/astro-blog-template',
+    },
     { name: '.hidden', template: 'pagescms/astro-blog-template' },
     { name: 'bad/name', template: 'pagescms/astro-blog-template' },
     { name: 'blog', template: 'unknown/template' },

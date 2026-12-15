@@ -306,7 +306,7 @@ for (const situation of ['no-accounts', 'no-repositories']) {
           page.getByRole('link', { name: 'Install GitHub App', exact: true }),
         ).toHaveAttribute('href', '/api/github-app/install')
         await expect(
-          page.getByRole('heading', { name: 'Create from a template' }),
+          page.getByRole('heading', { name: 'Start a new site' }),
         ).toHaveCount(0)
       } else {
         await expect(
@@ -319,7 +319,7 @@ for (const situation of ['no-accounts', 'no-repositories']) {
           }),
         ).toHaveAttribute('href', '/api/github-app/install')
         await expect(
-          page.getByRole('heading', { name: 'Create from a template' }),
+          page.getByRole('heading', { name: 'Start a new site' }),
         ).toBeVisible()
         await page.getByPlaceholder('Search by name').fill('missing')
         await expect(

@@ -5,7 +5,7 @@ description: Map Astro content collections to Pages CMS, use local images with i
 
 An Astro blog that reads files from GitHub can keep its existing loader and build. Pages CMS writes the files. Astro validates them when the site builds.
 
-Starting from scratch? [Download the working Astro blog](/astro-blog.zip). It includes four posts, covers and both configuration files below. Run `npm install` and `npm run dev` in the extracted folder. Follow its README to push the files to a new GitHub repository.
+Starting from scratch? [Create an Astro blog in Pages CMS](https://app.pagescms.org/?template=astro-blog). The [GitHub template](https://github.com/pagescms/astro-blog-template) includes four posts, covers and both configuration files below. Clone your new repository and run `npm ci` followed by `npm run dev`.
 
 ## 1. Check the collection
 
@@ -27,6 +27,7 @@ const blog = defineCollection({
       description: z.string().optional(),
       author: z.string().optional(),
       cover: image().optional(),
+      date: z.coerce.date(),
     }),
 })
 
@@ -52,10 +53,11 @@ content:
       - { name: description, type: text }
       - { name: author, type: string }
       - { name: cover, type: image }
+      - { name: date, type: date, required: true }
       - { name: body, type: rich-text }
 ```
 
-`path` matches the loader’s base. The filename ends in `.md` to match its pattern. Each field name matches a front matter key except `body`, which edits the Markdown below the closing `---`. Add your own required fields, such as a `pubDate` date field for a schema that expects a publication date.
+`path` matches the loader’s base. The filename ends in `.md` to match its pattern. Each field name matches a front matter key except `body`, which edits the Markdown below the closing `---`. The starter sorts stories by `date`, newest first. If your schema uses `pubDate`, use that name in both files.
 
 ## 3. Check the image path
 

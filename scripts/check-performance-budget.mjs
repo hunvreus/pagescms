@@ -33,10 +33,10 @@ const initial = [...visited].reduce(
   0,
 )
 const largest = Math.max(...sizes.values())
-const templates = ['nextjs', 'astro', 'eleventy'].reduce(
-  (total, name) =>
-    total +
-    readFileSync(resolve(root, `images/${name}-blog-template.webp`)).byteLength,
+const templateImages = resolve(root, 'images/templates')
+const templates = readdirSync(templateImages).reduce(
+  (total, file) =>
+    total + readFileSync(resolve(templateImages, file)).byteLength,
   0,
 )
 // Keep Overview placeholders on shared primitives; editor and media implementations stay lazy.

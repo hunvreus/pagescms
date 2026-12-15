@@ -2,11 +2,7 @@ import {
   Trans as UiTrans,
   useLingui as useUiMessages,
 } from '@lingui/react/macro'
-import {
-  RepositoryTemplatePreview,
-  RepositoryTemplatesSection,
-} from './repository-template-preview'
-import { REPOSITORY_TEMPLATES } from '#/shared/repository-templates'
+import { TemplateCard } from './repository-template-preview'
 import { SearchInput } from '#/components/search-input'
 import { Skeleton } from '#/components/ui/skeleton'
 import { AppHeaderSkeleton } from '#/features/account/app-header'
@@ -56,17 +52,7 @@ export function RepositoryDashboardContentSkeleton() {
         </h1>
         <RepositorySelectorSkeleton />
       </section>
-      <RepositoryTemplatesSection>
-        {REPOSITORY_TEMPLATES.map((template) => (
-          <button
-            disabled
-            key={template.repository}
-            className="overflow-hidden rounded-md border text-left"
-          >
-            <RepositoryTemplatePreview template={template} />
-          </button>
-        ))}
-      </RepositoryTemplatesSection>
+      <TemplateCard disabled />
     </>
   )
 }
