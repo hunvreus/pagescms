@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Show a consistent gradient when a profile picture is missing or fails to load.
+
 ## 3.2.2 - 2026-12-14
 
 ### Added

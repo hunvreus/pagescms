@@ -1,4 +1,8 @@
-import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar'
+import {
+  Avatar,
+  AvatarImage,
+  GradientAvatarFallback,
+} from '#/components/ui/avatar'
 
 export function CollaboratorIdentity({
   name,
@@ -20,7 +24,7 @@ export function CollaboratorIdentity({
     <div className="flex items-center gap-3">
       <Avatar aria-hidden="true">
         <AvatarImage src={image || undefined} alt="" />
-        <AvatarFallback>{initials}</AvatarFallback>
+        <GradientAvatarFallback identity={email} initials={initials} />
       </Avatar>
       <div className="min-w-0">
         {name ? <div className="font-medium">{name}</div> : null}
