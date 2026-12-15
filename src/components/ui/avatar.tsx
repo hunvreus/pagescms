@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { cn } from 'cn'
+import { getAvatarGradient } from '#/lib/avatar-gradient'
 import { Avatar as AvatarPrimitive } from 'radix-ui'
 
 function Avatar({
@@ -58,14 +59,19 @@ function AvatarFallback({
   )
 }
 
-// Keep the published fallback compatible with existing plugin imports.
 function GradientAvatarFallback({
+  identity,
   initials,
 }: {
   identity: string
   initials: string
 }) {
-  return <AvatarFallback>{initials}</AvatarFallback>
+  const gradient = React.useMemo(() => getAvatarGradient(identity), [identity])
+  return (
+    <AvatarFallback style={gradient}>
+      <span className="sr-only">{initials}</span>
+    </AvatarFallback>
+  )
 }
 
 function AvatarBadge({ className, ...props }: React.ComponentProps<'span'>) {

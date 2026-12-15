@@ -610,7 +610,8 @@ test('invites collaborators from recipient chips with validation and explicit su
   await expect(bob.getByText('Account Bob', { exact: true })).toBeVisible()
   const fallback = bob.locator('[data-slot="avatar-fallback"]')
   await expect(fallback).toHaveText('AB')
-  await expect(fallback).toHaveCSS('background-image', 'none')
+  await expect(fallback).toHaveCSS('background-image', /^linear-gradient/)
+  await expect(fallback.locator('.sr-only')).toHaveText('AB')
   await expect(
     table.getByText('alice@example.com', { exact: true }),
   ).toHaveCount(1)

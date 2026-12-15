@@ -24,7 +24,11 @@ import {
   AlertDialogTrigger,
 } from '#/components/ui/alert-dialog'
 import { Button } from '#/components/ui/button'
-import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar'
+import {
+  Avatar,
+  AvatarImage,
+  GradientAvatarFallback,
+} from '#/components/ui/avatar'
 import { Skeleton } from '#/components/ui/skeleton'
 import { Spinner } from '#/components/ui/spinner'
 import { forgetRecentRepository } from '#/features/dashboard/recent-repositories'
@@ -166,9 +170,10 @@ function SharedProjectRow({
               alt=""
               src={`https://github.com/${encodeURIComponent(project.owner)}.png?size=48`}
             />
-            <AvatarFallback className="text-[10px]">
-              {project.owner.slice(0, 2).toUpperCase()}
-            </AvatarFallback>
+            <GradientAvatarFallback
+              identity={project.owner}
+              initials={project.owner.slice(0, 2).toUpperCase()}
+            />
           </Avatar>
           <span
             id={`${nameId}-owner`}

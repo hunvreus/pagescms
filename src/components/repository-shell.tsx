@@ -40,7 +40,11 @@ import ElectricityStack from '@hugeicons/core-free-icons/ElectricityStackIcon'
 import Settings from '@hugeicons/core-free-icons/Settings02Icon'
 
 import { RepositoryActionButtons } from '#/components/repository-action-buttons'
-import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar'
+import {
+  Avatar,
+  AvatarImage,
+  GradientAvatarFallback,
+} from '#/components/ui/avatar'
 import { Badge } from '#/components/ui/badge'
 import {
   Collapsible,
@@ -629,7 +633,10 @@ function RepositorySwitcher({
                 alt={_t({ message: `${owner}'s avatar` })}
                 src={`https://github.com/${encodeURIComponent(owner)}.png?size=64`}
               />
-              <AvatarFallback>{owner.slice(0, 2).toUpperCase()}</AvatarFallback>
+              <GradientAvatarFallback
+                identity={owner}
+                initials={owner.slice(0, 2).toUpperCase()}
+              />
             </Avatar>
             <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
               <span className="truncate font-medium">{repo}</span>

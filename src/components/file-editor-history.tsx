@@ -9,7 +9,11 @@ import { useState } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import History from '@hugeicons/core-free-icons/HistoryIcon'
 import CircleAlert from '@hugeicons/core-free-icons/AlertCircleIcon'
-import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar'
+import {
+  Avatar,
+  AvatarImage,
+  GradientAvatarFallback,
+} from '#/components/ui/avatar'
 import { Button } from '#/components/ui/button'
 import {
   DropdownMenu,
@@ -113,9 +117,10 @@ export function FileEditorHistory({
                           : undefined
                       }
                     />
-                    <AvatarFallback>
-                      {historyInitials(commit.authorName)}
-                    </AvatarFallback>
+                    <GradientAvatarFallback
+                      identity={commit.authorLogin || commit.authorName}
+                      initials={historyInitials(commit.authorName)}
+                    />
                   </Avatar>
                   <span className="min-w-0">
                     <span className="block truncate">{commit.authorName}</span>

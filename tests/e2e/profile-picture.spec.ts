@@ -49,6 +49,17 @@ for (const destination of ['/onboarding', '/settings']) {
         exact: true,
       })
       await expect(avatar).toBeEnabled()
+      const fallback = avatar.locator('[data-slot="avatar-fallback"]')
+      await expect(fallback).toHaveCSS('background-image', /^linear-gradient/)
+      const gradient = await fallback.evaluate(
+        (node) => getComputedStyle(node).backgroundImage,
+      )
+      if (destination === '/settings') {
+        const menu = page.getByRole('button', { name: 'User menu' })
+        const menuAvatar = menu.locator('[data-slot="avatar-fallback"]')
+        await expect(menuAvatar).toHaveCSS('background-image', gradient)
+        await expect(menuAvatar.locator('.sr-only')).toHaveText('PE')
+      }
       await expect(
         page.getByRole('button', { name: 'Upload', exact: true }),
       ).toHaveCount(0)
@@ -86,6 +97,7 @@ for (const destination of ['/onboarding', '/settings']) {
         'src',
         /^data:image\/(?:webp|png);base64,/,
       )
+      await expect(fallback).toHaveCount(0)
       const first = await avatar.locator('img').getAttribute('src')
       const remove = page.getByRole('button', {
         name: 'Remove picture',
@@ -161,6 +173,7 @@ for (const destination of ['/onboarding', '/settings']) {
       }
       await expect(remove).toHaveCount(0)
       await expect(avatar.locator('img')).toHaveCount(0)
+      await expect(fallback).toHaveCSS('background-image', gradient)
       await expect(undo).toHaveCount(0)
       const name = page.getByRole('textbox', {
         name: destination === '/onboarding' ? 'Display name' : 'Name',
