@@ -205,7 +205,7 @@ export function ConfigurationPage({
   const controls = (
     <>
       <div ref={setActionsTarget} className="flex empty:hidden" />
-      {sha && <ConfigurationImportButton compact {...importProps} />}
+      {sha && <ConfigurationImportButton inHeader {...importProps} />}
       <DraftBadge draft={draft} busy={saving || generating} />
       <DraftSaveButton
         draft={draft}

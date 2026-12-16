@@ -16,6 +16,7 @@ it('offers import, manual setup and documentation without a plugin', () => {
   expect(html).toContain('Sveltia CMS')
   expect(html).toContain('.pages.yml')
   expect(html).toContain('>Import<')
+  expect(html).toContain('data-variant="default"')
   expect(html).not.toContain('Auto-generate')
 })
 
@@ -34,6 +35,7 @@ it('keeps import and docs when a plugin contributes an action and hint', () => {
   expect(html).toContain('Choose an option')
   expect(html).toContain('One left')
   expect(html).toContain('>Generate<')
+  expect(html).toContain('data-variant="default"')
   expect(html).toMatch(/<button[^>]*disabled[^>]*>.*>Import</)
   expect(html).toContain('Read the docs')
 })

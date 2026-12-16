@@ -304,6 +304,7 @@ test('configured projects expose import in the header and keep the standard file
   const header = page.locator('[data-slot="repository-page-header"]')
   const trigger = header.getByRole('button', { name: 'Import', exact: true })
   await expect(trigger).toBeEnabled()
+  await expect(trigger).toHaveAttribute('data-variant', 'outline')
   await expect(
     page.getByRole('region', { name: 'Configuration setup' }),
   ).toHaveCount(0)
