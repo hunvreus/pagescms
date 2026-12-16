@@ -30,3 +30,31 @@ for (const staleMarker of [false, true]) {
     await expect(page.getByPlaceholder('Search by name')).toBeEnabled()
   })
 }
+
+for (const [endpoint, message, width] of [
+  ['dashboard', 'Could not load projects.', 390],
+  ['repositories', 'Could not load repositories.', 1200],
+] as const) {
+  test(`a stalled ${endpoint} request times out and can be retried`, async ({
+    page,
+  }) => {
+    test.setTimeout(55000)
+    await page.setViewportSize({ width, height: 844 })
+    let requests = 0
+    await page.route(`**/api/${endpoint}**`, async (route) => {
+      requests++
+      if (requests <= 2) return
+      await route.continue()
+    })
+    await page.goto('/sign-in')
+    await expect(page.getByText(message, { exact: true })).toBeVisible({
+      timeout: 35000,
+    })
+    expect(requests).toBe(2)
+    await page.getByRole('button', { name: 'Try again' }).click()
+    await expect(
+      page.getByRole('link', { name: 'fixture', exact: true }),
+    ).toBeVisible()
+    expect(requests).toBe(3)
+  })
+}

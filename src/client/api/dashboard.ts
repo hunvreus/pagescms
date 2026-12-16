@@ -1,6 +1,8 @@
 import type { dashboardData as getDashboardData } from '#/server/services/dashboard'
-import { readApi } from '#/client/api/index'
+import { readStartupApi } from '#/client/api/startup'
 
-export async function readDashboard(): ReturnType<typeof getDashboardData> {
-  return readApi('/api/dashboard')
+export async function readDashboard(
+  signal?: AbortSignal,
+): ReturnType<typeof getDashboardData> {
+  return readStartupApi('/api/dashboard', signal)
 }

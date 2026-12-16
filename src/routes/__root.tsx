@@ -17,7 +17,7 @@ import { TanStackDevtools } from '@tanstack/react-devtools'
 
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 import { Button } from '#/components/ui/button'
-import { StartupError } from '#/components/startup-error'
+import { SessionLoadError, StartupError } from '#/components/startup-error'
 import {
   Empty,
   EmptyContent,
@@ -58,9 +58,11 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   staleTime: Infinity,
   preloadStaleTime: Infinity,
   loader: async ({ context }) => {
-    const { locale } = await context.queryClient.ensureQueryData(
-      authenticationQueryOptions(),
-    )
+    const { locale } = await context.queryClient
+      .ensureQueryData(authenticationQueryOptions())
+      .catch((cause: unknown) => {
+        throw new SessionLoadError('Unable to load session', { cause })
+      })
     document.documentElement.lang = locale ?? 'en'
     await activateLocale(context.i18n, locale ?? 'en')
   },

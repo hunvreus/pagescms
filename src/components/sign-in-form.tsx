@@ -3,7 +3,7 @@ import {
   Trans as UiTrans,
 } from '@lingui/react/macro'
 import { Spinner } from '#/components/ui/spinner'
-import { lazy, Suspense, useId, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useState } from 'react'
 import deployment from '#pagescms/deployment/client'
 
 import { GitHubIcon } from '#/components/github-icon'
@@ -24,6 +24,34 @@ const SignInLegal = deployment.ui.signInLegal
 type SignInStep = 'email' | 'otp'
 type SocialProvider = 'github' | 'google'
 type PendingMethod = SocialProvider | 'email' | 'otp' | null
+
+// Sending and verifying have separate limits. Only count down when the
+// server supplies a delay. The per-address send limit has no retry header.
+function useRetryAfter() {
+  const [seconds, setSeconds] = useState(0)
+  const [deadline, setDeadline] = useState(0)
+  useEffect(() => {
+    if (!deadline) return
+    const timer = window.setInterval(() => {
+      const remaining = Math.ceil((deadline - Date.now()) / 1000)
+      setSeconds(Math.max(0, remaining))
+      if (remaining <= 0) window.clearInterval(timer)
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [deadline])
+  function onError({ response }: { response: Response }) {
+    if (response.status !== 429) return
+    const delay = Number(
+      response.headers.get('Retry-After') ??
+        response.headers.get('X-Retry-After'),
+    )
+    if (Number.isSafeInteger(delay) && delay > 0) {
+      setSeconds(delay)
+      setDeadline(Date.now() + delay * 1000)
+    }
+  }
+  return { seconds, onError }
+}
 
 function errorCode(error: unknown) {
   if (typeof error !== 'object' || error === null || !('code' in error)) return
@@ -71,6 +99,9 @@ export function SignInForm({
   const [pending, setPending] = useState<PendingMethod>(null)
   const [validationError, setValidationError] = useState<string>()
   const busy = pending !== null
+  const sendLimit = useRetryAfter()
+  const verifyLimit = useRetryAfter()
+  const limitMessage = t`Too many attempts. Please wait before trying again.`
 
   async function signInWithProvider(provider: SocialProvider) {
     setPending(provider)
@@ -97,6 +128,7 @@ export function SignInForm({
   }
 
   async function sendCode() {
+    if (busy || sendLimit.seconds) return
     const normalizedEmail = email.trim().toLowerCase()
     if (!normalizedEmail) {
       setValidationError('Enter a valid email address.')
@@ -109,7 +141,12 @@ export function SignInForm({
       const result = await emailOtp.sendVerificationOtp({
         email: normalizedEmail,
         type: 'sign-in',
+        fetchOptions: { onError: sendLimit.onError },
       })
+      if (result.error?.status === 429) {
+        setValidationError(limitMessage)
+        return
+      }
       if (result.error) throw result.error
       setEmail(normalizedEmail)
       setOtp('')
@@ -128,7 +165,7 @@ export function SignInForm({
   }
 
   async function verifyCode() {
-    if (busy) return
+    if (busy || verifyLimit.seconds) return
     if (!/^\d{6}$/.test(otp)) {
       setValidationError('Enter the 6-digit code.')
       return
@@ -137,14 +174,27 @@ export function SignInForm({
     setValidationError(undefined)
     setPending('otp')
     try {
-      const result = await signIn.emailOtp({ email, otp })
+      const result = await signIn.emailOtp({
+        email,
+        otp,
+        fetchOptions: { onError: verifyLimit.onError },
+      })
+      if (result.error?.status === 429) {
+        setValidationError(limitMessage)
+        return
+      }
       if (result.error) throw result.error
       window.location.assign(callbackUrl)
     } catch (cause) {
       const code = errorCode(cause)
       const interrupted =
         cause instanceof TypeError ||
-        (cause instanceof Error && cause.name === 'AbortError')
+        (cause instanceof Error && cause.name === 'AbortError') ||
+        (typeof cause === 'object' &&
+          cause !== null &&
+          'status' in cause &&
+          typeof cause.status === 'number' &&
+          cause.status >= 500)
       // A successful verification can consume the code before the browser receives its response.
       if (
         (interrupted || code === 'INVALID_OTP') &&
@@ -153,8 +203,12 @@ export function SignInForm({
         window.location.assign(callbackUrl)
         return
       }
-      if (interrupted) setOtp('')
-      if (code === 'INVALID_OTP' || code === 'OTP_EXPIRED')
+      if (interrupted) {
+        setOtp('')
+        setValidationError(
+          t`Sign-in was interrupted. Select “Resend code” to get another email.`,
+        )
+      } else if (code === 'INVALID_OTP' || code === 'OTP_EXPIRED')
         setValidationError(
           authenticationError(cause, 'Could not verify the code.').message,
         )
@@ -166,6 +220,7 @@ export function SignInForm({
           ),
           _t({ message: 'Could not verify the sign-in code. Try again.' }),
         )
+    } finally {
       setPending(null)
     }
   }
@@ -185,6 +240,8 @@ export function SignInForm({
           otp={otp}
           pending={pending === 'otp'}
           resendPending={pending === 'email'}
+          resendDelay={sendLimit.seconds}
+          verifyDelay={verifyLimit.seconds}
           onChange={(value) => {
             setOtp(value)
             setValidationError(undefined)
@@ -287,10 +344,11 @@ export function SignInForm({
           <Button
             aria-busy={pending === 'email'}
             className="w-full"
-            disabled={busy}
+            disabled={busy || sendLimit.seconds > 0}
             type="submit"
           >
             <UiTrans>Continue with email</UiTrans>
+            {sendLimit.seconds > 0 ? ` (${sendLimit.seconds}s)` : null}
             {pending === 'email' ? (
               <Spinner data-icon="inline-end" aria-hidden="true" />
             ) : null}

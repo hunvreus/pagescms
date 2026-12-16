@@ -1926,6 +1926,10 @@ msgstr "Could not load more activity."
 msgid "Could not load preferences"
 msgstr "Could not load preferences"
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Could not load projects."
+msgstr "Could not load projects."
+
 #: ../features/dashboard/recent-repository-list.tsx
 msgid "Could not load recently visited projects"
 msgstr "Could not load recently visited projects"
@@ -5353,6 +5357,10 @@ msgstr "Sign-in methods"
 msgid "Sign-in rule"
 msgstr "Sign-in rule"
 
+#: ../components/sign-in-form.tsx
+msgid "Sign-in was interrupted. Select “Resend code” to get another email."
+msgstr "Sign-in was interrupted. Select “Resend code” to get another email."
+
 #: ../components/otp-verification-form.tsx
 msgid "Six-digit code"
 msgstr "Six-digit code"
@@ -5910,6 +5918,10 @@ msgstr "Toggle Sidebar"
 #: known-errors.ts
 msgid "TOML documents cannot contain a list at the root"
 msgstr "TOML documents cannot contain a list at the root"
+
+#: ../components/sign-in-form.tsx
+msgid "Too many attempts. Please wait before trying again."
+msgstr "Too many attempts. Please wait before trying again."
 
 #. js-lingui-explicit-id
 #: known-errors.ts

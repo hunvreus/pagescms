@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Distinguish session check failures from missing application files and offer a new email code when verification is interrupted.
+- Stop waiting indefinitely for projects to load and offer a retry while keeping available results visible.
+
 ## 3.3.0 - 2026-12-15
 
 ### Added

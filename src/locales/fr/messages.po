@@ -1926,6 +1926,10 @@ msgstr "Impossible de charger plus d’activité."
 msgid "Could not load preferences"
 msgstr "Impossible de charger les préférences"
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Could not load projects."
+msgstr "Impossible de charger les projets."
+
 #: ../features/dashboard/recent-repository-list.tsx
 msgid "Could not load recently visited projects"
 msgstr "Impossible de charger les projets récemment consultés"
@@ -5353,6 +5357,10 @@ msgstr "Méthodes de connexion"
 msgid "Sign-in rule"
 msgstr "Règle de connexion"
 
+#: ../components/sign-in-form.tsx
+msgid "Sign-in was interrupted. Select “Resend code” to get another email."
+msgstr "La connexion a été interrompue. Sélectionnez « Renvoyer le code » pour recevoir un autre e-mail."
+
 #: ../components/otp-verification-form.tsx
 msgid "Six-digit code"
 msgstr "Code à six chiffres"
@@ -5910,6 +5918,10 @@ msgstr "Afficher/masquer la barre latérale"
 #: known-errors.ts
 msgid "TOML documents cannot contain a list at the root"
 msgstr "Les documents TOML ne peuvent pas contenir de liste à la racine"
+
+#: ../components/sign-in-form.tsx
+msgid "Too many attempts. Please wait before trying again."
+msgstr "Trop de tentatives. Patientez avant de réessayer."
 
 #. js-lingui-explicit-id
 #: known-errors.ts

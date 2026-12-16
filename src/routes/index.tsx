@@ -42,13 +42,7 @@ export const Route = createFileRoute('/')({
 function Dashboard() {
   const { userId, githubAvailable } = Route.useLoaderData()
   const { template } = Route.useSearch()
-  const { data, error } = useQuery({
-    ...dashboardQueryOptions(),
-    retry: (failures, failure) =>
-      failure.message !== 'Authentication required' &&
-      !(failure instanceof GitHubCredentialError) &&
-      failures < 3,
-  })
+  const { data, error, refetch, isFetching } = useQuery(dashboardQueryOptions())
   const sessionExpired = error?.message === 'Authentication required'
   const accountChanged = Boolean(data && data.user.id !== userId)
   useEffect(() => {
@@ -63,14 +57,18 @@ function Dashboard() {
     else if (accountChanged) window.location.reload()
   }, [sessionExpired, accountChanged])
   if (sessionExpired || accountChanged) return null
-  if (error && !data) throw error
+  if (error instanceof GitHubCredentialError && !data) throw error
+  const recovery = error
+    ? { error, retrying: isFetching, onRetry: () => void refetch() }
+    : undefined
   return data ? (
     <RepositoryDashboard
       {...data}
+      recovery={recovery}
       githubAvailable={githubAvailable}
       template={findRepositoryTemplate(template)}
     />
   ) : (
-    <RepositoryDashboard pendingUserId={userId} />
+    <RepositoryDashboard pendingUserId={userId} recovery={recovery} />
   )
 }

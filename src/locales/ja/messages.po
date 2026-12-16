@@ -1791,6 +1791,10 @@ msgstr "追加のアクティビティを読み込めませんでした。"
 msgid "Could not load preferences"
 msgstr "設定を読み込めませんでした。"
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Could not load projects."
+msgstr "プロジェクトを読み込めませんでした。"
+
 #: ../features/dashboard/recent-repository-list.tsx
 msgid "Could not load recently visited projects"
 msgstr "最近開いたプロジェクトを読み込めませんでした。"
@@ -4996,6 +5000,10 @@ msgstr "サインイン方法"
 msgid "Sign-in rule"
 msgstr "サインインルール"
 
+#: ../components/sign-in-form.tsx
+msgid "Sign-in was interrupted. Select “Resend code” to get another email."
+msgstr "ログインが中断されました。「コードを再送」を選択して、もう一度メールを受け取ってください。"
+
 #: ../components/otp-verification-form.tsx
 msgid "Six-digit code"
 msgstr "6 桁のコード"
@@ -5497,6 +5505,10 @@ msgstr "サイドバーの表示を切り替え"
 #: known-errors.ts
 msgid "TOML documents cannot contain a list at the root"
 msgstr "TOML ドキュメントのルートにリストを含めることはできません"
+
+#: ../components/sign-in-form.tsx
+msgid "Too many attempts. Please wait before trying again."
+msgstr "試行回数が多すぎます。しばらく待ってからもう一度お試しください。"
 
 #. js-lingui-explicit-id
 #: known-errors.ts

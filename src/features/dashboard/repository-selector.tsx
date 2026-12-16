@@ -35,6 +35,7 @@ import { LoadError } from '#/components/operation-error'
 import { accessDenialFrom } from '#/lib/access-denial'
 import { localizeErrorMessage } from '#/i18n/errors'
 import { searchRepositoryRepositories } from '#/client/api/repository-search'
+import { startupReadOptions } from '#/client/api/startup'
 import { queryKeys } from '#/client/queries/keys'
 
 import { relativeTime } from './relative-time'
@@ -113,12 +114,16 @@ export function RepositorySelector({
   ] as const
   const repositories = useQuery({
     queryKey: [...accountQueryKey, remoteKeyword.toLowerCase()],
-    queryFn: () =>
+    ...startupReadOptions,
+    queryFn: ({ signal }) =>
       selectedAccount
-        ? searchRepositoryRepositories({
-            account: selectedAccount,
-            keyword: remoteKeyword,
-          })
+        ? searchRepositoryRepositories(
+            {
+              account: selectedAccount,
+              keyword: remoteKeyword,
+            },
+            signal,
+          )
         : Promise.resolve([]),
     enabled: Boolean(selectedAccount),
     staleTime: 60_000,

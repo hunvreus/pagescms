@@ -2,6 +2,7 @@ import { queryOptions } from '@tanstack/react-query'
 
 import { getAccountSettings, getSharedProjects } from '#/client/api/account'
 import { readAuthenticationState } from '#/client/api/authentication'
+import { startupReadOptions } from '#/client/api/startup'
 import { readDashboard } from '#/client/api/dashboard'
 
 import { queryKeys, queryTimes } from './keys'
@@ -9,7 +10,8 @@ import { queryKeys, queryTimes } from './keys'
 export function authenticationQueryOptions() {
   return queryOptions({
     queryKey: queryKeys.session(),
-    queryFn: () => readAuthenticationState(),
+    ...startupReadOptions,
+    queryFn: ({ signal }) => readAuthenticationState(signal),
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     gcTime: Infinity,
@@ -19,7 +21,8 @@ export function authenticationQueryOptions() {
 export function dashboardQueryOptions() {
   return queryOptions({
     queryKey: queryKeys.dashboard(),
-    queryFn: () => readDashboard(),
+    ...startupReadOptions,
+    queryFn: ({ signal }) => readDashboard(signal),
     staleTime: queryTimes.minute,
     gcTime: queryTimes.gc,
   })

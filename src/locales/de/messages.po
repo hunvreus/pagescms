@@ -1791,6 +1791,10 @@ msgstr "Weitere Aktivitäten konnten nicht geladen werden."
 msgid "Could not load preferences"
 msgstr "Einstellungen konnten nicht geladen werden"
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Could not load projects."
+msgstr "Projekte konnten nicht geladen werden."
+
 #: ../features/dashboard/recent-repository-list.tsx
 msgid "Could not load recently visited projects"
 msgstr "Zuletzt besuchte Projekte konnten nicht geladen werden"
@@ -4996,6 +5000,10 @@ msgstr "Anmeldemethoden"
 msgid "Sign-in rule"
 msgstr "Anmelderegel"
 
+#: ../components/sign-in-form.tsx
+msgid "Sign-in was interrupted. Select “Resend code” to get another email."
+msgstr "Die Anmeldung wurde unterbrochen. Wählen Sie „Code erneut senden“, um eine weitere E-Mail zu erhalten."
+
 #: ../components/otp-verification-form.tsx
 msgid "Six-digit code"
 msgstr "Sechsstelliger Code"
@@ -5497,6 +5505,10 @@ msgstr "Seitenleiste ein-/ausblenden"
 #: known-errors.ts
 msgid "TOML documents cannot contain a list at the root"
 msgstr "TOML-Dokumente dürfen im Stammelement keine Liste enthalten"
+
+#: ../components/sign-in-form.tsx
+msgid "Too many attempts. Please wait before trying again."
+msgstr "Zu viele Versuche. Bitte warten Sie, bevor Sie es erneut versuchen."
 
 #. js-lingui-explicit-id
 #: known-errors.ts
