@@ -32,12 +32,17 @@ function useRetryAfter() {
   const [deadline, setDeadline] = useState(0)
   useEffect(() => {
     if (!deadline) return
-    const timer = window.setInterval(() => {
-      const remaining = Math.ceil((deadline - Date.now()) / 1000)
-      setSeconds(Math.max(0, remaining))
-      if (remaining <= 0) window.clearInterval(timer)
-    }, 1000)
-    return () => window.clearInterval(timer)
+    function updateCountdown() {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+      setSeconds(remaining)
+      if (!remaining) setDeadline(0)
+    }
+    const timer = window.setInterval(updateCountdown, 1000)
+    document.addEventListener('visibilitychange', updateCountdown)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', updateCountdown)
+    }
   }, [deadline])
   function onError({ response }: { response: Response }) {
     if (response.status !== 429) return
@@ -145,7 +150,7 @@ export function SignInForm({
         fetchOptions: { onError: sendLimit.onError },
       })
       if (result.error?.status === 429) {
-        notifyError(result.error, limitMessage, { id: codeNotificationId })
+        notifyError(null, limitMessage, { id: codeNotificationId })
         return
       }
       if (result.error) throw result.error
@@ -182,7 +187,7 @@ export function SignInForm({
         fetchOptions: { onError: verifyLimit.onError },
       })
       if (result.error?.status === 429) {
-        notifyError(result.error, limitMessage, { id: codeNotificationId })
+        notifyError(null, limitMessage, { id: codeNotificationId })
         return
       }
       if (result.error) throw result.error

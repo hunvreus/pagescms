@@ -217,7 +217,7 @@ test('an interrupted verification offers a resend without replaying the code', a
     return route.fulfill({
       status: 429,
       headers: { 'X-Retry-After': '3' },
-      json: { message: 'Too many requests' },
+      json: { message: 'Too many requests', reason: 'quota_exceeded' },
     })
   })
   await page.goto('/sign-in')
@@ -246,13 +246,14 @@ test('an interrupted verification offers a resend without replaying the code', a
   expect(verifies).toBe(2)
 })
 
-test('a send limit leaves a valid email intact and shows a notification', async ({
+test('a send limit uses localized copy and expires when a suspended tab returns', async ({
   page,
 }) => {
   await page.route('**/api/session', (route) =>
     route.fulfill({
       json: {
         user: null,
+        locale: 'fr',
         methods: { email: true, github: false, google: false },
       },
     }),
@@ -264,15 +265,26 @@ test('a send limit leaves a valid email intact and shows a notification', async 
       json: { message: 'Too many requests' },
     }),
   )
+  await page.clock.install()
   await page.goto('/sign-in')
-  const email = page.getByRole('textbox', { name: 'Email' })
-  const send = page.getByRole('button', { name: /Continue with email/ })
+  const email = page.getByRole('textbox', { name: 'E-mail' })
+  const send = page.getByRole('button', { name: /Continuer par e-mail/ })
   await email.fill('editor@example.com')
   await send.click()
   await expect(
     page.locator('[data-sonner-toast][data-type="error"]'),
-  ).toContainText('Too many attempts')
+  ).toContainText('Trop de tentatives. Patientez avant de réessayer.')
   await expect(email).toHaveValue('editor@example.com')
   await expect(email).not.toHaveAttribute('aria-invalid', 'true')
   await expect(send).toBeDisabled()
+
+  // Move wall time forward without running the suspended tab's interval.
+  const now = await page.evaluate(() => Date.now())
+  await page.clock.pauseAt(new Date(now + 2_000))
+  await page.clock.setSystemTime(new Date(now + 31_000))
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event('visibilitychange')),
+  )
+  await expect(send).toBeEnabled({ timeout: 3000 })
+  await expect(send).toHaveText('Continuer par e-mail')
 })
