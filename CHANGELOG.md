@@ -17,6 +17,7 @@
 - Distinguish session check failures from missing application files and offer a new email code when verification is interrupted. Restore sign-in controls after a stalled email request.
 - Show localized email sign-in limits and refresh the countdown when you return to the tab.
 - Stop waiting indefinitely for projects to load and offer a retry while keeping available results visible. Offer GitHub reconnection when credentials expire.
+- Allow up to ten minutes to finish GitHub or Google sign-in. Previously, the browser cookie expired after five minutes even though the sign-in request was still valid.
 
 ## 3.3.0 - 2026-12-15
 

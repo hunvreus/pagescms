@@ -56,6 +56,8 @@ Template-based repository creation is an explicit additional choice. `--template
 
 ## Runtime behavior
 
+GitHub and Google sign-in use a signed browser cookie and a temporary verification record in the database. Both expire after ten minutes. Better Auth checks that the cookie matches the request, then clears the cookie and deletes the record so the same callback cannot be used again. This timeout only applies to authorization in progress.
+
 The sign-in page uses a centered 280px form titled “Sign in to Pages CMS,” with the shared logo in the top-left corner. Email-code verification retains the same width, and the loading placeholder matches that layout.
 
 The home page, repository sidebar and Account page share the same compact 192px user dropdown. Its label shows a foreground medium-weight name above a smaller muted email, truncating long identities within the menu. It starts with that identity label and a separator, then Admin for verified deployment administrators, Account, Theme and Help, followed by a separator and Sign out. About opens from the logo rather than a user-menu item and restores focus to the logo when closed. The header menu opens downward, aligned to the right; the repository footer menu opens upward, aligned to the left. Repository navigation reuses the authentication query's server-derived admin flag; it does not fetch project discovery or account settings to populate the menu. The Account page, loading state and browser title use the same label.
