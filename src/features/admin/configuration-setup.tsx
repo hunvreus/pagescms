@@ -17,23 +17,19 @@ function ConfigurationArtwork() {
     >
       <div className="absolute inset-1 translate-x-3 rotate-6 rounded-xl border bg-muted/60 shadow-xs" />
       <div className="relative -rotate-3 overflow-hidden rounded-xl border bg-background shadow-sm">
-        <div className="flex items-center gap-2 border-b bg-card px-3 py-2 text-xs font-medium">
-          <img src="/favicon.svg" alt="" className="size-3.5" />
+        <div className="border-b bg-card px-3 py-2 text-xs font-medium">
           .pages.yml
         </div>
-        <div className="px-3 py-2.5 text-[11px]/4 text-muted-foreground [&_span]:text-purple-700 dark:[&_span]:text-purple-300">
-          <div>
-            <span>content</span>:
-          </div>
-          <div className="ml-[2ch]">
-            - <span>name</span>: posts
-          </div>
-          <div className="ml-[4ch]">
-            <span>type</span>: collection
-          </div>
-          <div className="ml-[4ch]">
-            <span>path</span>: posts
-          </div>
+        <div className="grid gap-2.5 px-3 py-3.5">
+          <div className="h-1.5 w-12 rounded-full bg-purple-500/45 dark:bg-purple-300/60" />
+          {['w-10', 'w-16', 'w-12'].map((width) => (
+            <div key={width} className="ml-3 flex gap-1.5">
+              <span className="h-1.5 w-7 rounded-full bg-purple-500/45 dark:bg-purple-300/60" />
+              <span
+                className={`h-1.5 rounded-full bg-foreground/20 ${width}`}
+              />
+            </div>
+          ))}
         </div>
       </div>
     </div>
