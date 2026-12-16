@@ -3,8 +3,11 @@ import {
   useLingui as useUiMessages,
 } from '@lingui/react/macro'
 import { ConfigurationImportDialog } from './configuration-import-dialog'
-import { DropdownMenuItem } from '#/components/ui/dropdown-menu'
-import { ConfigurationSetup } from './configuration-setup'
+import type { ConfigurationSetupOptions } from '#/plugins/client'
+import {
+  ConfigurationImportButton,
+  ConfigurationSetup,
+} from './configuration-setup'
 import { loadCodeEditor } from '#/features/editor/editor-component-loaders'
 import {
   ConfigurationContribution,
@@ -189,9 +192,20 @@ export function ConfigurationPage({
   const [actionsTarget, setActionsTarget] = useState<HTMLDivElement | null>(
     null,
   )
+  const importProps = {
+    disabled: !draft.ready || saving || generating,
+    onImport: () => setImporting(true),
+  }
+  const renderSetup = !sha
+    ? (options?: ConfigurationSetupOptions) => (
+        <ConfigurationSetup {...importProps} {...options} />
+      )
+    : undefined
+  const setup = renderSetup?.() ?? null
   const controls = (
     <>
       <div ref={setActionsTarget} className="flex empty:hidden" />
+      {sha && <ConfigurationImportButton compact {...importProps} />}
       <DraftBadge draft={draft} busy={saving || generating} />
       <DraftSaveButton
         draft={draft}
@@ -217,22 +231,12 @@ export function ConfigurationPage({
         ) : null}
         <FileEditorMenu
           disabled={saving}
-          onCloseAutoFocus={(event) => {
-            if (importing) event.preventDefault()
-          }}
           href={
             showGitHubLink && sha
               ? `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/blob/${encodeURIComponent(branch)}/.pages.yml`
               : undefined
           }
-        >
-          <DropdownMenuItem
-            disabled={!draft.ready || saving || generating}
-            onSelect={() => setImporting(true)}
-          >
-            <UiTrans>Import…</UiTrans>
-          </DropdownMenuItem>
-        </FileEditorMenu>
+        />
       </ButtonGroup>
     </>
   )
@@ -241,7 +245,10 @@ export function ConfigurationPage({
     <EditorLayout
       contentClassName="space-y-6"
       header={
-        <RepositoryPageHeader actions={controls}>
+        <RepositoryPageHeader
+          actions={controls}
+          className="flex-wrap [&>div:first-child]:min-w-fit [&_[data-slot=repository-header-actions]]:ml-auto [&_[data-slot=repository-header-actions]]:max-w-full [&_[data-slot=repository-header-actions]]:flex-wrap max-sm:[&_h1]:text-base"
+        >
           <RepositoryPageTitle>
             <UiTrans>Configuration</UiTrans>
           </RepositoryPageTitle>
@@ -260,7 +267,7 @@ export function ConfigurationPage({
       {importing && (
         <ConfigurationImportDialog
           key={JSON.stringify(params)}
-          disabled={!draft.ready || saving || generating}
+          disabled={importProps.disabled}
           replace={!!source.trim()}
           onImport={setSource}
           onClose={() => setImporting(false)}
@@ -289,7 +296,7 @@ export function ConfigurationPage({
             />
           }
         >
-          <Suspense fallback={!sha ? <ConfigurationSetup /> : null}>
+          <Suspense fallback={setup}>
             <ConfigurationContribution
               owner={owner}
               repo={repo}
@@ -299,7 +306,8 @@ export function ConfigurationPage({
               disabled={saving}
               onChange={setSource}
               onBusyChange={setGenerating}
-              setup={!sha ? <ConfigurationSetup /> : null}
+              setup={setup}
+              renderSetup={renderSetup}
               renderActions={(content) =>
                 actionsTarget ? createPortal(content, actionsTarget) : null
               }

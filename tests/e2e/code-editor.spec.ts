@@ -265,9 +265,12 @@ test('configuration import leaves an editable draft and never saves automaticall
   await page.goto('/github/pagescms/fixture/unconfigured/configuration')
   const editor = page.getByRole('textbox', { name: 'Configuration' })
   await expect(editor).toBeVisible()
-  const menu = page.getByRole('button', { name: 'Entry actions' })
-  await menu.click()
-  await page.getByRole('menuitem', { name: 'Import…' }).click()
+  const panel = page.getByRole('region', { name: 'Configuration setup' })
+  const trigger = panel.getByRole('button', { name: 'Import', exact: true })
+  await expect(page.getByRole('button', { name: 'Entry actions' })).toHaveCount(
+    0,
+  )
+  await trigger.click()
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('YAML').fill('collections: []')
   await dialog.getByRole('button', { name: 'Import', exact: true }).click()
@@ -285,12 +288,39 @@ test('configuration import leaves an editable draft and never saves automaticall
     page.getByRole('button', { name: 'Save', exact: true }),
   ).toBeEnabled()
   await page.setViewportSize({ width: 375, height: 750 })
-  await menu.click()
-  await page.getByRole('menuitem', { name: 'Import…' }).click()
+  await trigger.click()
   await expect(dialog).toContainText('including unsaved changes')
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   )
   await dialog.getByRole('button', { name: 'Cancel' }).click()
   await expect(editor).toContainText('path: articles')
+})
+
+test('configured projects expose import in the header and keep the standard file menu', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/main/configuration')
+  const header = page.locator('[data-slot="repository-page-header"]')
+  const trigger = header.getByRole('button', { name: 'Import', exact: true })
+  await expect(trigger).toBeEnabled()
+  await expect(
+    page.getByRole('region', { name: 'Configuration setup' }),
+  ).toHaveCount(0)
+  await header.getByRole('button', { name: 'Entry actions' }).click()
+  await expect(
+    page.getByRole('menuitem', { name: 'View on GitHub' }),
+  ).toBeVisible()
+  await expect(page.getByRole('menuitem', { name: /Import/ })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.setViewportSize({ width: 375, height: 750 })
+  await trigger.click()
+  await expect(page.getByRole('dialog')).toContainText(
+    'including unsaved changes',
+  )
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: 'Save', exact: true }),
+  ).toBeDisabled()
 })

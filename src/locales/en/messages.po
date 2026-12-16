@@ -3180,9 +3180,14 @@ msgid "Image URL"
 msgstr "Image URL"
 
 #: ../features/admin/configuration-import-dialog.tsx
+#: ../features/admin/configuration-setup.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Import"
 msgstr "Import"
+
+#: ../features/admin/configuration-setup.tsx
+msgid "Import a configuration from Decap CMS or Sveltia CMS, or write your own <0>.pages.yml</0> below."
+msgstr "Import a configuration from Decap CMS or Sveltia CMS, or write your own <0>.pages.yml</0> below."
 
 #: ../features/admin/configuration-import-dialog.tsx
 msgid "Import configuration"
@@ -3202,8 +3207,8 @@ msgid "Import replaces the entire draft, including unsaved changes."
 msgstr "Import replaces the entire draft, including unsaved changes."
 
 #: ../features/admin/configuration-page.tsx
-msgid "Import…"
-msgstr "Import…"
+#~ msgid "Import…"
+#~ msgstr "Import…"
 
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "in"
@@ -5076,8 +5081,8 @@ msgid "Save"
 msgstr "Save"
 
 #: ../features/admin/configuration-setup.tsx
-msgid "Save a configuration file (<0>.pages.yml</0>) to define the content, media, actions and other settings for this project."
-msgstr "Save a configuration file (<0>.pages.yml</0>) to define the content, media, actions and other settings for this project."
+#~ msgid "Save a configuration file (<0>.pages.yml</0>) to define the content, media, actions and other settings for this project."
+#~ msgstr "Save a configuration file (<0>.pages.yml</0>) to define the content, media, actions and other settings for this project."
 
 #: ../components/ui/editor/index.tsx
 msgid "Save alt text"

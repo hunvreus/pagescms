@@ -8,7 +8,7 @@ Import converts a Decap CMS or Sveltia CMS configuration to `.pages.yml` in your
 ## Try it on a branch
 
 1. Create a test branch containing your content. Copy your existing CMS configuration, usually `public/admin/config.yml`.
-2. As a project manager, open that branch in Pages CMS. In **Configuration**, open the **⋮** menu and choose **Import…**.
+2. As a project manager, open that branch in Pages CMS. In **Configuration**, choose **Import** in the setup panel or, if you already have a configuration, in the header.
 3. Select the YAML file or paste its contents. Choose **Import** to replace the editor draft. Save a copy of any unsaved work first.
 4. Check paths against the repository root, required fields, date formats and filenames. Choose **Save** to commit `.pages.yml`. The previous CMS configuration stays in the repository.
 5. Edit a title and inspect the GitHub diff. Create a post on the test branch, upload an image and run the site build. Check the URL and cover before switching editors.
