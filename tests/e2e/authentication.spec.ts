@@ -146,7 +146,15 @@ for (const { name, lostResponse, sessionEmail } of [
         await expect(
           page.getByRole('textbox', { name: 'Six-digit code' }),
         ).toHaveValue('')
-      else await expect(page.getByText('That code is incorrect.')).toBeVisible()
+      else {
+        await expect(page.getByText('That code is incorrect.')).toBeVisible()
+        await expect(
+          page.getByRole('textbox', { name: 'Six-digit code' }),
+        ).toHaveAttribute('aria-invalid', 'true')
+        await expect(
+          page.locator('[data-sonner-toast][data-type="error"]'),
+        ).toHaveCount(0)
+      }
       await expect(
         page.getByRole('button', { name: 'Resend code' }),
       ).toBeEnabled()
@@ -219,18 +227,52 @@ test('an interrupted verification offers a resend without replaying the code', a
   const verify = page.getByRole('button', { name: /Verify code/ })
   await field.fill('123456')
   await verify.click()
-  await expect(page.getByRole('alert')).toContainText('Sign-in was interrupted')
+  const errors = page.locator('[data-sonner-toast][data-type="error"]')
+  await expect(errors).toContainText('Sign-in was interrupted')
+  await expect(field).not.toHaveAttribute('aria-invalid', 'true')
   await expect(field).toHaveValue('')
   await page.getByRole('button', { name: 'Resend code' }).click()
   await expect(field).toBeDisabled()
   finishResend()
   await expect(field).toBeEnabled()
-  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(errors).toHaveCount(0)
   await field.fill('654321')
   await verify.click()
-  await expect(page.getByRole('alert')).toContainText('Too many attempts')
+  await expect(errors).toContainText('Too many attempts')
+  await expect(field).not.toHaveAttribute('aria-invalid', 'true')
   await expect(verify).toBeDisabled()
   await expect(verify).toBeEnabled()
   expect(sends).toBe(2)
   expect(verifies).toBe(2)
+})
+
+test('a send limit leaves a valid email intact and shows a notification', async ({
+  page,
+}) => {
+  await page.route('**/api/session', (route) =>
+    route.fulfill({
+      json: {
+        user: null,
+        methods: { email: true, github: false, google: false },
+      },
+    }),
+  )
+  await page.route('**/api/auth/email-otp/send-verification-otp', (route) =>
+    route.fulfill({
+      status: 429,
+      headers: { 'Retry-After': '30' },
+      json: { message: 'Too many requests' },
+    }),
+  )
+  await page.goto('/sign-in')
+  const email = page.getByRole('textbox', { name: 'Email' })
+  const send = page.getByRole('button', { name: /Continue with email/ })
+  await email.fill('editor@example.com')
+  await send.click()
+  await expect(
+    page.locator('[data-sonner-toast][data-type="error"]'),
+  ).toContainText('Too many attempts')
+  await expect(email).toHaveValue('editor@example.com')
+  await expect(email).not.toHaveAttribute('aria-invalid', 'true')
+  await expect(send).toBeDisabled()
 })

@@ -7,7 +7,7 @@ import { lazy, Suspense, useEffect, useId, useState } from 'react'
 import deployment from '#pagescms/deployment/client'
 
 import { GitHubIcon } from '#/components/github-icon'
-import { notifyError } from '#/lib/notifications'
+import { notifyError, toast } from '#/lib/notifications'
 import { OtpVerificationForm } from '#/components/otp-verification-form'
 import { Button } from '#/components/ui/button'
 import { Field, FieldError } from '#/components/ui/field'
@@ -93,6 +93,7 @@ export function SignInForm({
 
   const { t } = useUiMessages()
   const emailErrorId = useId()
+  const codeNotificationId = useId()
   const [email, setEmail] = useState(initialEmail)
   const [otp, setOtp] = useState('')
   const [step, setStep] = useState<SignInStep>('email')
@@ -144,10 +145,11 @@ export function SignInForm({
         fetchOptions: { onError: sendLimit.onError },
       })
       if (result.error?.status === 429) {
-        setValidationError(limitMessage)
+        notifyError(result.error, limitMessage, { id: codeNotificationId })
         return
       }
       if (result.error) throw result.error
+      toast.dismiss(codeNotificationId)
       setEmail(normalizedEmail)
       setOtp('')
       setStep('otp')
@@ -180,7 +182,7 @@ export function SignInForm({
         fetchOptions: { onError: verifyLimit.onError },
       })
       if (result.error?.status === 429) {
-        setValidationError(limitMessage)
+        notifyError(result.error, limitMessage, { id: codeNotificationId })
         return
       }
       if (result.error) throw result.error
@@ -205,8 +207,10 @@ export function SignInForm({
       }
       if (interrupted) {
         setOtp('')
-        setValidationError(
+        notifyError(
+          null,
           t`Sign-in was interrupted. Select “Resend code” to get another email.`,
+          { id: codeNotificationId },
         )
       } else if (code === 'INVALID_OTP' || code === 'OTP_EXPIRED')
         setValidationError(
@@ -248,6 +252,7 @@ export function SignInForm({
           }}
           onResend={() => void sendCode()}
           onSignInAnotherWay={() => {
+            toast.dismiss(codeNotificationId)
             setStep('email')
             setOtp('')
             setValidationError(undefined)
