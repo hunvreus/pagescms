@@ -247,7 +247,7 @@ export function ConfigurationPage({
       header={
         <RepositoryPageHeader
           actions={controls}
-          className="flex-wrap [&>div:first-child]:min-w-fit [&_[data-slot=repository-header-actions]]:ml-auto [&_[data-slot=repository-header-actions]]:max-w-full [&_[data-slot=repository-header-actions]]:flex-wrap max-sm:[&_h1]:text-base"
+          className="flex-wrap max-[350px]:gap-1 max-[350px]:px-2 max-sm:[&_h1]:text-base [&>div:first-child]:min-w-24 [&>[data-slot=repository-header-actions]]:ml-auto"
         >
           <RepositoryPageTitle>
             <UiTrans>Configuration</UiTrans>

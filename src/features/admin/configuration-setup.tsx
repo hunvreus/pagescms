@@ -6,45 +6,36 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import Book02Icon from '@hugeicons/core-free-icons/Book02Icon'
 import ImportIcon from '@hugeicons/core-free-icons/ImportIcon'
 import ArrowUpRight01Icon from '@hugeicons/core-free-icons/ArrowUpRight01Icon'
-import FileTextIcon from '@hugeicons/core-free-icons/FileTextIcon'
-import Folder02Icon from '@hugeicons/core-free-icons/Folder02Icon'
-import Image01Icon from '@hugeicons/core-free-icons/Image01Icon'
-import Settings02Icon from '@hugeicons/core-free-icons/Settings02Icon'
-import SourceCodeIcon from '@hugeicons/core-free-icons/SourceCodeIcon'
-import Tag01Icon from '@hugeicons/core-free-icons/Tag01Icon'
-import { cn } from 'cn'
 import { Button } from '#/components/ui/button'
 import type { ConfigurationSetupOptions } from '#/plugins/client'
-
-const configurationIcons = [
-  [Folder02Icon, 'top-2 left-10 -rotate-12 opacity-40'],
-  [Settings02Icon, 'top-2 right-10 rotate-12 opacity-40'],
-  [Tag01Icon, 'bottom-2 left-11 rotate-12 opacity-40'],
-  [SourceCodeIcon, 'bottom-2 right-11 -rotate-12 opacity-40'],
-  [FileTextIcon, 'top-14 left-2 size-14 -rotate-12'],
-  [Image01Icon, 'top-14 right-2 size-14 rotate-12'],
-] as const
 
 function ConfigurationArtwork() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute top-1/2 right-5 -z-10 hidden h-40 w-52 origin-right -translate-y-1/2 scale-75 @min-[30rem]:block @min-[38rem]:scale-90"
+      className="pointer-events-none absolute top-1/2 right-9 -z-10 hidden w-40 origin-right -translate-y-1/2 scale-75 font-mono select-none @min-[30rem]:block @min-[38rem]:scale-100"
     >
-      {configurationIcons.map(([icon, position]) => (
-        <span
-          key={position}
-          className={cn(
-            'absolute grid size-10 place-items-center rounded-[25%] border bg-background shadow-sm',
-            position,
-          )}
-        >
-          <HugeiconsIcon icon={icon} className="size-1/2" />
-        </span>
-      ))}
-      <span className="absolute top-12 left-18 grid size-16 place-items-center rounded-2xl border bg-background shadow-md">
-        <img src="/favicon.svg" alt="" className="size-9" />
-      </span>
+      <div className="absolute inset-1 translate-x-3 rotate-6 rounded-xl border bg-muted/60 shadow-xs" />
+      <div className="relative -rotate-3 overflow-hidden rounded-xl border bg-background shadow-sm">
+        <div className="flex items-center gap-2 border-b bg-card px-3 py-2 text-xs font-medium">
+          <img src="/favicon.svg" alt="" className="size-3.5" />
+          .pages.yml
+        </div>
+        <div className="px-3 py-2.5 text-[11px]/4 text-muted-foreground [&_span]:text-purple-700 dark:[&_span]:text-purple-300">
+          <div>
+            <span>content</span>:
+          </div>
+          <div className="ml-[2ch]">
+            - <span>name</span>: posts
+          </div>
+          <div className="ml-[4ch]">
+            <span>type</span>: collection
+          </div>
+          <div className="ml-[4ch]">
+            <span>path</span>: posts
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

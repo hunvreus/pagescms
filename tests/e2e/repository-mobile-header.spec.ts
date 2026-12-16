@@ -240,11 +240,17 @@ for (const width of [320, 390, 767]) {
             .or(page.getByText('No history found.')),
         ).toBeVisible()
         await page.keyboard.press('Escape')
-        await expect(
-          header
-            .locator('[data-slot="repository-header-actions"]')
-            .getByRole('button'),
-        ).toHaveCount(3)
+        await expect(controls.getByRole('button')).toHaveCount(4)
+        for (const name of [
+          'Import',
+          'Save',
+          'Entry history',
+          'Entry actions',
+        ]) {
+          await expect(
+            controls.getByRole('button', { name, exact: true }),
+          ).toBeVisible()
+        }
       }
     }
     await page.goto(
