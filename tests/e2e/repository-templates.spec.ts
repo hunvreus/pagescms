@@ -70,17 +70,13 @@ test('mobile setup carries only a known template through GitHub App installation
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await page.route(
-    '**/api/dashboard',
-    async (route) => {
-      const response = await route.fetch()
-      await route.fulfill({
-        response,
-        json: { ...(await response.json()), accounts: [] },
-      })
-    },
-    { times: 1 },
-  )
+  await page.route('**/api/dashboard', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({
+      response,
+      json: { ...(await response.json()), accounts: [] },
+    })
+  })
   await page.goto('/?template=zola-blog')
   const install = page.getByRole('link', { name: 'Install GitHub App' })
   await expect(install).toHaveAttribute(
@@ -93,6 +89,7 @@ test('mobile setup carries only a known template through GitHub App installation
   )
   const state = new URL(response.headers().location).searchParams.get('state')
   expect(state).toBe('template-zola-blog')
+  await page.unroute('**/api/dashboard')
   await page.goto(`/?installation_id=1&setup_action=install&state=${state}`)
   await expect(page.getByRole('dialog').getByRole('textbox')).toHaveValue(
     'zola-blog',
@@ -122,14 +119,11 @@ test('mobile setup carries only a known template through GitHub App installation
 test('reconnecting GitHub returns to the selected template', async ({
   page,
 }) => {
-  await page.route(
-    '**/api/dashboard',
-    (route) =>
-      route.fulfill({
-        status: 403,
-        json: { code: 'github_reconnect_required' },
-      }),
-    { times: 1 },
+  await page.route('**/api/dashboard', (route) =>
+    route.fulfill({
+      status: 403,
+      json: { code: 'github_reconnect_required' },
+    }),
   )
   await page.route('**/api/auth/link-social', (route) => {
     const { callbackURL, errorCallbackURL } = route.request().postDataJSON()
@@ -138,7 +132,10 @@ test('reconnecting GitHub returns to the selected template', async ({
     return route.fulfill({ json: { url: callbackURL, redirect: false } })
   })
   await page.goto('/?template=hugo-blog')
-  await page.getByRole('button', { name: 'Reconnect GitHub' }).click()
+  const reconnect = page.getByRole('button', { name: 'Reconnect GitHub' })
+  await expect(reconnect).toBeEnabled()
+  await page.unroute('**/api/dashboard')
+  await reconnect.click()
   await expect(page.getByRole('dialog').getByRole('textbox')).toHaveValue(
     'hugo-blog',
   )
@@ -190,21 +187,18 @@ test('an email user connects GitHub and returns to their template', async ({
       json: { ...data, methods: { ...data.methods, github: true } },
     })
   })
-  await page.route(
-    '**/api/dashboard',
-    async (route) => {
-      const response = await route.fetch()
-      const data = await response.json()
-      await route.fulfill({
-        response,
-        json: { ...data, githubConnected: false, accounts: [] },
-      })
-    },
-    { times: 1 },
-  )
-  await page.route('**/api/auth/sign-in/social', (route) => {
+  await page.route('**/api/dashboard', async (route) => {
+    const response = await route.fetch()
+    const data = await response.json()
+    await route.fulfill({
+      response,
+      json: { ...data, githubConnected: false, accounts: [] },
+    })
+  })
+  await page.route('**/api/auth/sign-in/social', async (route) => {
     const { callbackURL } = route.request().postDataJSON()
     expect(callbackURL).toBe('/?template=nuxt-blog')
+    await page.unroute('**/api/dashboard')
     return route.fulfill({ json: { url: callbackURL, redirect: false } })
   })
   await page.goto('/?template=nuxt-blog')

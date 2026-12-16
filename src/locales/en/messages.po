@@ -1947,6 +1947,10 @@ msgstr "Could not load more activity."
 msgid "Could not load preferences"
 msgstr "Could not load preferences"
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Could not load projects."
+msgstr "Could not load projects."
+
 #: ../features/dashboard/recent-repository-list.tsx
 msgid "Could not load recently visited projects"
 msgstr "Could not load recently visited projects"
@@ -3678,7 +3682,6 @@ msgid "Latest saved version"
 msgstr "Latest saved version"
 
 #: ../components/operation-error.tsx
-#: ../features/dashboard/repository-selector.tsx
 #: ../features/media/media-browser.tsx
 #: ../lib/notifications.ts
 msgid "Learn more"
@@ -4580,11 +4583,6 @@ msgstr "Profile updated"
 msgid "Projects"
 msgstr "Projects"
 
-#. placeholder {0}: selectedAccount.login
-#: ../features/dashboard/repository-selector.tsx
-msgid "Projects for {0} are unavailable right now."
-msgstr "Projects for {0} are unavailable right now."
-
 #: known-errors.ts
 msgid "Property ''{value0}'' isn''t valid and will be ignored."
 msgstr "Property ''{value0}'' isn''t valid and will be ignored."
@@ -5397,6 +5395,10 @@ msgstr "Sign-in methods"
 msgid "Sign-in rule"
 msgstr "Sign-in rule"
 
+#: ../components/sign-in-form.tsx
+msgid "Sign-in was interrupted. Select “Resend code” to get another email."
+msgstr "Sign-in was interrupted. Select “Resend code” to get another email."
+
 #: ../components/otp-verification-form.tsx
 msgid "Six-digit code"
 msgstr "Six-digit code"
@@ -5955,6 +5957,10 @@ msgstr "Toggle Sidebar"
 msgid "TOML documents cannot contain a list at the root"
 msgstr "TOML documents cannot contain a list at the root"
 
+#: ../components/sign-in-form.tsx
+msgid "Too many attempts. Please wait before trying again."
+msgstr "Too many attempts. Please wait before trying again."
+
 #. js-lingui-explicit-id
 #: known-errors.ts
 msgid "core.error.login-email-limit"
@@ -5986,7 +5992,6 @@ msgstr "Try a different search."
 #: ../components/operation-error.tsx
 #: ../components/ui/table.tsx
 #: ../features/account/github-reconnect-actions.tsx
-#: ../features/dashboard/repository-selector.tsx
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/repository/repository-route-state.tsx

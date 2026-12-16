@@ -6,6 +6,7 @@ import { Fragment, useEffect, useState } from 'react'
 
 import type { RepositoryTemplate } from '#/shared/repository-templates'
 import { useConnectGithub } from '#/features/account/use-connect-github'
+import { ProjectLoadError } from './project-load-error'
 import { Spinner } from '#/components/ui/spinner'
 import { Button } from '#/components/ui/button'
 import { RepositoryIllustration } from '#/components/empty-illustration'
@@ -49,7 +50,9 @@ type RepositoryDashboardData = {
 }
 
 export function RepositoryDashboard(
-  props: RepositoryDashboardData | { pendingUserId: string },
+  props: (RepositoryDashboardData | { pendingUserId: string }) & {
+    recovery?: { error: Error; retrying: boolean; onRetry: () => void }
+  },
 ) {
   const { t: _t } = useUiMessages()
   const pending = 'pendingUserId' in props
@@ -71,10 +74,23 @@ export function RepositoryDashboard(
           <DashboardBeforePicker accountId={userId} />
         </Fragment>
       }
-      label={pending ? _t({ message: 'Loading projects' }) : undefined}
+      label={
+        pending && !props.recovery
+          ? _t({ message: 'Loading projects' })
+          : undefined
+      }
     >
+      {props.recovery ? (
+        <ProjectLoadError
+          {...props.recovery}
+          stale={!pending}
+          message={_t({ message: 'Could not load projects.' })}
+        />
+      ) : null}
       {pending ? (
-        <RepositoryDashboardContentSkeleton />
+        props.recovery ? null : (
+          <RepositoryDashboardContentSkeleton />
+        )
       ) : (
         <RepositoryDashboardContent {...props} />
       )}

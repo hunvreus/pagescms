@@ -30,3 +30,74 @@ for (const staleMarker of [false, true]) {
     await expect(page.getByPlaceholder('Search by name')).toBeEnabled()
   })
 }
+
+for (const [endpoint, message, width] of [
+  ['dashboard', 'Could not load projects.', 390],
+  ['repositories', 'Could not load repositories.', 1200],
+] as const) {
+  test(`a stalled ${endpoint} request times out and can be retried`, async ({
+    page,
+  }) => {
+    test.setTimeout(55000)
+    await page.setViewportSize({ width, height: 844 })
+    const requests: number[] = []
+    let retry = false
+    await page.route(
+      (url) => url.pathname === `/api/${endpoint}`,
+      async (route) => {
+        requests.push(Date.now())
+        if (!retry) return
+        await route.continue()
+      },
+    )
+    await page.goto('/sign-in')
+    await expect(page.getByText(message, { exact: true })).toBeVisible({
+      timeout: 35000,
+    })
+    // Strict Mode can cancel an initial fetch on remount in development.
+    const attempts = requests.length
+    if (process.env.PAGESCMS_E2E_PRODUCTION !== 'true' && attempts === 3)
+      expect(requests[1] - requests[0]).toBeLessThan(1000)
+    else expect(attempts).toBe(2)
+    retry = true
+    await page.getByRole('button', { name: 'Try again' }).click()
+    await expect(
+      page.getByRole('link', { name: 'fixture', exact: true }),
+    ).toBeVisible()
+    expect(requests).toHaveLength(attempts + 1)
+  })
+}
+
+for (const expired of [true, false]) {
+  test(`a failed repository listing offers ${expired ? 'GitHub reconnection' : 'retry only'}`, async ({
+    page,
+  }) => {
+    let failing = true
+    await page.route(
+      (url) => url.pathname === '/api/repositories',
+      (route) =>
+        failing
+          ? route.fulfill({
+              status: expired ? 403 : 503,
+              json: {
+                code: expired
+                  ? 'github_reconnect_required'
+                  : 'github_refresh_failed',
+              },
+            })
+          : route.continue(),
+    )
+    await page.goto('/')
+    const retry = page.getByRole('button', { name: 'Try again' })
+    const reconnect = page.getByRole('button', { name: 'Reconnect GitHub' })
+    await expect(retry).toBeEnabled()
+    if (expired) await expect(reconnect).toBeEnabled()
+    else await expect(reconnect).toHaveCount(0)
+    failing = false
+    await retry.click()
+    await expect(
+      page.getByRole('link', { name: 'fixture', exact: true }),
+    ).toBeVisible()
+    await expect(reconnect).toHaveCount(0)
+  })
+}

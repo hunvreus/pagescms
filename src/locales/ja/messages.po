@@ -1812,6 +1812,10 @@ msgstr "追加のアクティビティを読み込めませんでした。"
 msgid "Could not load preferences"
 msgstr "設定を読み込めませんでした。"
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Could not load projects."
+msgstr "プロジェクトを読み込めませんでした。"
+
 #: ../features/dashboard/recent-repository-list.tsx
 msgid "Could not load recently visited projects"
 msgstr "最近開いたプロジェクトを読み込めませんでした。"
@@ -3433,7 +3437,6 @@ msgid "Latest saved version"
 msgstr "最新の保存バージョン"
 
 #: ../components/operation-error.tsx
-#: ../features/dashboard/repository-selector.tsx
 #: ../features/media/media-browser.tsx
 #: ../lib/notifications.ts
 msgid "Learn more"
@@ -4289,11 +4292,6 @@ msgstr "プロフィールを更新しました"
 msgid "Projects"
 msgstr "プロジェクト"
 
-#. placeholder {0}: selectedAccount.login
-#: ../features/dashboard/repository-selector.tsx
-msgid "Projects for {0} are unavailable right now."
-msgstr "現在、{0} のプロジェクトを表示できません。"
-
 #: known-errors.ts
 msgid "Property ''{value0}'' isn''t valid and will be ignored."
 msgstr "プロパティ ''{value0}'' は無効なため無視されます。"
@@ -5040,6 +5038,10 @@ msgstr "サインイン方法"
 msgid "Sign-in rule"
 msgstr "サインインルール"
 
+#: ../components/sign-in-form.tsx
+msgid "Sign-in was interrupted. Select “Resend code” to get another email."
+msgstr "ログインが中断されました。「コードを再送」を選択して、もう一度メールを受け取ってください。"
+
 #: ../components/otp-verification-form.tsx
 msgid "Six-digit code"
 msgstr "6 桁のコード"
@@ -5542,6 +5544,10 @@ msgstr "サイドバーの表示を切り替え"
 msgid "TOML documents cannot contain a list at the root"
 msgstr "TOML ドキュメントのルートにリストを含めることはできません"
 
+#: ../components/sign-in-form.tsx
+msgid "Too many attempts. Please wait before trying again."
+msgstr "試行回数が多すぎます。しばらく待ってからもう一度お試しください。"
+
 #. js-lingui-explicit-id
 #: known-errors.ts
 msgid "core.error.login-email-limit"
@@ -5569,7 +5575,6 @@ msgstr "別の検索をお試しください。"
 #: ../components/operation-error.tsx
 #: ../components/ui/table.tsx
 #: ../features/account/github-reconnect-actions.tsx
-#: ../features/dashboard/repository-selector.tsx
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/repository/repository-route-state.tsx

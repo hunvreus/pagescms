@@ -6,6 +6,7 @@ import {
   GitHubCredentialError,
 } from '#/shared/github-auth-error'
 
+export class ApiUnavailableError extends Error {}
 export class ApiNotFoundError extends Error {}
 export class ApiAccountChangedError extends Error {}
 export class ApiTransportError extends TypeError {}
@@ -34,6 +35,11 @@ export async function readApi<T>(url: string, init?: RequestInit): Promise<T> {
   })
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null)
+    const Failure =
+      [500, 502, 503, 504].includes(response.status) &&
+      !response.headers.has('retry-after')
+        ? ApiUnavailableError
+        : Error
     if (
       typeof body === 'object' &&
       body !== null &&
@@ -42,7 +48,7 @@ export async function readApi<T>(url: string, init?: RequestInit): Promise<T> {
       'message' in body &&
       typeof body.message === 'string'
     )
-      throw new Error(body.message)
+      throw new Failure(body.message)
     if (
       response.status === 502 &&
       typeof body === 'object' &&
@@ -94,7 +100,7 @@ export async function readApi<T>(url: string, init?: RequestInit): Promise<T> {
       error.name = 'AccessDeniedError'
       throw error
     }
-    throw new Error('Internal server error')
+    throw new Failure('Internal server error')
   }
   return response.json<T>()
 }

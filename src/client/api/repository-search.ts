@@ -1,11 +1,14 @@
-import { readApi } from '#/client/api/index'
+import { readStartupApi } from '#/client/api/startup'
 import type { RepositoryAccount } from '#/server/repository/repositories'
 import type { listAccountRepositories } from '#/server/services/dashboard'
 
-export async function searchRepositoryRepositories(data: {
-  account: RepositoryAccount
-  keyword: string
-}): ReturnType<typeof listAccountRepositories> {
+export async function searchRepositoryRepositories(
+  data: {
+    account: RepositoryAccount
+    keyword: string
+  },
+  signal?: AbortSignal,
+): ReturnType<typeof listAccountRepositories> {
   const params = new URLSearchParams({
     login: data.account.login,
     type: data.account.type,
@@ -14,5 +17,5 @@ export async function searchRepositoryRepositories(data: {
     keyword: data.keyword,
   })
   if (data.account.collaboratorOnly) params.set('collaboratorOnly', 'true')
-  return readApi(`/api/repositories?${params}`)
+  return readStartupApi(`/api/repositories?${params}`, signal)
 }

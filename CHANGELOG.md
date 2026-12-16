@@ -12,6 +12,12 @@
 
 - Show small illustrations on empty project, configuration and media pages. Clarify what installing the GitHub App lets you do.
 
+### Fixed
+
+- Distinguish session check failures from missing application files and offer a new email code when verification is interrupted. Restore sign-in controls after a stalled email request.
+- Show localized email sign-in limits and refresh the countdown when you return to the tab.
+- Stop waiting indefinitely for projects to load and offer a retry while keeping available results visible. Offer GitHub reconnection when credentials expire.
+
 ## 3.3.0 - 2026-12-15
 
 ### Added

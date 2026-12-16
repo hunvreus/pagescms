@@ -1869,6 +1869,10 @@ msgstr "无法加载更多活动。"
 msgid "Could not load preferences"
 msgstr "无法加载偏好设置"
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Could not load projects."
+msgstr "无法加载项目。"
+
 #: ../features/dashboard/recent-repository-list.tsx
 msgid "Could not load recently visited projects"
 msgstr "无法加载最近访问的项目"
@@ -3575,7 +3579,6 @@ msgid "Latest saved version"
 msgstr "最新保存版本"
 
 #: ../components/operation-error.tsx
-#: ../features/dashboard/repository-selector.tsx
 #: ../features/media/media-browser.tsx
 #: ../lib/notifications.ts
 msgid "Learn more"
@@ -4447,11 +4450,6 @@ msgstr "个人资料已更新"
 msgid "Projects"
 msgstr "项目"
 
-#. placeholder {0}: selectedAccount.login
-#: ../features/dashboard/repository-selector.tsx
-msgid "Projects for {0} are unavailable right now."
-msgstr "{0} 的项目目前无法显示。"
-
 #: known-errors.ts
 msgid "Property ''{value0}'' isn''t valid and will be ignored."
 msgstr "属性 ''{value0}'' 无效，将被忽略。"
@@ -5239,6 +5237,10 @@ msgstr "登录方式"
 msgid "Sign-in rule"
 msgstr "登录规则"
 
+#: ../components/sign-in-form.tsx
+msgid "Sign-in was interrupted. Select “Resend code” to get another email."
+msgstr "登录已中断。请选择“重新发送验证码”以再次接收邮件。"
+
 #: ../components/otp-verification-form.tsx
 msgid "Six-digit code"
 msgstr "六位数验证码"
@@ -5765,6 +5767,10 @@ msgstr "切换侧边栏"
 msgid "TOML documents cannot contain a list at the root"
 msgstr "TOML 文档不能在根目录包含列表"
 
+#: ../components/sign-in-form.tsx
+msgid "Too many attempts. Please wait before trying again."
+msgstr "尝试次数过多，请稍后重试。"
+
 #. js-lingui-explicit-id
 #: known-errors.ts
 msgid "core.error.login-email-limit"
@@ -5792,7 +5798,6 @@ msgstr "尝试不同的搜索。"
 #: ../components/operation-error.tsx
 #: ../components/ui/table.tsx
 #: ../features/account/github-reconnect-actions.tsx
-#: ../features/dashboard/repository-selector.tsx
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/repository/repository-route-state.tsx

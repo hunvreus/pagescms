@@ -1869,6 +1869,10 @@ msgstr "Não foi possível carregar mais atividades."
 msgid "Could not load preferences"
 msgstr "Não foi possível carregar as preferências"
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Could not load projects."
+msgstr "Não foi possível carregar os projetos."
+
 #: ../features/dashboard/recent-repository-list.tsx
 msgid "Could not load recently visited projects"
 msgstr "Não foi possível carregar os projetos visitados recentemente"
@@ -3575,7 +3579,6 @@ msgid "Latest saved version"
 msgstr "Última versão salva"
 
 #: ../components/operation-error.tsx
-#: ../features/dashboard/repository-selector.tsx
 #: ../features/media/media-browser.tsx
 #: ../lib/notifications.ts
 msgid "Learn more"
@@ -4447,11 +4450,6 @@ msgstr "Perfil atualizado"
 msgid "Projects"
 msgstr "Projetos"
 
-#. placeholder {0}: selectedAccount.login
-#: ../features/dashboard/repository-selector.tsx
-msgid "Projects for {0} are unavailable right now."
-msgstr "Os projetos de {0} não estão disponíveis no momento."
-
 #: known-errors.ts
 msgid "Property ''{value0}'' isn''t valid and will be ignored."
 msgstr "A propriedade ''{value0}'' não é válida e será ignorada."
@@ -5239,6 +5237,10 @@ msgstr "Métodos de login"
 msgid "Sign-in rule"
 msgstr "Regra de login"
 
+#: ../components/sign-in-form.tsx
+msgid "Sign-in was interrupted. Select “Resend code” to get another email."
+msgstr "O login foi interrompido. Selecione “Reenviar código” para receber outro e-mail."
+
 #: ../components/otp-verification-form.tsx
 msgid "Six-digit code"
 msgstr "Código de seis dígitos"
@@ -5765,6 +5767,10 @@ msgstr "Alternar barra lateral"
 msgid "TOML documents cannot contain a list at the root"
 msgstr "Documentos TOML não podem conter uma lista na raiz"
 
+#: ../components/sign-in-form.tsx
+msgid "Too many attempts. Please wait before trying again."
+msgstr "Muitas tentativas. Aguarde antes de tentar novamente."
+
 #. js-lingui-explicit-id
 #: known-errors.ts
 msgid "core.error.login-email-limit"
@@ -5792,7 +5798,6 @@ msgstr "Tente uma pesquisa diferente."
 #: ../components/operation-error.tsx
 #: ../components/ui/table.tsx
 #: ../features/account/github-reconnect-actions.tsx
-#: ../features/dashboard/repository-selector.tsx
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/repository/repository-route-state.tsx

@@ -1869,6 +1869,10 @@ msgstr "No se pudo cargar más actividad."
 msgid "Could not load preferences"
 msgstr "No se pudieron cargar las preferencias"
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Could not load projects."
+msgstr "No se pudieron cargar los proyectos."
+
 #: ../features/dashboard/recent-repository-list.tsx
 msgid "Could not load recently visited projects"
 msgstr "No se pudieron cargar los proyectos visitados recientemente"
@@ -3575,7 +3579,6 @@ msgid "Latest saved version"
 msgstr "Última versión guardada"
 
 #: ../components/operation-error.tsx
-#: ../features/dashboard/repository-selector.tsx
 #: ../features/media/media-browser.tsx
 #: ../lib/notifications.ts
 msgid "Learn more"
@@ -4447,11 +4450,6 @@ msgstr "Perfil actualizado"
 msgid "Projects"
 msgstr "Proyectos"
 
-#. placeholder {0}: selectedAccount.login
-#: ../features/dashboard/repository-selector.tsx
-msgid "Projects for {0} are unavailable right now."
-msgstr "Los proyectos de {0} no están disponibles en este momento."
-
 #: known-errors.ts
 msgid "Property ''{value0}'' isn''t valid and will be ignored."
 msgstr "La propiedad ''{value0}'' no es válida y se ignorará."
@@ -5239,6 +5237,10 @@ msgstr "Métodos de inicio de sesión"
 msgid "Sign-in rule"
 msgstr "Regla de inicio de sesión"
 
+#: ../components/sign-in-form.tsx
+msgid "Sign-in was interrupted. Select “Resend code” to get another email."
+msgstr "Se interrumpió el inicio de sesión. Selecciona «Reenviar código» para recibir otro correo."
+
 #: ../components/otp-verification-form.tsx
 msgid "Six-digit code"
 msgstr "Código de seis dígitos"
@@ -5765,6 +5767,10 @@ msgstr "Alternar barra lateral"
 msgid "TOML documents cannot contain a list at the root"
 msgstr "Los documentos TOML no pueden contener una lista en la raíz"
 
+#: ../components/sign-in-form.tsx
+msgid "Too many attempts. Please wait before trying again."
+msgstr "Demasiados intentos. Espera antes de volver a intentarlo."
+
 #. js-lingui-explicit-id
 #: known-errors.ts
 msgid "core.error.login-email-limit"
@@ -5792,7 +5798,6 @@ msgstr "Pruebe una búsqueda diferente."
 #: ../components/operation-error.tsx
 #: ../components/ui/table.tsx
 #: ../features/account/github-reconnect-actions.tsx
-#: ../features/dashboard/repository-selector.tsx
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/repository/repository-route-state.tsx
