@@ -27,6 +27,19 @@ type PendingMethod = SocialProvider | 'email' | 'otp' | null
 
 // Sending and verifying have separate limits. Only count down when the
 // server supplies a delay. The per-address send limit has no retry header.
+function retrySeconds(headers: Headers) {
+  for (const key of ['Retry-After', 'X-Retry-After']) {
+    const value = headers.get(key)?.trim()
+    if (!value) continue
+    const seconds = /^\d+$/.test(value)
+      ? Number(value)
+      : Math.ceil((Date.parse(value) - Date.now()) / 1000)
+    if (Number.isSafeInteger(seconds) && seconds > 0)
+      return Math.min(seconds, 86_400)
+  }
+  return 0
+}
+
 function useRetryAfter() {
   const [seconds, setSeconds] = useState(0)
   const [deadline, setDeadline] = useState(0)
@@ -46,11 +59,8 @@ function useRetryAfter() {
   }, [deadline])
   function onError({ response }: { response: Response }) {
     if (response.status !== 429) return
-    const delay = Number(
-      response.headers.get('Retry-After') ??
-        response.headers.get('X-Retry-After'),
-    )
-    if (Number.isSafeInteger(delay) && delay > 0) {
+    const delay = retrySeconds(response.headers)
+    if (delay) {
       setSeconds(delay)
       setDeadline(Date.now() + delay * 1000)
     }
@@ -143,11 +153,13 @@ export function SignInForm({
 
     setValidationError(undefined)
     setPending('email')
+    const controller = new AbortController()
+    const timeout = window.setTimeout(() => controller.abort(), 15_000)
     try {
       const result = await emailOtp.sendVerificationOtp({
         email: normalizedEmail,
         type: 'sign-in',
-        fetchOptions: { onError: sendLimit.onError },
+        fetchOptions: { onError: sendLimit.onError, signal: controller.signal },
       })
       if (result.error?.status === 429) {
         notifyError(null, limitMessage, { id: codeNotificationId })
@@ -167,6 +179,7 @@ export function SignInForm({
         _t({ message: 'Could not sign in. Try again.' }),
       )
     } finally {
+      window.clearTimeout(timeout)
       setPending(null)
     }
   }
@@ -180,11 +193,17 @@ export function SignInForm({
 
     setValidationError(undefined)
     setPending('otp')
+    const controller = new AbortController()
+    const timeout = window.setTimeout(() => controller.abort(), 15_000)
+    let redirecting = false
     try {
       const result = await signIn.emailOtp({
         email,
         otp,
-        fetchOptions: { onError: verifyLimit.onError },
+        fetchOptions: {
+          onError: verifyLimit.onError,
+          signal: controller.signal,
+        },
       })
       if (result.error?.status === 429) {
         notifyError(null, limitMessage, { id: codeNotificationId })
@@ -192,9 +211,11 @@ export function SignInForm({
       }
       if (result.error) throw result.error
       window.location.assign(callbackUrl)
+      redirecting = true
     } catch (cause) {
       const code = errorCode(cause)
       const interrupted =
+        controller.signal.aborted ||
         cause instanceof TypeError ||
         (cause instanceof Error && cause.name === 'AbortError') ||
         (typeof cause === 'object' &&
@@ -208,6 +229,7 @@ export function SignInForm({
         (await hasMatchingSession(email))
       ) {
         window.location.assign(callbackUrl)
+        redirecting = true
         return
       }
       if (interrupted) {
@@ -230,7 +252,8 @@ export function SignInForm({
           _t({ message: 'Could not verify the sign-in code. Try again.' }),
         )
     } finally {
-      setPending(null)
+      window.clearTimeout(timeout)
+      if (!redirecting) setPending(null)
     }
   }
 

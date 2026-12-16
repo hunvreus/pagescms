@@ -11,7 +11,7 @@ export function GitHubReconnectActions({
   retry,
   retrying,
 }: {
-  retry: () => Promise<void>
+  retry: () => void
   retrying: boolean
 }) {
   const { t } = useLingui()

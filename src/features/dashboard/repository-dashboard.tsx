@@ -6,7 +6,7 @@ import { Fragment, useEffect, useState } from 'react'
 
 import type { RepositoryTemplate } from '#/shared/repository-templates'
 import { useConnectGithub } from '#/features/account/use-connect-github'
-import { LoadError } from '#/components/operation-error'
+import { ProjectLoadError } from './project-load-error'
 import { Spinner } from '#/components/ui/spinner'
 import { Button } from '#/components/ui/button'
 import {
@@ -80,7 +80,7 @@ export function RepositoryDashboard(
       }
     >
       {props.recovery ? (
-        <LoadError
+        <ProjectLoadError
           {...props.recovery}
           stale={!pending}
           message={_t({ message: 'Could not load projects.' })}

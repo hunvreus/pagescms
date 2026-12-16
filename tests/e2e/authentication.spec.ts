@@ -288,3 +288,51 @@ test('a send limit uses localized copy and expires when a suspended tab returns'
   await expect(send).toBeEnabled({ timeout: 3000 })
   await expect(send).toHaveText('Continuer par e-mail')
 })
+
+test('stalled email requests unlock the form without replaying a code', async ({
+  page,
+}) => {
+  test.setTimeout(55000)
+  let reads = 0
+  await page.route('**/api/session', (route) => {
+    reads++
+    return route.fulfill({
+      json: {
+        user: null,
+        methods: { email: true, github: false, google: false },
+      },
+    })
+  })
+  let sends = 0
+  await page.route(
+    '**/api/auth/email-otp/send-verification-otp',
+    async (route) => {
+      if (++sends === 1) return
+      await route.fulfill({ json: { success: true } })
+    },
+  )
+  let verifies = 0
+  await page.route('**/api/auth/sign-in/email-otp', () => {
+    verifies++
+  })
+  await page.goto('/sign-in')
+  await page.getByRole('textbox', { name: 'Email' }).fill('editor@example.com')
+  const send = page.getByRole('button', { name: 'Continue with email' })
+  await send.click()
+  await expect(send).toBeDisabled()
+  await expect(send).toBeEnabled({ timeout: 20000 })
+  await send.click()
+  await page.getByRole('textbox', { name: 'Six-digit code' }).fill('123456')
+  const before = reads
+  await page.getByRole('button', { name: 'Verify code' }).click()
+  await expect(
+    page.locator('[data-sonner-toast][data-type="error"]'),
+  ).toContainText('Sign-in was interrupted', { timeout: 22000 })
+  await expect(page.getByRole('button', { name: 'Resend code' })).toBeEnabled()
+  await expect(
+    page.getByRole('button', { name: 'Sign in another way' }),
+  ).toBeEnabled()
+  expect(reads).toBeGreaterThan(before)
+  expect(verifies).toBe(1)
+  expect(sends).toBe(2)
+})

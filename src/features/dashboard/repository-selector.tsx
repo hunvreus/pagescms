@@ -30,7 +30,7 @@ import {
   RepositorySelectorSkeleton,
   RepositoryListSkeleton,
 } from './repository-loading'
-import { LoadError } from '#/components/operation-error'
+import { ProjectLoadError } from './project-load-error'
 import { searchRepositoryRepositories } from '#/client/api/repository-search'
 import { startupReadOptions } from '#/client/api/startup'
 import { queryKeys } from '#/client/queries/keys'
@@ -246,7 +246,7 @@ export function RepositorySelector({
         />
       </div>
 
-      <LoadError
+      <ProjectLoadError
         error={repositories.error}
         message={loadErrorMessage}
         stale={visibleRepositories.length > 0}

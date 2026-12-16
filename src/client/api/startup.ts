@@ -11,7 +11,8 @@ export async function readStartupApi<T>(url: string, signal?: AbortSignal) {
   try {
     return await readApi<T>(url, { signal: controller.signal })
   } catch (cause) {
-    if (controller.signal.aborted && !signal?.aborted)
+    signal?.throwIfAborted()
+    if (controller.signal.aborted)
       throw new ApiUnavailableError('Request timed out', { cause })
     throw cause
   } finally {

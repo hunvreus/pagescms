@@ -63,3 +63,18 @@ it('does not retry a canceled request when switching project owners', async () =
   expect(startupReadOptions.retry(0, error)).toBe(false)
   expect(vi.getTimerCount()).toBe(0)
 })
+
+it('keeps caller cancellation when a failed response body is stalled', async () => {
+  const controller = new AbortController()
+  vi.stubGlobal('fetch', async () => {
+    const response = new Response(null, { status: 503 })
+    vi.spyOn(response, 'json').mockImplementation(async () => {
+      controller.abort()
+      throw controller.signal.reason
+    })
+    return response
+  })
+  await expect(
+    readStartupApi('/api/dashboard', controller.signal),
+  ).rejects.toMatchObject({ name: 'AbortError' })
+})
