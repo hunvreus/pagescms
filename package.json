@@ -1,6 +1,6 @@
 {
   "name": "pagescms",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "description": "An open-source Git-based CMS for GitHub repositories.",
   "license": "MIT",
   "repository": {
@@ -339,6 +339,9 @@
       "@lezer/common": "1.5.5",
       "@lezer/lr": "1.4.12",
       "esbuild@<=0.24.2": ">=0.25.0",
+      "cross-spawn@>=7.0.0 <7.1.1": "7.1.2",
+      "minimatch@>=10.0.0 <11.0.10": "11.0.13",
+      "miniflare@4.20260730.0>ws": "8.23.1",
       "miniflare@4.20260730.0>undici": "7.30.2",
       "miniflare@4.20260730.0>sharp": "0.35.5",
       "@tiptap/extensions": "3.31.3",

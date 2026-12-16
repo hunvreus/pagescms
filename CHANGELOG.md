@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.4.0 - 2026-12-16
 
 ### Added
 
@@ -18,6 +18,10 @@
 - Show localized email sign-in limits and refresh the countdown when you return to the tab.
 - Stop waiting indefinitely for projects to load and offer a retry while keeping available results visible. Offer GitHub reconnection when credentials expire.
 - Allow up to ten minutes to finish GitHub or Google sign-in. Previously, the browser cookie expired after five minutes even though the sign-in request was still valid.
+
+### Security
+
+- Update cross-spawn, minimatch and ws in the development toolchain to address dependency advisories.
 
 ## 3.3.0 - 2026-12-15
 
