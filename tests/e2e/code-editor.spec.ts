@@ -258,3 +258,39 @@ test('empty configuration shows a placeholder without inserting source', async (
     page.getByRole('button', { name: 'Save', exact: true }),
   ).toBeDisabled()
 })
+
+test('configuration import leaves an editable draft and never saves automatically', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/unconfigured/configuration')
+  const editor = page.getByRole('textbox', { name: 'Configuration' })
+  await expect(editor).toBeVisible()
+  const menu = page.getByRole('button', { name: 'Entry actions' })
+  await menu.click()
+  await page.getByRole('menuitem', { name: 'Import…' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('YAML').fill('collections: []')
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click()
+  await expect(dialog.getByRole('alert')).toBeVisible()
+  await dialog.getByLabel('config.yml').setInputFiles({
+    name: 'config.yml',
+    mimeType: 'text/yaml',
+    buffer: Buffer.from(
+      'collections: [{name: news, folder: articles, fields: [{name: title, widget: string}]}]',
+    ),
+  })
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click()
+  await expect(editor).toContainText('path: articles')
+  await expect(
+    page.getByRole('button', { name: 'Save', exact: true }),
+  ).toBeEnabled()
+  await page.setViewportSize({ width: 375, height: 750 })
+  await menu.click()
+  await page.getByRole('menuitem', { name: 'Import…' }).click()
+  await expect(dialog).toContainText('including unsaved changes')
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  )
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(editor).toContainText('path: articles')
+})

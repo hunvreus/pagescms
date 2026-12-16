@@ -1187,6 +1187,7 @@ msgstr "Configurações de repositório em cache."
 #: ../features/admin/admin-page.tsx
 #: ../features/admin/cache-page.tsx
 #: ../features/admin/collaborators-page.tsx
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 #: ../features/collections/collection-page.tsx
 #: ../features/content/use-entry-actions.tsx
@@ -1254,9 +1255,17 @@ msgstr "Verifique seu nome e foto antes de continuar."
 msgid "Checking translations…"
 msgstr "Verificando traduções…"
 
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Choose a configuration up to 256 KiB."
+msgstr "Escolha uma configuração de até 256 KiB."
+
 #: ../components/structured-content-field.tsx
 msgid "Choose a content block"
 msgstr "Escolha um bloco de conteúdo"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Choose a Decap CMS or Sveltia CMS file or paste its YAML. Review the draft before saving."
+msgstr "Escolha um arquivo do Decap CMS ou do Sveltia CMS ou cole o conteúdo YAML. Revise o rascunho antes de salvar."
 
 #: ../features/media/media-move-dialog.tsx
 msgid "Choose a folder for this file."
@@ -1774,6 +1783,10 @@ msgstr "Não foi possível duplicar a entrada."
 msgid "Could not filter results. Previous results are still shown."
 msgstr "Não foi possível filtrar os resultados. Os resultados anteriores ainda são mostrados."
 
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Could not import this configuration."
+msgstr "Não foi possível importar esta configuração."
+
 #: ../features/admin/collaborators-page.tsx
 msgid "Could not invite collaborators."
 msgstr "Não foi possível convidar colaboradores."
@@ -1916,6 +1929,10 @@ msgstr "Não foi possível preparar a alteração do nome."
 #: known-errors.ts
 msgid "Could not read {value0}"
 msgstr "Não foi possível ler {value0}"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Could not read the file. Paste the YAML instead."
+msgstr "Não foi possível ler o arquivo. Cole o conteúdo YAML."
 
 #: ../features/account/github-reconnect-actions.tsx
 msgid "Could not reconnect GitHub. Try again."
@@ -3063,9 +3080,14 @@ msgstr "A imagem foi enviada, mas a visualização não foi carregada"
 msgid "Image URL"
 msgstr "URL da imagem"
 
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Import"
 msgstr "Importar"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Import configuration"
+msgstr "Importar configuração"
 
 #: ../features/admin/sign-in-allowlist.tsx
 #~ msgid "Import email addresses"
@@ -3075,6 +3097,14 @@ msgstr "Importar"
 #: ../features/admin/sign-in-allowlist.tsx
 #~ msgid "Import emails"
 #~ msgstr "Importar e-mails"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Import replaces the entire draft, including unsaved changes."
+msgstr "A importação substitui todo o rascunho, inclusive as alterações não salvas."
+
+#: ../features/admin/configuration-page.tsx
+msgid "Import…"
+msgstr "Importar…"
 
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "in"
@@ -4435,6 +4465,7 @@ msgstr "Citação"
 msgid "Random upload names require an idempotency key"
 msgstr "Nomes de upload aleatório requerem uma chave de idempotência"
 
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/configuration-setup.tsx
 msgid "Read the docs"
 msgstr "Leia os documentos"

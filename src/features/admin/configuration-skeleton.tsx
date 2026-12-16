@@ -9,7 +9,6 @@ import { Button } from '#/components/ui/button'
 import { ButtonGroup } from '#/components/ui/button-group'
 import { EditorSkeleton } from '#/components/editor-skeleton'
 import { EditorLayout } from '#/components/editor-layout'
-import { useRepositoryGitHubLink } from '#/hooks/use-repository-github-link'
 import {
   RepositoryPageHeader,
   RepositoryPageTitle,
@@ -17,7 +16,6 @@ import {
 
 export function ConfigurationSkeleton() {
   const { t: _t } = useUiMessages()
-  const canViewGitHub = useRepositoryGitHubLink()
 
   return (
     <EditorLayout
@@ -40,16 +38,14 @@ export function ConfigurationSkeleton() {
                 >
                   <HugeiconsIcon aria-hidden="true" icon={History} />
                 </Button>
-                {canViewGitHub ? (
-                  <Button
-                    disabled
-                    variant="outline"
-                    size="icon"
-                    aria-label={_t({ message: 'Entry actions' })}
-                  >
-                    <HugeiconsIcon aria-hidden="true" icon={EllipsisVertical} />
-                  </Button>
-                ) : null}
+                <Button
+                  disabled
+                  variant="outline"
+                  size="icon"
+                  aria-label={_t({ message: 'Entry actions' })}
+                >
+                  <HugeiconsIcon aria-hidden="true" icon={EllipsisVertical} />
+                </Button>
               </ButtonGroup>
             </>
           }

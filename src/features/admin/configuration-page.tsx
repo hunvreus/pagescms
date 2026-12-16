@@ -2,6 +2,8 @@ import {
   Trans as UiTrans,
   useLingui as useUiMessages,
 } from '@lingui/react/macro'
+import { ConfigurationImportDialog } from './configuration-import-dialog'
+import { DropdownMenuItem } from '#/components/ui/dropdown-menu'
 import { ConfigurationSetup } from './configuration-setup'
 import { loadCodeEditor } from '#/features/editor/editor-component-loaders'
 import {
@@ -92,6 +94,7 @@ export function ConfigurationPage({
     initialSha: initial.sha,
     title: 'Configuration',
   })
+  const [importing, setImporting] = useState(false)
   const [generating, setGenerating] = useState(false)
   const source = draft.value
   const merge = useDraftMerge(draft.session, 'Configuration')
@@ -214,12 +217,22 @@ export function ConfigurationPage({
         ) : null}
         <FileEditorMenu
           disabled={saving}
+          onCloseAutoFocus={(event) => {
+            if (importing) event.preventDefault()
+          }}
           href={
             showGitHubLink && sha
               ? `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/blob/${encodeURIComponent(branch)}/.pages.yml`
               : undefined
           }
-        />
+        >
+          <DropdownMenuItem
+            disabled={!draft.ready || saving || generating}
+            onSelect={() => setImporting(true)}
+          >
+            <UiTrans>Import…</UiTrans>
+          </DropdownMenuItem>
+        </FileEditorMenu>
       </ButtonGroup>
     </>
   )
@@ -244,6 +257,15 @@ export function ConfigurationPage({
         })}
       />
       {merge.dialog}
+      {importing && (
+        <ConfigurationImportDialog
+          key={JSON.stringify(params)}
+          disabled={!draft.ready || saving || generating}
+          replace={!!source.trim()}
+          onImport={setSource}
+          onClose={() => setImporting(false)}
+        />
+      )}
       {!draft.ready && draft.error ? (
         <OperationError
           error={draft.error}

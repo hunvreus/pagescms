@@ -1162,6 +1162,7 @@ msgstr "キャッシュされたリポジトリ設定。"
 #: ../features/admin/admin-page.tsx
 #: ../features/admin/cache-page.tsx
 #: ../features/admin/collaborators-page.tsx
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 #: ../features/collections/collection-page.tsx
 #: ../features/content/use-entry-actions.tsx
@@ -1225,9 +1226,17 @@ msgstr "続行する前に、お名前と写真を確認してください。"
 msgid "Checking translations…"
 msgstr "翻訳を確認中…"
 
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Choose a configuration up to 256 KiB."
+msgstr "256 KiB 以下の設定ファイルを選択してください。"
+
 #: ../components/structured-content-field.tsx
 msgid "Choose a content block"
 msgstr "コンテンツブロックを選択"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Choose a Decap CMS or Sveltia CMS file or paste its YAML. Review the draft before saving."
+msgstr "Decap CMS または Sveltia CMS のファイルを選択するか、YAML を貼り付けてください。保存する前に下書きを確認してください。"
 
 #: ../features/media/media-move-dialog.tsx
 msgid "Choose a folder for this file."
@@ -1729,6 +1738,10 @@ msgstr "エントリーを複製できませんでした。"
 msgid "Could not filter results. Previous results are still shown."
 msgstr "結果を絞り込めませんでした。以前の結果を表示しています。"
 
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Could not import this configuration."
+msgstr "この設定をインポートできませんでした。"
+
 #: ../features/admin/collaborators-page.tsx
 msgid "Could not invite collaborators."
 msgstr "共同編集者を招待できませんでした。"
@@ -1838,6 +1851,10 @@ msgstr "名前の変更を準備できませんでした。"
 #: known-errors.ts
 msgid "Could not read {value0}"
 msgstr "{value0} を読み込めませんでした"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Could not read the file. Paste the YAML instead."
+msgstr "ファイルを読み取れませんでした。代わりに YAML を貼り付けてください。"
 
 #: ../features/account/github-reconnect-actions.tsx
 msgid "Could not reconnect GitHub. Try again."
@@ -2934,9 +2951,22 @@ msgstr "画像はアップロードされましたが、プレビューを読み
 msgid "Image URL"
 msgstr "画像の URL"
 
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Import"
 msgstr "インポート"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Import configuration"
+msgstr "設定をインポート"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Import replaces the entire draft, including unsaved changes."
+msgstr "インポートすると、未保存の変更を含む下書き全体が置き換えられます。"
+
+#: ../features/admin/configuration-page.tsx
+msgid "Import…"
+msgstr "インポート…"
 
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "in"
@@ -4277,6 +4307,7 @@ msgstr "引用"
 msgid "Random upload names require an idempotency key"
 msgstr "ランダムなアップロード名には冪等性キーが必要です"
 
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/configuration-setup.tsx
 msgid "Read the docs"
 msgstr "ドキュメントを読む"

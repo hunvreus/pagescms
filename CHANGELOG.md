@@ -4,6 +4,7 @@
 
 ### Added
 
+- Import Decap CMS and Sveltia CMS YAML into a configuration draft.
 - Configure existing sites with the Pages CMS agent skill and link to a project with a README badge.
 
 ## 3.3.0 - 2026-12-15

@@ -1229,6 +1229,7 @@ msgstr "Cached repository configurations."
 #: ../features/admin/admin-page.tsx
 #: ../features/admin/cache-page.tsx
 #: ../features/admin/collaborators-page.tsx
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 #: ../features/collections/collection-page.tsx
 #: ../features/content/use-entry-actions.tsx
@@ -1300,9 +1301,17 @@ msgstr "Check your name and picture before you continue."
 msgid "Checking translations…"
 msgstr "Checking translations…"
 
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Choose a configuration up to 256 KiB."
+msgstr "Choose a configuration up to 256 KiB."
+
 #: ../components/structured-content-field.tsx
 msgid "Choose a content block"
 msgstr "Choose a content block"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Choose a Decap CMS or Sveltia CMS file or paste its YAML. Review the draft before saving."
+msgstr "Choose a Decap CMS or Sveltia CMS file or paste its YAML. Review the draft before saving."
 
 #: ../features/media/media-move-dialog.tsx
 msgid "Choose a folder for this file."
@@ -1852,6 +1861,10 @@ msgstr "Could not duplicate entry."
 msgid "Could not filter results. Previous results are still shown."
 msgstr "Could not filter results. Previous results are still shown."
 
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Could not import this configuration."
+msgstr "Could not import this configuration."
+
 #: ../features/admin/collaborators-page.tsx
 msgid "Could not invite collaborators."
 msgstr "Could not invite collaborators."
@@ -1994,6 +2007,10 @@ msgstr "Could not prepare the rename."
 #: known-errors.ts
 msgid "Could not read {value0}"
 msgstr "Could not read {value0}"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Could not read the file. Paste the YAML instead."
+msgstr "Could not read the file. Paste the YAML instead."
 
 #: ../features/account/github-reconnect-actions.tsx
 msgid "Could not reconnect GitHub. Try again."
@@ -3162,9 +3179,14 @@ msgstr "Image uploaded, but preview failed to load"
 msgid "Image URL"
 msgstr "Image URL"
 
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Import"
 msgstr "Import"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Import configuration"
+msgstr "Import configuration"
 
 #: ../features/admin/sign-in-allowlist.tsx
 #~ msgid "Import email addresses"
@@ -3174,6 +3196,14 @@ msgstr "Import"
 #: ../features/admin/sign-in-allowlist.tsx
 #~ msgid "Import emails"
 #~ msgstr "Import emails"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Import replaces the entire draft, including unsaved changes."
+msgstr "Import replaces the entire draft, including unsaved changes."
+
+#: ../features/admin/configuration-page.tsx
+msgid "Import…"
+msgstr "Import…"
 
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "in"
@@ -4568,6 +4598,7 @@ msgstr "Quote"
 msgid "Random upload names require an idempotency key"
 msgstr "Random upload names require an idempotency key"
 
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/configuration-setup.tsx
 msgid "Read the docs"
 msgstr "Read the docs"

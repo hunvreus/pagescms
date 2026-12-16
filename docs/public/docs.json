@@ -106,6 +106,7 @@
         "guides/translations",
         "guides/actions",
         "guides/collaborators",
+        "guides/import",
         "guides/publishing"
       ]
     },

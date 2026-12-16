@@ -1162,6 +1162,7 @@ msgstr "Zwischengespeicherte Repository-Konfigurationen."
 #: ../features/admin/admin-page.tsx
 #: ../features/admin/cache-page.tsx
 #: ../features/admin/collaborators-page.tsx
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 #: ../features/collections/collection-page.tsx
 #: ../features/content/use-entry-actions.tsx
@@ -1225,9 +1226,17 @@ msgstr "Überprüfen Sie Ihren Namen und Ihr Bild, bevor Sie fortfahren."
 msgid "Checking translations…"
 msgstr "Übersetzungen werden geprüft…"
 
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Choose a configuration up to 256 KiB."
+msgstr "Wähle eine Konfiguration mit maximal 256 KiB."
+
 #: ../components/structured-content-field.tsx
 msgid "Choose a content block"
 msgstr "Inhaltsblock auswählen"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Choose a Decap CMS or Sveltia CMS file or paste its YAML. Review the draft before saving."
+msgstr "Wähle eine Datei von Decap CMS oder Sveltia CMS oder füge den YAML-Inhalt ein. Prüfe den Entwurf vor dem Speichern."
 
 #: ../features/media/media-move-dialog.tsx
 msgid "Choose a folder for this file."
@@ -1729,6 +1738,10 @@ msgstr "Der Eintrag konnte nicht dupliziert werden."
 msgid "Could not filter results. Previous results are still shown."
 msgstr "Die Ergebnisse konnten nicht gefiltert werden. Die vorherigen Ergebnisse werden weiterhin angezeigt."
 
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Could not import this configuration."
+msgstr "Die Konfiguration konnte nicht importiert werden."
+
 #: ../features/admin/collaborators-page.tsx
 msgid "Could not invite collaborators."
 msgstr "Mitarbeiter konnten nicht eingeladen werden."
@@ -1838,6 +1851,10 @@ msgstr "Die Umbenennung konnte nicht vorbereitet werden."
 #: known-errors.ts
 msgid "Could not read {value0}"
 msgstr "{value0} konnte nicht gelesen werden"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Could not read the file. Paste the YAML instead."
+msgstr "Die Datei konnte nicht gelesen werden. Füge stattdessen den YAML-Inhalt ein."
 
 #: ../features/account/github-reconnect-actions.tsx
 msgid "Could not reconnect GitHub. Try again."
@@ -2934,9 +2951,22 @@ msgstr "Bild hochgeladen, aber die Vorschau konnte nicht geladen werden"
 msgid "Image URL"
 msgstr "Bild-URL"
 
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Import"
 msgstr "Importieren"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Import configuration"
+msgstr "Konfiguration importieren"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Import replaces the entire draft, including unsaved changes."
+msgstr "Der Import ersetzt den gesamten Entwurf einschließlich ungespeicherter Änderungen."
+
+#: ../features/admin/configuration-page.tsx
+msgid "Import…"
+msgstr "Importieren…"
 
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "in"
@@ -4277,6 +4307,7 @@ msgstr "Zitat"
 msgid "Random upload names require an idempotency key"
 msgstr "Zufällige Upload-Namen erfordern einen Idempotenzschlüssel"
 
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/configuration-setup.tsx
 msgid "Read the docs"
 msgstr "Dokumentation lesen"
