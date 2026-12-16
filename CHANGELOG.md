@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Allow up to ten minutes to finish GitHub or Google sign-in. Previously, the browser cookie expired after five minutes even though the sign-in request was still valid.
+
 ## 3.3.0 - 2026-12-15
 
 ### Added
