@@ -17,7 +17,7 @@ On a self-hosted instance, use the same path (`/?template=astro-blog`) on your o
 
 ## 2. Describe your content
 
-For a working example, see [Astro](/docs/integrations/astro/), [Hugo](/docs/integrations/hugo/), [Jekyll](/docs/integrations/jekyll/) or the other frameworks in **Framework guides**.
+For a working example, see [Astro](/docs/integrations/astro/), [Hugo](/docs/integrations/hugo/), [Jekyll](/docs/integrations/jekyll/) or the other frameworks in **Guides → Frameworks**.
 
 ### Set up with a coding agent
 

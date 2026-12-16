@@ -8,6 +8,7 @@ import type { RepositoryTemplate } from '#/shared/repository-templates'
 import { useConnectGithub } from '#/features/account/use-connect-github'
 import { Spinner } from '#/components/ui/spinner'
 import { Button } from '#/components/ui/button'
+import { RepositoryIllustration } from '#/components/empty-illustration'
 import {
   Empty,
   EmptyContent,
@@ -156,18 +157,19 @@ function RepositoryDashboardContent({
       {githubConnected && (!accounts.length || needsSetup) ? (
         <Empty className="border-0">
           <EmptyHeader>
+            {githubAppInstallAvailable ? <RepositoryIllustration /> : null}
             <EmptyTitle>
               {template
                 ? template.name
                 : githubAppInstallAvailable
-                  ? _t({ message: 'Install the GitHub App' })
+                  ? _t({ message: 'Connect your repositories' })
                   : _t({ message: 'GitHub App unavailable' })}
             </EmptyTitle>
             <EmptyDescription>
               {githubAppInstallAvailable
                 ? _t({
                     message:
-                      'Install the GitHub App on your personal account or an organization, then choose which repositories it can access.',
+                      'Choose which repositories Pages\u00a0CMS can access on GitHub.',
                   })
                 : _t({
                     message:
@@ -194,6 +196,7 @@ function RepositoryDashboardContent({
       ) : !accounts.length && !githubConnected && !template ? (
         <Empty className="border-0">
           <EmptyHeader>
+            <RepositoryIllustration />
             <EmptyTitle>
               <UiTrans>No projects yet</UiTrans>
             </EmptyTitle>
@@ -229,6 +232,7 @@ function TemplateConnection({
   return (
     <Empty className="border-0">
       <EmptyHeader>
+        {available ? <RepositoryIllustration /> : null}
         <EmptyTitle>{template.name}</EmptyTitle>
         <EmptyDescription>
           {available ? (

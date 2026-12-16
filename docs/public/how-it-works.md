@@ -19,9 +19,9 @@ A project is one GitHub repository. You work on one branch at a time, and each b
 
 ## Publishing
 
-Pages CMS commits; it doesn't deploy. If your site rebuilds on every push, a save goes live when that build finishes. To deploy on demand, add an [action](/docs/configuration/actions/).
+Pages CMS commits your changes to GitHub. If your host rebuilds on every push to the production branch, a save there goes live when the build finishes. To deploy on demand, add an [action](/docs/configuration/actions/).
 
-See how to [check a deployment on Vercel or GitHub Pages](/docs/guides/publishing/).
+To check a deployment, find the commit on GitHub and match its hash to the build on [Vercel](/docs/publishing/vercel/), [GitHub Pages](/docs/publishing/github-pages/), [Cloudflare Pages](/docs/publishing/cloudflare-pages/) or [Netlify](/docs/publishing/netlify/).
 
 ## People
 

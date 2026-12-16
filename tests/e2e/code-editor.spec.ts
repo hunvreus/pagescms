@@ -223,6 +223,7 @@ test('managers can open and repair malformed repository configuration', async ({
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
   const setup = page.getByRole('region', { name: 'Repository setup' })
   await expect(setup).toContainText('Configuration needs fixing')
+  await expect(setup.locator('[data-slot="empty-icon"]')).toHaveCount(0)
   await expect(configurationLink).toBeVisible()
   await expect(page.locator('[data-sonner-toast]')).toHaveCount(0)
   await setup.getByRole('link', { name: 'Edit configuration' }).click()
@@ -272,7 +273,17 @@ test('configuration import leaves an editable draft and never saves automaticall
   )
   await trigger.click()
   const dialog = page.getByRole('dialog')
-  await dialog.getByLabel('YAML').fill('collections: []')
+  const yaml = dialog.getByLabel('YAML')
+  await yaml.fill('collections: []')
+  await yaml.fill('語'.repeat(90000))
+  await expect(dialog.getByRole('alert')).toContainText('256 KiB')
+  await expect(yaml).toHaveValue('collections: []')
+  await dialog.getByLabel('config.yml').setInputFiles({
+    name: 'large.yml',
+    mimeType: 'text/yaml',
+    buffer: Buffer.alloc(256 * 1024 + 1),
+  })
+  await expect(yaml).toHaveValue('collections: []')
   await dialog.getByRole('button', { name: 'Import', exact: true }).click()
   await expect(dialog.getByRole('alert')).toBeVisible()
   await dialog.getByLabel('config.yml').setInputFiles({

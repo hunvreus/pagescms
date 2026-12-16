@@ -14,7 +14,11 @@ import {
 } from '#/components/ui/dialog'
 import { Input } from '#/components/ui/input'
 import { Textarea } from '#/components/ui/textarea'
-import { importConfiguration, importLimit } from './configuration-import'
+import {
+  importConfiguration,
+  importLimit,
+  exceedsImportLimit,
+} from './configuration-import'
 
 export function ConfigurationImportDialog({
   disabled,
@@ -33,7 +37,6 @@ export function ConfigurationImportDialog({
   const [reading, setReading] = useState(false)
   const tooLarge = _t({ message: 'Choose a configuration up to 256 KiB.' })
   async function readFile(file: File) {
-    setInput('')
     setError('')
     if (file.size > importLimit) {
       setError(tooLarge)
@@ -52,10 +55,6 @@ export function ConfigurationImportDialog({
   }
   function apply() {
     if (disabled || reading || !input.trim()) return
-    if (new Blob([input]).size > importLimit) {
-      setError(tooLarge)
-      return
-    }
     let result: string
     try {
       result = importConfiguration(input)
@@ -85,7 +84,7 @@ export function ConfigurationImportDialog({
               the draft before saving.
             </UiTrans>{' '}
             <a
-              href="https://pagescms.org/docs/guides/import/"
+              href="https://pagescms.org/docs/configuration/#import"
               target="_blank"
               rel="noreferrer"
             >
@@ -113,6 +112,10 @@ export function ConfigurationImportDialog({
             value={input}
             disabled={reading || disabled}
             onChange={(e) => {
+              if (exceedsImportLimit(e.target.value)) {
+                setError(tooLarge)
+                return
+              }
               setError('')
               setInput(e.target.value)
             }}

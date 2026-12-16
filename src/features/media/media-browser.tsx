@@ -67,6 +67,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '#/components/ui/dialog'
+import { MediaIllustration } from '#/components/empty-illustration'
 import {
   Empty,
   EmptyContent,
@@ -881,6 +882,9 @@ export function MediaBrowser({
   const emptyResults = (
     <Empty className="min-h-64">
       <EmptyHeader>
+        {variant === 'page' && !search && !query.error ? (
+          <MediaIllustration />
+        ) : null}
         <EmptyTitle>
           {search
             ? _t({ message: 'No matching media' })

@@ -80,24 +80,6 @@
     },
     {
       "type": "group",
-      "id": "integrations",
-      "label": "Framework guides",
-      "items": [
-        "integrations/astro",
-        "integrations/hugo",
-        "integrations/jekyll",
-        "integrations/eleventy",
-        "integrations/nextjs",
-        "integrations/nuxt",
-        "integrations/sveltekit",
-        "integrations/docusaurus",
-        "integrations/vitepress",
-        "integrations/vuepress",
-        "integrations/gatsby"
-      ]
-    },
-    {
-      "type": "group",
       "id": "guides",
       "label": "Guides",
       "items": [
@@ -106,8 +88,48 @@
         "guides/translations",
         "guides/actions",
         "guides/collaborators",
-        "guides/import",
-        "guides/publishing"
+        {
+          "type": "submenu",
+          "id": "integrations",
+          "label": "Frameworks",
+          "items": [
+            "integrations/astro",
+            "integrations/hugo",
+            "integrations/jekyll",
+            "integrations/eleventy",
+            "integrations/nextjs",
+            "integrations/nuxt",
+            "integrations/sveltekit",
+            "integrations/docusaurus",
+            "integrations/vitepress",
+            "integrations/vuepress",
+            "integrations/gatsby"
+          ]
+        },
+        {
+          "type": "submenu",
+          "id": "migration",
+          "label": "Migration",
+          "items": [
+            "migration/decap",
+            "migration/sveltia",
+            "migration/wordpress",
+            "migration/tina",
+            "migration/sanity",
+            "migration/contentful"
+          ]
+        },
+        {
+          "type": "submenu",
+          "id": "publishing",
+          "label": "Publishing",
+          "items": [
+            "publishing/vercel",
+            "publishing/github-pages",
+            "publishing/cloudflare-pages",
+            "publishing/netlify"
+          ]
+        }
       ]
     },
     {

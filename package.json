@@ -114,6 +114,10 @@
       "types": "./dist/types/shared/configuration-navigation.d.ts",
       "import": "./src/shared/configuration-navigation.ts"
     },
+    "./shared/configuration-import": {
+      "types": "./dist/types/shared/configuration-import.d.ts",
+      "import": "./src/shared/configuration-import.ts"
+    },
     "./shared/configuration-source": {
       "types": "./dist/types/shared/configuration-source.d.ts",
       "import": "./src/shared/configuration-source.ts"

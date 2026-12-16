@@ -1303,6 +1303,10 @@ msgstr "画像は一度に 1 枚ずつ選択してください。"
 msgid "Choose the language used by the app. Content languages stay unchanged."
 msgstr "画面の表示言語を選んでください。コンテンツの言語には影響しません。"
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Choose which repositories Pages CMS can access on GitHub."
+msgstr "Pages CMS がアクセスできる GitHub リポジトリを選択してください。"
+
 #: known-errors.ts
 msgid "Circular component reference: {value0}"
 msgstr "コンポーネントが循環参照しています：{value0}"
@@ -1564,6 +1568,10 @@ msgstr "接続"
 #: ../features/settings/user-settings.tsx
 msgid "Connect to access your GitHub repositories."
 msgstr "接続して GitHub リポジトリにアクセスします。"
+
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Connect your repositories"
+msgstr "リポジトリを接続"
 
 #: ../features/settings/user-settings.tsx
 msgid "Connected"
@@ -2990,12 +2998,12 @@ msgid "Install on another account"
 msgstr "別のアカウントにインストール"
 
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "Install the GitHub App"
-msgstr "GitHub App をインストール"
+#~ msgid "Install the GitHub App"
+#~ msgstr "GitHub App をインストール"
 
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "Install the GitHub App on your personal account or an organization, then choose which repositories it can access."
-msgstr "個人アカウントまたは組織に GitHub App をインストールし、アクセスを許可するリポジトリを選んでください。"
+#~ msgid "Install the GitHub App on your personal account or an organization, then choose which repositories it can access."
+#~ msgstr "個人アカウントまたは組織に GitHub App をインストールし、アクセスを許可するリポジトリを選んでください。"
 
 #: ../features/settings/settings-navigation.ts
 #: ../features/settings/user-settings.tsx

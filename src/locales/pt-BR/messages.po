@@ -1332,6 +1332,10 @@ msgstr "Escolha uma imagem de cada vez."
 msgid "Choose the language used by the app. Content languages stay unchanged."
 msgstr "Escolha o idioma usado pelo aplicativo. Os idiomas do conteúdo permanecem inalterados."
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Choose which repositories Pages CMS can access on GitHub."
+msgstr "Escolha quais repositórios do GitHub o Pages CMS pode acessar."
+
 #: ../features/drafts/draft-merge-dialog.tsx
 #~ msgid "Choose which version to keep"
 #~ msgstr "Escolha qual versão manter"
@@ -1601,6 +1605,10 @@ msgstr "Conectar"
 #: ../features/settings/user-settings.tsx
 msgid "Connect to access your GitHub repositories."
 msgstr "Conecte-se para acessar seus repositórios GitHub."
+
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Connect your repositories"
+msgstr "Conecte seus repositórios"
 
 #: ../features/settings/user-settings.tsx
 msgid "Connected"
@@ -3128,12 +3136,12 @@ msgid "Install on another account"
 msgstr "Instalar em outra conta"
 
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "Install the GitHub App"
-msgstr "Instale o GitHub App"
+#~ msgid "Install the GitHub App"
+#~ msgstr "Instale o GitHub App"
 
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "Install the GitHub App on your personal account or an organization, then choose which repositories it can access."
-msgstr "Instale o GitHub App em sua conta pessoal ou em uma organização e escolha quais repositórios ele pode acessar."
+#~ msgid "Install the GitHub App on your personal account or an organization, then choose which repositories it can access."
+#~ msgstr "Instale o GitHub App em sua conta pessoal ou em uma organização e escolha quais repositórios ele pode acessar."
 
 #: ../features/settings/settings-navigation.ts
 #: ../features/settings/user-settings.tsx

@@ -132,8 +132,10 @@ for (const width of [320, 390, 767]) {
       await expect(header).toHaveCount(1)
       await expect(header).toBeVisible()
       await expect(toggle).toBeVisible()
-      const row = await toggle.boundingBox()
-      expect(row!.y).toBeLessThan(15)
+      // The route may replace the loading header between visibility and layout.
+      await expect
+        .poll(async () => (await toggle.boundingBox())?.y ?? Infinity)
+        .toBeLessThan(15)
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -164,19 +166,19 @@ for (const width of [320, 390, 767]) {
           .toBeLessThanOrEqual(52)
       }
       if (path === 'collaborators') {
-        const search = page.getByRole('textbox', {
+        const collaboratorSearch = page.getByRole('textbox', {
           name: 'Search collaborators',
         })
-        await expect(search).toBeVisible()
-        const searchBox = (await search.boundingBox())!
+        await expect(collaboratorSearch).toBeVisible()
+        const searchBox = (await collaboratorSearch.boundingBox())!
         const currentToggle = (await toggle.boundingBox())!
         expect(
           Math.abs(
             searchBox.y - currentToggle.y - currentToggle.height - searchGap,
           ),
         ).toBeLessThan(2)
-        await search.fill('nobody matches this')
-        await expect(search).toHaveValue('nobody matches this')
+        await collaboratorSearch.fill('nobody matches this')
+        await expect(collaboratorSearch).toHaveValue('nobody matches this')
         await expectCenteredIcon(
           header.getByRole('button', { name: 'Invite collaborator' }),
         )

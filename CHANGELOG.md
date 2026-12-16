@@ -4,8 +4,13 @@
 
 ### Added
 
-- Import Decap CMS and Sveltia CMS YAML into a configuration draft.
+- Add migration guides for six CMSs and publishing guides for Vercel, GitHub Pages, Cloudflare Pages and Netlify.
+- Import Decap CMS and Sveltia CMS YAML into a configuration draft. Preserve singletons, galleries, file deletion restrictions and front matter formats. Validate field names and identifiers and flag settings that need review.
 - Configure existing sites with the Pages CMS agent skill and link to a project with a README badge.
+
+### Changed
+
+- Show small illustrations on empty project, configuration and media pages. Clarify what installing the GitHub App lets you do.
 
 ## 3.3.0 - 2026-12-15
 

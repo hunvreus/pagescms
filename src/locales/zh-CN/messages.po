@@ -1332,6 +1332,10 @@ msgstr "一次只能选择一张图片。"
 msgid "Choose the language used by the app. Content languages stay unchanged."
 msgstr "选择应用界面使用的语言。内容语言不受影响。"
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Choose which repositories Pages CMS can access on GitHub."
+msgstr "选择允许 Pages CMS 访问的 GitHub 仓库。"
+
 #: ../features/drafts/draft-merge-dialog.tsx
 #~ msgid "Choose which version to keep"
 #~ msgstr "选择要保留的版本"
@@ -1601,6 +1605,10 @@ msgstr "连接"
 #: ../features/settings/user-settings.tsx
 msgid "Connect to access your GitHub repositories."
 msgstr "连接以访问您的 GitHub 仓库。"
+
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Connect your repositories"
+msgstr "连接您的仓库"
 
 #: ../features/settings/user-settings.tsx
 msgid "Connected"
@@ -3128,12 +3136,12 @@ msgid "Install on another account"
 msgstr "安装到其他账户"
 
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "Install the GitHub App"
-msgstr "安装 GitHub App"
+#~ msgid "Install the GitHub App"
+#~ msgstr "安装 GitHub App"
 
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "Install the GitHub App on your personal account or an organization, then choose which repositories it can access."
-msgstr "在您的个人账户或组织上安装 GitHub App，然后选择它可以访问的仓库。"
+#~ msgid "Install the GitHub App on your personal account or an organization, then choose which repositories it can access."
+#~ msgstr "在您的个人账户或组织上安装 GitHub App，然后选择它可以访问的仓库。"
 
 #: ../features/settings/settings-navigation.ts
 #: ../features/settings/user-settings.tsx

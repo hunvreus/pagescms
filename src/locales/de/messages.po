@@ -1303,6 +1303,10 @@ msgstr "Wählen Sie jeweils nur ein Bild."
 msgid "Choose the language used by the app. Content languages stay unchanged."
 msgstr "Wählen Sie die Sprache der Benutzeroberfläche. Die Inhaltssprachen bleiben unverändert."
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Choose which repositories Pages CMS can access on GitHub."
+msgstr "Wählen Sie aus, auf welche Repositorys Pages CMS auf GitHub zugreifen darf."
+
 #: known-errors.ts
 msgid "Circular component reference: {value0}"
 msgstr "Zirkulärer Komponentenverweis: {value0}"
@@ -1564,6 +1568,10 @@ msgstr "Verbinden"
 #: ../features/settings/user-settings.tsx
 msgid "Connect to access your GitHub repositories."
 msgstr "Verbinden Sie sich, um auf Ihre GitHub-Repositorys zuzugreifen."
+
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Connect your repositories"
+msgstr "Repositorys verbinden"
 
 #: ../features/settings/user-settings.tsx
 msgid "Connected"
@@ -2990,12 +2998,12 @@ msgid "Install on another account"
 msgstr "Auf einem anderen Konto installieren"
 
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "Install the GitHub App"
-msgstr "GitHub App installieren"
+#~ msgid "Install the GitHub App"
+#~ msgstr "GitHub App installieren"
 
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "Install the GitHub App on your personal account or an organization, then choose which repositories it can access."
-msgstr "Installieren Sie die GitHub App in Ihrem persönlichen Konto oder einer Organisation und wählen Sie die zugänglichen Repositorys aus."
+#~ msgid "Install the GitHub App on your personal account or an organization, then choose which repositories it can access."
+#~ msgstr "Installieren Sie die GitHub App in Ihrem persönlichen Konto oder einer Organisation und wählen Sie die zugänglichen Repositorys aus."
 
 #: ../features/settings/settings-navigation.ts
 #: ../features/settings/user-settings.tsx
