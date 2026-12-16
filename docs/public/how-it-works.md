@@ -21,12 +21,24 @@ A project is one GitHub repository. You work on one branch at a time, and each b
 
 Pages CMS commits; it doesn't deploy. If your site rebuilds on every push, a save goes live when that build finishes. To deploy on demand, add an [action](/docs/configuration/actions/).
 
+See how to [check a deployment on Vercel or GitHub Pages](/docs/guides/publishing/).
+
 ## People
 
 - **Managers** sign in with GitHub and have write access to the repository. They can do everything: edit, change the configuration, invite people and run actions.
 - **Collaborators** are invited by email and don't need a GitHub account. They can edit the content and media exposed by `.pages.yml` and run its configured actions. Their saves are committed through the GitHub App.
 
 On hosted Pro projects, [roles](/docs/guides/roles/) can limit collaborators further.
+
+## Add a README badge
+
+Give editors a shortcut to the project. Replace `OWNER` and `REPO` with the GitHub owner and repository name, then add this Markdown to your README.
+
+```markdown
+[![Edit with Pages CMS](https://pagescms.org/assets/edit-with-pages-cms.svg)](https://app.pagescms.org/github/OWNER/REPO)
+```
+
+The link opens the project in Pages CMS. Existing access rules still apply. If you self-host, replace `https://app.pagescms.org` with your own app URL.
 
 ## Caching
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Configure existing sites with the Pages CMS agent skill and link to a project with a README badge.
+
 ## 3.3.0 - 2026-12-15
 
 ### Added

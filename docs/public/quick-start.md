@@ -21,7 +21,13 @@ For a working example, see [Astro](/docs/integrations/astro/), [Hugo](/docs/inte
 
 ### Set up with a coding agent
 
-Open your site’s repository in Claude Code, Cursor or Codex and paste this prompt.
+If your agent supports skills, run this command in your site’s repository and select the agent you use.
+
+```bash
+npx skills add hunvreus/pagescms --skill pages-cms
+```
+
+Ask your agent to set up Pages CMS for the posts and images in your site. Review the paths and fields before committing. You can also paste this prompt directly into Claude Code, Cursor or Codex.
 
 ```text
 Read https://pagescms.org/docs/reference.md. Then inspect this repository, find where its content and media live, and write a .pages.yml at the root so editors can manage them in Pages CMS. Use only the fields and options documented there and keep existing files where they are. When you are done, ask me to review and commit .pages.yml, then open an existing entry in Pages CMS to check the configuration.
