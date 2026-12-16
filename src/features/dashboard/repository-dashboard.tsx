@@ -6,8 +6,10 @@ import { Fragment, useEffect, useState } from 'react'
 
 import type { RepositoryTemplate } from '#/shared/repository-templates'
 import { useConnectGithub } from '#/features/account/use-connect-github'
+import { ProjectLoadError } from './project-load-error'
 import { Spinner } from '#/components/ui/spinner'
 import { Button } from '#/components/ui/button'
+import { RepositoryIllustration } from '#/components/empty-illustration'
 import {
   Empty,
   EmptyContent,
@@ -48,7 +50,9 @@ type RepositoryDashboardData = {
 }
 
 export function RepositoryDashboard(
-  props: RepositoryDashboardData | { pendingUserId: string },
+  props: (RepositoryDashboardData | { pendingUserId: string }) & {
+    recovery?: { error: Error; retrying: boolean; onRetry: () => void }
+  },
 ) {
   const { t: _t } = useUiMessages()
   const pending = 'pendingUserId' in props
@@ -70,10 +74,23 @@ export function RepositoryDashboard(
           <DashboardBeforePicker accountId={userId} />
         </Fragment>
       }
-      label={pending ? _t({ message: 'Loading projects' }) : undefined}
+      label={
+        pending && !props.recovery
+          ? _t({ message: 'Loading projects' })
+          : undefined
+      }
     >
+      {props.recovery ? (
+        <ProjectLoadError
+          {...props.recovery}
+          stale={!pending}
+          message={_t({ message: 'Could not load projects.' })}
+        />
+      ) : null}
       {pending ? (
-        <RepositoryDashboardContentSkeleton />
+        props.recovery ? null : (
+          <RepositoryDashboardContentSkeleton />
+        )
       ) : (
         <RepositoryDashboardContent {...props} />
       )}
@@ -156,18 +173,19 @@ function RepositoryDashboardContent({
       {githubConnected && (!accounts.length || needsSetup) ? (
         <Empty className="border-0">
           <EmptyHeader>
+            {githubAppInstallAvailable ? <RepositoryIllustration /> : null}
             <EmptyTitle>
               {template
                 ? template.name
                 : githubAppInstallAvailable
-                  ? _t({ message: 'Install the GitHub App' })
+                  ? _t({ message: 'Connect your repositories' })
                   : _t({ message: 'GitHub App unavailable' })}
             </EmptyTitle>
             <EmptyDescription>
               {githubAppInstallAvailable
                 ? _t({
                     message:
-                      'Install the GitHub App on your personal account or an organization, then choose which repositories it can access.',
+                      'Choose which repositories Pages\u00a0CMS can access on GitHub.',
                   })
                 : _t({
                     message:
@@ -194,6 +212,7 @@ function RepositoryDashboardContent({
       ) : !accounts.length && !githubConnected && !template ? (
         <Empty className="border-0">
           <EmptyHeader>
+            <RepositoryIllustration />
             <EmptyTitle>
               <UiTrans>No projects yet</UiTrans>
             </EmptyTitle>
@@ -229,6 +248,7 @@ function TemplateConnection({
   return (
     <Empty className="border-0">
       <EmptyHeader>
+        {available ? <RepositoryIllustration /> : null}
         <EmptyTitle>{template.name}</EmptyTitle>
         <EmptyDescription>
           {available ? (

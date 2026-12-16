@@ -10,6 +10,7 @@ import {
   RepositoryPageHeader,
   RepositoryPageTitle,
 } from '#/components/repository-page-header'
+import { ConfigurationIllustration } from '#/components/empty-illustration'
 import {
   Empty,
   EmptyContent,
@@ -44,6 +45,7 @@ export function ConfigurationRequired({
           className="min-h-[calc(100svh-8rem)]"
         >
           <EmptyHeader>
+            {!invalid ? <ConfigurationIllustration /> : null}
             <EmptyTitle>
               {invalid
                 ? _t({ message: 'Configuration needs fixing' })

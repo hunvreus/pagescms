@@ -13,6 +13,12 @@ Unknown keys produce warnings. Errors such as wrong types prevent saving. When t
 
 Pages CMS accepts common 2.x configuration forms. A field or component with a non-empty `fields` list defaults to `type: object`. When a field supplies both `type` and `component`, a resolved component supplies the type. Pages CMS trims outer slashes from content paths and media inputs and trailing slashes from media outputs. It also accepts legacy `settings: false`, `hide`, `cache`, and `commit.message` settings. The YAML you save keeps its original spelling and structure.
 
+## Import
+
+If you have a [Decap CMS](/docs/migration/decap/) or [Sveltia CMS](/docs/migration/sveltia/) configuration, choose **Import** in **Configuration**. Upload the YAML file or paste its contents. Pages CMS converts it in your browser without AI. The separate [Auto-generate](/docs/guides/auto-configure/) action on Hosted can send file samples to an AI provider.
+
+Copy any unsaved changes first. Import replaces the editor draft. Review the result before choosing **Save** to commit `.pages.yml`.
+
 ## A complete example
 
 ```yaml title=".pages.yml"

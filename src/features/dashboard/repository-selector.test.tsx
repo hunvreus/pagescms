@@ -150,16 +150,27 @@ describe('repository search loading', () => {
     expect(html).not.toContain('aria-label="Filtering repositories"')
     expect(html).toMatch(/<input[^>]*disabled=""/)
   })
-  it('uses a five-row Empty with Retry for an initial load failure', () => {
+  it('offers an inline retry and keeps search available when the first load fails', () => {
     state.error = new Error('GitHub request failed')
     const html = render()
-    expect(html).toContain('data-slot="empty"')
-    expect(html).toContain('min-h-[206px]')
-    expect(html).toContain('rounded-md border bg-muted/40')
+    expect(html).toContain('aria-label="Search by name"')
+    expect(html).toContain('role="alert"')
     expect(html).toContain('Could not load repositories.')
-    expect(html).toContain('Projects for pagescms are unavailable right now.')
     expect(html).toContain('Try again')
-    expect(html).not.toContain('No repositories available')
+    expect(html).not.toContain('data-slot="empty"')
+    expect(html).not.toContain('The displayed results may be out of date.')
+  })
+  it('preserves the access action when a repository request is denied', () => {
+    state.error = Object.assign(new Error('Access denied'), {
+      reason: 'permission_denied',
+      actionUrl: '/help/access',
+    })
+    const html = render()
+    expect(html).toContain('You do not have permission to do this.')
+    expect(html).toContain('href="/help/access"')
+    expect(html).toContain('Learn more')
+    expect(html).not.toContain('Try again')
+    expect(html).not.toContain('data-slot="empty"')
   })
   it('keeps repository rows visible after a failed refresh', () => {
     state.error = new Error('GitHub request failed')

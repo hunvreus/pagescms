@@ -1162,6 +1162,7 @@ msgstr "キャッシュされたリポジトリ設定。"
 #: ../features/admin/admin-page.tsx
 #: ../features/admin/cache-page.tsx
 #: ../features/admin/collaborators-page.tsx
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 #: ../features/collections/collection-page.tsx
 #: ../features/content/use-entry-actions.tsx
@@ -1225,9 +1226,17 @@ msgstr "続行する前に、お名前と写真を確認してください。"
 msgid "Checking translations…"
 msgstr "翻訳を確認中…"
 
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Choose a configuration up to 256 KiB."
+msgstr "256 KiB 以下の設定ファイルを選択してください。"
+
 #: ../components/structured-content-field.tsx
 msgid "Choose a content block"
 msgstr "コンテンツブロックを選択"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Choose a Decap CMS or Sveltia CMS file or paste its YAML. Review the draft before saving."
+msgstr "Decap CMS または Sveltia CMS のファイルを選択するか、YAML を貼り付けてください。保存する前に下書きを確認してください。"
 
 #: ../features/media/media-move-dialog.tsx
 msgid "Choose a folder for this file."
@@ -1293,6 +1302,10 @@ msgstr "画像は一度に 1 枚ずつ選択してください。"
 #: ../features/account/language-field.tsx
 msgid "Choose the language used by the app. Content languages stay unchanged."
 msgstr "画面の表示言語を選んでください。コンテンツの言語には影響しません。"
+
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Choose which repositories Pages CMS can access on GitHub."
+msgstr "Pages CMS がアクセスできる GitHub リポジトリを選択してください。"
 
 #: known-errors.ts
 msgid "Circular component reference: {value0}"
@@ -1556,6 +1569,10 @@ msgstr "接続"
 msgid "Connect to access your GitHub repositories."
 msgstr "接続して GitHub リポジトリにアクセスします。"
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Connect your repositories"
+msgstr "リポジトリを接続"
+
 #: ../features/settings/user-settings.tsx
 msgid "Connected"
 msgstr "接続済み"
@@ -1729,6 +1746,10 @@ msgstr "エントリーを複製できませんでした。"
 msgid "Could not filter results. Previous results are still shown."
 msgstr "結果を絞り込めませんでした。以前の結果を表示しています。"
 
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Could not import this configuration."
+msgstr "この設定をインポートできませんでした。"
+
 #: ../features/admin/collaborators-page.tsx
 msgid "Could not invite collaborators."
 msgstr "共同編集者を招待できませんでした。"
@@ -1791,6 +1812,10 @@ msgstr "追加のアクティビティを読み込めませんでした。"
 msgid "Could not load preferences"
 msgstr "設定を読み込めませんでした。"
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Could not load projects."
+msgstr "プロジェクトを読み込めませんでした。"
+
 #: ../features/dashboard/recent-repository-list.tsx
 msgid "Could not load recently visited projects"
 msgstr "最近開いたプロジェクトを読み込めませんでした。"
@@ -1838,6 +1863,10 @@ msgstr "名前の変更を準備できませんでした。"
 #: known-errors.ts
 msgid "Could not read {value0}"
 msgstr "{value0} を読み込めませんでした"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Could not read the file. Paste the YAML instead."
+msgstr "ファイルを読み取れませんでした。代わりに YAML を貼り付けてください。"
 
 #: ../features/account/github-reconnect-actions.tsx
 msgid "Could not reconnect GitHub. Try again."
@@ -2934,9 +2963,27 @@ msgstr "画像はアップロードされましたが、プレビューを読み
 msgid "Image URL"
 msgstr "画像の URL"
 
+#: ../features/admin/configuration-import-dialog.tsx
+#: ../features/admin/configuration-setup.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Import"
 msgstr "インポート"
+
+#: ../features/admin/configuration-setup.tsx
+msgid "Import a configuration from Decap CMS or Sveltia CMS, or write your own <0>.pages.yml</0> below."
+msgstr "Decap CMS または Sveltia CMS の設定をインポートするか、下のエディターで <0>.pages.yml</0> を作成してください。"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Import configuration"
+msgstr "設定をインポート"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Import replaces the entire draft, including unsaved changes."
+msgstr "インポートすると、未保存の変更を含む下書き全体が置き換えられます。"
+
+#: ../features/admin/configuration-page.tsx
+#~ msgid "Import…"
+#~ msgstr "インポート…"
 
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "in"
@@ -2955,12 +3002,12 @@ msgid "Install on another account"
 msgstr "別のアカウントにインストール"
 
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "Install the GitHub App"
-msgstr "GitHub App をインストール"
+#~ msgid "Install the GitHub App"
+#~ msgstr "GitHub App をインストール"
 
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "Install the GitHub App on your personal account or an organization, then choose which repositories it can access."
-msgstr "個人アカウントまたは組織に GitHub App をインストールし、アクセスを許可するリポジトリを選んでください。"
+#~ msgid "Install the GitHub App on your personal account or an organization, then choose which repositories it can access."
+#~ msgstr "個人アカウントまたは組織に GitHub App をインストールし、アクセスを許可するリポジトリを選んでください。"
 
 #: ../features/settings/settings-navigation.ts
 #: ../features/settings/user-settings.tsx
@@ -3390,7 +3437,6 @@ msgid "Latest saved version"
 msgstr "最新の保存バージョン"
 
 #: ../components/operation-error.tsx
-#: ../features/dashboard/repository-selector.tsx
 #: ../features/media/media-browser.tsx
 #: ../lib/notifications.ts
 msgid "Learn more"
@@ -4246,11 +4292,6 @@ msgstr "プロフィールを更新しました"
 msgid "Projects"
 msgstr "プロジェクト"
 
-#. placeholder {0}: selectedAccount.login
-#: ../features/dashboard/repository-selector.tsx
-msgid "Projects for {0} are unavailable right now."
-msgstr "現在、{0} のプロジェクトを表示できません。"
-
 #: known-errors.ts
 msgid "Property ''{value0}'' isn''t valid and will be ignored."
 msgstr "プロパティ ''{value0}'' は無効なため無視されます。"
@@ -4277,6 +4318,7 @@ msgstr "引用"
 msgid "Random upload names require an idempotency key"
 msgstr "ランダムなアップロード名には冪等性キーが必要です"
 
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/configuration-setup.tsx
 msgid "Read the docs"
 msgstr "ドキュメントを読む"
@@ -4722,8 +4764,8 @@ msgid "Save"
 msgstr "保存"
 
 #: ../features/admin/configuration-setup.tsx
-msgid "Save a configuration file (<0>.pages.yml</0>) to define the content, media, actions and other settings for this project."
-msgstr "設定ファイル（<0>.pages.yml</0>）を保存して、このプロジェクトのコンテンツ、メディア、アクションなどを定義します。"
+#~ msgid "Save a configuration file (<0>.pages.yml</0>) to define the content, media, actions and other settings for this project."
+#~ msgstr "設定ファイル（<0>.pages.yml</0>）を保存して、このプロジェクトのコンテンツ、メディア、アクションなどを定義します。"
 
 #: ../components/ui/editor/index.tsx
 msgid "Save alt text"
@@ -4995,6 +5037,10 @@ msgstr "サインイン方法"
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Sign-in rule"
 msgstr "サインインルール"
+
+#: ../components/sign-in-form.tsx
+msgid "Sign-in was interrupted. Select “Resend code” to get another email."
+msgstr "ログインが中断されました。「コードを再送」を選択して、もう一度メールを受け取ってください。"
 
 #: ../components/otp-verification-form.tsx
 msgid "Six-digit code"
@@ -5498,6 +5544,10 @@ msgstr "サイドバーの表示を切り替え"
 msgid "TOML documents cannot contain a list at the root"
 msgstr "TOML ドキュメントのルートにリストを含めることはできません"
 
+#: ../components/sign-in-form.tsx
+msgid "Too many attempts. Please wait before trying again."
+msgstr "試行回数が多すぎます。しばらく待ってからもう一度お試しください。"
+
 #. js-lingui-explicit-id
 #: known-errors.ts
 msgid "core.error.login-email-limit"
@@ -5525,7 +5575,6 @@ msgstr "別の検索をお試しください。"
 #: ../components/operation-error.tsx
 #: ../components/ui/table.tsx
 #: ../features/account/github-reconnect-actions.tsx
-#: ../features/dashboard/repository-selector.tsx
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/repository/repository-route-state.tsx

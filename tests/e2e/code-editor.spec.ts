@@ -223,6 +223,7 @@ test('managers can open and repair malformed repository configuration', async ({
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
   const setup = page.getByRole('region', { name: 'Repository setup' })
   await expect(setup).toContainText('Configuration needs fixing')
+  await expect(setup.locator('[data-slot="empty-icon"]')).toHaveCount(0)
   await expect(configurationLink).toBeVisible()
   await expect(page.locator('[data-sonner-toast]')).toHaveCount(0)
   await setup.getByRole('link', { name: 'Edit configuration' }).click()
@@ -254,6 +255,83 @@ test('empty configuration shows a placeholder without inserting source', async (
     'media: media\ncontent:\n  - name: posts\n    type: collection\n    path: content/posts',
   )
   await expect(editor).toContainText('path: content/posts')
+  await expect(
+    page.getByRole('button', { name: 'Save', exact: true }),
+  ).toBeDisabled()
+})
+
+test('configuration import leaves an editable draft and never saves automatically', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/unconfigured/configuration')
+  const editor = page.getByRole('textbox', { name: 'Configuration' })
+  await expect(editor).toBeVisible()
+  const panel = page.getByRole('region', { name: 'Configuration setup' })
+  const trigger = panel.getByRole('button', { name: 'Import', exact: true })
+  await expect(page.getByRole('button', { name: 'Entry actions' })).toHaveCount(
+    0,
+  )
+  await trigger.click()
+  const dialog = page.getByRole('dialog')
+  const yaml = dialog.getByLabel('YAML')
+  await yaml.fill('collections: []')
+  await yaml.fill('語'.repeat(90000))
+  await expect(dialog.getByRole('alert')).toContainText('256 KiB')
+  await expect(yaml).toHaveValue('collections: []')
+  await dialog.getByLabel('config.yml').setInputFiles({
+    name: 'large.yml',
+    mimeType: 'text/yaml',
+    buffer: Buffer.alloc(256 * 1024 + 1),
+  })
+  await expect(yaml).toHaveValue('collections: []')
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click()
+  await expect(dialog.getByRole('alert')).toBeVisible()
+  await dialog.getByLabel('config.yml').setInputFiles({
+    name: 'config.yml',
+    mimeType: 'text/yaml',
+    buffer: Buffer.from(
+      'collections: [{name: news, folder: articles, fields: [{name: title, widget: string}]}]',
+    ),
+  })
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click()
+  await expect(editor).toContainText('path: articles')
+  await expect(
+    page.getByRole('button', { name: 'Save', exact: true }),
+  ).toBeEnabled()
+  await page.setViewportSize({ width: 375, height: 750 })
+  await trigger.click()
+  await expect(dialog).toContainText('including unsaved changes')
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  )
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(editor).toContainText('path: articles')
+})
+
+test('configured projects expose import in the header and keep the standard file menu', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/main/configuration')
+  const header = page.locator('[data-slot="repository-page-header"]')
+  const trigger = header.getByRole('button', { name: 'Import', exact: true })
+  await expect(trigger).toBeEnabled()
+  await expect(trigger).toHaveAttribute('data-variant', 'outline')
+  await expect(
+    page.getByRole('region', { name: 'Configuration setup' }),
+  ).toHaveCount(0)
+  await header.getByRole('button', { name: 'Entry actions' }).click()
+  await expect(
+    page.getByRole('menuitem', { name: 'View on GitHub' }),
+  ).toBeVisible()
+  await expect(page.getByRole('menuitem', { name: /Import/ })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.setViewportSize({ width: 375, height: 750 })
+  await trigger.click()
+  await expect(page.getByRole('dialog')).toContainText(
+    'including unsaved changes',
+  )
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(
     page.getByRole('button', { name: 'Save', exact: true }),
   ).toBeDisabled()

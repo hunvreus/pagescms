@@ -22,6 +22,8 @@ export function OtpVerificationForm({
   otp,
   pending,
   resendPending,
+  resendDelay,
+  verifyDelay,
   onChange,
   onResend,
   onSignInAnotherWay,
@@ -33,6 +35,8 @@ export function OtpVerificationForm({
   otp: string
   pending: boolean
   resendPending: boolean
+  resendDelay: number
+  verifyDelay: number
   onChange: (value: string) => void
   onResend: () => void
   onSignInAnotherWay: () => void
@@ -65,7 +69,7 @@ export function OtpVerificationForm({
           aria-describedby={validationError ? errorId : undefined}
           autoComplete="one-time-code"
           autoFocus
-          disabled={pending}
+          disabled={busy}
           maxLength={6}
           pattern={REGEXP_ONLY_DIGITS}
           value={otp}
@@ -89,10 +93,11 @@ export function OtpVerificationForm({
         <Button
           aria-busy={pending}
           className="w-full"
-          disabled={busy || otp.length !== 6}
+          disabled={busy || verifyDelay > 0 || otp.length !== 6}
           type="submit"
         >
           <UiTrans>Verify code</UiTrans>
+          {verifyDelay > 0 ? ` (${verifyDelay}s)` : null}
           {pending ? (
             <Spinner data-icon="inline-end" aria-hidden="true" />
           ) : null}
@@ -100,12 +105,13 @@ export function OtpVerificationForm({
         <Button
           aria-busy={resendPending}
           className="w-full"
-          disabled={busy}
+          disabled={busy || resendDelay > 0}
           type="button"
           variant="ghost"
           onClick={onResend}
         >
           <UiTrans>Resend code</UiTrans>
+          {resendDelay > 0 ? ` (${resendDelay}s)` : null}
           {resendPending ? (
             <Spinner data-icon="inline-end" aria-hidden="true" />
           ) : null}

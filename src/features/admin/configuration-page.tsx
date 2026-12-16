@@ -2,7 +2,12 @@ import {
   Trans as UiTrans,
   useLingui as useUiMessages,
 } from '@lingui/react/macro'
-import { ConfigurationSetup } from './configuration-setup'
+import { ConfigurationImportDialog } from './configuration-import-dialog'
+import type { ConfigurationSetupOptions } from '#/plugins/client'
+import {
+  ConfigurationImportButton,
+  ConfigurationSetup,
+} from './configuration-setup'
 import { loadCodeEditor } from '#/features/editor/editor-component-loaders'
 import {
   ConfigurationContribution,
@@ -92,6 +97,7 @@ export function ConfigurationPage({
     initialSha: initial.sha,
     title: 'Configuration',
   })
+  const [importing, setImporting] = useState(false)
   const [generating, setGenerating] = useState(false)
   const source = draft.value
   const merge = useDraftMerge(draft.session, 'Configuration')
@@ -186,9 +192,20 @@ export function ConfigurationPage({
   const [actionsTarget, setActionsTarget] = useState<HTMLDivElement | null>(
     null,
   )
+  const importProps = {
+    disabled: !draft.ready || saving || generating,
+    onImport: () => setImporting(true),
+  }
+  const renderSetup = !sha
+    ? (options?: ConfigurationSetupOptions) => (
+        <ConfigurationSetup {...importProps} {...options} />
+      )
+    : undefined
+  const setup = renderSetup?.() ?? null
   const controls = (
     <>
       <div ref={setActionsTarget} className="flex empty:hidden" />
+      {sha && <ConfigurationImportButton inHeader {...importProps} />}
       <DraftBadge draft={draft} busy={saving || generating} />
       <DraftSaveButton
         draft={draft}
@@ -228,7 +245,10 @@ export function ConfigurationPage({
     <EditorLayout
       contentClassName="space-y-6"
       header={
-        <RepositoryPageHeader actions={controls}>
+        <RepositoryPageHeader
+          actions={controls}
+          className="flex-wrap max-[350px]:gap-1 max-[350px]:px-2 max-sm:[&_h1]:text-base [&>div:first-child]:min-w-24 [&>[data-slot=repository-header-actions]]:ml-auto"
+        >
           <RepositoryPageTitle>
             <UiTrans>Configuration</UiTrans>
           </RepositoryPageTitle>
@@ -244,6 +264,15 @@ export function ConfigurationPage({
         })}
       />
       {merge.dialog}
+      {importing && (
+        <ConfigurationImportDialog
+          key={JSON.stringify(params)}
+          disabled={importProps.disabled}
+          replace={!!source.trim()}
+          onImport={setSource}
+          onClose={() => setImporting(false)}
+        />
+      )}
       {!draft.ready && draft.error ? (
         <OperationError
           error={draft.error}
@@ -267,7 +296,7 @@ export function ConfigurationPage({
             />
           }
         >
-          <Suspense fallback={!sha ? <ConfigurationSetup /> : null}>
+          <Suspense fallback={setup}>
             <ConfigurationContribution
               owner={owner}
               repo={repo}
@@ -277,7 +306,8 @@ export function ConfigurationPage({
               disabled={saving}
               onChange={setSource}
               onBusyChange={setGenerating}
-              setup={!sha ? <ConfigurationSetup /> : null}
+              setup={setup}
+              renderSetup={renderSetup}
               renderActions={(content) =>
                 actionsTarget ? createPortal(content, actionsTarget) : null
               }

@@ -88,6 +88,8 @@ export function createPagesCmsAuth({
     },
     rateLimit: { enabled: true, storage: 'database' },
     advanced: {
+      // Match the ten-minute OAuth verification record.
+      cookies: { state: { attributes: { maxAge: 600 } } },
       database: { validateSchema: false },
       ...(configuration.clientIpHeader
         ? { ipAddress: { ipAddressHeaders: [configuration.clientIpHeader] } }

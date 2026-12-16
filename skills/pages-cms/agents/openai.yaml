@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Pages CMS'
+  short_description: 'Configure Pages CMS for an existing GitHub site'
+  default_prompt: 'Use $pages-cms to map this site’s content and images to a .pages.yml file and verify the paths.'

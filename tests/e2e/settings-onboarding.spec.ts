@@ -300,8 +300,9 @@ for (const situation of ['no-accounts', 'no-repositories']) {
       await page.goto('/')
       if (situation === 'no-accounts') {
         await expect(
-          page.getByText('Install the GitHub App', { exact: true }),
+          page.getByText('Connect your repositories', { exact: true }),
         ).toBeVisible()
+        await expect(page.locator('[data-slot="empty-icon"]')).toBeVisible()
         await expect(
           page.getByRole('link', { name: 'Install GitHub App', exact: true }),
         ).toHaveAttribute('href', '/api/github-app/install')
@@ -458,10 +459,12 @@ test('unconfigured branches show configuration setup without unavailable destina
   await expect(page.locator('[data-slot="empty"]')).toContainText(
     'No configuration yet',
   )
-  await page
-    .getByRole('region', { name: 'Repository setup', exact: true })
-    .getByRole('link', { name: 'Configure', exact: true })
-    .click()
+  const setup = page.getByRole('region', {
+    name: 'Repository setup',
+    exact: true,
+  })
+  await expect(setup.locator('[data-slot="empty-icon"]')).toBeVisible()
+  await setup.getByRole('link', { name: 'Configure', exact: true }).click()
   await expect(page).toHaveURL(
     '/github/pagescms/fixture/unconfigured/configuration',
   )

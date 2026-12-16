@@ -21,6 +21,7 @@ test('a failed media load shows an error state and retries', async ({
   ).toHaveCount(0)
   const bounds = await error.boundingBox()
   expect(bounds!.height).toBeGreaterThan(500)
+  await expect(error.locator('[data-slot="empty-icon"]')).toHaveCount(0)
   await expect(page.getByText('No media yet', { exact: true })).toHaveCount(0)
   await page.screenshot({ path: testInfo.outputPath('media-error.png') })
   await page.setViewportSize({ width: 390, height: 844 })
@@ -301,9 +302,20 @@ test('supports the full-page media browsing and mutation workflow', async ({
   await deleteDialog.getByRole('button', { name: 'Delete' }).click()
   await expect(page.getByText('renamed.svg', { exact: true })).toHaveCount(0)
   await expect(page.getByText('No media yet', { exact: true })).toBeVisible()
+  const illustration = page.locator('[data-slot="empty-icon"]')
+  await expect(illustration).toBeVisible()
+  await expect(illustration).toHaveAttribute('aria-hidden', 'true')
   await expect(
     page.getByRole('region', { name: 'Media', exact: true }),
   ).toBeFocused()
+
+  await page.getByRole('textbox', { name: 'Search media…' }).fill('absent')
+  await expect(
+    page.getByText('No matching media', { exact: true }),
+  ).toBeVisible()
+  await expect(illustration).toHaveCount(0)
+  await page.getByRole('button', { name: 'Clear search' }).click()
+  await expect(illustration).toBeVisible()
 })
 
 test('keeps the file in place when a destination cannot load and lets the user retry', async ({
@@ -538,12 +550,15 @@ test('uses the same media browser inside the rich-text image picker', async ({
   const search = picker.getByRole('textbox', { name: 'Search media…' })
   await expect(upload).toBeVisible()
   await expect(search).toBeVisible()
-  expect((await search.boundingBox())!.y).toBeGreaterThan(
-    (await upload.boundingBox())!.y,
-  )
-  expect(await picker.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
-    true,
-  )
+  // Wait for the open dialog to reflow after switching to the mobile viewport.
+  await expect(async () => {
+    expect((await search.boundingBox())!.y).toBeGreaterThan(
+      (await upload.boundingBox())!.y,
+    )
+    expect(
+      await picker.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true)
+  }).toPass({ timeout: 5000 })
   await page.setViewportSize(desktopSize)
   await expect(picker).toHaveCSS('overflow', 'hidden')
   await expect(

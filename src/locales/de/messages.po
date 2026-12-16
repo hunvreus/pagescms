@@ -1162,6 +1162,7 @@ msgstr "Zwischengespeicherte Repository-Konfigurationen."
 #: ../features/admin/admin-page.tsx
 #: ../features/admin/cache-page.tsx
 #: ../features/admin/collaborators-page.tsx
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 #: ../features/collections/collection-page.tsx
 #: ../features/content/use-entry-actions.tsx
@@ -1225,9 +1226,17 @@ msgstr "Überprüfen Sie Ihren Namen und Ihr Bild, bevor Sie fortfahren."
 msgid "Checking translations…"
 msgstr "Übersetzungen werden geprüft…"
 
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Choose a configuration up to 256 KiB."
+msgstr "Wähle eine Konfiguration mit maximal 256 KiB."
+
 #: ../components/structured-content-field.tsx
 msgid "Choose a content block"
 msgstr "Inhaltsblock auswählen"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Choose a Decap CMS or Sveltia CMS file or paste its YAML. Review the draft before saving."
+msgstr "Wähle eine Datei von Decap CMS oder Sveltia CMS oder füge den YAML-Inhalt ein. Prüfe den Entwurf vor dem Speichern."
 
 #: ../features/media/media-move-dialog.tsx
 msgid "Choose a folder for this file."
@@ -1293,6 +1302,10 @@ msgstr "Wählen Sie jeweils nur ein Bild."
 #: ../features/account/language-field.tsx
 msgid "Choose the language used by the app. Content languages stay unchanged."
 msgstr "Wählen Sie die Sprache der Benutzeroberfläche. Die Inhaltssprachen bleiben unverändert."
+
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Choose which repositories Pages CMS can access on GitHub."
+msgstr "Wählen Sie aus, auf welche Repositorys Pages CMS auf GitHub zugreifen darf."
 
 #: known-errors.ts
 msgid "Circular component reference: {value0}"
@@ -1556,6 +1569,10 @@ msgstr "Verbinden"
 msgid "Connect to access your GitHub repositories."
 msgstr "Verbinden Sie sich, um auf Ihre GitHub-Repositorys zuzugreifen."
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Connect your repositories"
+msgstr "Repositorys verbinden"
+
 #: ../features/settings/user-settings.tsx
 msgid "Connected"
 msgstr "Verbunden"
@@ -1729,6 +1746,10 @@ msgstr "Der Eintrag konnte nicht dupliziert werden."
 msgid "Could not filter results. Previous results are still shown."
 msgstr "Die Ergebnisse konnten nicht gefiltert werden. Die vorherigen Ergebnisse werden weiterhin angezeigt."
 
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Could not import this configuration."
+msgstr "Die Konfiguration konnte nicht importiert werden."
+
 #: ../features/admin/collaborators-page.tsx
 msgid "Could not invite collaborators."
 msgstr "Mitarbeiter konnten nicht eingeladen werden."
@@ -1791,6 +1812,10 @@ msgstr "Weitere Aktivitäten konnten nicht geladen werden."
 msgid "Could not load preferences"
 msgstr "Einstellungen konnten nicht geladen werden"
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Could not load projects."
+msgstr "Projekte konnten nicht geladen werden."
+
 #: ../features/dashboard/recent-repository-list.tsx
 msgid "Could not load recently visited projects"
 msgstr "Zuletzt besuchte Projekte konnten nicht geladen werden"
@@ -1838,6 +1863,10 @@ msgstr "Die Umbenennung konnte nicht vorbereitet werden."
 #: known-errors.ts
 msgid "Could not read {value0}"
 msgstr "{value0} konnte nicht gelesen werden"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Could not read the file. Paste the YAML instead."
+msgstr "Die Datei konnte nicht gelesen werden. Füge stattdessen den YAML-Inhalt ein."
 
 #: ../features/account/github-reconnect-actions.tsx
 msgid "Could not reconnect GitHub. Try again."
@@ -2934,9 +2963,27 @@ msgstr "Bild hochgeladen, aber die Vorschau konnte nicht geladen werden"
 msgid "Image URL"
 msgstr "Bild-URL"
 
+#: ../features/admin/configuration-import-dialog.tsx
+#: ../features/admin/configuration-setup.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Import"
 msgstr "Importieren"
+
+#: ../features/admin/configuration-setup.tsx
+msgid "Import a configuration from Decap CMS or Sveltia CMS, or write your own <0>.pages.yml</0> below."
+msgstr "Importiere eine Konfiguration aus Decap CMS oder Sveltia CMS oder schreibe unten deine eigene <0>.pages.yml</0>."
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Import configuration"
+msgstr "Konfiguration importieren"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Import replaces the entire draft, including unsaved changes."
+msgstr "Der Import ersetzt den gesamten Entwurf einschließlich ungespeicherter Änderungen."
+
+#: ../features/admin/configuration-page.tsx
+#~ msgid "Import…"
+#~ msgstr "Importieren…"
 
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "in"
@@ -2955,12 +3002,12 @@ msgid "Install on another account"
 msgstr "Auf einem anderen Konto installieren"
 
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "Install the GitHub App"
-msgstr "GitHub App installieren"
+#~ msgid "Install the GitHub App"
+#~ msgstr "GitHub App installieren"
 
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "Install the GitHub App on your personal account or an organization, then choose which repositories it can access."
-msgstr "Installieren Sie die GitHub App in Ihrem persönlichen Konto oder einer Organisation und wählen Sie die zugänglichen Repositorys aus."
+#~ msgid "Install the GitHub App on your personal account or an organization, then choose which repositories it can access."
+#~ msgstr "Installieren Sie die GitHub App in Ihrem persönlichen Konto oder einer Organisation und wählen Sie die zugänglichen Repositorys aus."
 
 #: ../features/settings/settings-navigation.ts
 #: ../features/settings/user-settings.tsx
@@ -3390,7 +3437,6 @@ msgid "Latest saved version"
 msgstr "Neueste gespeicherte Version"
 
 #: ../components/operation-error.tsx
-#: ../features/dashboard/repository-selector.tsx
 #: ../features/media/media-browser.tsx
 #: ../lib/notifications.ts
 msgid "Learn more"
@@ -4246,11 +4292,6 @@ msgstr "Profil aktualisiert"
 msgid "Projects"
 msgstr "Projekte"
 
-#. placeholder {0}: selectedAccount.login
-#: ../features/dashboard/repository-selector.tsx
-msgid "Projects for {0} are unavailable right now."
-msgstr "Die Projekte von {0} sind derzeit nicht verfügbar."
-
 #: known-errors.ts
 msgid "Property ''{value0}'' isn''t valid and will be ignored."
 msgstr "Die Eigenschaft ''{value0}'' ist nicht gültig und wird ignoriert."
@@ -4277,6 +4318,7 @@ msgstr "Zitat"
 msgid "Random upload names require an idempotency key"
 msgstr "Zufällige Upload-Namen erfordern einen Idempotenzschlüssel"
 
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/configuration-setup.tsx
 msgid "Read the docs"
 msgstr "Dokumentation lesen"
@@ -4722,8 +4764,8 @@ msgid "Save"
 msgstr "Speichern"
 
 #: ../features/admin/configuration-setup.tsx
-msgid "Save a configuration file (<0>.pages.yml</0>) to define the content, media, actions and other settings for this project."
-msgstr "Speichern Sie eine Konfigurationsdatei (<0>.pages.yml</0>), um Inhalte, Medien, Aktionen und andere Einstellungen für dieses Projekt festzulegen."
+#~ msgid "Save a configuration file (<0>.pages.yml</0>) to define the content, media, actions and other settings for this project."
+#~ msgstr "Speichern Sie eine Konfigurationsdatei (<0>.pages.yml</0>), um Inhalte, Medien, Aktionen und andere Einstellungen für dieses Projekt festzulegen."
 
 #: ../components/ui/editor/index.tsx
 msgid "Save alt text"
@@ -4995,6 +5037,10 @@ msgstr "Anmeldemethoden"
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Sign-in rule"
 msgstr "Anmelderegel"
+
+#: ../components/sign-in-form.tsx
+msgid "Sign-in was interrupted. Select “Resend code” to get another email."
+msgstr "Die Anmeldung wurde unterbrochen. Wählen Sie „Code erneut senden“, um eine weitere E-Mail zu erhalten."
 
 #: ../components/otp-verification-form.tsx
 msgid "Six-digit code"
@@ -5498,6 +5544,10 @@ msgstr "Seitenleiste ein-/ausblenden"
 msgid "TOML documents cannot contain a list at the root"
 msgstr "TOML-Dokumente dürfen im Stammelement keine Liste enthalten"
 
+#: ../components/sign-in-form.tsx
+msgid "Too many attempts. Please wait before trying again."
+msgstr "Zu viele Versuche. Bitte warten Sie, bevor Sie es erneut versuchen."
+
 #. js-lingui-explicit-id
 #: known-errors.ts
 msgid "core.error.login-email-limit"
@@ -5525,7 +5575,6 @@ msgstr "Versuchen Sie eine andere Suche."
 #: ../components/operation-error.tsx
 #: ../components/ui/table.tsx
 #: ../features/account/github-reconnect-actions.tsx
-#: ../features/dashboard/repository-selector.tsx
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/repository/repository-route-state.tsx

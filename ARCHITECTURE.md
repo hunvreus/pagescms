@@ -68,6 +68,8 @@ Drafts live in IndexedDB with their original file revision. Overview queries lig
 
 ## Content pipeline
 
+The editor and downstream setup tools share the Decap and Sveltia mapping in `pagescms/shared/configuration-import`. Each caller parses YAML under its own input limits, surfaces conversion warnings and validates the resulting draft before use. Keeping one mapping prevents file permissions and field types from depending on the setup path.
+
 Repository configuration is parsed from YAML. Validation accepts legacy aliases and defaults with a known meaning, and diagnostics refer to the original source. The app caches the normalized configuration and saves the original YAML. Invalid source remains available for an authorized writer to repair, but content operations do not accept invalid configuration. Infrastructure failures do not enter that recovery path.
 
 Field definitions and codecs are shared independently of UI modules. Serialization supports YAML, JSON and TOML, including front matter; merge mode preserves unmanaged current-file data and replaces arrays. The rich-text registry owns HTML parsing, sanitization and serialization; the CMS adapter supplies field options and media integration. Shared image commands live in the registry and are synchronized into the CMS adapter. Tiptap dependencies must share one ProseMirror model identity. See [rich text](docs/features/rich-text.md).

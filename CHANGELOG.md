@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Add migration guides for six CMSs and publishing guides for Vercel, GitHub Pages, Cloudflare Pages and Netlify.
+- Import Decap CMS and Sveltia CMS YAML into a configuration draft. Preserve singletons, galleries, file deletion restrictions and front matter formats. Validate field names and identifiers and flag settings that need review.
+- Configure existing sites with the Pages CMS agent skill and link to a project with a README badge.
+
+### Changed
+
+- Show small illustrations on empty project, configuration and media pages. Clarify what installing the GitHub App lets you do.
+
+### Fixed
+
+- Distinguish session check failures from missing application files and offer a new email code when verification is interrupted. Restore sign-in controls after a stalled email request.
+- Show localized email sign-in limits and refresh the countdown when you return to the tab.
+- Stop waiting indefinitely for projects to load and offer a retry while keeping available results visible. Offer GitHub reconnection when credentials expire.
+- Allow up to ten minutes to finish GitHub or Google sign-in. Previously, the browser cookie expired after five minutes even though the sign-in request was still valid.
+
 ## 3.3.0 - 2026-12-15
 
 ### Added

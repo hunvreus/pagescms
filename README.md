@@ -11,6 +11,12 @@ An open-source CMS for GitHub. Edit Markdown, YAML, JSON and media in your brows
 
 [Open Pages CMS](https://app.pagescms.org), connect your repository, and add a `.pages.yml` file to define what editors can change. Follow the [quick start](docs/public/quick-start.md) for a working example.
 
+For coding agents, install the [Pages CMS skill](skills/pages-cms/SKILL.md) from the site repository you want to configure.
+
+```sh
+npx skills add hunvreus/pagescms --skill pages-cms
+```
+
 ## Self-hosting
 
 Run the setup wizard with Node.js 22.19 or newer.

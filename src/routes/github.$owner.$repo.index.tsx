@@ -10,6 +10,7 @@ import { pageTitle } from '#/lib/page-title'
 import { createFileRoute, redirect, notFound } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 
+import { RepositoryIllustration } from '#/components/empty-illustration'
 import {
   Empty,
   EmptyDescription,
@@ -77,6 +78,7 @@ function EmptyRepository() {
     <main className="flex min-h-screen items-center justify-center p-4 md:p-6">
       <Empty className="max-w-xs p-0">
         <EmptyHeader>
+          <RepositoryIllustration />
           <EmptyTitle>
             <UiTrans>Empty repository</UiTrans>
           </EmptyTitle>

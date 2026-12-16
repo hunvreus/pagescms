@@ -21,5 +21,6 @@ Both read the same `.pages.yml`, so you can switch at any time.
 ## Next
 
 - [Quick start](/docs/quick-start/): set up a repository and save your first edit.
+- [How publishing works](/docs/how-it-works/#publishing) explains what happens after you save.
 - [Edit content](/docs/guides/editing/): for editors working on a project someone else set up.
 - [Configuration](/docs/configuration/): everything `.pages.yml` can do.

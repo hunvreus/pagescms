@@ -1187,6 +1187,7 @@ msgstr "缓存仓库配置。"
 #: ../features/admin/admin-page.tsx
 #: ../features/admin/cache-page.tsx
 #: ../features/admin/collaborators-page.tsx
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 #: ../features/collections/collection-page.tsx
 #: ../features/content/use-entry-actions.tsx
@@ -1254,9 +1255,17 @@ msgstr "继续之前，请检查您的姓名和头像。"
 msgid "Checking translations…"
 msgstr "正在检查翻译…"
 
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Choose a configuration up to 256 KiB."
+msgstr "请选择不超过 256 KiB 的配置文件。"
+
 #: ../components/structured-content-field.tsx
 msgid "Choose a content block"
 msgstr "选择内容块"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Choose a Decap CMS or Sveltia CMS file or paste its YAML. Review the draft before saving."
+msgstr "选择 Decap CMS 或 Sveltia CMS 文件，或粘贴其 YAML 内容。保存前请检查草稿。"
 
 #: ../features/media/media-move-dialog.tsx
 msgid "Choose a folder for this file."
@@ -1322,6 +1331,10 @@ msgstr "一次只能选择一张图片。"
 #: ../features/account/language-field.tsx
 msgid "Choose the language used by the app. Content languages stay unchanged."
 msgstr "选择应用界面使用的语言。内容语言不受影响。"
+
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Choose which repositories Pages CMS can access on GitHub."
+msgstr "选择允许 Pages CMS 访问的 GitHub 仓库。"
 
 #: ../features/drafts/draft-merge-dialog.tsx
 #~ msgid "Choose which version to keep"
@@ -1593,6 +1606,10 @@ msgstr "连接"
 msgid "Connect to access your GitHub repositories."
 msgstr "连接以访问您的 GitHub 仓库。"
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Connect your repositories"
+msgstr "连接您的仓库"
+
 #: ../features/settings/user-settings.tsx
 msgid "Connected"
 msgstr "已连接"
@@ -1774,6 +1791,10 @@ msgstr "无法创建条目副本。"
 msgid "Could not filter results. Previous results are still shown."
 msgstr "无法筛选结果。仍显示之前的结果。"
 
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Could not import this configuration."
+msgstr "无法导入此配置。"
+
 #: ../features/admin/collaborators-page.tsx
 msgid "Could not invite collaborators."
 msgstr "无法邀请协作者。"
@@ -1848,6 +1869,10 @@ msgstr "无法加载更多活动。"
 msgid "Could not load preferences"
 msgstr "无法加载偏好设置"
 
+#: ../features/dashboard/repository-dashboard.tsx
+msgid "Could not load projects."
+msgstr "无法加载项目。"
+
 #: ../features/dashboard/recent-repository-list.tsx
 msgid "Could not load recently visited projects"
 msgstr "无法加载最近访问的项目"
@@ -1916,6 +1941,10 @@ msgstr "无法准备重命名操作。"
 #: known-errors.ts
 msgid "Could not read {value0}"
 msgstr "无法读取{value0}"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Could not read the file. Paste the YAML instead."
+msgstr "无法读取文件。请直接粘贴 YAML 内容。"
 
 #: ../features/account/github-reconnect-actions.tsx
 msgid "Could not reconnect GitHub. Try again."
@@ -3063,9 +3092,19 @@ msgstr "图片已上传，但预览加载失败"
 msgid "Image URL"
 msgstr "图片网址"
 
+#: ../features/admin/configuration-import-dialog.tsx
+#: ../features/admin/configuration-setup.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Import"
 msgstr "导入"
+
+#: ../features/admin/configuration-setup.tsx
+msgid "Import a configuration from Decap CMS or Sveltia CMS, or write your own <0>.pages.yml</0> below."
+msgstr "从 Decap CMS 或 Sveltia CMS 导入配置，或在下方自行编写 <0>.pages.yml</0>。"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Import configuration"
+msgstr "导入配置"
 
 #: ../features/admin/sign-in-allowlist.tsx
 #~ msgid "Import email addresses"
@@ -3075,6 +3114,14 @@ msgstr "导入"
 #: ../features/admin/sign-in-allowlist.tsx
 #~ msgid "Import emails"
 #~ msgstr "导入邮箱"
+
+#: ../features/admin/configuration-import-dialog.tsx
+msgid "Import replaces the entire draft, including unsaved changes."
+msgstr "导入会替换整个草稿，包括未保存的更改。"
+
+#: ../features/admin/configuration-page.tsx
+#~ msgid "Import…"
+#~ msgstr "导入…"
 
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "in"
@@ -3093,12 +3140,12 @@ msgid "Install on another account"
 msgstr "安装到其他账户"
 
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "Install the GitHub App"
-msgstr "安装 GitHub App"
+#~ msgid "Install the GitHub App"
+#~ msgstr "安装 GitHub App"
 
 #: ../features/dashboard/repository-dashboard.tsx
-msgid "Install the GitHub App on your personal account or an organization, then choose which repositories it can access."
-msgstr "在您的个人账户或组织上安装 GitHub App，然后选择它可以访问的仓库。"
+#~ msgid "Install the GitHub App on your personal account or an organization, then choose which repositories it can access."
+#~ msgstr "在您的个人账户或组织上安装 GitHub App，然后选择它可以访问的仓库。"
 
 #: ../features/settings/settings-navigation.ts
 #: ../features/settings/user-settings.tsx
@@ -3532,7 +3579,6 @@ msgid "Latest saved version"
 msgstr "最新保存版本"
 
 #: ../components/operation-error.tsx
-#: ../features/dashboard/repository-selector.tsx
 #: ../features/media/media-browser.tsx
 #: ../lib/notifications.ts
 msgid "Learn more"
@@ -4404,11 +4450,6 @@ msgstr "个人资料已更新"
 msgid "Projects"
 msgstr "项目"
 
-#. placeholder {0}: selectedAccount.login
-#: ../features/dashboard/repository-selector.tsx
-msgid "Projects for {0} are unavailable right now."
-msgstr "{0} 的项目目前无法显示。"
-
 #: known-errors.ts
 msgid "Property ''{value0}'' isn''t valid and will be ignored."
 msgstr "属性 ''{value0}'' 无效，将被忽略。"
@@ -4435,6 +4476,7 @@ msgstr "引用"
 msgid "Random upload names require an idempotency key"
 msgstr "随机上传名称需要幂等密钥"
 
+#: ../features/admin/configuration-import-dialog.tsx
 #: ../features/admin/configuration-setup.tsx
 msgid "Read the docs"
 msgstr "阅读文档"
@@ -4895,8 +4937,8 @@ msgid "Save"
 msgstr "保存"
 
 #: ../features/admin/configuration-setup.tsx
-msgid "Save a configuration file (<0>.pages.yml</0>) to define the content, media, actions and other settings for this project."
-msgstr "保存配置文件 (<0>.pages.yml</0>) 以定义该项目的内容、媒体、操作和其他设置。"
+#~ msgid "Save a configuration file (<0>.pages.yml</0>) to define the content, media, actions and other settings for this project."
+#~ msgstr "保存配置文件 (<0>.pages.yml</0>) 以定义该项目的内容、媒体、操作和其他设置。"
 
 #: ../components/ui/editor/index.tsx
 msgid "Save alt text"
@@ -5194,6 +5236,10 @@ msgstr "登录方式"
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Sign-in rule"
 msgstr "登录规则"
+
+#: ../components/sign-in-form.tsx
+msgid "Sign-in was interrupted. Select “Resend code” to get another email."
+msgstr "登录已中断。请选择“重新发送验证码”以再次接收邮件。"
 
 #: ../components/otp-verification-form.tsx
 msgid "Six-digit code"
@@ -5721,6 +5767,10 @@ msgstr "切换侧边栏"
 msgid "TOML documents cannot contain a list at the root"
 msgstr "TOML 文档不能在根目录包含列表"
 
+#: ../components/sign-in-form.tsx
+msgid "Too many attempts. Please wait before trying again."
+msgstr "尝试次数过多，请稍后重试。"
+
 #. js-lingui-explicit-id
 #: known-errors.ts
 msgid "core.error.login-email-limit"
@@ -5748,7 +5798,6 @@ msgstr "尝试不同的搜索。"
 #: ../components/operation-error.tsx
 #: ../components/ui/table.tsx
 #: ../features/account/github-reconnect-actions.tsx
-#: ../features/dashboard/repository-selector.tsx
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/repository/repository-route-state.tsx
