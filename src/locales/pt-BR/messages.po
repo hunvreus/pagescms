@@ -2447,6 +2447,10 @@ msgstr "Editar código-fonte"
 #~ msgid "edited"
 #~ msgstr "editado"
 
+#: ../components/content-entry-editor.tsx
+msgid "Editing \"{entryTitle}\""
+msgstr "Editando “{entryTitle}”"
+
 #: ../components/structured-content-field.tsx
 msgid "Editor"
 msgstr "Editor"

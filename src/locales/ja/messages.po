@@ -2333,6 +2333,10 @@ msgstr "ソースを編集"
 #~ msgid "edited"
 #~ msgstr "編集"
 
+#: ../components/content-entry-editor.tsx
+msgid "Editing \"{entryTitle}\""
+msgstr "「{entryTitle}」を編集中"
+
 #: ../components/structured-content-field.tsx
 msgid "Editor"
 msgstr "エディター"

@@ -99,3 +99,43 @@ test('fixed-file labels stay consistent in the editor, drafts and recent visits'
     page.getByRole('textbox', { name: 'Title', exact: true }),
   ).toHaveValue('A different content title')
 })
+
+for (const path of [
+  'file/dictionary',
+  'collection/translations/entry/content/translations/hello.json',
+]) {
+  test(`the header switches existing field translations on ${path}`, async ({
+    page,
+  }) => {
+    await page.goto('/github/pagescms/fixture/main/' + path)
+    const title = page.getByRole('textbox', { name: 'Title', exact: true })
+    await expect(title).toHaveValue('Hello')
+    await page
+      .locator('[data-slot="repository-page-header"]')
+      .getByTitle('English')
+      .click()
+    await page.getByRole('menuitem', { name: 'French', exact: true }).click()
+    await expect(page).toHaveURL(/locale=fr/)
+    await expect(title).toHaveValue('Bonjour')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+}
+
+test('the editor breadcrumb uses the interface language and preserves the entry title', async ({
+  page,
+}) => {
+  await page.route('**/api/session', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({
+      response,
+      json: { ...(await response.json()), locale: 'fr' },
+    })
+  })
+  await page.goto(
+    '/github/pagescms/fixture/main/collection/posts/entry/content/posts/hello.md',
+  )
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
+  await expect(page.locator('[data-slot=breadcrumb-page]')).toHaveText(
+    'Modification de « Hello world »',
+  )
+})

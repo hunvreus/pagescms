@@ -47,9 +47,3 @@ export function getEntryTitle({
       : filename
   return value
 }
-
-export function getEntryDisplayTitle(
-  input: Parameters<typeof getEntryTitle>[0] & { creating?: boolean },
-) {
-  return input.creating ? 'New entry' : `Editing "${getEntryTitle(input)}"`
-}

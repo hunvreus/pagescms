@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { FileLocaleMenu } from './file-locale-menu'
+import { useLocaleSelection } from './locale-selection'
 import { LocaleMenu } from './locale-context'
 import { StartTranslationDialog } from './start-translation-dialog'
 import { FieldLocaleMenu } from './field-locale-menu'
@@ -395,20 +396,40 @@ it('cancels translation initialization without navigation or draft changes', asy
   expect(calls.navigate).not.toHaveBeenCalled()
   expect(copied).not.toHaveBeenCalled()
 })
+function EditorLocaleMenu({
+  onSelect,
+  onStart,
+}: {
+  onSelect: (code: string) => void
+  onStart: (code: string, copy: boolean) => void
+}) {
+  const availableLocales = ['en', 'fr']
+  const selection = useLocaleSelection({
+    locale: 'en',
+    locales,
+    available: availableLocales,
+    account: 'alice',
+    onSelect,
+    onStart,
+  })
+  return (
+    <>
+      <LocaleMenu
+        locale="en"
+        locales={locales}
+        copySources={availableLocales}
+        onSelect={selection.select}
+      />
+      {selection.dialog}
+    </>
+  )
+}
+
 it('prompts for missing single-file languages and copies only after Start', async () => {
   const start = vi.fn()
   const select = vi.fn()
   await act(async () =>
-    renderWithClient(
-      <LocaleMenu
-        locale="en"
-        locales={locales}
-        copySources={['en', 'fr']}
-        account="alice"
-        onSelect={select}
-        onStart={start}
-      />,
-    ),
+    renderWithClient(<EditorLocaleMenu onSelect={select} onStart={start} />),
   )
   await open()
   await act(async () =>
@@ -611,16 +632,7 @@ it.each(['blank', 'copy'])(
     const start = vi.fn()
     const select = vi.fn()
     await act(async () =>
-      renderWithClient(
-        <LocaleMenu
-          locale="en"
-          locales={locales}
-          copySources={['en', 'fr']}
-          account="alice"
-          onSelect={select}
-          onStart={start}
-        />,
-      ),
+      renderWithClient(<EditorLocaleMenu onSelect={select} onStart={start} />),
     )
     await open()
     await act(async () =>
