@@ -22,7 +22,7 @@ test('an expired GitHub token supports retry, reconnection feedback and sign-out
     expect(expired.status()).toBe(403)
     expect(await expired.json()).toEqual({ code: 'github_reconnect_required' })
 
-    await page.route('**/api/dashboard*', (route) =>
+    await page.route('**/api/dashboard', (route) =>
       route.fulfill({
         status: 503,
         json: { code: 'github_refresh_failed' },
@@ -39,7 +39,7 @@ test('an expired GitHub token supports retry, reconnection feedback and sign-out
       ),
     ).toBeVisible()
     // Keep the transient failure in place across development remounts.
-    await page.unroute('**/api/dashboard*')
+    await page.unroute('**/api/dashboard')
     await retry.click()
     await expect(
       page.getByText('GitHub credentials have expired. Reconnect GitHub.'),

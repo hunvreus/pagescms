@@ -36,15 +36,10 @@ import {
 import { RecentRepositoryList } from './recent-repository-list'
 import { readRecentRepositories } from './recent-repositories'
 
-import type {
-  RepositoryAccount,
-  RepositorySummary,
-} from '#/server/repository/repositories'
+import type { RepositoryAccount } from '#/server/repository/repositories'
 import type { CurrentUser } from '#/lib/authentication'
 
 type RepositoryDashboardData = {
-  projects?: RepositorySummary[]
-  projectsUpdatedAt?: number
   accounts: readonly RepositoryAccount[]
   githubAppInstallAvailable: boolean
   githubConnected: boolean
@@ -104,8 +99,6 @@ export function RepositoryDashboard(
 }
 
 function RepositoryDashboardContent({
-  projects,
-  projectsUpdatedAt,
   accounts,
   githubAppInstallAvailable,
   githubConnected,
@@ -156,12 +149,6 @@ function RepositoryDashboardContent({
               <UiTrans>Open a project</UiTrans>
             </h1>
             <RepositorySelector
-              initialProjects={
-                accounts.length === 1 && selectedAccount === accounts[0]
-                  ? projects
-                  : undefined
-              }
-              projectsUpdatedAt={projectsUpdatedAt}
               accounts={accounts}
               selectedAccount={selectedAccount}
               onAccountSelect={setSelectedAccount}

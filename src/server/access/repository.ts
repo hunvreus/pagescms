@@ -577,6 +577,7 @@ export function createRepositoryAccessService(input: {
     user: RepositoryUser,
     owner: string,
     repo: string,
+    branch: string | undefined,
     account: Awaited<ReturnType<GitHubAccountReader>>,
     identity: { id: number; externalId: string | null } | null,
     expectedRepoId?: string,
@@ -589,6 +590,7 @@ export function createRepositoryAccessService(input: {
           repo,
           expectedRepoId,
           true,
+          branch,
         ),
       }
     // Choices are only remembered after admission, which records the identity.
@@ -605,6 +607,7 @@ export function createRepositoryAccessService(input: {
             repo,
             expectedRepoId,
             true,
+            branch,
           ),
         }
       } catch (error) {
@@ -632,6 +635,7 @@ export function createRepositoryAccessService(input: {
             repo,
             expectedRepoId,
             true,
+            branch,
           ),
         }
   }
@@ -692,6 +696,7 @@ export function createRepositoryAccessService(input: {
           user,
           owner,
           repo,
+          cacheDatabase === database ? repository.branch : undefined,
           account,
           identity,
           repository.repoId,

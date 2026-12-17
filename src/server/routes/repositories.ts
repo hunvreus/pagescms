@@ -62,10 +62,7 @@ router.get(
 
 router.get(
   '/api/dashboard',
-  validatedRead(
-    (input) => (input as Record<string, string>).projects === '1',
-    dashboardData,
-  ),
+  validatedRead(() => undefined, dashboardData),
 )
 
 export default router

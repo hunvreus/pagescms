@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ContentFormat } from '#/shared/content-serialization'
 import type { JsonObject } from '#/shared/json'
 import type { Database } from '#/server/db/client'
+import * as serialization from '#/shared/content-serialization'
 import { parseContent, serializeContent } from '#/shared/content-serialization'
 import {
   createStructuredEntry,
@@ -11,6 +12,7 @@ import {
   renameContentEntry,
   loadRawEntry,
   saveStructuredEntry,
+  saveRawEntry,
 } from './entry-editor'
 
 const state = vi.hoisted((): { configuration: Record<string, unknown> } => ({
@@ -344,11 +346,17 @@ it.each([
 )
 
 describe('structured content persistence', () => {
-  it('updates one file with one PUT and no branch-wide Git operations', async () => {
+  it('parses the saved file once and makes one PUT without branch-wide Git operations', async ({
+    onTestFinished,
+  }) => {
     const { input, files, putFile, getFile } = setup('json', false)
     files.set('content/example.json', {
       source: JSON.stringify(content),
       sha: 'original-file-sha',
+    })
+    const parse = vi.spyOn(serialization, 'parseContent')
+    onTestFinished(() => {
+      parse.mockRestore()
     })
     const result = await saveStructuredEntry({
       ...input,
@@ -356,6 +364,7 @@ describe('structured content persistence', () => {
       sha: 'original-file-sha',
       content,
     })
+    expect(parse).toHaveBeenCalledOnce()
     expect(input.repositoryAccess.resolve).toHaveBeenCalledTimes(1)
     expect(putFile).toHaveBeenCalledTimes(1)
     expect(putFile).toHaveBeenCalledWith(
@@ -368,6 +377,26 @@ describe('structured content persistence', () => {
     expect(result.entry).toEqual(
       await loadRawEntry({ ...input, path: result.path }),
     )
+  })
+
+  it('validates a raw null document once before refusing a structured save', async ({
+    onTestFinished,
+  }) => {
+    const { input, putFile } = setup('json', false)
+    const parse = vi.spyOn(serialization, 'parseContent')
+    onTestFinished(() => {
+      parse.mockRestore()
+    })
+    await expect(
+      saveRawEntry({
+        ...input,
+        path: 'content/example.json',
+        sha: 'original-file-sha',
+        source: 'null',
+      }),
+    ).rejects.toThrow('Expected a JSON object')
+    expect(parse).toHaveBeenCalledOnce()
+    expect(putFile).not.toHaveBeenCalled()
   })
 
   it('uses a custom message only when the repository allows it', async () => {

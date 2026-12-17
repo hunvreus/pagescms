@@ -3,7 +3,7 @@ import { msg } from '@lingui/core/macro'
 import { translateMessage } from '#/i18n/message'
 import { pageTitle } from '#/lib/page-title'
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryErrorResetBoundary } from '@tanstack/react-query'
 import { getSignInUrl } from '#/lib/auth-redirect'
 import {
   findRepositoryTemplate,
@@ -17,17 +17,21 @@ import { checkConfirmedProfile } from '#/features/account/require-profile'
 import {
   authenticationQueryOptions,
   dashboardQueryOptions,
+  prefetchDashboard,
 } from '#/client/queries/session'
 
 export const Route = createFileRoute('/')({
   validateSearch: templateSearch,
-  loader: async ({ context, location }) => {
+  loader: async ({ context, location, preload, abortController }) => {
     const auth = await context.queryClient.ensureQueryData(
       authenticationQueryOptions(),
     )
     if (!auth.user)
       throw redirect({ href: getSignInUrl(location.href), replace: true })
     checkConfirmedProfile(auth, location.href)
+    // Overlap the first read with route rendering, after both account checks.
+    if (!preload)
+      void prefetchDashboard(context.queryClient, abortController.signal)
     return { userId: auth.user.id, githubAvailable: auth.methods.github }
   },
   pendingMs: 120,
@@ -42,9 +46,14 @@ export const Route = createFileRoute('/')({
 function Dashboard() {
   const { userId, githubAvailable } = Route.useLoaderData()
   const { template } = Route.useSearch()
-  const { data, error, refetch, isFetching, dataUpdatedAt } = useQuery(
-    dashboardQueryOptions(),
-  )
+  const { isReset } = useQueryErrorResetBoundary()
+  const { data, error, refetch, isFetching } = useQuery({
+    ...dashboardQueryOptions(),
+    // A failed prefetch already exhausted its retries. Honor an explicit retry.
+    retryOnMount: isReset(),
+    throwOnError: (cause, query) =>
+      cause instanceof GitHubCredentialError && query.state.data === undefined,
+  })
   const sessionExpired = error?.message === 'Authentication required'
   const accountChanged = Boolean(data && data.user.id !== userId)
   useEffect(() => {
@@ -59,14 +68,12 @@ function Dashboard() {
     else if (accountChanged) window.location.reload()
   }, [sessionExpired, accountChanged])
   if (sessionExpired || accountChanged) return null
-  if (error instanceof GitHubCredentialError && !data) throw error
   const recovery = error
     ? { error, retrying: isFetching, onRetry: () => void refetch() }
     : undefined
   return data ? (
     <RepositoryDashboard
       {...data}
-      projectsUpdatedAt={dataUpdatedAt}
       recovery={recovery}
       githubAvailable={githubAvailable}
       template={findRepositoryTemplate(template)}

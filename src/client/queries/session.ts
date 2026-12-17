@@ -6,6 +6,7 @@ import { startupReadOptions } from '#/client/api/startup'
 import { readDashboard } from '#/client/api/dashboard'
 
 import { queryKeys, queryTimes } from './keys'
+import type { QueryClient } from '@tanstack/react-query'
 
 export function authenticationQueryOptions() {
   return queryOptions({
@@ -22,12 +23,35 @@ export function dashboardQueryOptions() {
   return queryOptions({
     queryKey: queryKeys.dashboard(),
     ...startupReadOptions,
-    // The picker has its own refresh policy after the dashboard mounts.
-    queryFn: ({ signal, client, queryKey }) =>
-      readDashboard(signal, client.getQueryData(queryKey) === undefined),
+    queryFn: ({ signal }) => readDashboard(signal),
     staleTime: queryTimes.minute,
     gcTime: queryTimes.gc,
   })
+}
+
+// The router owns this request only until the dashboard subscribes.
+export async function prefetchDashboard(
+  client: QueryClient,
+  signal: AbortSignal,
+) {
+  const query = dashboardQueryOptions()
+  const filter = { queryKey: query.queryKey, exact: true }
+  if (signal.aborted || client.isFetching(filter)) return
+
+  // Cancellation restores the previous state. Don't revive an earlier visit's error.
+  const state = client.getQueryState(query.queryKey)
+  if (state?.status === 'error' && state.data === undefined)
+    client.removeQueries({ ...filter, type: 'inactive' })
+
+  const cancel = () => {
+    void client.cancelQueries({ ...filter, type: 'inactive' })
+  }
+  signal.addEventListener('abort', cancel)
+  try {
+    await client.prefetchQuery(query)
+  } finally {
+    signal.removeEventListener('abort', cancel)
+  }
 }
 
 export function accountSettingsQueryOptions() {

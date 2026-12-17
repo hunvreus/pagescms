@@ -70,7 +70,7 @@ test('mobile setup carries only a known template through GitHub App installation
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await page.route('**/api/dashboard*', async (route) => {
+  await page.route('**/api/dashboard', async (route) => {
     const response = await route.fetch()
     await route.fulfill({
       response,
@@ -89,7 +89,7 @@ test('mobile setup carries only a known template through GitHub App installation
   )
   const state = new URL(response.headers().location).searchParams.get('state')
   expect(state).toBe('template-zola-blog')
-  await page.unroute('**/api/dashboard*')
+  await page.unroute('**/api/dashboard')
   await page.goto(`/?installation_id=1&setup_action=install&state=${state}`)
   await expect(page.getByRole('dialog').getByRole('textbox')).toHaveValue(
     'zola-blog',
@@ -119,7 +119,7 @@ test('mobile setup carries only a known template through GitHub App installation
 test('reconnecting GitHub returns to the selected template', async ({
   page,
 }) => {
-  await page.route('**/api/dashboard*', (route) =>
+  await page.route('**/api/dashboard', (route) =>
     route.fulfill({
       status: 403,
       json: { code: 'github_reconnect_required' },
@@ -134,7 +134,7 @@ test('reconnecting GitHub returns to the selected template', async ({
   await page.goto('/?template=hugo-blog')
   const reconnect = page.getByRole('button', { name: 'Reconnect GitHub' })
   await expect(reconnect).toBeEnabled()
-  await page.unroute('**/api/dashboard*')
+  await page.unroute('**/api/dashboard')
   await reconnect.click()
   await expect(page.getByRole('dialog').getByRole('textbox')).toHaveValue(
     'hugo-blog',
@@ -149,7 +149,7 @@ test('the picker waits for account access and keeps the form open on a failed co
   const held = new Promise<void>((resolve) => {
     release = resolve
   })
-  await page.route('**/api/dashboard*', async (route) => {
+  await page.route('**/api/dashboard', async (route) => {
     await held
     await route.continue()
   })
@@ -187,7 +187,7 @@ test('an email user connects GitHub and returns to their template', async ({
       json: { ...data, methods: { ...data.methods, github: true } },
     })
   })
-  await page.route('**/api/dashboard*', async (route) => {
+  await page.route('**/api/dashboard', async (route) => {
     const response = await route.fetch()
     const data = await response.json()
     await route.fulfill({
@@ -198,7 +198,7 @@ test('an email user connects GitHub and returns to their template', async ({
   await page.route('**/api/auth/sign-in/social', async (route) => {
     const { callbackURL } = route.request().postDataJSON()
     expect(callbackURL).toBe('/?template=nuxt-blog')
-    await page.unroute('**/api/dashboard*')
+    await page.unroute('**/api/dashboard')
     return route.fulfill({ json: { url: callbackURL, redirect: false } })
   })
   await page.goto('/?template=nuxt-blog')
@@ -211,7 +211,7 @@ test('an email user connects GitHub and returns to their template', async ({
 test('collaborator-only accounts are excluded from copy destinations', async ({
   page,
 }) => {
-  await page.route('**/api/dashboard*', async (route) => {
+  await page.route('**/api/dashboard', async (route) => {
     const response = await route.fetch()
     const data = await response.json()
     const collaborator = {
@@ -332,7 +332,7 @@ test('validates names and keeps private creation open until the request settles'
 test('explains missing permissions and lets users choose another account', async ({
   page,
 }) => {
-  await page.route('**/api/dashboard*', async (route) => {
+  await page.route('**/api/dashboard', async (route) => {
     const response = await route.fetch()
     const data = await response.json()
     const account = { ...data.accounts[0], canCreateRepositories: false }

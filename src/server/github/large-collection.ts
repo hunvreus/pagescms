@@ -42,7 +42,16 @@ export async function fillCollectionEntries(
     }
   }
 
-  for (let offset = 0; offset < batches.length; offset += 2) {
-    await Promise.all(batches.slice(offset, offset + 2).map(fillBatch))
+  // Keep two requests in flight without waiting for the slower one in each pair.
+  let next = 0
+  async function drain() {
+    try {
+      while (next < batches.length) await fillBatch(batches[next++])
+    } catch (error) {
+      // The other request can still finish. Do not start more after a failure.
+      next = batches.length
+      throw error
+    }
   }
+  await Promise.all([drain(), drain()])
 }

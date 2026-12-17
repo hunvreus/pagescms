@@ -141,9 +141,8 @@ describe('createRepositoryService', () => {
   ] as const)(
     'uses the previous discovery path for $type accounts with $repositorySelection repositories',
     async ({ repositorySelection, type }) => {
-      const execute = vi.fn(async () => ({ rows: [] }))
       const database = {
-        $client: { execute },
+        $client: { execute: vi.fn(async () => ({ rows: [] })) },
         query: {
           accountTable: {
             findFirst: vi.fn(async () => ({ accessToken: 'github-token' })),
@@ -207,21 +206,9 @@ describe('createRepositoryService', () => {
       } else {
         expect(
           api.listInstallationRepositories,
-        ).toHaveBeenCalledExactlyOnceWith(42, undefined)
+        ).toHaveBeenCalledExactlyOnceWith(42)
         expect(api.searchRepositories).not.toHaveBeenCalled()
       }
-
-      vi.clearAllMocks()
-      const discovery = await service.getAccountAccess(
-        { id: 'user', email: 'user@example.com', githubUsername: 'user' },
-        true,
-      )
-      await expect(discovery.loadProjects?.()).resolves.toMatchObject([
-        { owner: 'PagesCMS', repo: 'project' },
-      ])
-      expect(api.listInstallations).toHaveBeenCalledOnce()
-      expect(database.query.accountTable.findFirst).toHaveBeenCalledOnce()
-      expect(execute).toHaveBeenCalledOnce()
     },
   )
 

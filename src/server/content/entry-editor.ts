@@ -315,6 +315,7 @@ function entryData<TSha extends string | null>(
   context: Awaited<ReturnType<typeof loadContext>>,
   source: string,
   sha: TSha,
+  parsed?: { value: unknown },
 ) {
   const fields = Array.isArray(context.schema.fields)
     ? context.schema.fields
@@ -353,11 +354,13 @@ function entryData<TSha extends string | null>(
       ...shared,
       fields: fields as JsonValue,
       ...structuredContent(
-        parseContent(source, {
-          format,
-          delimiters: context.schema.delimiters as
-            FrontmatterDelimiters | undefined,
-        }),
+        parsed
+          ? parsed.value
+          : parseContent(source, {
+              format,
+              delimiters: context.schema.delimiters as
+                FrontmatterDelimiters | undefined,
+            }),
         Boolean(context.schema.list),
         fields,
         shared.media,
@@ -784,16 +787,19 @@ async function writeEntry(
   }
   if (new TextEncoder().encode(input.source).byteLength > 5_000_000)
     throw new UserError('Entry exceeds the 5 MB limit')
-  if (
+  // Validate the exact bytes to be written, including raw edits. Reuse that
+  // parse when building the response, even for a document containing null.
+  const parsed =
     typeof context.schema.format === 'string' &&
     contentFormats.has(context.schema.format as ContentFormat)
-  ) {
-    parseContent(input.source, {
-      format: context.schema.format as ContentFormat,
-      delimiters: context.schema.delimiters as
-        FrontmatterDelimiters | undefined,
-    })
-  }
+      ? {
+          value: parseContent(input.source, {
+            format: context.schema.format as ContentFormat,
+            delimiters: context.schema.delimiters as
+              FrontmatterDelimiters | undefined,
+          }),
+        }
+      : undefined
   const commit = schemaCommitOptions(context.schema)
   const action = input.sha ? 'update' : 'create'
   const identity = resolveCommitIdentity({
@@ -821,7 +827,7 @@ async function writeEntry(
           }),
         })
   await input.authorizeWrite?.(context.path)
-  const entry = entryData(context, input.source, null)
+  const entry = entryData(context, input.source, null, parsed)
   const write = () =>
     context.api.putFile({
       owner: input.owner,

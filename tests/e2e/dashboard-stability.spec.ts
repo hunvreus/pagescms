@@ -1,4 +1,3 @@
-import type { Page } from '@playwright/test'
 import { expect, test } from './test'
 
 for (const staleMarker of [false, true]) {
@@ -32,29 +31,59 @@ for (const staleMarker of [false, true]) {
   })
 }
 
-// Exercise the standalone listing fallback, even with a single installation.
-async function omitInitialList(page: Page) {
-  await page.route('**/api/dashboard?projects=1', async (route) => {
-    const url = new URL(route.request().url())
-    url.search = ''
-    await route.continue({ url: url.href })
-  })
-}
-
-test('a single installation loads its first list with the dashboard', async ({
+test('signed-out visitors reach sign-in without requesting a dashboard', async ({
   page,
 }) => {
-  const listings: string[] = []
+  await page.context().clearCookies()
+  const requests: string[] = []
   page.on('request', (request) => {
-    if (new URL(request.url()).pathname === '/api/repositories')
-      listings.push(request.url())
+    const path = new URL(request.url()).pathname
+    if (path === '/api/dashboard' || path === '/api/repositories')
+      requests.push(path)
   })
   await page.goto('/')
-  await expect(
-    page.getByRole('link', { name: 'fixture', exact: true }),
-  ).toBeVisible()
-  expect(listings).toHaveLength(0)
+  await expect(page).toHaveURL(/\/sign-in(?:\?|$)/)
+  expect(requests).toEqual([])
 })
+
+for (const width of [390, 1200]) {
+  test(`the dashboard stays usable while the project list loads at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    let release!: () => void
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    let listings = 0
+    await page.route(
+      (url) => url.pathname === '/api/repositories',
+      async (route) => {
+        listings++
+        await held
+        await route.continue()
+      },
+    )
+    const loading = page.getByRole('status', { name: 'Loading repositories' })
+    try {
+      await page.goto('/')
+      await expect(loading).toBeVisible()
+      await page.getByRole('button', { name: /pagescms/ }).click()
+      await expect(
+        page.getByRole('menuitem', { name: /pagescms/ }),
+      ).toBeVisible()
+      await page.keyboard.press('Escape')
+    } finally {
+      release()
+    }
+    await expect(
+      page.getByRole('link', { name: 'fixture', exact: true }),
+    ).toBeVisible()
+    await expect(loading).toBeHidden()
+    await expect(page.getByPlaceholder('Search by name')).toBeEnabled()
+    expect(listings).toBe(1)
+  })
+}
 
 for (const [endpoint, message, width] of [
   ['dashboard', 'Could not load projects.', 390],
@@ -63,7 +92,6 @@ for (const [endpoint, message, width] of [
   test(`a stalled ${endpoint} request times out and can be retried`, async ({
     page,
   }) => {
-    if (endpoint === 'repositories') await omitInitialList(page)
     test.setTimeout(55000)
     await page.setViewportSize({ width, height: 844 })
     const requests: number[] = []
@@ -98,7 +126,6 @@ for (const expired of [true, false]) {
   test(`a failed repository listing offers ${expired ? 'GitHub reconnection' : 'retry only'}`, async ({
     page,
   }) => {
-    await omitInitialList(page)
     let failing = true
     await page.route(
       (url) => url.pathname === '/api/repositories',
@@ -128,3 +155,47 @@ for (const expired of [true, false]) {
     await expect(reconnect).toHaveCount(0)
   })
 }
+
+test('returning to All projects recovers from an earlier GitHub credential error', async ({
+  page,
+}) => {
+  const openDashboard = async () => {
+    await page
+      .locator(
+        '[data-slot="sidebar-header"] [data-slot="dropdown-menu-trigger"]',
+      )
+      .click()
+    await page
+      .getByRole('menuitem', { name: 'All projects', exact: true })
+      .click()
+    await expect(page).toHaveURL(/\/$/)
+  }
+  await page.goto('/github/pagescms/fixture/main/collection/posts')
+  await page.route('**/api/dashboard', (route) =>
+    route.fulfill({ status: 403, json: { code: 'github_reconnect_required' } }),
+  )
+  await openDashboard()
+  await expect(
+    page.getByRole('button', { name: 'Reconnect GitHub' }),
+  ).toBeVisible()
+  await page.goBack()
+  await page.unroute('**/api/dashboard')
+
+  let release!: () => void
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route('**/api/dashboard', async (route) => {
+    await held
+    await route.continue()
+  })
+  try {
+    await openDashboard()
+    await expect(page.getByLabel('Loading projects').first()).toBeVisible()
+  } finally {
+    release()
+  }
+  await expect(
+    page.getByRole('link', { name: 'fixture', exact: true }),
+  ).toBeVisible()
+})

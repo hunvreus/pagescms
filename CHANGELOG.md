@@ -4,9 +4,11 @@
 
 ### Changed
 
-- Load the first project list with the dashboard for users with a single GitHub installation and no shared repositories.
+- Start loading the dashboard as soon as account checks pass. Keep the project picker usable while GitHub loads the repository list.
 - Reduce database reads on saves and media requests. Skip media listings for empty fields until the picker opens.
 - Reuse the GitHub profile already fetched during sign-in when it matches the linked account.
+- Start the next batch of files in large collections as soon as either GitHub request finishes.
+- Parse the saved document once and reuse branch configuration checks for collaborator writes.
 - Prepare collection view fields once per listing.
 
 ## 3.4.0 - 2026-12-16

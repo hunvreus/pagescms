@@ -120,44 +120,21 @@ export function createRepositoryService(
   githubApiFactory: GitHubApiFactory = (token) => createGitHubApi(token),
   waitUntil?: (promise: Promise<unknown>) => void,
 ) {
-  async function listGitHubRepositories(
-    api: ReturnType<GitHubApiFactory> | null,
-    installation: GitHubInstallation | undefined,
-    keyword: string,
-    signal?: AbortSignal,
-  ) {
-    if (!api || !installation) return []
-    if (installation.repositorySelection === 'selected')
-      return api.listInstallationRepositories(installation.id, signal)
-    const matches = await api.searchRepositories({
-      owner: installation.account.login,
-      type: installation.account.type === 'User' ? 'user' : 'org',
-      keyword,
-      signal,
-    })
-    return matches.filter((repository) => repository.canPush).slice(0, 5)
-  }
-
-  async function discoverInstallations(userId: string) {
+  async function getGitHubInstallations(userId: string) {
     const account = await readGitHubAccount(userId)
-    const api = account?.accessToken
-      ? githubApiFactory(account.accessToken)
-      : null
-    const installations = api ? await api.listInstallations() : []
-    return { installations, githubAccountId: account?.id ?? null, api }
+    const installations = account?.accessToken
+      ? await githubApiFactory(account.accessToken).listInstallations()
+      : []
+    return { installations, githubAccountId: account?.id ?? null }
   }
 
   return {
-    async getGitHubInstallations(userId: string) {
-      const { installations, githubAccountId } =
-        await discoverInstallations(userId)
-      return { installations, githubAccountId }
-    },
-    async getAccountAccess(user: RepositoryUser, includeProjects = false) {
+    getGitHubInstallations,
+    async getAccountAccess(user: RepositoryUser) {
       const { sql, args } = activeCollaboratorMatch(user)
-      const [{ installations, githubAccountId, api }, collaboratorRows] =
+      const [{ installations, githubAccountId }, collaboratorRows] =
         await Promise.all([
-          discoverInstallations(user.id),
+          getGitHubInstallations(user.id),
           all<{ login: string; type: string; installationId: number }>(
             database,
             `SELECT DISTINCT owner AS login, type, installation_id AS installationId FROM collaborator WHERE ${sql}`,
@@ -173,35 +150,10 @@ export function createRepositoryService(
           collaboratorOnly: true,
         }),
       )
-      const accounts = mergeRepositoryAccounts(
-        installations,
-        collaboratorAccounts,
-      )
-      // Only a single installation without shared repositories has an unambiguous
-      // first list. Other users choose an account from their local history.
-      if (
-        includeProjects &&
-        api &&
-        installations.length === 1 &&
-        !collaboratorRows.length
-      ) {
-        const installation = installations[0]
-        return {
-          accounts,
-          githubAccountId,
-          loadProjects: async () =>
-            mergeRepositoryRepositories(
-              await listGitHubRepositories(
-                api,
-                installation,
-                '',
-                AbortSignal.timeout(2000),
-              ),
-              [],
-            ),
-        }
+      return {
+        accounts: mergeRepositoryAccounts(installations, collaboratorAccounts),
+        githubAccountId,
       }
-      return { accounts, githubAccountId }
     },
 
     async listRepositories(
@@ -229,11 +181,20 @@ export function createRepositoryService(
                 account.login.toLowerCase(),
           )
         : undefined
-      const githubRepositories = await listGitHubRepositories(
-        api,
-        installation,
-        keyword,
-      )
+      const githubRepositories =
+        api && installation
+          ? installation.repositorySelection === 'selected'
+            ? await api.listInstallationRepositories(installation.id)
+            : (
+                await api.searchRepositories({
+                  owner: installation.account.login,
+                  type: installation.account.type === 'User' ? 'user' : 'org',
+                  keyword,
+                })
+              )
+                .filter((repository) => repository.canPush)
+                .slice(0, 5)
+          : []
       const normalizedKeyword = keyword.trim().toLowerCase()
       const collaboratorRepositories: RepositorySummary[] = collaboratorRows
         .filter(
