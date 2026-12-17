@@ -141,8 +141,9 @@ describe('createRepositoryService', () => {
   ] as const)(
     'uses the previous discovery path for $type accounts with $repositorySelection repositories',
     async ({ repositorySelection, type }) => {
+      const execute = vi.fn(async () => ({ rows: [] }))
       const database = {
-        $client: { execute: vi.fn(async () => ({ rows: [] })) },
+        $client: { execute },
         query: {
           accountTable: {
             findFirst: vi.fn(async () => ({ accessToken: 'github-token' })),
@@ -220,7 +221,7 @@ describe('createRepositoryService', () => {
       ])
       expect(api.listInstallations).toHaveBeenCalledOnce()
       expect(database.query.accountTable.findFirst).toHaveBeenCalledOnce()
-      expect(database.$client.execute).toHaveBeenCalledOnce()
+      expect(execute).toHaveBeenCalledOnce()
     },
   )
 
