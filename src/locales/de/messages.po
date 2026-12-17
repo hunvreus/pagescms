@@ -3463,8 +3463,8 @@ msgid "Leave project"
 msgstr "Projekt verlassen"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Leave unchecked to create a public repository."
-msgstr "Ohne Häkchen wird das Repository öffentlich."
+#~ msgid "Leave unchecked to create a public repository."
+#~ msgstr "Ohne Häkchen wird das Repository öffentlich."
 
 #: ../features/settings/shared-projects.tsx
 msgid "Leaving removes your collaborator access. You’ll need a new invitation to rejoin."
@@ -3658,6 +3658,10 @@ msgstr "Der Anker des Locale-Ordners liegt außerhalb des Eintragspfads"
 #: known-errors.ts
 msgid "localized is only valid with i18n.scheme: fields"
 msgstr "localized ist nur mit i18n.scheme: fields zulässig"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "Make this repository private"
+msgstr "Dieses Repository privat machen"
 
 #: ../features/settings/user-settings.tsx
 msgid "Manage"
@@ -4086,8 +4090,8 @@ msgid "Only GitHub users can run this action again"
 msgstr "Nur GitHub-Benutzer können diese Aktion erneut ausführen"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Only people with access can view it."
-msgstr "Nur Personen mit Zugriff können es sehen."
+#~ msgid "Only people with access can view it."
+#~ msgstr "Nur Personen mit Zugriff können es sehen."
 
 #: ../features/admin/admin-page.tsx
 #: ../features/dashboard/recent-repository-list.tsx
@@ -4279,8 +4283,8 @@ msgid "Previously {previousPath}"
 msgstr "Zuvor: {previousPath}"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Private repository"
-msgstr "Privates Repository"
+#~ msgid "Private repository"
+#~ msgstr "Privates Repository"
 
 #: ../features/account/profile-settings.tsx
 #: ../features/settings/settings-navigation.ts
@@ -5330,6 +5334,10 @@ msgstr "Die Repository-Konfiguration ist ungültig"
 msgid "The repository identity changed. Reload before continuing."
 msgstr "Die Repository-Identität hat sich geändert. Laden Sie neu, bevor Sie fortfahren."
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "The repository name must be unique within the selected account."
+msgstr "Der Repository-Name muss im ausgewählten Konto eindeutig sein."
+
 #: known-errors.ts
 msgid "The repository provider did not respond"
 msgstr "Der Repository-Anbieter hat nicht geantwortet"
@@ -5811,8 +5819,8 @@ msgid "We couldn’t sign you in"
 msgstr "Anmeldung fehlgeschlagen"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "We'll use this name for your new GitHub repository. It must be unique within the selected account."
-msgstr "Ihr neues GitHub-Repository erhält diesen Namen. Er muss im ausgewählten Konto eindeutig sein."
+#~ msgid "We'll use this name for your new GitHub repository. It must be unique within the selected account."
+#~ msgstr "Ihr neues GitHub-Repository erhält diesen Namen. Er muss im ausgewählten Konto eindeutig sein."
 
 #: ../features/dashboard/about-dialog.tsx
 msgid "Website"

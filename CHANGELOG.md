@@ -10,6 +10,8 @@
 - Start the next batch of files in large collections as soon as either GitHub request finishes.
 - Parse the saved document once and reuse branch configuration checks for collaborator writes.
 - Prepare collection view fields once per listing.
+- Make new repositories private by default. Turn off **Make this repository private** to create a public repository.
+- Use a shared layout with compact headings and small buttons for configuration and template setup.
 
 ### Fixed
 

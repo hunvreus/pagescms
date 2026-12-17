@@ -5,6 +5,8 @@ description: Find the source behind a GitHub Pages site, edit a Jekyll post and 
 
 In the GitHub repository, open **Settings → Pages**. The [publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) tells you where to start.
 
+[GitHub Pages on GitHub Free](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) requires a public repository. When starting from a template in Pages CMS, turn off **Make this repository private** to create a public repository.
+
 ## Find the files to edit
 
 - **Deploy from a branch.** Check the selected branch and folder. For a [Jekyll site](/docs/integrations/jekyll/), use `_posts` at the root or `docs/_posts` when the source folder is `/docs`. If a separate build writes generated HTML to `gh-pages`, follow that build back to its source branch.

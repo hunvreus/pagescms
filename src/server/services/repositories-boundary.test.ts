@@ -57,18 +57,18 @@ describe('parseTemplateCopy', () => {
     installationId: 42,
   }
 
-  it('keeps a private repository request private', () => {
+  it.each([true, false])('honors explicit private=%s', (visibility) => {
     expect(
       parseTemplateCopy({
         account,
         name: 'blog.test_1',
-        private: true,
+        private: visibility,
         template: 'pagescms/zola-blog-template',
       }).private,
-    ).toBe(true)
+    ).toBe(visibility)
   })
 
-  it('accepts a known template and repository name', () => {
+  it('defaults to private when the request omits visibility', () => {
     expect(
       parseTemplateCopy({
         account,
@@ -78,7 +78,7 @@ describe('parseTemplateCopy', () => {
     ).toEqual({
       account,
       name: 'my-blog',
-      private: false,
+      private: true,
       templateOwner: 'pagescms',
       templateRepo: 'astro-blog-template',
     })

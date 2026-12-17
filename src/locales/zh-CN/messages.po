@@ -3605,8 +3605,8 @@ msgid "Leave project"
 msgstr "退出项目"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Leave unchecked to create a public repository."
-msgstr "不勾选将创建公开仓库。"
+#~ msgid "Leave unchecked to create a public repository."
+#~ msgstr "不勾选将创建公开仓库。"
 
 #: ../features/settings/shared-projects.tsx
 msgid "Leaving removes your collaborator access. You’ll need a new invitation to rejoin."
@@ -3800,6 +3800,10 @@ msgstr "语言区域文件夹锚点位于条目路径之外"
 #: known-errors.ts
 msgid "localized is only valid with i18n.scheme: fields"
 msgstr "localized 仅对 i18n.scheme: fields 有效"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "Make this repository private"
+msgstr "将此仓库设为私有"
 
 #: ../features/settings/user-settings.tsx
 msgid "Manage"
@@ -4240,8 +4244,8 @@ msgid "Only GitHub users can run this action again"
 msgstr "只有 GitHub 用户可以再次运行此操作"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Only people with access can view it."
-msgstr "仅有访问权限的人可以查看。"
+#~ msgid "Only people with access can view it."
+#~ msgstr "仅有访问权限的人可以查看。"
 
 #: ../features/admin/sign-in-allowlist.tsx
 #~ msgid "Only users whose email matches an allowed address, domain, or pattern can sign in. Without any rules, anyone can sign in."
@@ -4437,8 +4441,8 @@ msgid "Previously {previousPath}"
 msgstr "原路径：{previousPath}"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Private repository"
-msgstr "私有仓库"
+#~ msgid "Private repository"
+#~ msgstr "私有仓库"
 
 #: ../features/account/profile-settings.tsx
 #: ../features/settings/settings-navigation.ts
@@ -5541,6 +5545,10 @@ msgstr "仓库配置无效"
 msgid "The repository identity changed. Reload before continuing."
 msgstr "仓库标识已更改。请重新加载页面后再继续。"
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "The repository name must be unique within the selected account."
+msgstr "仓库名称在所选账户中必须唯一。"
+
 #: known-errors.ts
 msgid "The repository provider did not respond"
 msgstr "仓库提供商没有响应"
@@ -6034,8 +6042,8 @@ msgid "We couldn’t sign you in"
 msgstr "无法登录"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "We'll use this name for your new GitHub repository. It must be unique within the selected account."
-msgstr "我们将用此名称创建 GitHub 仓库。名称不能与所选账户下的其他仓库重名。"
+#~ msgid "We'll use this name for your new GitHub repository. It must be unique within the selected account."
+#~ msgstr "我们将用此名称创建 GitHub 仓库。名称不能与所选账户下的其他仓库重名。"
 
 #: ../features/dashboard/about-dialog.tsx
 msgid "Website"
