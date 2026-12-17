@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 3.4.1 - 2026-12-18
+
 ### Changed
 
 - Start loading the dashboard as soon as account checks pass. Keep the project picker usable while GitHub loads the repository list.
