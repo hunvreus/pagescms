@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import { expect, test } from './test'
 
 for (const staleMarker of [false, true]) {
@@ -32,7 +33,7 @@ for (const staleMarker of [false, true]) {
 }
 
 // Exercise the standalone listing fallback, even with a single installation.
-async function omitInitialList(page: import('@playwright/test').Page) {
+async function omitInitialList(page: Page) {
   await page.route('**/api/dashboard?projects=1', async (route) => {
     const url = new URL(route.request().url())
     url.search = ''

@@ -572,10 +572,10 @@ it.each(['allowed', 'denied', 'timeout'])(
       { publicBaseUrl: 'https://cms.test', getServices: () => services },
     )
     expect(response.status).toBe(200)
-    const body = (await response.json()) as {
+    const body = await response.json<{
       accounts: unknown[]
       projects?: unknown[]
-    }
+    }>()
     expect(body.accounts).toHaveLength(1)
     expect(body.projects).toEqual(
       mode === 'allowed' ? [{ repo: 'project' }] : undefined,
