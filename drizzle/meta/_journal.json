@@ -15,6 +15,13 @@
       "when": 1796513897573,
       "tag": "0001_slimy_grandmaster",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797506719580,
+      "tag": "0002_user_avatars",
+      "breakpoints": true
     }
   ]
 }

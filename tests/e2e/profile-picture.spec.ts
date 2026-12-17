@@ -95,9 +95,27 @@ for (const destination of ['/onboarding', '/settings']) {
       await expect(avatar).toHaveAttribute('aria-busy', 'false')
       await expect(avatar.locator('img')).toHaveAttribute(
         'src',
-        /^data:image\/(?:webp|png);base64,/,
+        destination === '/onboarding'
+          ? /^data:image\/(?:webp|png);base64,/
+          : /^\/api\/avatars\/[a-f0-9]{32}$/,
       )
       await expect(fallback).toHaveCount(0)
+      if (destination === '/settings') {
+        const info = await avatar
+          .locator('img')
+          .evaluate(async (img: HTMLImageElement) => {
+            const response = await fetch(img.src)
+            const picture = await response.blob()
+            return {
+              type: picture.type,
+              width: img.naturalWidth,
+              size: picture.size,
+            }
+          })
+        expect(['image/webp', 'image/png']).toContain(info.type)
+        expect(info.width).toBe(256)
+        expect(info.size).toBeLessThanOrEqual(48 * 1024)
+      }
       const first = await avatar.locator('img').getAttribute('src')
       const remove = page.getByRole('button', {
         name: 'Remove picture',
@@ -186,7 +204,14 @@ for (const destination of ['/onboarding', '/settings']) {
           .click()
         await expect(page).toHaveURL('/')
         await expect(page.getByPlaceholder('Search by name')).toBeVisible()
-        await page.goto('/settings')
+        await page
+          .getByRole('button', { name: 'User menu', exact: true })
+          .click()
+        await page
+          .getByRole('menuitem', { name: 'Account', exact: true })
+          .click()
+        await expect(page).toHaveURL('/settings')
+        await expect(avatar).toBeEnabled()
         await expect(undo).toHaveCount(0)
       } else {
         await name.press('Enter')
@@ -232,13 +257,61 @@ for (const destination of ['/onboarding', '/settings']) {
         await expect(remove).toBeVisible()
         await expect(avatar.locator('img')).toHaveAttribute(
           'src',
-          /^data:image\/(?:webp|png);base64,/,
+          /^\/api\/avatars\/[a-f0-9]{32}$/,
         )
+        const saved = await avatar.locator('img').getAttribute('src')
         await page.reload()
         await expect(remove).toBeVisible()
+        await expect(avatar.locator('img')).toHaveAttribute('src', saved!)
       }
     } finally {
       database.close()
     }
   })
 }
+
+test('a JPEG still fits the avatar limit when canvas falls back to PNG', async ({
+  page,
+}) => {
+  await page.goto('/settings')
+  const avatar = page.getByRole('button', {
+    name: 'Upload profile picture',
+    exact: true,
+  })
+  await expect(avatar).toBeEnabled()
+  const photo = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 320
+    canvas.height = 256
+    const ctx = canvas.getContext('2d')!
+    const data = ctx.createImageData(canvas.width, canvas.height)
+    for (let i = 0; i < data.data.length; i += 65536)
+      crypto.getRandomValues(data.data.subarray(i, i + 65536))
+    ctx.putImageData(data, 0, 0)
+    const jpeg = canvas.toDataURL('image/jpeg', 0.95)
+    const native = HTMLCanvasElement.prototype.toDataURL
+    HTMLCanvasElement.prototype.toDataURL = function (type, quality) {
+      return native.call(
+        this,
+        type === 'image/webp' ? 'image/png' : type,
+        quality,
+      )
+    }
+    return jpeg.split(',')[1]
+  })
+  const saved = page.waitForResponse(
+    (r) =>
+      r.request().method() === 'PATCH' &&
+      new URL(r.url()).pathname === '/api/account',
+  )
+  await dropPicture(page, avatar, [
+    { type: 'image/jpeg', name: 'photo.jpg', base64: photo },
+  ])
+  const response = await saved
+  expect(response.ok()).toBe(true)
+  const { image } = await response.json()
+  await expect(avatar.locator('img')).toHaveAttribute('src', image)
+  const result = await page.request.get(image)
+  expect(result.headers()['content-type']).toBe('image/png')
+  expect((await result.body()).length).toBeLessThanOrEqual(48 * 1024)
+})
