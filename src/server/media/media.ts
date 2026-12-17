@@ -165,18 +165,32 @@ async function context(input: MediaInput) {
   if (!configuration) throw new UserError('Repository configuration not found')
   const schema = findMediaSchema(configuration.object, input.name)
   if (!schema) throw new UserError(`Media ${input.name} was not found`)
-  const identity = input.mediaProviderResolver
-    ? repository
-      ? await findRepositoryIdentityByExternalId(
-          input.identityDatabase ?? input.database,
-          String(repository.id),
-          repositorySource(api),
-        )
-      : await findRepositoryIdentity(
-          input.identityDatabase ?? input.database,
-          input,
-        )
-    : undefined
+  const identityDatabase = input.identityDatabase ?? input.database
+  // Admission has already matched GitHub metadata to the local application
+  // record. A separate cache database can still refer to a former owner.
+  const sameIdentity =
+    repository &&
+    admittedIdentity &&
+    identityDatabase === input.database &&
+    admittedIdentity.applicationId === admittedIdentity.cacheId &&
+    admittedIdentity.source === repositorySource(api) &&
+    admittedIdentity.externalId === String(repository.id) &&
+    repository.owner.toLowerCase() === input.owner.toLowerCase() &&
+    repository.repo.toLowerCase() === input.repo.toLowerCase()
+  const identity = !input.mediaProviderResolver
+    ? undefined
+    : !repository
+      ? await findRepositoryIdentity(identityDatabase, input)
+      : sameIdentity
+        ? {
+            externalId: String(repository.id),
+            ownerId: String(repository.ownerId),
+          }
+        : await findRepositoryIdentityByExternalId(
+            identityDatabase,
+            String(repository.id),
+            repositorySource(api),
+          )
   const selection: MediaProviderSelection = {
     ...(identity?.externalId ? { repoId: identity.externalId } : {}),
     ...(identity?.ownerId ? { ownerId: identity.ownerId } : {}),

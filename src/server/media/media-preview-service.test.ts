@@ -21,6 +21,7 @@ const state = vi.hoisted(() => ({
   selection: vi.fn(),
 }))
 vi.mock('#/server/cache/configuration', () => ({
+  admittedConfigurationScope: () => undefined,
   createConfigurationStore: () => ({
     get: async () => ({
       object: {
@@ -107,6 +108,43 @@ beforeEach(() => {
   })
 })
 describe('identity-based media previews', () => {
+  it('uses the admitted GitHub owner for same-database storage without another query', async () => {
+    // The database fixture deliberately has no query methods.
+    await loadMediaDelivery({
+      ...input,
+      identityDatabase: input.database,
+      repositoryAccess: {
+        resolve: async () => ({
+          api: createGitHubApi('fixture', vi.fn<typeof fetch>()),
+          tokenSource: 'user',
+          repository: {
+            id: 42,
+            ownerId: 21,
+            owner: 'o',
+            repo: 'r',
+            private: true,
+            defaultBranch: 'main',
+            canPush: true,
+          },
+          identity: {
+            applicationId: 7,
+            cacheId: 7,
+            externalId: '42',
+            source: 'github.com',
+          },
+        }),
+      },
+      mediaProviderResolver: {
+        resolveStorage: () => null,
+        resolveDelivery: () => null,
+      },
+      paths: [input.path],
+    })
+    expect(state.selection).toHaveBeenCalledWith(
+      expect.objectContaining({ repoId: '42', ownerId: '21' }),
+    )
+  })
+
   it('uses the application owner identity even when the cache still has the old owner', async () => {
     const appClient = createClient({ url: 'file::memory:' })
     const cacheClient = createClient({ url: 'file::memory:' })
