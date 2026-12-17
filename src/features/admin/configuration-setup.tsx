@@ -6,15 +6,13 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import Book02Icon from '@hugeicons/core-free-icons/Book02Icon'
 import ImportIcon from '@hugeicons/core-free-icons/ImportIcon'
 import ArrowUpRight01Icon from '@hugeicons/core-free-icons/ArrowUpRight01Icon'
+import { SetupBanner } from '#/components/setup-banner'
 import { Button } from '#/components/ui/button'
 import type { ConfigurationSetupOptions } from '#/plugins/client'
 
 function ConfigurationArtwork() {
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute top-1/2 right-9 -z-10 hidden w-40 origin-right -translate-y-1/2 scale-75 font-mono select-none @min-[30rem]:block @min-[38rem]:scale-100"
-    >
+    <div className="relative w-40 font-mono">
       <div className="absolute inset-1 translate-x-3 rotate-6 rounded-xl border bg-muted/60 shadow-xs" />
       <div className="relative -rotate-3 overflow-hidden rounded-xl border bg-background shadow-sm">
         <div className="border-b bg-card px-3 py-2 text-xs font-medium">
@@ -51,6 +49,7 @@ export function ConfigurationImportButton({
       type="button"
       title={inHeader ? _t({ message: 'Import' }) : undefined}
       variant={inHeader ? 'outline' : 'default'}
+      size={inHeader ? 'default' : 'sm'}
       disabled={disabled}
       onClick={onImport}
       className={
@@ -81,55 +80,49 @@ export function ConfigurationSetup({
 }) {
   const { t: _t } = useUiMessages()
   return (
-    <section
+    <SetupBanner
       aria-label={_t({ message: 'Configuration setup' })}
-      className="@container relative isolate overflow-hidden rounded-xl border bg-muted/30 p-5"
+      artwork={<ConfigurationArtwork />}
+      title={<UiTrans>Configure your project</UiTrans>}
+      description={
+        description ?? (
+          <UiTrans>
+            Import a configuration from Decap CMS or Sveltia CMS, or write your
+            own <code>.pages.yml</code> below.
+          </UiTrans>
+        )
+      }
+      note={note}
     >
-      <ConfigurationArtwork />
-      <div className="@min-[30rem]:mr-40 @min-[38rem]:mr-52">
-        <h2 className="text-base font-medium tracking-tight">
-          <UiTrans>Configure your project</UiTrans>
-        </h2>
-        <p className="mt-1 mb-4 text-sm text-pretty text-muted-foreground">
-          {description ?? (
-            <UiTrans>
-              Import a configuration from Decap CMS or Sveltia CMS, or write
-              your own <code>.pages.yml</code> below.
-            </UiTrans>
-          )}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {action}
-          <ConfigurationImportButton onImport={onImport} disabled={disabled} />
-          <Button
-            asChild
-            variant="outline"
-            className={action ? '@max-sm:w-8 @max-sm:px-0!' : undefined}
-          >
-            <a
-              href="https://pagescms.org/docs/configuration/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <HugeiconsIcon
-                icon={Book02Icon}
-                aria-hidden="true"
-                data-icon="inline-start"
-              />
-              <span className={action ? '@max-sm:sr-only' : undefined}>
-                <UiTrans>Read the docs</UiTrans>
-              </span>
-              <HugeiconsIcon
-                icon={ArrowUpRight01Icon}
-                className={action ? 'opacity-50 @max-sm:hidden' : 'opacity-50'}
-                aria-hidden="true"
-                data-icon="inline-end"
-              />
-            </a>
-          </Button>
-        </div>
-        {note && <p className="mt-3 text-xs text-muted-foreground">{note}</p>}
-      </div>
-    </section>
+      {action}
+      <ConfigurationImportButton onImport={onImport} disabled={disabled} />
+      <Button
+        asChild
+        variant="outline"
+        size="sm"
+        className={action ? '@max-sm:w-7 @max-sm:px-0!' : undefined}
+      >
+        <a
+          href="https://pagescms.org/docs/configuration/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <HugeiconsIcon
+            icon={Book02Icon}
+            aria-hidden="true"
+            data-icon="inline-start"
+          />
+          <span className={action ? '@max-sm:sr-only' : undefined}>
+            <UiTrans>Read the docs</UiTrans>
+          </span>
+          <HugeiconsIcon
+            icon={ArrowUpRight01Icon}
+            className={action ? 'opacity-50 @max-sm:hidden' : 'opacity-50'}
+            aria-hidden="true"
+            data-icon="inline-end"
+          />
+        </a>
+      </Button>
+    </SetupBanner>
   )
 }

@@ -58,6 +58,10 @@
       "types": "./dist/types/components/operation-error.d.ts",
       "import": "./src/components/operation-error.tsx"
     },
+    "./components/setup-banner": {
+      "types": "./dist/types/components/setup-banner.d.ts",
+      "import": "./src/components/setup-banner.tsx"
+    },
     "./components/search-input": {
       "types": "./dist/types/components/search-input.d.ts",
       "import": "./src/components/search-input.tsx"

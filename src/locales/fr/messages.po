@@ -3708,8 +3708,8 @@ msgid "Leave project"
 msgstr "Quitter le projet"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Leave unchecked to create a public repository."
-msgstr "Laissez cette case décochée pour créer un dépôt public."
+#~ msgid "Leave unchecked to create a public repository."
+#~ msgstr "Laissez cette case décochée pour créer un dépôt public."
 
 #: ../features/settings/shared-projects.tsx
 msgid "Leaving removes your collaborator access. You’ll need a new invitation to rejoin."
@@ -3915,6 +3915,10 @@ msgstr "L’ancre du dossier de langue se trouve en dehors du chemin de l’entr
 #: known-errors.ts
 msgid "localized is only valid with i18n.scheme: fields"
 msgstr "localized n’est valide qu’avec i18n.scheme: fields"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "Make this repository private"
+msgstr "Rendre ce dépôt privé"
 
 #: ../features/settings/user-settings.tsx
 msgid "Manage"
@@ -4365,8 +4369,8 @@ msgid "Only GitHub users can run this action again"
 msgstr "Seuls les utilisateurs GitHub peuvent relancer cette action"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Only people with access can view it."
-msgstr "Seules les personnes autorisées pourront le consulter."
+#~ msgid "Only people with access can view it."
+#~ msgstr "Seules les personnes autorisées pourront le consulter."
 
 #: ../features/admin/sign-in-allowlist.tsx
 #~ msgid "Only users whose email matches an allowed address, domain, or pattern can sign in. Without any rules, anyone can sign in."
@@ -4566,8 +4570,8 @@ msgid "Previously {previousPath}"
 msgstr "Auparavant : {previousPath}"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Private repository"
-msgstr "Dépôt privé"
+#~ msgid "Private repository"
+#~ msgstr "Dépôt privé"
 
 #: ../features/account/profile-settings.tsx
 #: ../features/settings/settings-navigation.ts
@@ -5703,6 +5707,10 @@ msgstr "La configuration du dépôt n’est pas valide"
 msgid "The repository identity changed. Reload before continuing."
 msgstr "L’identité du dépôt a changé. Rechargez la page avant de continuer."
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "The repository name must be unique within the selected account."
+msgstr "Le nom du dépôt doit être unique pour le compte sélectionné."
+
 #: known-errors.ts
 msgid "The repository provider did not respond"
 msgstr "Le fournisseur du dépôt n’a pas répondu"
@@ -6236,8 +6244,8 @@ msgid "We couldn’t sign you in"
 msgstr "Impossible de vous connecter"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "We'll use this name for your new GitHub repository. It must be unique within the selected account."
-msgstr "Ce nom sera celui de votre nouveau dépôt GitHub. Il doit être unique pour le compte sélectionné."
+#~ msgid "We'll use this name for your new GitHub repository. It must be unique within the selected account."
+#~ msgstr "Ce nom sera celui de votre nouveau dépôt GitHub. Il doit être unique pour le compte sélectionné."
 
 #: ../features/dashboard/about-dialog.tsx
 msgid "Website"

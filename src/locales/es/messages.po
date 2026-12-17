@@ -3605,8 +3605,8 @@ msgid "Leave project"
 msgstr "Salir del proyecto"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Leave unchecked to create a public repository."
-msgstr "Deje la casilla sin marcar para crear un repositorio público."
+#~ msgid "Leave unchecked to create a public repository."
+#~ msgstr "Deje la casilla sin marcar para crear un repositorio público."
 
 #: ../features/settings/shared-projects.tsx
 msgid "Leaving removes your collaborator access. You’ll need a new invitation to rejoin."
@@ -3800,6 +3800,10 @@ msgstr "El ancla de la carpeta de configuración regional está fuera de la ruta
 #: known-errors.ts
 msgid "localized is only valid with i18n.scheme: fields"
 msgstr "localized solo es válido con i18n.scheme: fields"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "Make this repository private"
+msgstr "Hacer privado este repositorio"
 
 #: ../features/settings/user-settings.tsx
 msgid "Manage"
@@ -4240,8 +4244,8 @@ msgid "Only GitHub users can run this action again"
 msgstr "Solo los usuarios de GitHub pueden volver a ejecutar esta acción"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Only people with access can view it."
-msgstr "Solo las personas con acceso podrán verlo."
+#~ msgid "Only people with access can view it."
+#~ msgstr "Solo las personas con acceso podrán verlo."
 
 #: ../features/admin/sign-in-allowlist.tsx
 #~ msgid "Only users whose email matches an allowed address, domain, or pattern can sign in. Without any rules, anyone can sign in."
@@ -4437,8 +4441,8 @@ msgid "Previously {previousPath}"
 msgstr "Anteriormente: {previousPath}"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Private repository"
-msgstr "Repositorio privado"
+#~ msgid "Private repository"
+#~ msgstr "Repositorio privado"
 
 #: ../features/account/profile-settings.tsx
 #: ../features/settings/settings-navigation.ts
@@ -5541,6 +5545,10 @@ msgstr "La configuración del repositorio no es válida."
 msgid "The repository identity changed. Reload before continuing."
 msgstr "La identidad del repositorio ha cambiado. Vuelva a cargar la página antes de continuar."
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "The repository name must be unique within the selected account."
+msgstr "El nombre del repositorio debe ser único en la cuenta seleccionada."
+
 #: known-errors.ts
 msgid "The repository provider did not respond"
 msgstr "El proveedor del repositorio no respondió"
@@ -6034,8 +6042,8 @@ msgid "We couldn’t sign you in"
 msgstr "No pudimos iniciar su sesión"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "We'll use this name for your new GitHub repository. It must be unique within the selected account."
-msgstr "Usaremos este nombre para crear su repositorio de GitHub. Debe ser único en la cuenta seleccionada."
+#~ msgid "We'll use this name for your new GitHub repository. It must be unique within the selected account."
+#~ msgstr "Usaremos este nombre para crear su repositorio de GitHub. Debe ser único en la cuenta seleccionada."
 
 #: ../features/dashboard/about-dialog.tsx
 msgid "Website"

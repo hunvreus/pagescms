@@ -23,7 +23,7 @@ export function parseTemplateCopy(input: unknown) {
   return {
     account,
     name: value.name,
-    private: value.private === true,
+    private: value.private ?? true,
     templateOwner,
     templateRepo,
   }

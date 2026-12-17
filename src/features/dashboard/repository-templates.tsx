@@ -12,11 +12,11 @@ import { useNavigate, useRouter } from '@tanstack/react-router'
 import ArrowUpRight from '@hugeicons/core-free-icons/ArrowUpRight01Icon'
 import ChevronsUpDown from '@hugeicons/core-free-icons/UnfoldMoreIcon'
 
-import { Checkbox } from '#/components/ui/checkbox'
 import {
   REPOSITORY_NAME_TAKEN,
   repositoryNameIssue,
 } from '#/shared/repository-name'
+import { Switch } from '#/components/ui/switch'
 import { Spinner } from '#/components/ui/spinner'
 import { Button } from '#/components/ui/button'
 import {
@@ -38,7 +38,6 @@ import {
   FieldDescription,
   FieldGroup,
   FieldError,
-  FieldContent,
   FieldLabel,
 } from '#/components/ui/field'
 import { Input } from '#/components/ui/input'
@@ -107,7 +106,7 @@ function TemplateForm({
     accounts[0]
   const [customName, setCustomName] = useState<string>()
   const name = customName ?? selected.id
-  const [isPrivate, setIsPrivate] = useState(false)
+  const [isPrivate, setIsPrivate] = useState(true)
   const canCreate = selectedAccount.canCreateRepositories !== false
   const copy = useMutation({
     onError: (error, variables) => {
@@ -189,7 +188,7 @@ function TemplateForm({
         <DialogTitle className="pr-8 leading-snug">
           <UiTrans>Create your site</UiTrans>
         </DialogTitle>
-        <DialogDescription className="sr-only">
+        <DialogDescription>
           <UiTrans>
             Pages CMS will copy the template to a new GitHub repository.
           </UiTrans>
@@ -310,33 +309,20 @@ function TemplateForm({
             <FieldError id="template-name-error">{nameError}</FieldError>
             <FieldDescription id="template-name-help">
               <UiTrans>
-                We'll use this name for your new GitHub repository. It must be
-                unique within the selected account.
+                The repository name must be unique within the selected account.
               </UiTrans>
             </FieldDescription>
           </Field>
           <Field orientation="horizontal">
-            <Checkbox
+            <Switch
               id="template-private"
               checked={isPrivate}
+              onCheckedChange={setIsPrivate}
               disabled={copy.isPending}
-              onCheckedChange={(value) => setIsPrivate(value === true)}
-              aria-describedby="template-visibility"
             />
-            <FieldContent>
-              <FieldLabel htmlFor="template-private">
-                <UiTrans>Private repository</UiTrans>
-              </FieldLabel>
-              <FieldDescription id="template-visibility" aria-live="polite">
-                {isPrivate ? (
-                  <UiTrans>Only people with access can view it.</UiTrans>
-                ) : (
-                  <UiTrans>
-                    Leave unchecked to create a public repository.
-                  </UiTrans>
-                )}
-              </FieldDescription>
-            </FieldContent>
+            <FieldLabel htmlFor="template-private">
+              <UiTrans>Make this repository private</UiTrans>
+            </FieldLabel>
           </Field>
         </FieldGroup>
         <DialogFooter className="sm:items-center sm:justify-between">

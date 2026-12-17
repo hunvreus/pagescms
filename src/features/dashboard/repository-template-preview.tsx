@@ -2,6 +2,7 @@ import { Trans } from '@lingui/react/macro'
 import { HugeiconsIcon } from '@hugeicons/react'
 import ArrowRight from '@hugeicons/core-free-icons/ArrowRight02Icon'
 import { cn } from 'cn'
+import { SetupBanner } from '#/components/setup-banner'
 import { Button } from '#/components/ui/button'
 import { DialogTrigger } from '#/components/ui/dialog'
 import { REPOSITORY_TEMPLATES } from '#/shared/repository-templates'
@@ -21,10 +22,7 @@ const logoPositions: Record<string, string> = {
 
 function TemplateArtwork() {
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute top-1/2 right-3 -z-10 h-40 w-48 origin-right -translate-y-1/2 scale-55 min-[480px]:right-4 min-[480px]:scale-80 sm:right-5 sm:scale-100"
-    >
+    <div className="relative h-40 w-48">
       {REPOSITORY_TEMPLATES.map((template) => {
         const position = logoPositions[template.framework]
         if (!position) return null
@@ -47,7 +45,7 @@ function TemplateArtwork() {
 export function TemplateCard({ disabled = false }: { disabled?: boolean }) {
   const count = REPOSITORY_TEMPLATES.length
   const button = (
-    <Button disabled={disabled} type="button">
+    <Button disabled={disabled} type="button" size="sm">
       <Trans>Browse templates</Trans>
       <HugeiconsIcon
         icon={ArrowRight}
@@ -58,21 +56,19 @@ export function TemplateCard({ disabled = false }: { disabled?: boolean }) {
   )
 
   return (
-    <section className="relative isolate overflow-hidden rounded-xl border bg-muted/30 p-5">
-      <TemplateArtwork />
-      <div className="mr-26 min-[480px]:mr-40 sm:mr-52">
-        <h2 className="text-base font-medium tracking-tight">
-          <Trans>Start a new site</Trans>
-        </h2>
-        <p className="mt-1 mb-4 text-sm text-muted-foreground max-sm:text-balance">
-          <Trans>
-            Choose from {count} blog and docs templates for Astro, Next.js,
-            Hugo, VitePress, and more.
-          </Trans>
-        </p>
-      </div>
+    <SetupBanner
+      artwork={<TemplateArtwork />}
+      showArtworkOnMobile
+      title={<Trans>Start a new site</Trans>}
+      description={
+        <Trans>
+          Choose from {count} blog and docs templates for Astro, Next.js, Hugo,
+          VitePress, and more.
+        </Trans>
+      }
+    >
       {disabled ? button : <DialogTrigger asChild>{button}</DialogTrigger>}
-    </section>
+    </SetupBanner>
   )
 }
 

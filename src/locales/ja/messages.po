@@ -3463,8 +3463,8 @@ msgid "Leave project"
 msgstr "プロジェクトから退出"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Leave unchecked to create a public repository."
-msgstr "チェックを外すと公開リポジトリが作成されます。"
+#~ msgid "Leave unchecked to create a public repository."
+#~ msgstr "チェックを外すと公開リポジトリが作成されます。"
 
 #: ../features/settings/shared-projects.tsx
 msgid "Leaving removes your collaborator access. You’ll need a new invitation to rejoin."
@@ -3658,6 +3658,10 @@ msgstr "ロケールフォルダーのアンカーがエントリーパスの外
 #: known-errors.ts
 msgid "localized is only valid with i18n.scheme: fields"
 msgstr "localized は i18n.scheme: fields の場合にのみ使用できます"
+
+#: ../features/dashboard/repository-templates.tsx
+msgid "Make this repository private"
+msgstr "このリポジトリを非公開にする"
 
 #: ../features/settings/user-settings.tsx
 msgid "Manage"
@@ -4086,8 +4090,8 @@ msgid "Only GitHub users can run this action again"
 msgstr "このアクションを再実行できるのは GitHub ユーザーのみです"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Only people with access can view it."
-msgstr "アクセス権のあるユーザーのみ閲覧できます。"
+#~ msgid "Only people with access can view it."
+#~ msgstr "アクセス権のあるユーザーのみ閲覧できます。"
 
 #: ../features/admin/admin-page.tsx
 #: ../features/dashboard/recent-repository-list.tsx
@@ -4279,8 +4283,8 @@ msgid "Previously {previousPath}"
 msgstr "以前：{previousPath}"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "Private repository"
-msgstr "非公開リポジトリ"
+#~ msgid "Private repository"
+#~ msgstr "非公開リポジトリ"
 
 #: ../features/account/profile-settings.tsx
 #: ../features/settings/settings-navigation.ts
@@ -5330,6 +5334,10 @@ msgstr "リポジトリの設定が無効です"
 msgid "The repository identity changed. Reload before continuing."
 msgstr "リポジトリの識別情報が変更されました。続行する前に再読み込みしてください。"
 
+#: ../features/dashboard/repository-templates.tsx
+msgid "The repository name must be unique within the selected account."
+msgstr "選択したアカウントでまだ使われていないリポジトリ名を入力してください。"
+
 #: known-errors.ts
 msgid "The repository provider did not respond"
 msgstr "リポジトリプロバイダーが応答しませんでした"
@@ -5811,8 +5819,8 @@ msgid "We couldn’t sign you in"
 msgstr "サインインできませんでした"
 
 #: ../features/dashboard/repository-templates.tsx
-msgid "We'll use this name for your new GitHub repository. It must be unique within the selected account."
-msgstr "この名前で GitHub リポジトリを作成します。選択したアカウントでまだ使用されていない名前を入力してください。"
+#~ msgid "We'll use this name for your new GitHub repository. It must be unique within the selected account."
+#~ msgstr "この名前で GitHub リポジトリを作成します。選択したアカウントでまだ使用されていない名前を入力してください。"
 
 #: ../features/dashboard/about-dialog.tsx
 msgid "Website"

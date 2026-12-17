@@ -24,6 +24,13 @@ test('a template link opens a form and only confirmation requests a copy', async
   })
   await page.goto('/?template=astro-blog')
   const dialog = page.getByRole('dialog', { name: 'Create your site' })
+  await expect(dialog).toHaveAccessibleDescription(/new GitHub repository/)
+  await expect(dialog.getByText(/new GitHub repository/)).toBeInViewport()
+  const visibility = dialog.getByRole('switch', {
+    name: 'Make this repository private',
+  })
+  await expect(visibility).toBeChecked()
+  await expect(visibility).toHaveAccessibleDescription('')
   await expect(dialog.getByRole('textbox')).toHaveValue('astro-blog')
   await expect(
     dialog.getByRole('link', {
@@ -61,7 +68,7 @@ test('a template link opens a form and only confirmation requests a copy', async
     expect.objectContaining({
       template: 'pagescms/vitepress-docs-template',
       name: 'fixture',
-      private: false,
+      private: true,
     }),
   ])
 })
@@ -265,7 +272,7 @@ test('changing a template keeps a custom name until the dialog closes', async ({
   await expect(name).toHaveValue('astro-blog')
 })
 
-test('validates names and keeps private creation open until the request settles', async ({
+test('retains explicit public visibility through template changes and creation errors', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 667 })
@@ -290,21 +297,22 @@ test('validates names and keeps private creation open until the request settles'
   const dialog = page.getByRole('dialog')
   const submit = dialog.getByRole('button', { name: 'Create site' })
   const name = dialog.getByRole('textbox')
-  const privacy = dialog.getByRole('checkbox', { name: 'Private repository' })
-  await expect(privacy).not.toBeChecked()
-  await expect(privacy).toHaveAccessibleDescription(/public repository/)
   await name.fill('My blog')
   await expect(name).toHaveAccessibleDescription(/Spaces/)
   await expect(submit).toBeDisabled()
   await name.fill('reserved.git')
   await expect(name).toHaveAccessibleDescription(/.git suffix/)
   await name.fill('my-site')
-  await privacy.check()
+  const visibility = dialog.getByRole('switch', {
+    name: 'Make this repository private',
+  })
+  await visibility.click()
   await dialog.getByText('Gatsby', { exact: true }).click()
-  await expect(privacy).toBeChecked()
   await expect(page).toHaveURL('/?template=gatsby-blog')
+  await expect(visibility).not.toBeChecked()
   try {
     await submit.click()
+    await expect(visibility).toBeDisabled()
     await expect(submit).toBeDisabled()
     await expect(dialog.getByRole('button', { name: 'Close' })).toHaveCount(0)
     await page.keyboard.press('Escape')
@@ -313,7 +321,7 @@ test('validates names and keeps private creation open until the request settles'
     await expect(page).toHaveURL('/?template=gatsby-blog')
     await expect.poll(() => requests.length).toBe(1)
     expect(requests[0]).toMatchObject({
-      private: true,
+      private: false,
       name: 'my-site',
       template: 'pagescms/gatsby-blog-template',
     })
@@ -322,7 +330,7 @@ test('validates names and keeps private creation open until the request settles'
   }
   await expect(name).toHaveAccessibleDescription(/already taken/)
   await expect(submit).toBeDisabled()
-  await expect(privacy).toBeChecked()
+  await expect(visibility).not.toBeChecked()
   await name.fill('my-other-site')
   await expect(submit).toBeEnabled()
   await page.keyboard.press('Escape')
