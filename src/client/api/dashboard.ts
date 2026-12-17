@@ -4,5 +4,5 @@ import { readStartupApi } from '#/client/api/startup'
 export async function readDashboard(
   signal?: AbortSignal,
 ): ReturnType<typeof getDashboardData> {
-  return readStartupApi('/api/dashboard', signal)
+  return readStartupApi('/api/dashboard?projects=1', signal)
 }

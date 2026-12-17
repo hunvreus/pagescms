@@ -550,6 +550,7 @@ export function createGitHubApi(
 
     async listInstallationRepositories(
       installationId: number,
+      signal?: AbortSignal,
     ): Promise<GitHubRepository[]> {
       if (!Number.isInteger(installationId) || installationId <= 0) {
         throw new Error('Invalid GitHub installation id')
@@ -561,6 +562,7 @@ export function createGitHubApi(
             fetcher,
             token,
             `/user/installations/${installationId}/repositories?per_page=100&page=${page}`,
+            { signal },
           ),
           'repository response',
         )
@@ -573,6 +575,7 @@ export function createGitHubApi(
     },
 
     async searchRepositories(input: {
+      signal?: AbortSignal
       owner: string
       type: 'user' | 'org'
       keyword: string
@@ -588,6 +591,7 @@ export function createGitHubApi(
           fetcher,
           token,
           `/search/repositories?${parameters.toString()}`,
+          { signal: input.signal },
         ),
         'search response',
       )

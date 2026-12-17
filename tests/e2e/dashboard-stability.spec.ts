@@ -31,6 +31,30 @@ for (const staleMarker of [false, true]) {
   })
 }
 
+// Exercise the standalone listing fallback, even with a single installation.
+async function omitInitialList(page: import('@playwright/test').Page) {
+  await page.route('**/api/dashboard?projects=1', async (route) => {
+    const url = new URL(route.request().url())
+    url.search = ''
+    await route.continue({ url: url.href })
+  })
+}
+
+test('a single installation loads its first list with the dashboard', async ({
+  page,
+}) => {
+  const listings: string[] = []
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/repositories')
+      listings.push(request.url())
+  })
+  await page.goto('/')
+  await expect(
+    page.getByRole('link', { name: 'fixture', exact: true }),
+  ).toBeVisible()
+  expect(listings).toHaveLength(0)
+})
+
 for (const [endpoint, message, width] of [
   ['dashboard', 'Could not load projects.', 390],
   ['repositories', 'Could not load repositories.', 1200],
@@ -38,6 +62,7 @@ for (const [endpoint, message, width] of [
   test(`a stalled ${endpoint} request times out and can be retried`, async ({
     page,
   }) => {
+    if (endpoint === 'repositories') await omitInitialList(page)
     test.setTimeout(55000)
     await page.setViewportSize({ width, height: 844 })
     const requests: number[] = []
@@ -72,6 +97,7 @@ for (const expired of [true, false]) {
   test(`a failed repository listing offers ${expired ? 'GitHub reconnection' : 'retry only'}`, async ({
     page,
   }) => {
+    await omitInitialList(page)
     let failing = true
     await page.route(
       (url) => url.pathname === '/api/repositories',

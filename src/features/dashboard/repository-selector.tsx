@@ -37,7 +37,10 @@ import { queryKeys } from '#/client/queries/keys'
 
 import { relativeTime } from './relative-time'
 
-import type { RepositoryAccount } from '#/server/repository/repositories'
+import type {
+  RepositoryAccount,
+  RepositorySummary,
+} from '#/server/repository/repositories'
 
 function useDebouncedValue(value: string, delay: number) {
   const [debounced, setDebounced] = useState(value)
@@ -75,6 +78,8 @@ export function initialRepositoryAccount(
 }
 
 export function RepositorySelector({
+  initialProjects,
+  projectsUpdatedAt,
   accounts,
   selectedAccount,
   onAccountSelect,
@@ -82,6 +87,8 @@ export function RepositorySelector({
   email,
   githubConnected = false,
 }: {
+  initialProjects?: RepositorySummary[]
+  projectsUpdatedAt?: number
   accounts: readonly RepositoryAccount[]
   selectedAccount: RepositoryAccount | null
   onAccountSelect: (account: RepositoryAccount) => void
@@ -112,6 +119,8 @@ export function RepositorySelector({
   const repositories = useQuery({
     queryKey: [...accountQueryKey, remoteKeyword.toLowerCase()],
     ...startupReadOptions,
+    initialData: remoteKeyword ? undefined : initialProjects,
+    initialDataUpdatedAt: projectsUpdatedAt,
     queryFn: ({ signal }) =>
       selectedAccount
         ? searchRepositoryRepositories(

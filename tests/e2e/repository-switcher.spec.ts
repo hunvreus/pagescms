@@ -40,7 +40,7 @@ test('repository menu closes before slow navigation finishes', async ({
   await page
     .locator('[data-slot="sidebar-header"] [data-slot="dropdown-menu-trigger"]')
     .click()
-  await page.route('**/api/dashboard', async (route) => {
+  await page.route('**/api/dashboard*', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 1500))
     await route.continue()
   })

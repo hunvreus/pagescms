@@ -206,9 +206,21 @@ describe('createRepositoryService', () => {
       } else {
         expect(
           api.listInstallationRepositories,
-        ).toHaveBeenCalledExactlyOnceWith(42)
+        ).toHaveBeenCalledExactlyOnceWith(42, undefined)
         expect(api.searchRepositories).not.toHaveBeenCalled()
       }
+
+      vi.clearAllMocks()
+      const discovery = await service.getAccountAccess(
+        { id: 'user', email: 'user@example.com', githubUsername: 'user' },
+        true,
+      )
+      await expect(discovery.loadProjects?.()).resolves.toMatchObject([
+        { owner: 'PagesCMS', repo: 'project' },
+      ])
+      expect(api.listInstallations).toHaveBeenCalledOnce()
+      expect(database.query.accountTable.findFirst).toHaveBeenCalledOnce()
+      expect(database.$client.execute).toHaveBeenCalledOnce()
     },
   )
 
