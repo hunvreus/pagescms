@@ -1451,13 +1451,16 @@ function MediaFieldControl({
   }, [])
   const settings = isContentField(field.options) ? field.options : {}
   const media = resolveFieldMedia(field, context.media ?? [])
-  const canViewGitHub = useMediaGitHubLink(context, media)
   const multiple =
     settings.multiple === true || isContentField(settings.multiple)
   const max = multiple
     ? (multipleFieldLimits(field).max ?? Number.POSITIVE_INFINITY)
     : 1
   const selected = mediaValues(value, multiple)
+  const canViewGitHub = useMediaGitHubLink(
+    context,
+    selected.length ? media : undefined,
+  )
   const current = useRef({ selected, onChange })
   current.current = { selected, onChange }
   const [open, setOpen] = useState(false)

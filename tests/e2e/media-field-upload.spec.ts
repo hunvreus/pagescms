@@ -118,3 +118,25 @@ test('a single image preview ends at the bottom of its field', async ({
     0,
   )
 })
+
+test('an empty image waits for the picker before loading the media library', async ({
+  page,
+}) => {
+  const listings: string[] = []
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/media')
+      listings.push(request.url())
+  })
+  await page.goto(
+    '/github/pagescms/fixture/main/collection/posts/entry/content/posts/hello.md',
+  )
+  const select = page.getByRole('button', { name: 'Select', exact: true })
+  await expect(select).toBeEnabled()
+  await page.waitForLoadState('networkidle')
+  expect(listings).toHaveLength(0)
+  const listing = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === '/api/media',
+  )
+  await select.click()
+  expect((await listing).ok()).toBe(true)
+})
