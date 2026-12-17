@@ -54,6 +54,8 @@ Self-service project departure revokes one active membership owned by the signed
 
 Content and media paths are canonicalized before policy checks and passed unchanged to providers; containment compares whole path segments. Branch names are encoded once at the routing boundary. Media delivery authorizes each requested path. Fixed-file writes require both an early resource grant and a grant for the resolved physical path; a credential fallback resolves and authorizes its own principal. Direct-upload part renewal, completion and abort check the authorized path against the signed ticket before storage effects. Renewing or completing a replacement also checks current edit permission.
 
+A GitHub OAuth callback can reuse provider profile data between Better Auth’s profile mapping and session creation hooks. The application keeps only the profile fields and provider ID in request-local storage. A conditional update checks the linked GitHub account ID at write time. Other sign-in methods and mismatches retain the token-based sync.
+
 Better Auth instances are reused within a deployment, database and auth configuration because plugin initialization can include database work. Migrations own the auth schema, so Better Auth schema validation is disabled. The Cloudflare request that creates a shared instance keeps plugin initialization alive with `waitUntil`. Ready instances have no expiry. A later request retries if initialization rejected or has been pending on Cloudflare for 30 seconds, since Cloudflare can cancel it without settling the promise. See [authentication](docs/development/authentication.md) and [plugins](docs/development/plugins.md).
 
 ## Data

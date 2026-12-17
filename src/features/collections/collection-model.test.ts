@@ -5,6 +5,7 @@ import {
   collectionViewModel,
   collectionValue,
   collectionListFields,
+  createCollectionProjector,
   rowSearchValue,
 } from './collection-model'
 
@@ -220,4 +221,29 @@ it('uses the shared name/label fallback for collection primary columns', () => {
       view: {},
     }).primary,
   ).toBe('label')
+})
+
+it('reuses the same nested paths without sharing projected content across rows', () => {
+  const project = createCollectionProjector(
+    collectionViewModel({
+      fields: [{ name: 'title', type: 'string' }],
+      view: {
+        fields: ['title'],
+        search: ['meta.author.name', 'meta.tags'],
+        sort: ['date'],
+      },
+    }),
+  )
+  for (const title of ['first', 'second']) {
+    const meta = {
+      author: { name: title, hidden: true },
+      tags: ['a'],
+      private: true,
+    }
+    expect(project({ title, meta, body: 'secret' })).toEqual({
+      title,
+      meta: { author: { name: title }, tags: ['a'] },
+    })
+    expect(meta.private).toBe(true)
+  }
 })

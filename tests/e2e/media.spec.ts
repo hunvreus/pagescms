@@ -700,6 +700,9 @@ test('an upload-only role can skip or stop a conflict without replacing the file
   await expect(dialog.getByRole('checkbox')).toHaveCount(0)
   await dialog.getByRole('button', { name: 'Stop' }).click()
   await expect(page.getByText('1 file uploaded', { exact: true })).toBeVisible()
+  // The upload can trigger a background listing refresh. Drain the mock
+  // before Playwright tears down its request context.
+  await page.unrouteAll({ behavior: 'wait' })
   expect(writes).toEqual(['saved-first.svg'])
 })
 

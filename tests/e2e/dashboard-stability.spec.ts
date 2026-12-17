@@ -31,6 +31,60 @@ for (const staleMarker of [false, true]) {
   })
 }
 
+test('signed-out visitors reach sign-in without requesting a dashboard', async ({
+  page,
+}) => {
+  await page.context().clearCookies()
+  const requests: string[] = []
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname
+    if (path === '/api/dashboard' || path === '/api/repositories')
+      requests.push(path)
+  })
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/sign-in(?:\?|$)/)
+  expect(requests).toEqual([])
+})
+
+for (const width of [390, 1200]) {
+  test(`the dashboard stays usable while the project list loads at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    let release!: () => void
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    let listings = 0
+    await page.route(
+      (url) => url.pathname === '/api/repositories',
+      async (route) => {
+        listings++
+        await held
+        await route.continue()
+      },
+    )
+    const loading = page.getByRole('status', { name: 'Loading repositories' })
+    try {
+      await page.goto('/')
+      await expect(loading).toBeVisible()
+      await page.getByRole('button', { name: /pagescms/ }).click()
+      await expect(
+        page.getByRole('menuitem', { name: /pagescms/ }),
+      ).toBeVisible()
+      await page.keyboard.press('Escape')
+    } finally {
+      release()
+    }
+    await expect(
+      page.getByRole('link', { name: 'fixture', exact: true }),
+    ).toBeVisible()
+    await expect(loading).toBeHidden()
+    await expect(page.getByPlaceholder('Search by name')).toBeEnabled()
+    expect(listings).toBe(1)
+  })
+}
+
 for (const [endpoint, message, width] of [
   ['dashboard', 'Could not load projects.', 390],
   ['repositories', 'Could not load repositories.', 1200],
@@ -101,3 +155,47 @@ for (const expired of [true, false]) {
     await expect(reconnect).toHaveCount(0)
   })
 }
+
+test('returning to All projects recovers from an earlier GitHub credential error', async ({
+  page,
+}) => {
+  const openDashboard = async () => {
+    await page
+      .locator(
+        '[data-slot="sidebar-header"] [data-slot="dropdown-menu-trigger"]',
+      )
+      .click()
+    await page
+      .getByRole('menuitem', { name: 'All projects', exact: true })
+      .click()
+    await expect(page).toHaveURL(/\/$/)
+  }
+  await page.goto('/github/pagescms/fixture/main/collection/posts')
+  await page.route('**/api/dashboard', (route) =>
+    route.fulfill({ status: 403, json: { code: 'github_reconnect_required' } }),
+  )
+  await openDashboard()
+  await expect(
+    page.getByRole('button', { name: 'Reconnect GitHub' }),
+  ).toBeVisible()
+  await page.goBack()
+  await page.unroute('**/api/dashboard')
+
+  let release!: () => void
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route('**/api/dashboard', async (route) => {
+    await held
+    await route.continue()
+  })
+  try {
+    await openDashboard()
+    await expect(page.getByLabel('Loading projects').first()).toBeVisible()
+  } finally {
+    release()
+  }
+  await expect(
+    page.getByRole('link', { name: 'fixture', exact: true }),
+  ).toBeVisible()
+})

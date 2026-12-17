@@ -135,6 +135,35 @@ describe('stable repository identity', () => {
     expect(execute).toHaveBeenCalledTimes(1)
   })
 
+  it('does not read application configuration when admitting a write with a separate cache', async () => {
+    const { database, original } = await fixture()
+    const app = clients[clients.length - 1]
+    const { database: cacheDatabase } = await fixture()
+    const user = await editor(database, 'no-grant')
+    const service = createRepositoryAccessService({
+      database,
+      cacheDatabase,
+      githubApp: undefined,
+    })
+    const execute = vi.spyOn(app, 'execute')
+    const write = vi.fn()
+    await expect(
+      service.executeMutation(
+        user,
+        { ...original, branch: 'main' },
+        'single',
+        write,
+      ),
+    ).rejects.toThrow('do not have permission')
+    expect(write).not.toHaveBeenCalled()
+    expect(execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sql: expect.stringContaining('LEFT JOIN config'),
+        args: expect.not.arrayContaining(['main']),
+      }),
+    )
+  })
+
   it('carries the cache database scope independently of the application scope', async () => {
     const { database, original } = await fixture()
     const client = createClient({ url: 'file::memory:' })

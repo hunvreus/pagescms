@@ -181,35 +181,44 @@ export function collectionListFields(
   value: unknown,
   model: CollectionViewModel,
 ): unknown {
-  const paths = [
-    ...new Set([
-      ...model.columns.map(({ path }) => path),
-      model.primary,
-      ...model.searchFields,
-      ...model.sortFields,
-      ...model.initial.sorting.map(({ id }) => id),
-    ]),
-  ]
-  function project(current: unknown, requested: string[]): unknown {
+  return createCollectionProjector(model)(value)
+}
+
+// Build the paths once per list, including any nested paths shared by rows.
+export function createCollectionProjector(model: CollectionViewModel) {
+  const paths = new Set([
+    ...model.columns.map(({ path }) => path),
+    model.primary,
+    ...model.searchFields,
+    ...model.sortFields,
+    ...model.initial.sorting.map(({ id }) => id),
+  ])
+  const nested = new Set<string>()
+  for (const path of paths) {
+    for (
+      let dot = path.indexOf('.');
+      dot !== -1;
+      dot = path.indexOf('.', dot + 1)
+    ) {
+      nested.add(path.slice(0, dot))
+    }
+  }
+  function project(current: unknown, prefix: string): unknown {
     if (
       typeof current !== 'object' ||
       current === null ||
       Array.isArray(current)
     )
       return current
-    return Object.fromEntries<unknown>(
-      Object.entries(current as Record<string, unknown>).flatMap(
-        ([key, field]) => {
-          if (requested.includes(key)) return [[key, field]]
-          const nested = requested
-            .filter((path) => path.startsWith(`${key}.`))
-            .map((path) => path.slice(key.length + 1))
-          return nested.length ? [[key, project(field, nested)]] : []
-        },
-      ),
-    )
+    const values: [string, unknown][] = []
+    for (const [key, value] of Object.entries(current)) {
+      const path = prefix + key
+      if (paths.has(path)) values.push([key, value])
+      else if (nested.has(path)) values.push([key, project(value, path + '.')])
+    }
+    return Object.fromEntries(values)
   }
-  return project(value, paths)
+  return (value: unknown) => project(value, '')
 }
 
 function searchableValue(value: JsonValue | undefined): string[] {

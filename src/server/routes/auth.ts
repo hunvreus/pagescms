@@ -1,3 +1,4 @@
+import { withGitHubCallback } from '#/server/auth/github-callback'
 import { readLimitedBody } from '#/server/request-body'
 import { Hono } from 'hono/quick'
 import { getCookie } from 'hono/cookie'
@@ -26,6 +27,11 @@ router.on(
   async (context) => {
     const services = context.env.getServices()
     const request = context.req.raw
+    if (
+      request.method === 'GET' &&
+      context.req.path === '/api/auth/callback/github'
+    )
+      return withGitHubCallback(() => services.auth.handler(request))
     if (!request.body) return services.auth.handler(request)
     const body = await readLimitedBody(request, 1024 * 1024)
     return services.auth.handler(new Request(request, { body }))

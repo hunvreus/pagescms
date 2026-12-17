@@ -15,7 +15,7 @@ export interface SyncedGitHubProfile {
   name: string
 }
 
-function isGitHubProfile(value: unknown): value is GitHubProfile {
+export function isGitHubProfile(value: unknown): value is GitHubProfile {
   if (typeof value !== 'object' || value === null) return false
   const profile = value as Record<string, unknown>
   return (
@@ -50,6 +50,15 @@ export async function syncGitHubProfile(
     throw new Error('GitHub returned an invalid profile')
   }
 
+  return saveGitHubProfile(database, userId, payload)
+}
+
+export async function saveGitHubProfile(
+  database: Database,
+  userId: string,
+  payload: GitHubProfile,
+  providerAccountId?: string,
+) {
   const profile = {
     githubUsername: payload.login,
     image: payload.avatar_url,
@@ -65,8 +74,22 @@ export async function syncGitHubProfile(
       image = CASE WHEN onboarding_completed_at IS NULL THEN ? ELSE image END,
       name = CASE WHEN onboarding_completed_at IS NULL AND (trim(name) = '' OR name = github_username) THEN ? ELSE name END,
       updated_at = ?
-    WHERE id = ? RETURNING image, name`,
-    [profile.githubUsername, profile.image, profile.name, Date.now(), userId],
+    WHERE id = ? ${
+      providerAccountId === undefined
+        ? ''
+        : `AND ? = (
+      SELECT account_id FROM account WHERE user_id = ? AND provider_id = 'github'
+      ORDER BY created_at ASC, id ASC LIMIT 1
+    )`
+    } RETURNING image, name`,
+    [
+      profile.githubUsername,
+      profile.image,
+      profile.name,
+      Date.now(),
+      userId,
+      ...(providerAccountId === undefined ? [] : [providerAccountId, userId]),
+    ],
   )
   return saved ? { ...profile, ...saved } : null
 }

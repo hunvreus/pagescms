@@ -296,6 +296,23 @@ describe('composed repository work budget', () => {
           }),
         ).toHaveLength(2)
         expect(batch).not.toHaveBeenCalled()
+        // A collaborator write must check access again, but can use the
+        // configuration returned by that check for the same branch.
+        const mutationServices = collaboratorServices()
+        vi.mocked(api.getRepository).mockClear()
+        execute.mockClear()
+        batch.mockClear()
+        const savedWorkspace =
+          await mutationServices.repositoryAccess.executeMutation(
+            collaborator,
+            input,
+            'single',
+            () => readRepository(mutationServices, collaborator, input),
+          )
+        expect(savedWorkspace.configuration?.sha).toBe('cached-sha')
+        expect(api.getRepository).toHaveBeenCalledOnce()
+        expect(execute.mock.calls.length).toBeLessThanOrEqual(4)
+        expect(batch).not.toHaveBeenCalled()
         vi.mocked(api.getFile).mockClear()
         const newCollaboratorBranch = await readRepository(
           collaboratorServices(),

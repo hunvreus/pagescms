@@ -6,6 +6,7 @@ import { observeRepositoryIdentity } from '#/server/access/repository-identity'
 import { localizedDirectory } from '#/server/content/localized-directory'
 import { createLibSqlDatabase } from '#/server/db/client'
 import { createGitHubApi } from './api'
+import { fillCollectionEntries } from './large-collection'
 
 it('rebuilds a large collection at one revision, fetches only missing blobs and retries incomplete reads', async () => {
   let head = 'first'
@@ -125,3 +126,46 @@ it('rebuilds a large collection at one revision, fetches only missing blobs and 
     client.close()
   }
 })
+
+it.each([false, true])(
+  'fills the next free slot and stops scheduling on failure (fail: %s)',
+  async (fail) => {
+    const entries = Array.from({ length: 4 }, (_, i) => ({
+      type: 'file' as const,
+      path: String(i),
+      name: String(i),
+      sha: String(i),
+      size: null,
+      content: null,
+      downloadUrl: null,
+    }))
+    const started: string[] = []
+    let release!: () => void
+    const slow = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const result = fillCollectionEntries(entries, [], async ([path]) => {
+      started.push(path)
+      if (path === '0') await slow
+      if (fail && path === '1') throw new Error('rate limited')
+      return [{ ...entries[Number(path)], content: path }]
+    })
+    expect(started).toEqual(['0', '1'])
+    try {
+      if (fail) await expect(result).rejects.toThrow('rate limited')
+      else {
+        await new Promise<void>((resolve) => setImmediate(resolve))
+        expect(started).toEqual(['0', '1', '2', '3'])
+      }
+    } finally {
+      release()
+    }
+    if (fail) {
+      await new Promise<void>((resolve) => setImmediate(resolve))
+      expect(started).toEqual(['0', '1'])
+    } else {
+      await result
+      expect(entries.map((e) => e.content)).toEqual(['0', '1', '2', '3'])
+    }
+  },
+)

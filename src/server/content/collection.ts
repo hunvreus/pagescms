@@ -17,7 +17,7 @@ import {
 import { contentFormats, parseContent } from '#/shared/content-serialization'
 import { transformContentFields } from '#/lib/content-field-values'
 import {
-  collectionListFields,
+  createCollectionProjector,
   collectionViewModel,
 } from '#/features/collections/collection-model'
 
@@ -203,6 +203,7 @@ export async function loadCollection({
     filename: schema.filename,
     view: schema.view,
   })
+  const projectFields = createCollectionProjector(model)
   const errors: string[] = []
   const parseErrorPaths: string[] = []
   const contents: CollectionEntry[] = []
@@ -252,7 +253,7 @@ export async function loadCollection({
               configuration: configuration.object,
             })
           : parsed
-        fields = collectionListFields(transformed, model) as JsonValue
+        fields = projectFields(transformed) as JsonValue
       } catch (error) {
         parseErrorPaths.push(entry.path)
         errors.push(
