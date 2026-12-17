@@ -91,10 +91,7 @@ import {
 import { Input } from '#/components/ui/input'
 import { buildEntryBreadcrumb } from '#/features/editor/entry-breadcrumb'
 import { EntryPageHeader } from '#/features/editor/entry-page-header'
-import {
-  getEntryTitle,
-  getEntryDisplayTitle,
-} from '#/features/editor/entry-title'
+import { getEntryTitle } from '#/features/editor/entry-title'
 import { useUnsavedWarning } from '#/hooks/use-unsaved-warning'
 import { useRepositoryGitHubLink } from '#/hooks/use-repository-github-link'
 import { readEntry } from '#/client/api/entries'
@@ -1008,7 +1005,7 @@ function EditorHeader({
     initial.schemaType === 'collection'
       ? collectionHrefFor(coordinates)
       : undefined
-  const currentLabel = getEntryDisplayTitle({
+  const entryTitle = getEntryTitle({
     content:
       initial.i18n?.scheme === 'fields' && 'fields' in initial
         ? projectLocale(
@@ -1023,7 +1020,7 @@ function EditorHeader({
     label: initial.label,
   })
   const segments = buildEntryBreadcrumb({
-    currentLabel,
+    currentLabel: _t({ message: `Editing "${entryTitle}"` }),
     entryPath:
       initial.i18n?.scheme === 'files'
         ? (parseLocalizedPath(

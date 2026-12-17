@@ -2333,6 +2333,10 @@ msgstr "Quelltext bearbeiten"
 #~ msgid "edited"
 #~ msgstr "bearbeitet"
 
+#: ../components/content-entry-editor.tsx
+msgid "Editing \"{entryTitle}\""
+msgstr "„{entryTitle}“ bearbeiten"
+
 #: ../components/structured-content-field.tsx
 msgid "Editor"
 msgstr "Editor"

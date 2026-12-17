@@ -2447,6 +2447,10 @@ msgstr "编辑源代码"
 #~ msgid "edited"
 #~ msgstr "已编辑"
 
+#: ../components/content-entry-editor.tsx
+msgid "Editing \"{entryTitle}\""
+msgstr "正在编辑“{entryTitle}”"
+
 #: ../components/structured-content-field.tsx
 msgid "Editor"
 msgstr "编辑器"

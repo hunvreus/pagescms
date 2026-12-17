@@ -14,6 +14,8 @@
 ### Fixed
 
 - Keep uploaded profile pictures out of session cookies so a large picture cannot prevent sign-in. The database migration preserves existing uploads and leaves linked provider pictures unchanged.
+- Switch languages from the editor header for entries that store translations in fields. [#527](https://github.com/hunvreus/pagescms/issues/527)
+- Translate the editor breadcrumb using the interface language. [#528](https://github.com/hunvreus/pagescms/issues/528)
 
 ## 3.4.0 - 2026-12-16
 

@@ -1,26 +1,26 @@
 import { describe, expect, it } from 'vitest'
 
-import { getEntryDisplayTitle } from './entry-title'
+import { getEntryTitle } from './entry-title'
 
-describe('getEntryDisplayTitle', () => {
+describe('getEntryTitle', () => {
   it('uses the configured primary field for an existing structured entry', () => {
     expect(
-      getEntryDisplayTitle({
+      getEntryTitle({
         content: { metadata: { title: 'Hello world' } },
         filename: 'hello.md',
         primaryField: 'metadata.title',
       }),
-    ).toBe('Editing "Hello world"')
+    ).toBe('Hello world')
   })
 
   it('falls back to the filename when the primary value is empty', () => {
     expect(
-      getEntryDisplayTitle({
+      getEntryTitle({
         content: { title: '' },
         filename: 'hello.md',
         primaryField: 'title',
       }),
-    ).toBe('Editing "hello.md"')
+    ).toBe('hello.md')
   })
 
   it.each([
@@ -31,43 +31,37 @@ describe('getEntryDisplayTitle', () => {
     'uses the fixed-file label regardless of content shape',
     (content, primaryField) => {
       expect(
-        getEntryDisplayTitle({
+        getEntryTitle({
           content,
           filename: 'publications.json',
           primaryField,
           schemaType: 'file',
           label: 'Intro',
         }),
-      ).toBe('Editing "Intro"')
+      ).toBe('Intro')
     },
   )
 
   it('uses the filename if a fixed-file label is unavailable', () => {
     expect(
-      getEntryDisplayTitle({
+      getEntryTitle({
         schemaType: 'file',
         filename: 'publications.json',
         label: '  ',
       }),
-    ).toBe('Editing "publications.json"')
+    ).toBe('publications.json')
   })
 
   it('keeps collection titles tied to the entry rather than the collection label', () => {
     expect(
-      getEntryDisplayTitle({
+      getEntryTitle({
         content: { title: 'New title' },
         primaryField: 'title',
         schemaType: 'collection',
         label: 'Posts',
         filename: 'post.json',
       }),
-    ).toBe('Editing "New title"')
-  })
-
-  it('labels creation without pretending a file already exists', () => {
-    expect(getEntryDisplayTitle({ creating: true, filename: '' })).toBe(
-      'New entry',
-    )
+    ).toBe('New title')
   })
 })
 
@@ -87,37 +81,33 @@ describe('localized entry titles', () => {
       schema: { i18n, fields: [{ name: 'title', localized: true }] },
       content: { title: { en: 'Hello', fr: 'Bonjour' } },
     }
-    expect(getEntryDisplayTitle(input)).toBe('Editing "Hello"')
-    expect(getEntryDisplayTitle({ ...input, locale: 'fr' })).toBe(
-      'Editing "Bonjour"',
-    )
+    expect(getEntryTitle(input)).toBe('Hello')
+    expect(getEntryTitle({ ...input, locale: 'fr' })).toBe('Bonjour')
   })
   it('projects whole-entry localization before finding nested titles', () => {
     expect(
-      getEntryDisplayTitle({
+      getEntryTitle({
         ...base,
         primaryField: 'metadata.title',
         schema: { i18n, localized: true },
         content: { en: { metadata: { title: 'Hello' } } },
       }),
-    ).toBe('Editing "Hello"')
+    ).toBe('Hello')
   })
   it.each([{ en: 'Hello' }, ['Hello'], null, ''])(
     'never coerces a non-title into display text',
     (title) => {
-      expect(getEntryDisplayTitle({ ...base, content: { title } })).toBe(
-        'Editing "post.json"',
-      )
+      expect(getEntryTitle({ ...base, content: { title } })).toBe('post.json')
     },
   )
   it('uses the filename for a missing translation', () => {
     expect(
-      getEntryDisplayTitle({
+      getEntryTitle({
         ...base,
         schema: { i18n, fields: [{ name: 'title', localized: true }] },
         locale: 'fr',
         content: { title: { en: 'Hello' } },
       }),
-    ).toBe('Editing "post.json"')
+    ).toBe('post.json')
   })
 })

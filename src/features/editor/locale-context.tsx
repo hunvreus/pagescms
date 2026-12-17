@@ -1,6 +1,5 @@
 import { Trans as UiTrans } from '@lingui/react/macro'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { useLocaleSelection } from './locale-selection'
 import { createContext, useState } from 'react'
 import Globe from '@hugeicons/core-free-icons/Globe02Icon'
 import ChevronDown from '@hugeicons/core-free-icons/ChevronDownIcon'
@@ -75,8 +74,6 @@ export function LocaleMenu({
   locales,
   onSelect,
   onCopy,
-  onStart,
-  account,
   ready = true,
   copySources,
   onRemove,
@@ -87,8 +84,6 @@ export function LocaleMenu({
   locales: Locale[]
   onSelect: (locale: string) => void
   onCopy?: (source: string, replace: boolean) => void
-  onStart?: (target: string, copy: boolean) => void
-  account?: string
   ready?: boolean
   copySources?: string[]
   onRemove?: () => void
@@ -103,15 +98,6 @@ export function LocaleMenu({
   const [copyOpen, setCopyOpen] = useState(false)
   const [replace, setReplace] = useState(false)
   const [removing, setRemoving] = useState(false)
-  const selection = useLocaleSelection({
-    locale,
-    locales,
-    available: copySources,
-    account,
-    ready,
-    onSelect,
-    onStart,
-  })
   return (
     <>
       <DropdownMenu>
@@ -123,7 +109,7 @@ export function LocaleMenu({
             <DropdownMenuItem
               key={item.code}
               disabled={!ready || item.code === locale}
-              onSelect={() => selection.select(item.code)}
+              onSelect={() => onSelect(item.code)}
             >
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
               {pending.includes(item.code) ? (
@@ -185,7 +171,6 @@ export function LocaleMenu({
           ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
-      {selection.dialog}
       <Dialog
         open={copyOpen}
         onOpenChange={(open) => {

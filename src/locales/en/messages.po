@@ -2533,6 +2533,10 @@ msgstr "Edit source"
 #~ msgid "edited"
 #~ msgstr "edited"
 
+#: ../components/content-entry-editor.tsx
+msgid "Editing \"{entryTitle}\""
+msgstr "Editing \"{entryTitle}\""
+
 #: ../components/structured-content-field.tsx
 msgid "Editor"
 msgstr "Editor"
