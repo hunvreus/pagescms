@@ -2,7 +2,11 @@ import type { dashboardData as getDashboardData } from '#/server/services/dashbo
 import { readStartupApi } from '#/client/api/startup'
 
 export async function readDashboard(
-  signal?: AbortSignal,
+  signal: AbortSignal,
+  includeProjects: boolean,
 ): ReturnType<typeof getDashboardData> {
-  return readStartupApi('/api/dashboard?projects=1', signal)
+  return readStartupApi(
+    includeProjects ? '/api/dashboard?projects=1' : '/api/dashboard',
+    signal,
+  )
 }

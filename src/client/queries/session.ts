@@ -22,7 +22,9 @@ export function dashboardQueryOptions() {
   return queryOptions({
     queryKey: queryKeys.dashboard(),
     ...startupReadOptions,
-    queryFn: ({ signal }) => readDashboard(signal),
+    // The picker has its own refresh policy after the dashboard mounts.
+    queryFn: ({ signal, client, queryKey }) =>
+      readDashboard(signal, client.getQueryData(queryKey) === undefined),
     staleTime: queryTimes.minute,
     gcTime: queryTimes.gc,
   })

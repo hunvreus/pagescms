@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Load the first project list with the dashboard for users with a single GitHub installation and no shared repositories.
+- Reduce database reads on saves and media requests. Skip media listings for empty fields until the picker opens.
+- Reuse the GitHub profile already fetched during sign-in when it matches the linked account.
+- Prepare collection view fields once per listing.
+
 ## 3.4.0 - 2026-12-16
 
 ### Added
