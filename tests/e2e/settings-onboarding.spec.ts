@@ -179,7 +179,12 @@ test('email users can confirm a name and upload a picture without repository set
         "select image, name, onboarding_completed_at from user where id = 'playwright-user'",
       )
     ).rows[0]
-    expect(String(account.image)).toMatch(/^data:image\/(?:webp|png);base64,/)
+    const avatarUrl = String(account.image)
+    expect(avatarUrl).toMatch(/^\/api\/avatars\/[a-f0-9]{32}$/)
+    const picture = await page.request.get(avatarUrl)
+    await expect(picture).toBeOK()
+    expect(picture.headers()['content-type']).toMatch(/^image\/(?:webp|png)$/)
+    expect((await picture.body()).length).toBeGreaterThan(0)
     expect(account.name).toBe('Email Editor')
     expect(account.onboarding_completed_at).not.toBeNull()
     await expect(
@@ -216,6 +221,7 @@ test('email users can confirm a name and upload a picture without repository set
         )
       ).rows[0].image,
     ).toBeNull()
+    expect((await page.request.get(avatarUrl)).status()).toBe(404)
   } finally {
     database.close()
   }
