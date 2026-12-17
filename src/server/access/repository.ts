@@ -577,10 +577,10 @@ export function createRepositoryAccessService(input: {
     user: RepositoryUser,
     owner: string,
     repo: string,
-    identity: Awaited<ReturnType<typeof findRepositoryIdentity>>,
+    account: Awaited<ReturnType<GitHubAccountReader>>,
+    identity: { id: number; externalId: string | null } | null,
     expectedRepoId?: string,
   ): Promise<{ admission: RepositoryAccess; token?: string }> {
-    const account = await readGitHubAccount(user.id)
     if (!account?.accessToken)
       return {
         admission: await resolveInstallation(
@@ -621,6 +621,7 @@ export function createRepositoryAccessService(input: {
       repo,
       expectedRepoId ?? identity?.externalId ?? undefined,
       true,
+      account.repositoryIdentity,
     )
     return admission
       ? { admission, token: account.accessToken }
@@ -655,8 +656,17 @@ export function createRepositoryAccessService(input: {
     ): Promise<T> {
       configurationReader.clear()
       const { owner, repo } = repository
-      // Rejected owner/repo requests must not leave identity rows behind.
-      const identity = await findRepositoryIdentity(database, { owner, repo })
+      // The join only supplies a candidate. resolveWriter still checks fresh
+      // GitHub permissions and compares the owner, repository and provider IDs.
+      const account = await readGitHubAccount(
+        user.id,
+        cacheDatabase === database
+          ? { owner, repo, branch: repository.branch }
+          : undefined,
+      )
+      const identity =
+        account?.repositoryIdentity ??
+        (await findRepositoryIdentity(database, { owner, repo }))
       const keys: string[] = []
       const claim = (...scopes: (number | string[])[]) => {
         const added = scopes
@@ -682,6 +692,7 @@ export function createRepositoryAccessService(input: {
           user,
           owner,
           repo,
+          account,
           identity,
           repository.repoId,
         )
