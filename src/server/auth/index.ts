@@ -23,6 +23,7 @@ import {
   rateLimitTable,
 } from '#/server/db/schema'
 import { createLoginCodeEmail } from '#/server/email/templates'
+import { rememberGitHubProfile, syncCallbackProfile } from './github-callback'
 import { syncGitHubProfile } from '#/server/github/account'
 import { logServerEvent, serverErrorDetails } from '#/server/http'
 import { consumeLoginEmail } from '#/server/auth/rate-limit'
@@ -169,14 +170,17 @@ export function createPagesCmsAuth({
               clientId: configuration.github.clientId,
               clientSecret: configuration.github.clientSecret,
               overrideUserInfoOnSignIn: false,
-              mapProfileToUser: (profile) => ({
-                name:
-                  (profile as { name?: string | null }).name ?? profile.login,
-                image:
-                  (profile as { avatar_url?: string | null }).avatar_url ??
-                  undefined,
-                githubUsername: profile.login,
-              }),
+              mapProfileToUser: (profile) => {
+                rememberGitHubProfile(profile)
+                return {
+                  name:
+                    (profile as { name?: string | null }).name ?? profile.login,
+                  image:
+                    (profile as { avatar_url?: string | null }).avatar_url ??
+                    undefined,
+                  githubUsername: profile.login,
+                }
+              },
               scope: ['repo', 'user:email'],
             },
           }
@@ -222,6 +226,7 @@ export function createPagesCmsAuth({
           },
           after: async (session): Promise<void> => {
             try {
+              if (await syncCallbackProfile(database, session.userId)) return
               const readAccount = createGitHubAccountReader(
                 database,
                 configuration.secret,

@@ -5,6 +5,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { createLibSqlDatabase } from '#/server/db/client'
 import { accountTable, userTable } from '#/server/db/schema'
+import {
+  rememberGitHubProfile,
+  syncCallbackProfile,
+  withGitHubCallback,
+} from '#/server/auth/github-callback'
 import { syncGitHubProfile } from '#/server/github/account'
 import { updateAccountProfile } from '#/server/account/account'
 
@@ -175,4 +180,51 @@ it('updates an unconfirmed GitHub profile on D1', async () => {
   } finally {
     await worker.dispose()
   }
+})
+
+it('isolates concurrent GitHub callbacks and matches the provider account before syncing', async () => {
+  const database = await createAuthDatabase()
+  const profile = {
+    id: 123,
+    login: 'verified',
+    name: 'New name',
+    avatar_url: 'https://example.com/photo',
+  }
+  const results = await Promise.all(
+    [profile, { ...profile, id: 234, login: 'different' }].map((candidate) =>
+      withGitHubCallback(async () => {
+        rememberGitHubProfile(candidate)
+        await Promise.resolve()
+        return syncCallbackProfile(database, 'user-1')
+      }),
+    ),
+  )
+  expect(results).toEqual([true, false])
+  expect(await syncCallbackProfile(database, 'user-1')).toBe(false)
+  expect((await database.select().from(userTable))[0]).toMatchObject({
+    githubUsername: 'verified',
+  })
+})
+
+it('does not overwrite confirmed profile details or trust incomplete GitHub data', async () => {
+  const database = await createAuthDatabase()
+  await database
+    .update(userTable)
+    .set({ name: 'Custom', image: 'avatar', onboardingCompletedAt: new Date() })
+  await withGitHubCallback(async () => {
+    rememberGitHubProfile({ login: 'bad', id: 123 })
+    expect(await syncCallbackProfile(database, 'user-1')).toBe(false)
+    rememberGitHubProfile({
+      login: 'renamed',
+      name: 'From GitHub',
+      avatar_url: null,
+      id: 123,
+    })
+    expect(await syncCallbackProfile(database, 'user-1')).toBe(true)
+  })
+  expect((await database.select().from(userTable))[0]).toMatchObject({
+    name: 'Custom',
+    image: 'avatar',
+    githubUsername: 'renamed',
+  })
 })
