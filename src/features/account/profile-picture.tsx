@@ -31,7 +31,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '#/components/ui/tooltip'
-import { PROFILE_IMAGE_MAX_BYTES } from '#/lib/profile'
+import { PROFILE_IMAGE_MAX_BYTES, PROFILE_IMAGE_SIZE } from '#/lib/profile'
 
 async function readProfilePicture(file: File) {
   if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type))
@@ -46,26 +46,32 @@ async function readProfilePicture(file: File) {
   }
   try {
     const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = 256
     const context = canvas.getContext('2d')
     if (!context)
       throw new Error('This browser could not prepare your picture.')
     const side = Math.min(bitmap.width, bitmap.height)
-    context.drawImage(
-      bitmap,
-      (bitmap.width - side) / 2,
-      (bitmap.height - side) / 2,
-      side,
-      side,
-      0,
-      0,
-      256,
-      256,
-    )
-    const image = canvas.toDataURL('image/webp', 0.85)
-    if (atob(image.split(',')[1]).length > PROFILE_IMAGE_MAX_BYTES)
-      throw new Error('This picture is too large. Try another image.')
-    return image
+    for (const size of [PROFILE_IMAGE_SIZE, 192, 128, 96]) {
+      canvas.width = canvas.height = size
+      context.drawImage(
+        bitmap,
+        (bitmap.width - side) / 2,
+        (bitmap.height - side) / 2,
+        side,
+        side,
+        0,
+        0,
+        size,
+        size,
+      )
+      for (const quality of [0.85, 0.7, 0.55]) {
+        const image = canvas.toDataURL('image/webp', quality)
+        if (atob(image.split(',')[1]).length <= PROFILE_IMAGE_MAX_BYTES)
+          return image
+        // Browsers without WebP encoding return PNG, which ignores quality.
+        if (image.startsWith('data:image/png;')) break
+      }
+    }
+    throw new Error('This picture is too large. Try another image.')
   } finally {
     bitmap.close()
   }

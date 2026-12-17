@@ -109,6 +109,20 @@ export function createPagesCmsAuth({
     ],
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path === '/update-user') {
+          // Keep Better Auth's name updates, but reserve picture writes for PATCH /api/account.
+          const body = ctx.body as
+            { image?: unknown; name?: unknown } | undefined
+          if (
+            body?.image !== undefined ||
+            (body?.name !== undefined &&
+              (typeof body.name !== 'string' || body.name.length > 120))
+          )
+            throw new APIError('BAD_REQUEST', {
+              message: 'Invalid profile update.',
+            })
+          return
+        }
         if (ctx.path !== '/email-otp/send-verification-otp') return
         const body: unknown = ctx.body
         const parsed = loginOtpBody.safeParse(body)

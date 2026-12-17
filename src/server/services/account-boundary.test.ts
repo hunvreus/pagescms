@@ -76,7 +76,7 @@ describe('account requests', () => {
     })
     const png =
       'data:image/png;base64,' +
-      btoa(String.fromCharCode(137, 80, 78, 71, 13, 10, 26, 10) + 'image')
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aE8AAAAASUVORK5CYII='
     expect(parseProfileRequest({ name: 'Ada', image: png })).toEqual({
       name: 'Ada',
       image: png,
@@ -85,7 +85,9 @@ describe('account requests', () => {
       'https://example.com/picture.png',
       'data:image/svg+xml;base64,' + btoa('<svg/>'),
       'data:image/png;base64,' + btoa('Not a PNG'),
-      'data:image/png;base64,' + 'A'.repeat(150_000),
+      png + 'A'.repeat(66_000),
+      png.replace('image/png', 'image/webp'),
+      png.replace('AAAAEAAAAB', 'AAABEAAAAB'),
     ])
       expect(() => parseProfileRequest({ name: 'Ada', image })).toThrow()
   })

@@ -51,6 +51,10 @@ ceiling. See
 [D1 limits](https://developers.cloudflare.com/d1/platform/limits/) and
 [read replication](https://developers.cloudflare.com/d1/best-practices/read-replication/).
 
+## Profile picture migration
+
+Apply `0002_user_avatars.sql` before starting the updated app. Pause profile writes from older versions during the upgrade. The migration moves existing data URLs verbatim into `user_avatar.legacy_image` because SQLite and D1 have no shared SQL base64 decoder. The endpoint decodes them on read. Replacing a picture stores the new bytes in the BLOB column and clears the legacy value. Removing the picture or deleting the account removes the row. The migration also drops embedded copies from activity and action metadata.
+
 ## Configuration
 
 ```dotenv

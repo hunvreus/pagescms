@@ -1,3 +1,4 @@
+import { externalPicture } from '#/server/account/avatar'
 import { configurationStoreFor } from '#/server/cache/configuration-access'
 import { UserError } from '#/server/http'
 
@@ -546,7 +547,7 @@ export async function dispatchRepositoryAction(
     name: input.user.name,
     email: input.user.email,
     githubUsername: input.user.githubUsername,
-    image: input.user.image ?? null,
+    image: externalPicture(input.user.image),
   }
   const payload = {
     source: 'pages-cms',
@@ -693,7 +694,7 @@ export async function manageRepositoryAction(
     name: input.user.name,
     email: input.user.email,
     githubUsername: input.user.githubUsername,
-    image: input.user.image ?? null,
+    image: externalPicture(input.user.image),
   }
   const payload = {
     source: 'pages-cms',

@@ -1,5 +1,6 @@
 import {
   sqliteTable,
+  blob,
   text,
   integer,
   index,
@@ -30,6 +31,17 @@ const userTable = sqliteTable('user', {
   emailVerified: boolean('email_verified').notNull().default(false),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
+})
+
+const userAvatarTable = sqliteTable('user_avatar', {
+  userId: text('user_id')
+    .primaryKey()
+    .notNull()
+    .references(() => userTable.id, { onDelete: 'cascade' }),
+  version: text('version').notNull().unique(),
+  data: blob('data', { mode: 'buffer' }),
+  // SQL-only upgrades cannot portably decode existing base64 images on D1.
+  legacyImage: text('legacy_image'),
 })
 
 const sessionTable = sqliteTable(
@@ -399,6 +411,7 @@ export {
   rateLimitTable,
   authEmailRateTable,
   userTable,
+  userAvatarTable,
   sessionTable,
   accountTable,
   verificationTable,

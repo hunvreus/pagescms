@@ -1,3 +1,4 @@
+import { externalPicture } from '#/server/account/avatar'
 import { ensureRepositoryIdentity } from '#/server/access/repository-identity'
 import { all } from '#/server/db/sql'
 import { activityRetention } from '#/lib/activity'
@@ -114,7 +115,7 @@ export async function recordActivity(
           event.path,
           event.previousPath ?? null,
           event.actor ?? null,
-          event.actorImage ?? null,
+          externalPicture(event.actorImage),
           event.actorId ?? null,
           event.title ?? null,
           event.commitSha ?? null,

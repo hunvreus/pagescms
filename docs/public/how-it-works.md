@@ -30,6 +30,10 @@ To check a deployment, find the commit on GitHub and match its hash to the build
 
 On hosted Pro projects, [roles](/docs/guides/roles/) can limit collaborators further.
 
+### Profile pictures
+
+Choose a JPEG, PNG or WebP file up to 5 MB in your account settings. Your browser crops the center to a square and compresses the picture before saving it. Pages CMS stores the small copy in the application database. If you remove your picture, your account shows a generated gradient.
+
 ## Add a README badge
 
 Give editors a shortcut to the project. Replace `OWNER` and `REPO` with the GitHub owner and repository name, then add this Markdown to your README.

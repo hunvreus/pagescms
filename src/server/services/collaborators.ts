@@ -1,3 +1,4 @@
+import { sharedPicture } from '#/server/account/avatar'
 import { resolveRepositoryPrincipal } from '#/server/access/repository-policy'
 import { createGitHubAppApi } from '#/server/github/app'
 import {
@@ -73,7 +74,7 @@ export async function readCollaborators(
   return services.access.execute(
     await policy(data, 'collaborator.read', services, manager(user)),
     async () => {
-      return listCollaborators(
+      const rows = await listCollaborators(
         services.database,
         manager(user),
         data.owner,
@@ -81,6 +82,12 @@ export async function readCollaborators(
         services.repositoryAccess,
         installationLookup(services),
         data.repoId,
+      )
+      return Promise.all(
+        rows.map(async (row) => ({
+          ...row,
+          image: await sharedPicture(services, user.id, row.image),
+        })),
       )
     },
   )
@@ -94,7 +101,7 @@ export async function addCollaborators(
   return services.access.execute(
     await policy(data, 'collaborator.invite', services, manager(user)),
     async () => {
-      return inviteCollaborators({
+      const rows = await inviteCollaborators({
         database: services.database,
         emailProvider: services.emailProvider,
         baseUrl: services.configuration.auth.baseUrl,
@@ -109,6 +116,12 @@ export async function addCollaborators(
         repositoryAccess: services.repositoryAccess,
         installationLookup: installationLookup(services),
       })
+      return Promise.all(
+        rows.map(async (row) => ({
+          ...row,
+          image: await sharedPicture(services, user.id, row.image),
+        })),
+      )
     },
   )
 }

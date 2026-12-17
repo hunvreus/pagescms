@@ -7,7 +7,8 @@ import type {
 import type { ProfileUpdate } from '#/lib/profile'
 import { mergeRepositoryAccounts } from '../repository/repositories'
 
-import { first } from '#/server/db/sql'
+import { executeAtomic } from '#/server/db/core'
+import { decodePicture } from '#/lib/profile'
 import { readAccountPreferences } from './preferences'
 
 export async function loadAccountSettings(input: {
@@ -44,19 +45,34 @@ export async function updateAccountProfile(
   profile: ProfileUpdate,
 ) {
   const now = Date.now()
-  const user = await first<
-    Pick<typeof userTable.$inferSelect, 'name' | 'image'>
-  >(
-    database,
-    `UPDATE user SET name = ?, ${profile.image !== undefined ? 'image = ?,' : ''} updated_at = ?, onboarding_completed_at = coalesce(onboarding_completed_at, ?) WHERE id = ? RETURNING name, image`,
-    [
+  const version = profile.image ? crypto.randomUUID().replaceAll('-', '') : null
+  const statements = []
+  if (profile.image !== undefined) {
+    statements.push(
+      profile.image
+        ? {
+            sql: `INSERT INTO user_avatar (user_id,version,data) VALUES (?,?,?)
+        ON CONFLICT(user_id) DO UPDATE SET version=excluded.version, data=excluded.data, legacy_image=NULL`,
+            args: [userId, version, decodePicture(profile.image).buffer],
+          }
+        : { sql: 'DELETE FROM user_avatar WHERE user_id = ?', args: [userId] },
+    )
+  }
+  statements.push({
+    sql: `UPDATE user SET name = ?, ${profile.image !== undefined ? 'image = ?,' : ''} updated_at = ?, onboarding_completed_at = coalesce(onboarding_completed_at, ?) WHERE id = ? RETURNING name, image`,
+    args: [
       profile.name,
-      ...(profile.image !== undefined ? [profile.image] : []),
+      ...(profile.image !== undefined
+        ? [version ? '/api/avatars/' + version : null]
+        : []),
       now,
       now,
       userId,
     ],
-  )
+  })
+  const result = await executeAtomic(database, statements)
+  const user = result.at(-1)?.rows[0] as
+    Pick<typeof userTable.$inferSelect, 'name' | 'image'> | undefined
   if (!user) throw new Error('Account not found')
   return user
 }

@@ -1,3 +1,7 @@
+import { updateAccountProfile } from '#/server/account/account'
+import { readAvatar, sharedPicture } from '#/server/account/avatar'
+import type { RequestServices } from '#/server/context'
+import { api as accountApi } from '#/server/routes/index'
 import { repositoryRows } from '../repository-fixture'
 import { readdir, readFile } from 'node:fs/promises'
 import { createHmac } from 'node:crypto'
@@ -96,6 +100,91 @@ function conformance(name: string, createHarness: () => Promise<Harness>) {
       await harness.close()
     })
 
+    it('serves only the current picture to its owner and authorized viewers', async () => {
+      const { database } = harness
+      const owner = 'picture-owner'
+      await database
+        .insert(userTable)
+        .values({ id: owner, name: 'Picture', email: 'picture@example.test' })
+      const image =
+        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aE8AAAAASUVORK5CYII='
+      const upload = () =>
+        updateAccountProfile(database, owner, { name: 'Picture', image })
+      const picture = (await upload()).image!
+      expect(picture).toMatch(/^\/api\/avatars\/[a-f0-9]{32}$/)
+      const services = {
+        database,
+        configuration: {
+          auth: { secret: 'test-avatar-secret-at-least-32-characters' },
+        },
+      } as RequestServices
+      const fetchAs = (url: string, id?: string) =>
+        accountApi.request(
+          url,
+          {},
+          {
+            publicBaseUrl: 'https://cms.test',
+            getServices: () =>
+              ({
+                ...services,
+                getSession: async () => (id ? { user: { id } } : null),
+              }) as RequestServices,
+          },
+        )
+      expect((await fetchAs(picture)).status).toBe(401)
+      expect((await fetchAs(picture, 'other')).status).toBe(404)
+      const response = await fetchAs(picture, owner)
+      expect(response.status).toBe(200)
+      expect(response.headers.get('content-type')).toBe('image/png')
+      expect(response.headers.get('cache-control')).toContain('private')
+      expect(response.headers.get('vary')).toContain('Cookie')
+      expect(Buffer.from(await response.arrayBuffer()).toString('base64')).toBe(
+        image.split(',')[1],
+      )
+      const minute = Date.UTC(2026, 0, 1)
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(minute + 1000)
+      try {
+        const share = () => sharedPicture(services, 'viewer', picture)
+        const url = (await share())!
+        clock.mockReturnValue(minute + 59_999)
+        expect(await share()).toBe(url)
+        clock.mockReturnValue(minute + 60_000)
+        expect(await share()).not.toBe(url)
+        clock.mockReturnValue(minute + 299_999)
+        expect((await fetchAs(url, 'viewer')).status).toBe(200)
+        clock.mockReturnValue(minute + 300_000)
+        expect((await fetchAs(url, 'viewer')).status).toBe(404)
+      } finally {
+        clock.mockRestore()
+      }
+
+      const shared = (await sharedPicture(services, 'viewer', picture))!
+      expect((await fetchAs(shared, 'viewer')).status).toBe(200)
+      expect((await fetchAs(shared, 'other')).status).toBe(404)
+      expect((await fetchAs(shared + 'x', 'viewer')).status).toBe(404)
+      expect(
+        (await updateAccountProfile(database, owner, { name: 'Changed' }))
+          .image,
+      ).toBe(picture)
+      const next = (await upload()).image!
+      expect(next).not.toBe(picture)
+      expect((await fetchAs(shared, 'viewer')).status).toBe(404)
+      expect(
+        (await fetchAs(next + shared.slice(shared.indexOf('?')), 'viewer'))
+          .status,
+      ).toBe(404)
+      await updateAccountProfile(database, owner, {
+        name: 'Changed',
+        image: null,
+      })
+      expect((await fetchAs(next, owner)).status).toBe(404)
+      const last = (await upload()).image!
+      await database.delete(userTable).where(eq(userTable.id, owner))
+      expect(
+        await readAvatar(services, owner, last.split('/').pop()!),
+      ).toBeUndefined()
+    })
+
     it('returns saved preferences with a real authenticated session', async () => {
       const secret = 'test-only-auth-secret-at-least-32-characters'
       const token = 'conformance-session-token'
@@ -138,6 +227,20 @@ function conformance(name: string, createHarness: () => Promise<Harness>) {
         }),
       )
       expect(update.status).toBe(400)
+      const bypass = await auth.handler(
+        new Request('http://localhost:3000/api/auth/update-user', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            origin: 'http://localhost:3000',
+            cookie: `better-auth.session_token=${cookie}`,
+          },
+          body: JSON.stringify({
+            image: 'data:image/png;base64,' + 'A'.repeat(100_000),
+          }),
+        }),
+      )
+      expect(bypass.status).toBe(400)
       const validUpdate = await auth.handler(
         new Request('http://localhost:3000/api/auth/update-user', {
           method: 'POST',

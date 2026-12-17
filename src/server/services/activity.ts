@@ -1,3 +1,4 @@
+import { sharedPicture } from '#/server/account/avatar'
 import {
   repositoryAdmissionPrincipal,
   requireRepositoryManager,
@@ -310,7 +311,7 @@ export async function readActivity(
     data.repoId,
   )
   const principal = repositoryAdmissionPrincipal(user, admission)
-  return loadActivity({
+  const page = await loadActivity({
     ...data,
     database: services.database,
     cacheDatabase: services.cacheDatabase,
@@ -336,4 +337,13 @@ export async function readActivity(
       target: { repository: data, branch: data.branch },
     },
   })
+  return {
+    ...page,
+    items: await Promise.all(
+      page.items.map(async (item) => ({
+        ...item,
+        actorImage: await sharedPicture(services, user.id, item.actorImage),
+      })),
+    ),
+  }
 }

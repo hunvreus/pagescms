@@ -11,6 +11,10 @@
 - Parse the saved document once and reuse branch configuration checks for collaborator writes.
 - Prepare collection view fields once per listing.
 
+### Fixed
+
+- Keep uploaded profile pictures out of session cookies so a large picture cannot prevent sign-in. The database migration preserves existing uploads and leaves linked provider pictures unchanged.
+
 ## 3.4.0 - 2026-12-16
 
 ### Added

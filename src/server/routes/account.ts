@@ -1,3 +1,4 @@
+import { readAvatar } from '#/server/account/avatar'
 import { RequestTooLarge } from '#/server/request-body'
 import { Hono } from 'hono/quick'
 import type { ApiEnvironment } from './shared'
@@ -25,6 +26,34 @@ import { saveAccountLanguage } from '#/server/services/account-language'
 import { sameOriginRequest } from '#/server/csrf'
 
 const router = new Hono<ApiEnvironment>()
+
+router.get('/api/avatars/:version', async (context) => {
+  const services = context.env.getServices()
+  const session = await services.getSession()
+  const avatar =
+    session?.user &&
+    (await readAvatar(
+      services,
+      session.user.id,
+      context.req.param('version'),
+      context.req.query('grant'),
+    ))
+  if (!avatar)
+    return new Response(null, {
+      status: session?.user ? 404 : 401,
+      headers: { 'cache-control': 'no-store' },
+    })
+  return new Response(avatar.bytes, {
+    headers: {
+      'content-type': avatar.type,
+      'cache-control': 'private, max-age=60, must-revalidate',
+      vary: 'Cookie',
+      'cross-origin-resource-policy': 'same-origin',
+      'x-content-type-options': 'nosniff',
+      'content-security-policy': "default-src 'none'; sandbox",
+    },
+  })
+})
 
 router.get(
   '/api/account/settings',
