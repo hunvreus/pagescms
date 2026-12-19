@@ -13,6 +13,9 @@
 - Preserve date offsets, seconds and fractional precision when other fields change. Stop populating missing dates on existing entries. New date defaults use UTC unless a timezone is configured.
 - Show the filename when editing collection entries with `filename.field: true`. Save filename and content changes in a single commit. [#509](https://github.com/hunvreus/pagescms/issues/509)
 - Avoid an extra session request when you confirm your profile or save changes to it.
+- Load the Admin dashboard only when selected. Hovering over or focusing Admin in the account menu no longer starts dashboard queries.
+- Speed up Admin lists by indexing their sort order and checking GitHub connections and collaborator counts only for the displayed rows. Apply the database migration when upgrading.
+- Avoid loading the full directory inventory when clearing the content cache.
 
 ### Changed
 

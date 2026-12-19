@@ -59,9 +59,18 @@ export function parseAdminSearch(input: unknown) {
     typeof value.repoQuery === 'string' ? value.repoQuery.trim() : ''
   const repoPage = typeof value.repoPage === 'number' ? value.repoPage : 1
   if (query.length > 100) throw new Error('Admin search is too long')
-  if (!Number.isInteger(page) || page < 1) throw new Error('Invalid admin page')
+  if (
+    !Number.isSafeInteger(page) ||
+    page < 1 ||
+    !Number.isSafeInteger((page - 1) * ADMIN_PAGE_SIZE)
+  )
+    throw new Error('Invalid admin page')
   if (repoQuery.length > 100) throw new Error('Admin search is too long')
-  if (!Number.isInteger(repoPage) || repoPage < 1)
+  if (
+    !Number.isSafeInteger(repoPage) ||
+    repoPage < 1 ||
+    !Number.isSafeInteger((repoPage - 1) * ADMIN_PAGE_SIZE)
+  )
     throw new Error('Invalid repository page')
   return { query, page, repoQuery, repoPage }
 }

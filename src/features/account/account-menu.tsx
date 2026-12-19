@@ -93,7 +93,7 @@ export function AccountMenu({
         <DropdownMenuSeparator />
         {isAdmin ? (
           <DropdownMenuItem asChild>
-            <Link to="/admin">
+            <Link to="/admin" preload={false}>
               <UiTrans>Admin</UiTrans>
             </Link>
           </DropdownMenuItem>
