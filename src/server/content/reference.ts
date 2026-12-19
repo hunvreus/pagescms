@@ -1,6 +1,10 @@
 import { isRecord, toJsonValue } from '#/shared/json'
+import { cachePolicy } from '#/server/cache/policy'
+import { readReferenceFileCached } from '#/server/cache/repository-read'
 import { configurationStoreFor } from '#/server/cache/configuration-access'
-import { contentI18n, canonicalEntryPath } from '#/lib/i18n'
+import { base64ByteLength, decodeBase64Utf8 } from '#/lib/base64'
+import { UserError } from '#/server/http'
+import { contentI18n, canonicalEntryPath, localizedPath } from '#/lib/i18n'
 import { projectLocale } from '#/lib/i18n-values'
 import { localizedDirectory } from './localized-directory'
 import {
@@ -50,22 +54,70 @@ function access(value: unknown, path: string): unknown {
   }
   return cursor
 }
+interface ListOptionPart {
+  row: number
+  kind: 'value' | 'label'
+}
+const templateToken = /\\([{}])|\{([^}]+)\}/g
+function isRowField(token: string | undefined) {
+  return token && token !== 'path' && token !== 'locale'
+}
 function interpolate(
   template: string,
   item: Record<string, unknown>,
   fields: Record<string, unknown>,
+  list?: ListOptionPart,
 ) {
-  return template.replace(
-    /\\([{}])|\{([^}]+)\}/g,
+  const limit = list?.kind === 'value' ? 1024 : 4096
+  let expanded = 0
+  const result = template.replace(
+    templateToken,
     (_match, escaped: string | undefined, token: string) => {
       if (escaped) return escaped
       const value = ['name', 'path', 'primary', 'locale'].includes(token)
         ? item[token]
         : access(fields, token.replace(/^fields\./, ''))
-      return value === undefined || value === null ? '' : String(value)
+      if (list?.kind === 'value' && isRowField(token)) {
+        if (typeof value === 'number' && !Number.isSafeInteger(value))
+          throw new UserError(
+            'Reference list row ' +
+              list.row +
+              ' needs a safe integer key. Quote the ID in the file and use a string field to preserve it exactly.',
+          )
+        if (
+          (typeof value !== 'string' &&
+            typeof value !== 'number' &&
+            typeof value !== 'boolean') ||
+          !String(value).trim()
+        )
+          throw new UserError(
+            'Reference list row ' +
+              list.row +
+              ' needs a nonempty scalar value.',
+          )
+      }
+      const text = value === undefined || value === null ? '' : String(value)
+      // Stop repeated tokens expanding a large field before replace allocates the result.
+      expanded += text.length
+      if (list && expanded > limit) throw oversizedOption(list)
+      return text
     },
   )
+  if (list && result.length > limit) throw oversizedOption(list)
+  return result
 }
+function oversizedOption({ row, kind }: ListOptionPart) {
+  return new UserError(
+    'Reference list row ' +
+      row +
+      ' has a ' +
+      kind +
+      ' longer than ' +
+      (kind === 'value' ? '1,024' : '4,096') +
+      ' characters.',
+  )
+}
+
 interface Cursor {
   directories: string[]
   offset: number
@@ -96,7 +148,7 @@ function parseCursor(raw: string | undefined, root: string): Cursor {
   return value as unknown as Cursor
 }
 
-export async function loadReferenceOptions(input: {
+interface ReferenceInput {
   database: Database
   repositoryAccess: RepositoryAccessService
   user: RepositoryUser
@@ -112,7 +164,51 @@ export async function loadReferenceOptions(input: {
   selectedValues: string[]
   cursor?: string
   locale?: string
-}) {
+  authorizeFile?: (path: string) => Promise<void>
+}
+
+function fileOffset(cursor: string | undefined, sha: string) {
+  if (!cursor) return 0
+  let value: unknown
+  try {
+    value = JSON.parse(cursor)
+  } catch {
+    throw new UserError('Invalid reference continuation')
+  }
+  if (
+    !isRecord(value) ||
+    typeof value.sha !== 'string' ||
+    typeof value.offset !== 'number' ||
+    !Number.isSafeInteger(value.offset) ||
+    value.offset < 1
+  )
+    throw new UserError('Invalid reference continuation')
+  if (value.sha !== sha)
+    throw new UserError('Reference list changed. Reload to continue.')
+  return value.offset
+}
+
+function matchesSearch(
+  input: ReferenceInput,
+  query: string,
+  item: Record<string, unknown>,
+  fields: JsonObject,
+) {
+  return (
+    !query ||
+    input.searchFields.some((field) =>
+      String(
+        ['name', 'path', 'primary'].includes(field)
+          ? (item[field] ?? '')
+          : (access(fields, field.replace(/^fields\./, '')) ?? ''),
+      )
+        .toLowerCase()
+        .includes(query),
+    )
+  )
+}
+
+export async function loadReferenceOptions(input: ReferenceInput) {
   const {
     api,
     repository,
@@ -137,7 +233,7 @@ export async function loadReferenceOptions(input: {
   )
   if (!configuration) throw new Error('Repository configuration not found')
   const schema = findContentSchema(configuration.object, input.collection)
-  if (!schema || schema.type !== 'collection')
+  if (!schema)
     throw new Error(`Reference collection ${input.collection} was not found`)
   const mediaSchemas = configuredMediaSchemas(configuration.object)
   const localization = contentI18n(schema)
@@ -146,9 +242,137 @@ export async function loadReferenceOptions(input: {
   )
     ? input.locale
     : localization?.default
+  const format =
+    typeof schema.format === 'string' &&
+    contentFormats.has(schema.format as ContentFormat)
+      ? (schema.format as ContentFormat)
+      : undefined
+  const primary = getContentPrimaryField(schema)
+  const fieldDefinitions = Array.isArray(schema.fields) ? schema.fields : []
+  const selected = new Set(input.selectedValues)
+  const query = input.query.toLowerCase()
+  const options: Array<{ value: string; label: string }> = []
+  if (schema.type === 'file') {
+    if (!schema.list || (format !== 'json' && format !== 'yaml'))
+      throw new UserError(
+        'Reference list targets must be JSON or YAML files with list enabled.',
+      )
+    if (
+      ![...input.valueTemplate.matchAll(templateToken)].some((match) =>
+        isRowField(match[2]),
+      )
+    )
+      throw new UserError(
+        'Reference list fields need options.value with a unique row field such as {id}.',
+      )
+    const path = localizedPath(schema, schema.path, locale ?? '')
+    if (!input.authorizeFile)
+      throw new Error('Missing reference file authorization')
+    await input.authorizeFile(path)
+    // Reuse only raw source, after both access checks. Each picker still
+    // applies its own locale, field transforms, search and key templates.
+    const file = await readReferenceFileCached(
+      api,
+      input.owner,
+      input.repo,
+      JSON.stringify([
+        repository?.id ?? configuration.repositoryId,
+        input.branch,
+        path,
+      ]),
+      Math.min(15_000, cachePolicy(input.database).branchHeadMs),
+      async () => {
+        const { sha, content } = await api.getFile(
+          input.owner,
+          input.repo,
+          path,
+          input.branch,
+        )
+        const encoded = content.replace(/\s/g, '')
+        if (encoded && base64ByteLength(encoded) > 5_000_000)
+          throw new UserError('Reference list exceeds the 5 MB entry limit.')
+        return { sha, source: decodeBase64Utf8(encoded) }
+      },
+    )
+    const start = fileOffset(input.cursor, file.sha)
+    let document: JsonValue
+    try {
+      const parsed = parseContent(file.source, { format })
+      document = format === 'yaml' ? toJsonValue(parsed) : (parsed as JsonValue)
+    } catch {
+      throw new UserError(
+        'Reference list must contain valid ' + format.toUpperCase() + '.',
+      )
+    }
+    const rows =
+      localization?.scheme === 'fields'
+        ? projectLocale(schema, document, locale!)
+        : document
+    if (!Array.isArray(rows))
+      throw new UserError('Reference list must contain an array of objects.')
+    if (rows.length > 10_000)
+      throw new UserError('Reference list exceeds 10,000 rows.')
+    const seen = new Map<string, number>()
+    let cursor: string | undefined
+    // Validate the entire list before returning any page. A later duplicate
+    // would otherwise make an apparently valid selection ambiguous.
+    for (const [index, row] of rows.entries()) {
+      if (!isRecord(row))
+        throw new UserError(
+          'Reference list row ' + (index + 1) + ' must be an object.',
+        )
+      const fields = transformContentFields(
+        fieldDefinitions,
+        transformMediaFieldValues(fieldDefinitions, row, mediaSchemas, 'read'),
+        'read',
+        { initializeMissing: false, configuration: configuration.object },
+      ) as JsonObject
+      const primaryValue = primary ? access(fields, primary) : undefined
+      const item = {
+        path,
+        locale,
+        primary: primaryValue,
+        name: fields.name ?? primaryValue,
+      }
+      // Keep the primary fallback for labels and searches only. A missing
+      // {name} must never silently change the stored key.
+      const value = interpolate(
+        input.valueTemplate,
+        { ...item, name: fields.name },
+        fields,
+        { row: index + 1, kind: 'value' },
+      )
+      const previous = seen.get(value)
+      if (previous !== undefined)
+        throw new UserError(
+          'Reference list rows ' +
+            previous +
+            ' and ' +
+            (index + 1) +
+            ' have the same value. Choose a unique field.',
+        )
+      seen.set(value, index + 1)
+      if (
+        index < start ||
+        (selected.size
+          ? !selected.has(value)
+          : !matchesSearch(input, query, item, fields))
+      )
+        continue
+      if (options.length === MAX_OPTIONS) {
+        cursor ??= JSON.stringify({ sha: file.sha, offset: index })
+        continue
+      }
+      const label = interpolate(input.labelTemplate, item, fields, {
+        row: index + 1,
+        kind: 'label',
+      })
+      options.push({ value, label: label.trim() ? label : value })
+    }
+    return { options, ...(cursor ? { cursor } : {}) }
+  }
   const root = collectionDirectoryPath(schema)
   const state = parseCursor(input.cursor, root)
-  const selected = new Set(input.selectedValues)
   const view = isRecord(schema.view) ? schema.view : {}
   const node =
     isRecord(view.node) && typeof view.node.filename === 'string'
@@ -179,15 +403,6 @@ export async function loadReferenceOptions(input: {
   }
   const extension = typeof schema.extension === 'string' ? schema.extension : ''
   const excluded = new Set(Array.isArray(schema.exclude) ? schema.exclude : [])
-  const format =
-    typeof schema.format === 'string' &&
-    contentFormats.has(schema.format as ContentFormat)
-      ? (schema.format as ContentFormat)
-      : undefined
-  const primary = getContentPrimaryField(schema)
-  const fieldDefinitions = Array.isArray(schema.fields) ? schema.fields : []
-  const query = input.query.toLowerCase()
-  const options: Array<{ value: string; label: string }> = []
   let visited = 0
   while (
     state.directories.length &&
@@ -306,20 +521,7 @@ export async function loadReferenceOptions(input: {
       }
       if (!option.value || (selected.size && !selected.has(option.value)))
         continue
-      if (
-        !selected.size &&
-        query &&
-        !input.searchFields.some((field) =>
-          String(
-            ['name', 'path', 'primary'].includes(field)
-              ? (item[field as keyof typeof item] ?? '')
-              : (access(fields, field.replace(/^fields\./, '')) ?? ''),
-          )
-            .toLowerCase()
-            .includes(query),
-        )
-      )
-        continue
+      if (!selected.size && !matchesSearch(input, query, item, fields)) continue
       options.push(option)
     }
     if (index >= entries.length) {

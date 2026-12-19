@@ -5,6 +5,7 @@
 ### Added
 
 - Set `options.timezone` on a date and time field to share one clock across editors. Check skipped and repeated local times before saving. [#247](https://github.com/hunvreus/pagescms/issues/247)
+- Reference fields can select rows from JSON and YAML files with `list: true` using a unique row value. [#311](https://github.com/hunvreus/pagescms/issues/311)
 
 ### Fixed
 

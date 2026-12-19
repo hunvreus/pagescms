@@ -252,6 +252,34 @@ content:
         options:
           multiple: true
           rename: safe
+  - name: topic-list
+    label: Topic list
+    type: file
+    path: content/topics.json
+    list: true
+    fields:
+      - {name: category, type: string}
+      - {name: id, type: string}
+  - name: topic-picker
+    label: Topic picker
+    type: file
+    path: content/picker.json
+    fields:
+      - name: topic
+        label: Featured topic
+        type: reference
+        options:
+          collection: topic-list
+          value: '{id}'
+          label: '{category}'
+          search: category
+      - name: more
+        label: More topics
+        type: reference
+        options:
+          collection: topic-list
+          value: '{category}'
+          multiple: true
   - name: selection-controls
     label: Selection controls
     type: file
@@ -616,6 +644,23 @@ const initialFiles = new Map([
   ],
   ['public/images/parity-a.txt', { content: 'A', sha: 'parity-media-a' }],
   [
+    'content/topics.json',
+    {
+      content: JSON.stringify([
+        { id: 't-1', category: 'Good' },
+        { id: 't-2', category: 'Fluffy' },
+      ]),
+      sha: 'topic-list-1',
+    },
+  ],
+  [
+    'content/picker.json',
+    {
+      content: JSON.stringify({ topic: 't-1', more: ['Good'] }),
+      sha: 'topic-picker-1',
+    },
+  ],
+  [
     'content/selection-controls.json',
     {
       content: JSON.stringify({
@@ -865,6 +910,7 @@ export function createGitHubFixtureFetch(metricsPath?: string): typeof fetch {
   function recordRequest(method: string, url: URL) {
     if (
       url.pathname !== '/graphql' &&
+      !url.pathname.endsWith('/contents/content/topics.json') &&
       !/^\/repositories\/[1-4]\/contents\/public\/images(?:\/|$)/.test(
         url.pathname,
       )
