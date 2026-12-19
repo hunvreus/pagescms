@@ -122,7 +122,7 @@ Use an object to set limits and collapse long lists:
 ```yaml
 - name: slug
   type: string
-  pattern: '^[a-z0-9-]+$'
+  pattern: "^[a-z0-9-]+$"
 ```
 
 Add a message to explain the rule:
@@ -131,7 +131,7 @@ Add a message to explain the rule:
 - name: sku
   type: string
   pattern:
-    regex: '^[A-Z]{3}-\d{4}$'
+    regex: "^[A-Z]{3}-[0-9]{4}$"
     message: Use the format ABC-1234
 ```
 
