@@ -260,6 +260,44 @@ test('empty configuration shows a placeholder without inserting source', async (
   ).toBeDisabled()
 })
 
+test('configuration artwork sits above the content on mobile and beside it on desktop', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/unconfigured/configuration')
+  const panel = page.getByRole('region', { name: 'Configuration setup' })
+  const artwork = panel
+    .locator('[aria-hidden="true"]')
+    .filter({ hasText: '.pages.yml' })
+  const heading = panel.getByRole('heading', { name: 'Configure your project' })
+  for (const width of [320, 390, 540, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect(artwork).toBeVisible()
+    // The sidebar transitions as the viewport crosses its desktop breakpoint.
+    await expect(async () => {
+      const card = (await panel.boundingBox())!
+      const art = (await artwork.boundingBox())!
+      const title = (await heading.boundingBox())!
+      expect(art).toMatchObject({ width: 160, height: 120 })
+      if (width <= 540) {
+        expect(art.y + art.height).toBeLessThan(title.y)
+        expect(art.x + art.width / 2).toBeCloseTo(card.x + card.width / 2, 0)
+      } else {
+        expect(art.x).toBeGreaterThan(title.x + title.width)
+        expect(art.y + art.height / 2).toBeCloseTo(card.y + card.height / 2, 0)
+      }
+    }).toPass({ timeout: 3000 })
+    await expect(
+      panel.getByRole('button', { name: 'Import…', exact: true }),
+    ).toBeVisible()
+    await expect(
+      panel.getByRole('link', { name: 'Read the docs' }),
+    ).toBeVisible()
+    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+      true,
+    )
+  }
+})
+
 test('configuration import leaves an editable draft and never saves automatically', async ({
   page,
 }) => {
@@ -267,7 +305,7 @@ test('configuration import leaves an editable draft and never saves automaticall
   const editor = page.getByRole('textbox', { name: 'Configuration' })
   await expect(editor).toBeVisible()
   const panel = page.getByRole('region', { name: 'Configuration setup' })
-  const trigger = panel.getByRole('button', { name: 'Import', exact: true })
+  const trigger = panel.getByRole('button', { name: 'Import…', exact: true })
   await expect(page.getByRole('button', { name: 'Entry actions' })).toHaveCount(
     0,
   )
@@ -294,12 +332,17 @@ test('configuration import leaves an editable draft and never saves automaticall
     ),
   })
   await dialog.getByRole('button', { name: 'Import', exact: true }).click()
+  await expect(
+    page.getByRole('button', { name: 'Entry actions' }),
+  ).toBeFocused()
   await expect(editor).toContainText('path: articles')
   await expect(
     page.getByRole('button', { name: 'Save', exact: true }),
   ).toBeEnabled()
   await page.setViewportSize({ width: 375, height: 750 })
-  await trigger.click()
+  await expect(panel).toHaveCount(0)
+  await page.getByRole('button', { name: 'Entry actions' }).click()
+  await page.getByRole('menuitem', { name: 'Import…' }).click()
   await expect(dialog).toContainText('including unsaved changes')
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
@@ -308,31 +351,40 @@ test('configuration import leaves an editable draft and never saves automaticall
   await expect(editor).toContainText('path: articles')
 })
 
-test('configured projects expose import in the header and keep the standard file menu', async ({
-  page,
-}) => {
-  await page.goto('/github/pagescms/fixture/main/configuration')
-  const header = page.locator('[data-slot="repository-page-header"]')
-  const trigger = header.getByRole('button', { name: 'Import', exact: true })
-  await expect(trigger).toBeEnabled()
-  await expect(trigger).toHaveAttribute('data-variant', 'outline')
-  await expect(
-    page.getByRole('region', { name: 'Configuration setup' }),
-  ).toHaveCount(0)
-  await header.getByRole('button', { name: 'Entry actions' }).click()
-  await expect(
-    page.getByRole('menuitem', { name: 'View on GitHub' }),
-  ).toBeVisible()
-  await expect(page.getByRole('menuitem', { name: /Import/ })).toHaveCount(0)
-  await page.keyboard.press('Escape')
-  await page.setViewportSize({ width: 375, height: 750 })
-  await trigger.click()
-  await expect(page.getByRole('dialog')).toContainText(
-    'including unsaved changes',
-  )
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(
-    page.getByRole('button', { name: 'Save', exact: true }),
-  ).toBeDisabled()
-})
+for (const width of [375, 1280]) {
+  test(`configured projects expose import in the file menu alongside GitHub at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 750 })
+    await page.goto('/github/pagescms/fixture/main/configuration')
+    const header = page.locator('[data-slot="repository-page-header"]')
+    await expect(header.getByRole('button', { name: /Import/ })).toHaveCount(0)
+    const trigger = header.getByRole('button', { name: 'Entry actions' })
+    await expect(
+      page.getByRole('region', { name: 'Configuration setup' }),
+    ).toHaveCount(0)
+    await expect(
+      page.getByRole('textbox', { name: 'Configuration' }),
+    ).toBeVisible()
+    await trigger.press('Enter')
+    await expect(
+      page.getByRole('menuitem', { name: 'View on GitHub' }),
+    ).toBeVisible()
+    const item = page.getByRole('menuitem', { name: 'Import…' })
+    await expect(item).toBeVisible()
+    await expect(
+      page.getByRole('menuitem', { name: /Auto-generate/ }),
+    ).toHaveCount(0)
+    await expect(item).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog')).toContainText(
+      'including unsaved changes',
+    )
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+    await expect(
+      page.getByRole('button', { name: 'Save', exact: true }),
+    ).toBeDisabled()
+  })
+}

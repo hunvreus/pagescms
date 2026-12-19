@@ -13,6 +13,10 @@
 - Preserve date offsets, seconds and fractional precision when other fields change. Stop populating missing dates on existing entries. New date defaults use UTC unless a timezone is configured.
 - Show the filename when editing collection entries with `filename.field: true`. Save filename and content changes in a single commit. [#509](https://github.com/hunvreus/pagescms/issues/509)
 
+### Changed
+
+- Move **Import…** into the configuration menu once you have a draft or a saved configuration.
+
 ## 3.4.1 - 2026-12-18
 
 ### Changed

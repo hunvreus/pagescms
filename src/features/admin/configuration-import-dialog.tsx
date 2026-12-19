@@ -24,11 +24,13 @@ export function ConfigurationImportDialog({
   disabled,
   replace,
   onClose,
+  onCloseAutoFocus,
   onImport,
 }: {
   disabled: boolean
   replace: boolean
   onClose: () => void
+  onCloseAutoFocus: (event: Event) => void
   onImport: (value: string) => void
 }) {
   const { t: _t } = useUiMessages()
@@ -73,7 +75,10 @@ export function ConfigurationImportDialog({
         if (!open) onClose()
       }}
     >
-      <DialogContent className="min-w-0 sm:max-w-lg">
+      <DialogContent
+        onCloseAutoFocus={onCloseAutoFocus}
+        className="min-w-0 sm:max-w-lg"
+      >
         <DialogHeader>
           <DialogTitle>
             <UiTrans>Import configuration</UiTrans>

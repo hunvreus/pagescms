@@ -9,20 +9,20 @@ import { REPOSITORY_TEMPLATES } from '#/shared/repository-templates'
 import type { RepositoryTemplate } from '#/shared/repository-templates'
 
 const logoPositions: Record<string, string> = {
-  hugo: 'left-3 top-2 -rotate-15',
-  sveltekit: 'left-20 -top-1 rotate-12',
-  eleventy: 'right-1 top-4 rotate-15',
-  gatsby: 'left-8 top-30 rotate-12',
-  vitepress: 'left-24 top-28 -rotate-15',
-  docusaurus: 'right-0 top-31 rotate-12',
-  nextjs: 'left-2 top-16 -rotate-12 z-10 size-14 opacity-100',
-  nuxt: 'right-2 top-15 rotate-12 z-10 size-14 opacity-100',
-  astro: 'left-16 top-11 z-20 size-16 opacity-100 shadow-md',
+  hugo: 'left-2 top-1 -rotate-15',
+  sveltekit: 'left-16 top-1 rotate-12',
+  eleventy: 'right-2 top-1 rotate-15',
+  gatsby: 'left-4 bottom-1 rotate-12',
+  vitepress: 'left-18 bottom-1 -rotate-15',
+  docusaurus: 'right-1 bottom-1 rotate-12',
+  nextjs: 'left-1.5 top-9 -rotate-12 z-10 size-12 opacity-100',
+  nuxt: 'right-1.5 top-9 rotate-12 z-10 size-12 opacity-100',
+  astro: 'left-13 top-8 z-20 size-14 opacity-100 shadow-md',
 }
 
 function TemplateArtwork() {
   return (
-    <div className="relative h-40 w-48">
+    <div className="relative size-full">
       {REPOSITORY_TEMPLATES.map((template) => {
         const position = logoPositions[template.framework]
         if (!position) return null
@@ -30,7 +30,7 @@ function TemplateArtwork() {
           <span
             key={template.id}
             className={cn(
-              'absolute grid size-10 place-items-center rounded-[25%] border bg-background opacity-35 shadow-sm',
+              'absolute grid size-8 place-items-center rounded-[25%] border bg-background opacity-35 shadow-sm',
               position,
             )}
           >

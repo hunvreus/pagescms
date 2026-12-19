@@ -1204,7 +1204,7 @@ function EditorHeader({
                     busy={busy}
                     triggerRef={triggerRef}
                     onCloseAutoFocus={onCloseAutoFocus}
-                    disabled={saving || deleting || renaming}
+                    disabled={busy || saving || deleting || renaming}
                     href={
                       canViewGitHub && initial.sha
                         ? `https://github.com/${encodeURIComponent(coordinates.owner)}/${encodeURIComponent(coordinates.repo)}/blob/${encodeURIComponent(coordinates.branch)}/${coordinates.path.split('/').map(encodeURIComponent).join('/')}`

@@ -92,6 +92,12 @@ export interface ConfigurationSetupOptions {
   note?: ReactNode
 }
 
+export interface ConfigurationMenuAction {
+  label: ReactNode
+  disabled: boolean
+  onSelect: (trigger: HTMLButtonElement | null) => void
+}
+
 export interface ConfigurationEditorContributionProps {
   accountId: string
   owner: string
@@ -103,10 +109,12 @@ export interface ConfigurationEditorContributionProps {
   onChange: (source: string) => void
   /** Lock editing and Save while a contribution is preparing a replacement. */
   onBusyChange?: (busy: boolean) => void
-  /** Default setup panel until the first configuration is saved; retain it when this contribution is unavailable. */
+  /** Default setup panel for an empty, unsaved configuration; retain it when this contribution is unavailable. */
   setup?: ReactNode
   /** Add an action to the first-run panel alongside import and documentation. */
   renderSetup?: (options: ConfigurationSetupOptions) => ReactNode
+  /** Register an editor menu item outside setup. Clear with null on cleanup. */
+  onMenuActionChange?: (action: ConfigurationMenuAction | null) => void
   /** Render shared contribution actions in the configuration page header. */
   renderActions?: (content: ReactNode) => ReactNode
 }
