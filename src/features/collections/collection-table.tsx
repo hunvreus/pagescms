@@ -1,3 +1,4 @@
+import { dateSortKey } from '#/lib/date-field'
 import {
   CollectionDataCell,
   CollectionDataRow,
@@ -144,6 +145,14 @@ function entryValue(entry: CollectionItem, column: CollectionColumn) {
   if (entry.type === 'dir') return
   if (column.systemLabel === 'name') return entry.name
   return collectionValue(entry.fields, column.path)
+}
+
+function sortValue(entry: CollectionItem, column: CollectionColumn) {
+  const value = entryValue(entry, column)
+  return (column.type === 'date' || column.type === 'datetime') &&
+    typeof value === 'string'
+    ? dateSortKey(value, column.field)
+    : value
 }
 
 function pageOptions(current: number, count: number) {
@@ -294,13 +303,13 @@ export function CollectionTable({
   const fluidColumn = collectionFluidColumn(model)
   const columns = useMemo(() => {
     const valueColumns = model.columns.map((column, index) =>
-      helper.accessor((entry) => entryValue(entry, column), {
+      helper.accessor((entry) => sortValue(entry, column), {
         id: column.path,
         enableGlobalFilter: false,
         enableSorting: model.sortFields.includes(column.path),
         sortFn: 'alphanumeric',
         sortUndefined: model.foldersFirst ? 'first' : 'last',
-        cell: ({ row, getValue }) => {
+        cell: ({ row }) => {
           const entry = row.original
           const isPrimary = column.path === model.primary
           const isTreeControl = model.layout === 'tree' && index === 0
@@ -320,7 +329,7 @@ export function CollectionTable({
                 column={column}
                 media={media}
                 repository={repository}
-                value={getValue()}
+                value={entryValue(entry, column)}
               />
             )
 

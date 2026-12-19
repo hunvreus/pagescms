@@ -226,3 +226,30 @@ describe('setFrontmatterDelimiters', () => {
     ).toThrow('two strings')
   })
 })
+
+it('keeps quoted and native temporal values separate, including multiline text', () => {
+  const source = [
+    'description = """',
+    'when = 1999-01-01',
+    '"""',
+    'day = 2024-02-29',
+    'label = "2024-02-29"',
+    'rows = [{ at = 2026-04-01T00:30:45.123456789Z },{ at = "2026-04-01T00:30:45.123456788Z" }]',
+    'time = 10:15:20.123456',
+  ].join('\n')
+  const copy = parseContent(source, { format: 'toml' }) as {
+    rows: { at: string }[]
+  }
+  expect(copy.rows[0].at).toBe('2026-04-01T00:30:45.123456789Z')
+  copy.rows.reverse()
+  const result = serializeContent(copy, {
+    format: 'toml',
+    originalSource: source,
+  })
+  expect(result).toContain('day = 2024-02-29')
+  expect(result).toContain('label = "2024-02-29"')
+  expect(result).toContain('time = 10:15:20.123456')
+  expect(result).toContain('at = 2026-04-01T00:30:45.123456789Z')
+  expect(result).toContain('at = "2026-04-01T00:30:45.123456788Z"')
+  expect(parseContent(result, { format: 'toml' })).toEqual(copy)
+})

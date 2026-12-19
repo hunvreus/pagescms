@@ -49,7 +49,7 @@ export function transformContentFields(
       settings.initializeMissing !== false &&
       (!(field.name in result) || result[field.name] === null)
     ) {
-      const initialized = initializeStructuredContent([field])
+      const initialized = initializeStructuredContent([field], undefined, true)
       if (field.name in initialized)
         result[field.name] = initialized[field.name]
       continue
@@ -70,9 +70,10 @@ export function transformContentFields(
           settings,
         )
       if (!definition && settings.customOnly) return value
-      if (!definition && field.type === 'date')
+      if (!definition && field.type === 'date') {
         return transformDateValue(value, field, direction) as
           JsonValue | undefined
+      }
       // Keep saved labels available until a reference resolves; writes stay scalar.
       if (
         !definition &&

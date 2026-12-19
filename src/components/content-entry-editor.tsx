@@ -584,6 +584,7 @@ function StructuredEntryEditor({
     initial.mode === 'structured-list' ? initial.list : undefined,
     error,
     initial.i18n?.scheme === 'fields' ? localizationSchema : undefined,
+    sha ? savedContent : undefined,
   )
   const deletion = useEntryDeletion(
     coordinates,

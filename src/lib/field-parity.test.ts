@@ -94,11 +94,11 @@ describe('field parity', () => {
     ])
   })
 
-  it('initializes local dates, times, and explicit formatted defaults', () => {
+  it('initializes UTC dates, times, and formatted defaults only on creation', () => {
     expect(
       defaultDateValue(
         { options: { time: true } },
-        new Date(2026, 9, 2, 14, 25),
+        new Date(Date.UTC(2026, 9, 2, 14, 25)),
       ),
     ).toBe('2026-10-02T14:25')
     expect(
@@ -127,7 +127,7 @@ describe('field parity', () => {
         {},
         'read',
       ),
-    ).toEqual({ when: '2026-10-02' })
+    ).toEqual({})
   })
 
   it('retains custom regex error messages', () => {

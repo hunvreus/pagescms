@@ -15,7 +15,15 @@ import {
   normalizeFieldValue,
   referenceOption,
 } from '#/lib/field-value-shapes'
-import { parseFieldDate } from '#/lib/date-field'
+import {
+  dateView,
+  editDate,
+  editedClock,
+  zoneName,
+  possibleOffsets,
+  offsetLabel,
+  isClockEdit,
+} from '#/lib/date-field'
 
 import type { FieldRendererProps } from './field-renderer-registry'
 import type { JsonObject } from '#/shared/json'
@@ -136,31 +144,94 @@ function DateRenderer({
   renderField,
 }: FieldRendererProps) {
   const settings = options(field)
+  const { t } = useUiMessages()
+  const view = dateView(value, field)
+  const zone = zoneName(field)
+  const offset = view?.offset
+  const raw = typeof value === 'string' && value !== '' && !view
+  const local = view?.local ?? ''
+  const floating =
+    zone && view && typeof value === 'string' && offset === undefined
+  const choices = zone && local && !floating ? possibleOffsets(local, zone) : []
+  const disabledInput = disabled || field.readonly === true
+  const infoId = id + '-timezone'
+  const hasInfo = !!zone || offset !== undefined
   return renderField(
-    <Input
-      aria-invalid={invalid || undefined}
-      aria-describedby={errorId}
-      disabled={disabled && field.readonly !== true}
-      readOnly={field.readonly === true}
-      id={id}
-      max={typeof settings.max === 'string' ? settings.max : undefined}
-      min={typeof settings.min === 'string' ? settings.min : undefined}
-      step={
-        typeof settings.step === 'number' || settings.step === 'any'
-          ? settings.step
-          : undefined
-      }
-      required={required}
-      type={
-        typeof value === 'string' && value && !parseFieldDate(value, field)
-          ? 'text'
-          : settings.time === true
-            ? 'datetime-local'
-            : 'date'
-      }
-      value={typeof value === 'string' ? value : ''}
-      onChange={(event) => onChange(event.target.value)}
-    />,
+    <div className="grid gap-2">
+      <Input
+        aria-invalid={invalid || undefined}
+        aria-describedby={
+          [errorId, hasInfo ? infoId : undefined].filter(Boolean).join(' ') ||
+          undefined
+        }
+        disabled={disabled && field.readonly !== true}
+        readOnly={field.readonly === true}
+        id={id}
+        max={typeof settings.max === 'string' ? settings.max : undefined}
+        min={typeof settings.min === 'string' ? settings.min : undefined}
+        step={
+          typeof settings.step === 'number' || settings.step === 'any'
+            ? settings.step
+            : local.length > 16
+              ? 'any'
+              : undefined
+        }
+        required={required}
+        type={raw ? 'text' : settings.time === true ? 'datetime-local' : 'date'}
+        value={raw ? value : local.slice(0, 23)}
+        onChange={(event) =>
+          onChange(
+            raw
+              ? event.target.value
+              : editDate(event.target.value, field, offset, value),
+          )
+        }
+      />
+      {hasInfo && (
+        <div
+          id={infoId}
+          className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
+          aria-live="polite"
+        >
+          {floating
+            ? t({
+                message:
+                  'Saved without a timezone. Editing this time will apply the configured timezone.',
+              })
+            : zone}
+          {choices.length === 2 ? (
+            <>
+              {offset === undefined &&
+                t({ message: 'This time occurs twice. Choose an offset.' })}
+              {choices.map((choice) => (
+                <Button
+                  key={choice}
+                  type="button"
+                  disabled={disabledInput}
+                  size="sm"
+                  variant={offset === choice ? 'default' : 'outline'}
+                  aria-pressed={offset === choice}
+                  onClick={() =>
+                    choice !== offset &&
+                    onChange({
+                      local: editedClock(local, field),
+                      timezone: zone!,
+                      offset: choice,
+                    })
+                  }
+                >
+                  UTC{offsetLabel(choice)}
+                </Button>
+              ))}
+            </>
+          ) : offset !== undefined ? (
+            'UTC' + offsetLabel(offset)
+          ) : isClockEdit(value) && !choices.length ? (
+            t({ message: 'This time does not exist. Choose another time.' })
+          ) : null}
+        </div>
+      )}
+    </div>,
   )
 }
 

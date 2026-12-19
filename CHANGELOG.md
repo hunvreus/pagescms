@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- Set `options.timezone` on a date and time field to share one clock across editors. Check skipped and repeated local times before saving. [#247](https://github.com/hunvreus/pagescms/issues/247)
+
+### Fixed
+
+- Preserve date offsets, seconds and fractional precision when other fields change. Stop populating missing dates on existing entries. New date defaults use UTC unless a timezone is configured.
+
 ## 3.4.1 - 2026-12-18
 
 ### Changed

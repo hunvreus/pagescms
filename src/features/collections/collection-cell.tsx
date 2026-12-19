@@ -8,7 +8,7 @@ import { marked } from 'marked'
 import { Badge } from '#/components/ui/badge'
 import { MediaThumbnail } from '#/components/media-thumbnail'
 import { mediaInputPath, resolveFieldMedia } from '#/lib/media-field-values'
-import { parseFieldDate } from '#/lib/date-field'
+import { dateView } from '#/lib/date-field'
 import { customFieldViews } from '#/features/editor/fields/custom-field-components'
 import { referenceOption } from '#/lib/field-value-shapes'
 import { selectOptions } from '#/lib/select-options'
@@ -149,19 +149,13 @@ function dateValue(
 ) {
   const item = firstValue(value)
   if (typeof item !== 'string') return ''
-  const calendar = parseFieldDate(item, field, true)
-  const parsed = calendar
-    ? new Date(
-        Date.UTC(
-          calendar.getFullYear(),
-          calendar.getMonth(),
-          calendar.getDate(),
-          calendar.getHours(),
-          calendar.getMinutes(),
-          calendar.getSeconds(),
-        ),
-      )
-    : new Date(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(item) ? item : `${item}Z`)
+  const view = dateView(item, field, true)
+  if (!view) return item
+  const parsed = new Date(
+    view.local.length === 10
+      ? view.local + 'T00:00:00Z'
+      : view.local.slice(0, 23) + 'Z',
+  )
   if (Number.isNaN(parsed.valueOf())) return item
   return new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',

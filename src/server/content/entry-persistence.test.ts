@@ -663,3 +663,360 @@ describe('localized content persistence', () => {
     expect(putFile).not.toHaveBeenCalled()
   })
 })
+
+describe('date persistence across entry read, save and reopen', () => {
+  const at = {
+    name: 'at',
+    type: 'date',
+    options: {
+      time: true,
+      format: "yyyy-MM-dd'T'HH:mm:ssXXX",
+      timezone: 'Europe/Paris',
+    },
+  }
+  const items = [
+    { at: '2026-10-25T02:30:45.123456789+02:00' },
+    { at: '2026-10-25T02:30:45.123456789+01:00' },
+  ]
+  const schemaFields = [
+    { name: 'title', type: 'string' },
+    at,
+    { name: 'rows', type: 'object', list: true, fields: [at] },
+    {
+      name: 'layout',
+      type: 'block',
+      list: true,
+      blocks: [{ name: 'event', fields: [at] }],
+    },
+    { name: 'dates', type: 'date', options: at.options, list: true },
+    { name: 'missing', type: 'date' },
+    { name: 'cleared', type: 'date' },
+    { name: 'empty', type: 'date' },
+  ]
+  it.each([
+    'json',
+    'yaml',
+    'toml',
+    'json-frontmatter',
+    'yaml-frontmatter',
+    'toml-frontmatter',
+  ] as const)(
+    'keeps offset, precision, absent dates, arrays and blocks in %s',
+    async (format) => {
+      for (const merge of [true, false]) {
+        const { input, files, getFile, putFile } = setup(format, merge)
+        const path = 'content/dated.md'
+        state.configuration = {
+          settings: { content: { merge } },
+          content: [
+            {
+              name: 'entries',
+              type: 'collection',
+              path: 'content',
+              format,
+              fields: schemaFields,
+            },
+          ],
+        }
+        const initial = {
+          title: 'Old',
+          at: '2026-05-12T00:30:45+02:00',
+          rows: items,
+          dates: items.map((v) => v.at),
+          layout: items.map((item) => ({ ...item, _block: 'event' })),
+          ...(format.startsWith('toml') ? {} : { cleared: null, empty: '' }),
+        }
+        const source = serializeContent(initial, { format })
+        files.set(path, { source, sha: 'sha' })
+        const loaded = await loadRawEntry({ ...input, path })
+        if (loaded.mode !== 'structured') throw new Error('structured expected')
+        expect(loaded.content).toMatchObject(initial)
+        const changed = {
+          ...loaded.content,
+          title: 'New',
+          rows: [...items].reverse(),
+        }
+        const saved = await saveStructuredEntry({
+          ...input,
+          path,
+          sha: 'sha',
+          content: changed,
+        })
+        expect(putFile).toHaveBeenCalledOnce()
+        // Distinguishing existing null/empty dates from an explicit clear
+        // needs the same revision check as preserving native TOML values.
+        expect(getFile).toHaveBeenCalledTimes(2)
+        expect(parseContent(saved.entry.source, { format })).toMatchObject({
+          ...initial,
+          title: 'New',
+          rows: [...items].reverse(),
+        })
+        const reopened = await loadRawEntry({ ...input, path })
+        expect(reopened).toMatchObject({ content: changed })
+        expect(reopened).not.toHaveProperty('content.missing')
+      }
+    },
+  )
+  it('keeps native TOML dates on reorder with nanoseconds, a space separator, and comments', async () => {
+    const { input, files } = setup('toml', false)
+    const path = 'content/post.toml'
+    state.configuration = {
+      content: [
+        {
+          name: 'entries',
+          type: 'collection',
+          path: 'content',
+          format: 'toml',
+          fields: schemaFields,
+        },
+      ],
+    }
+    const source =
+      'title = "Old"\n# 2000-01-01\n[[rows]]\nat = 2026-10-25 02:30:45.123456789+02:00\n[[rows]]\nat = 2026-10-25T02:30:45.123456789+01:00'
+    files.set(path, { source, sha: 'sha' })
+    const loaded = await loadRawEntry({ ...input, path })
+    if (
+      loaded.mode !== 'structured' ||
+      !('rows' in loaded.content) ||
+      !Array.isArray(loaded.content.rows)
+    )
+      throw new Error('Expected rows')
+    const saved = await saveStructuredEntry({
+      ...input,
+      path,
+      sha: 'sha',
+      content: { title: 'New', rows: [...loaded.content.rows].reverse() },
+    })
+    expect(saved.entry.source).toContain(
+      'at = 2026-10-25 02:30:45.123456789+02:00',
+    )
+    expect(saved.entry.source).toContain(
+      'at = 2026-10-25T02:30:45.123456789+01:00',
+    )
+    expect(saved.entry.source.indexOf('+01:00')).toBeLessThan(
+      saved.entry.source.indexOf('+02:00'),
+    )
+  })
+  it('only carries over an existing floating clock from the same revision and field', async () => {
+    const { input, putFile, files } = setup('json', false)
+    const path = 'content/old.json'
+    state.configuration = {
+      content: [
+        {
+          name: 'entries',
+          type: 'collection',
+          path: 'content',
+          format: 'json',
+          fields: schemaFields,
+        },
+      ],
+    }
+    files.set(path, {
+      source: JSON.stringify({ at: '2026-03-29T02:30' }),
+      sha: 'sha',
+    })
+    const loaded = await loadRawEntry({ ...input, path })
+    if (loaded.mode !== 'structured') throw Error('Expected structured')
+    await expect(
+      saveStructuredEntry({
+        ...input,
+        path,
+        sha: 'sha',
+        content: { at: { floatingDate: '2026-03-29T02:31' } },
+      }),
+    ).rejects.toThrow(/valid date/)
+    await expect(
+      saveStructuredEntry({
+        ...input,
+        path,
+        sha: 'sha',
+        content: { rows: [loaded.content] },
+      }),
+    ).rejects.toThrow(/skipped/)
+    await expect(
+      saveStructuredEntry({
+        ...input,
+        path,
+        sha: 'wrong',
+        content: loaded.content,
+      }),
+    ).rejects.toThrow(/saved while/)
+    expect(putFile).not.toHaveBeenCalled()
+    const save = await saveStructuredEntry({
+      ...input,
+      path,
+      sha: 'sha',
+      content: { ...loaded.content, title: 'New' },
+    })
+    expect(JSON.parse(save.entry.source)).toEqual({
+      title: 'New',
+      at: '2026-03-29T02:30',
+    })
+  })
+  it('preserves distinct localized clocks through a title edit', async () => {
+    const { input, files } = setup('json', false)
+    const path = 'content/locales.json'
+    state.configuration = normalizeConfiguration({
+      i18n: { locales: ['en', 'fr'] },
+      content: [
+        {
+          name: 'entries',
+          type: 'collection',
+          path: 'content',
+          format: 'json',
+          i18n: { scheme: 'fields' },
+          fields: [
+            { name: 'title', type: 'string' },
+            { ...at, localized: true },
+          ],
+        },
+      ],
+    })
+    const dates = { en: items[0].at, fr: items[1].at, retired: '2026-05-12' }
+    files.set(path, {
+      source: JSON.stringify({ title: 'Start', at: dates }),
+      sha: 'sha',
+    })
+    const loaded = await loadRawEntry({ ...input, path })
+    if (loaded.mode !== 'structured') throw Error('Expected structured')
+    const saved = await saveStructuredEntry({
+      ...input,
+      path,
+      sha: 'sha',
+      content: { ...loaded.content, title: 'Finish' },
+    })
+    expect(JSON.parse(saved.entry.source)).toEqual({
+      title: 'Finish',
+      at: dates,
+    })
+  })
+  it('refuses stale zone rules and invalid clocks before writing', async () => {
+    const { input, putFile } = setup('json', false)
+    state.configuration = {
+      content: [
+        {
+          name: 'entries',
+          type: 'collection',
+          path: 'content',
+          format: 'json',
+          fields: schemaFields,
+        },
+      ],
+    }
+    for (const value of [
+      '2026-03-29T02:30',
+      '2026-10-25T02:30',
+      { timezone: 'Europe/Paris', local: '2026-10-25T02:30', offset: 180 },
+    ]) {
+      await expect(
+        saveStructuredEntry({
+          ...input,
+          path: 'content/a.json',
+          sha: 'sha',
+          content: { at: value },
+        }),
+      ).rejects.toThrow()
+    }
+    expect(putFile).not.toHaveBeenCalled()
+  })
+})
+
+describe('date compatibility with existing content', () => {
+  const format = "yyyy-MM-dd'T'HH:mm:ssXXX"
+  const paris = { time: true, timezone: 'Europe/Paris' }
+  function fixture(
+    options: Record<string, unknown>,
+    value: string,
+    merge = false,
+  ) {
+    const setupData = setup('json', merge)
+    const path = 'content/dated.json'
+    state.configuration = normalizeConfiguration({
+      settings: { content: { merge } },
+      content: [
+        {
+          name: 'entries',
+          path: 'content',
+          type: 'collection',
+          format: 'json',
+          fields: [
+            { name: 'title', type: 'string' },
+            { name: 'at', type: 'date', options },
+          ],
+        },
+      ],
+    })
+    setupData.files.set(path, {
+      source: JSON.stringify({ title: 'Before', at: value }),
+      sha: 'sha',
+    })
+    return { ...setupData, request: { ...setupData.input, path, sha: 'sha' } }
+  }
+  it.each([
+    [{ format }, '2026-05-12'],
+    [{ format: 'dd/MM/yyyy' }, '2026-05-12'],
+    [paris, '2026-05-12'],
+    [{ ...paris, step: 60, format }, '2026-04-17T13:41:33+02:00'],
+    [{ time: true, format: "yyyy-MM-dd'T'HH:mm:ss" }, '2026-06-01T10:00'],
+    [paris, '2026-03-29T02:30'],
+  ] as const)(
+    'round trips legacy values through string APIs %j %s',
+    async (options, at) => {
+      for (const merge of [true, false]) {
+        const { request } = fixture(options, at, merge)
+        const loaded = await loadRawEntry(request)
+        if (loaded.mode !== 'structured') throw Error('expected structured')
+        expect(loaded.content.at).toBe(at)
+        const saved = await saveStructuredEntry({
+          ...request,
+          content: { ...loaded.content, title: 'After' },
+        })
+        expect(JSON.parse(saved.entry.source)).toEqual({ title: 'After', at })
+        expect(await loadRawEntry(request)).toMatchObject({
+          content: { title: 'After', at },
+        })
+      }
+    },
+  )
+  it('matches the picker string against a custom stored date before checking step', async () => {
+    const at = '01/06/2026 10:00:30'
+    const { request } = fixture(
+      { time: true, format: 'dd/MM/yyyy HH:mm:ss', step: 60 },
+      at,
+    )
+    const loaded = await loadRawEntry(request)
+    if (loaded.mode !== 'structured') throw Error('expected structured')
+    expect(loaded.content.at).toBe('2026-06-01T10:00:30')
+    const saved = await saveStructuredEntry({
+      ...request,
+      content: { ...loaded.content, title: 'After' },
+    })
+    expect(JSON.parse(saved.entry.source)).toEqual({ title: 'After', at })
+  })
+  it('still validates newly supplied off-step values', async () => {
+    const { request } = fixture(
+      { ...paris, format, step: 60 },
+      '2026-04-17T13:41:33+02:00',
+    )
+    await expect(
+      saveStructuredEntry({
+        ...request,
+        content: { at: '2026-04-17T13:41:34+02:00' },
+      }),
+    ).rejects.toThrow(/step/)
+  })
+  it('omits a cleared date and preserves the normal single PUT path', async () => {
+    const { request, getFile } = fixture({}, '2026-01-01')
+    const saved = await saveStructuredEntry({
+      ...request,
+      content: { title: 'After', at: '2026-02-02' },
+    })
+    expect(getFile).not.toHaveBeenCalled()
+    const clear = await saveStructuredEntry({
+      ...request,
+      sha: saved.sha,
+      content: { title: 'After', at: '' },
+    })
+    expect(JSON.parse(clear.entry.source)).toEqual({ title: 'After' })
+  })
+})

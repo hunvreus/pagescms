@@ -1,3 +1,4 @@
+import { timezoneIssue } from '#/lib/date-field'
 import { isRecord } from '#/shared/json'
 import { filenamePathIssue, filenameTemplatePath } from '#/lib/content-filename'
 import { ICON_NAME_PATTERN } from '#/lib/icon-name'
@@ -680,6 +681,15 @@ const generateFieldObjectSchema = (
           })
         }
 
+        if (data.type === 'date' && isRecord(data.options)) {
+          const message = timezoneIssue(data.options)
+          if (message)
+            ctx.addIssue({
+              code: 'custom',
+              message,
+              path: ['options', 'timezone'],
+            })
+        }
         if (data.blockKey !== undefined && data.type !== 'block') {
           ctx.addIssue({
             code: 'custom',

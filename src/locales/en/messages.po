@@ -5107,6 +5107,10 @@ msgstr "Save alt text"
 msgid "Save changes"
 msgstr "Save changes"
 
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "Saved without a timezone. Editing this time will apply the configured timezone."
+msgstr "Saved without a timezone. Editing this time will apply the configured timezone."
+
 #: ../features/collections/collection-table.tsx
 msgid "Saving…"
 msgstr "Saving…"
@@ -5910,6 +5914,14 @@ msgstr "This removes the item from the list."
 #: ../features/repository/repository-unavailable-error.tsx
 msgid "This repository may not exist, or you may not have access to it."
 msgstr "This repository may not exist, or you may not have access to it."
+
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "This time does not exist. Choose another time."
+msgstr "This time does not exist. Choose another time."
+
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "This time occurs twice. Choose an offset."
+msgstr "This time occurs twice. Choose an offset."
 
 #: ../features/admin/admin-page.tsx
 msgid "This user will be signed out of every session and their integration credentials will be revoked. They can sign in again."

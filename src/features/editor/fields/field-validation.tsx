@@ -1,3 +1,4 @@
+import { preserveEntryDates } from '#/lib/entry-dates'
 import {
   createContext,
   useCallback,
@@ -64,6 +65,7 @@ export function useFieldValidation(
   list?: unknown,
   externalError?: unknown,
   localizationSchema?: Record<string, unknown>,
+  baseline?: JsonObject | JsonValue[],
 ) {
   const [issues, setIssues] = useState<FieldIssue[]>([])
   const [unrendered, setUnrendered] = useState<FieldIssue[]>([])
@@ -144,22 +146,30 @@ export function useFieldValidation(
     )
   }, [])
 
+  function check(content: JsonObject | JsonValue[]) {
+    const document = baseline
+      ? preserveEntryDates(
+          localizationSchema ?? { fields, list },
+          content,
+          baseline,
+          false,
+        )
+      : content
+    return localizationSchema
+      ? localizedContentIssues(localizationSchema, document, media)
+      : contentValidationIssues(fields, document, media, list)
+  }
+
   return {
     root,
     issues,
     getIssues: () => activeIssues.current,
     unrenderedIssues: unrendered.filter((issue) => issues.includes(issue)),
     validate(content: JsonObject | JsonValue[]) {
-      return show(
-        localizationSchema
-          ? localizedContentIssues(localizationSchema, content, media)
-          : contentValidationIssues(fields, content, media, list),
-      )
+      return show(check(content))
     },
     assert(content: JsonObject | JsonValue[]) {
-      const next = localizationSchema
-        ? localizedContentIssues(localizationSchema, content, media)
-        : contentValidationIssues(fields, content, media, list)
+      const next = check(content)
       if (!show(next)) throw fieldValidationError(next)
     },
     accept(error: unknown) {
