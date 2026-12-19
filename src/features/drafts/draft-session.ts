@@ -79,6 +79,9 @@ export class DraftSession<T> {
   }
 
   getSnapshot = () => this.state
+  get localRevision() {
+    return this.revision
+  }
   subscribe = (listener: () => void) => {
     this.listeners.add(listener)
     return () => {

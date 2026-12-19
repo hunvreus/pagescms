@@ -45,8 +45,22 @@ import {
 import type { ContentCoordinates } from './content-mutations'
 import type { readRawEntry as getRawEntry } from '#/server/services/content'
 import type { getCollection } from '#/client/api/collections'
+import type { RenameEdit } from '#/shared/requests/entry-write'
 import type { DraftSession } from '#/features/drafts/draft-session'
+import { isContentConflict } from '#/shared/content-conflict'
+import { fieldValidationIssues } from '#/shared/field-validation-error'
 import { queryKeys } from '#/client/queries/keys'
+
+export type EntryDraftHandle = Pick<
+  DraftSession<unknown>,
+  | 'flush'
+  | 'retain'
+  | 'detach'
+  | 'localError'
+  | 'acknowledge'
+  | 'localRevision'
+  | 'summary'
+>
 
 type FileCoordinates = ContentCoordinates & { path: string }
 export function useEntryActions() {
@@ -162,10 +176,7 @@ export function useEntryActions() {
     coordinates: FileCoordinates,
     sha: string,
     href?: string,
-    draft?: Pick<
-      DraftSession<unknown>,
-      'flush' | 'retain' | 'detach' | 'localError'
-    >,
+    draft?: EntryDraftHandle,
   ) {
     const origin = router.state.location.href
     const draftKey = key(coordinates)
@@ -213,17 +224,15 @@ export function useEntryActions() {
   async function changePath(
     coordinates: FileCoordinates,
     sha: string,
-    request: { filename?: string; newPath?: string },
+    request: { filename?: string; newPath?: string; edit?: RenameEdit },
     hrefBase?: string,
-    draft?: Pick<
-      DraftSession<unknown>,
-      'flush' | 'retain' | 'detach' | 'localError'
-    >,
+    draft?: EntryDraftHandle,
   ) {
+    const { edit, ...destinationRequest } = request
     const confirmedMoves = await confirmRename({
       ...repositoryRequest(coordinates),
       sha,
-      ...request,
+      ...destinationRequest,
     })
     if (!confirmedMoves) return null
     const origin = router.state.location.href
@@ -243,8 +252,13 @@ export function useEntryActions() {
       id: draftKey ?? coordinates.path,
       coordinates,
       destination,
+      expectedAccount: draft?.summary.account,
       filename: filename.trim(),
       kind: 'rename',
+      handledError: edit
+        ? (error) =>
+            isContentConflict(error) || Boolean(fieldValidationIssues(error))
+        : undefined,
       title: coordinates.path,
       retain: draft ? () => draft.retain() : undefined,
       prepare: async () => {
@@ -280,6 +294,7 @@ export function useEntryActions() {
               ...repositoryRequest(coordinates),
               sha,
               filename: request.filename!,
+              edit,
               confirmedMoves,
             }),
       confirmed: async (result, isActiveAccount) => {
@@ -297,6 +312,14 @@ export function useEntryActions() {
         }
         if (draftKey) {
           try {
+            if (edit && result.updated && draft) {
+              await draft.acknowledge(
+                edit.value,
+                result.persisted ?? edit.value,
+                result.sha,
+              )
+              revision = draft.localRevision
+            }
             await relocateEntryDraft(draftKey, revision, destination)
             draft?.detach()
           } catch (error) {
@@ -383,11 +406,9 @@ export function useEntryActions() {
     sha: string,
     filename: string,
     hrefBase?: string,
-    draft?: Pick<
-      DraftSession<unknown>,
-      'flush' | 'retain' | 'detach' | 'localError'
-    >,
-  ) => changePath(coordinates, sha, { filename }, hrefBase, draft)
+    draft?: EntryDraftHandle,
+    edit?: RenameEdit,
+  ) => changePath(coordinates, sha, { filename, edit }, hrefBase, draft)
   return {
     remove,
     changeName,

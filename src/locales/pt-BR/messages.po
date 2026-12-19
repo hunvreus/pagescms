@@ -2509,6 +2509,7 @@ msgstr "Insira um endereço de e-mail válido para cada pessoa"
 msgid "Enter a valid email address."
 msgstr "Insira um endereço de e-mail válido."
 
+#: ../components/content-entry-editor.tsx
 #: known-errors.ts
 msgid "Enter a valid filename without a folder path"
 msgstr "Digite um nome de arquivo válido sem o caminho da pasta"
