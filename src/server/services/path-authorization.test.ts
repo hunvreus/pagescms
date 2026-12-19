@@ -95,6 +95,49 @@ beforeEach(() => {
 })
 
 describe('in-process content authorization', () => {
+  it.each([false, true])(
+    'observes only saved content on a rename (updated=%s)',
+    async (updated) => {
+      const { services } = setup()
+      const onContentSaved = vi.fn()
+      mocks.move.mockResolvedValueOnce({ updated })
+      await renameEntry({ ...services, onContentSaved }, user, {
+        ...coordinates,
+        path,
+        sha: 'sha',
+        filename: 'new.md',
+        ...(updated ? { edit: { value: { title: 'Changed' } } } : {}),
+      })
+      expect(onContentSaved).toHaveBeenCalledTimes(updated ? 1 : 0)
+    },
+  )
+
+  it.each([canonical, 'posts/team-b/new.md'])(
+    'requires update access at %s for a rename with edits',
+    async (denied) => {
+      const { services } = setup(
+        (request) =>
+          request.operation !== 'entry.update' ||
+          request.target?.path !== denied,
+      )
+      const commit = vi.fn()
+      mocks.move.mockImplementationOnce(async ({ authorizeMove }) => {
+        await authorizeMove(canonical, 'posts/team-b/new.md')
+        commit()
+      })
+      await expect(
+        renameEntry(services, user, {
+          ...coordinates,
+          path,
+          sha: 'before',
+          filename: 'new.md',
+          edit: { value: 'edited' },
+        }),
+      ).rejects.toThrow()
+      expect(commit).not.toHaveBeenCalled()
+    },
+  )
+
   const operations = [
     (services: ServiceContext) =>
       readCollection(services, user, { ...coordinates, path }),

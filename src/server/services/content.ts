@@ -18,6 +18,7 @@ import { normalizeGitPath } from '#/shared/git-path'
 import { resolveRepositoryPrincipal } from '#/server/access/repository-policy'
 import { repositoryTenant } from '#/server/services/context'
 
+import type { RenameEdit } from '#/shared/requests/entry-write'
 import type { ContentOperations } from '#/lib/content-operations'
 import type { AccessRequest } from '#/server/access/policy'
 import type { ServiceContext, ServiceUser } from '#/server/services/context'
@@ -203,7 +204,7 @@ async function saveEntry(
   kind: 'raw' | 'structured',
 ) {
   data = { ...data, path: normalizeGitPath(data.path) }
-  return services.repositoryAccess.executeMutation(
+  const saved = await services.repositoryAccess.executeMutation(
     user,
     data,
     'single',
@@ -234,6 +235,8 @@ async function saveEntry(
       })
     },
   )
+  services.onContentSaved?.(user.id, services.waitUntil)
+  return saved
 }
 
 export async function planEntryRename(
@@ -378,7 +381,7 @@ async function createEntry(
     parent:
       data.parent === undefined ? undefined : normalizeGitPath(data.parent),
   }
-  return services.repositoryAccess.executeMutation(
+  const saved = await services.repositoryAccess.executeMutation(
     user,
     data,
     'single',
@@ -416,6 +419,8 @@ async function createEntry(
       })
     },
   )
+  services.onContentSaved?.(user.id, services.waitUntil)
+  return saved
 }
 
 export async function createStructuredEntry(
@@ -536,11 +541,12 @@ export async function renameEntry(
   data: EntryInput & {
     sha: string
     filename: string
+    edit?: RenameEdit
     confirmedMoves?: Move[]
   },
 ) {
   data = { ...data, path: normalizeGitPath(data.path) }
-  return services.repositoryAccess.executeMutation(
+  const result = await services.repositoryAccess.executeMutation(
     user,
     data,
     'multi',
@@ -549,8 +555,22 @@ export async function renameEntry(
       return services.access.execute(
         entryWriteRequest('entry.rename', resolved, data),
         async () => {
+          const authorizeRename = moveAuthorizer(services, resolved, data)
           return renameContentEntry({
-            authorizeMove: moveAuthorizer(services, resolved, data),
+            authorizeMove: async (path, newPath) => {
+              await authorizeRename(path, newPath)
+              if (data.edit && path === data.path) {
+                for (const target of [path, newPath]) {
+                  await services.access.execute(
+                    entryWriteRequest('entry.update', resolved, {
+                      ...data,
+                      path: target,
+                    }),
+                    async () => undefined,
+                  )
+                }
+              }
+            },
             database: services.cacheDatabase,
             repositoryAccess: services.repositoryAccess,
             user,
@@ -560,6 +580,8 @@ export async function renameEntry(
       )
     },
   )
+  if (result.updated) services.onContentSaved?.(user.id, services.waitUntil)
+  return result
 }
 
 export async function moveEntry(

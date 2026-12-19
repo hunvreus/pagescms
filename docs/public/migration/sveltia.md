@@ -8,7 +8,7 @@ Start with the GitHub branch that contains your site. If Sveltia uses another Gi
 ## Import your configuration
 
 1. Create a test branch. Find the YAML file your Sveltia admin page loads, often `admin/config.yml` under the site’s public directory. Use the source file containing `collections` or `singletons`.
-2. Open that branch as a project manager in Pages CMS. In **Configuration**, copy any unsaved changes somewhere safe, then choose **Import**.
+2. Open that branch as a project manager in Pages CMS. In **Configuration**, copy any unsaved changes somewhere safe, then choose **Import…** in the setup panel or the **⋮** menu.
 3. Upload the YAML file or paste its contents and choose **Import**. The result replaces the editor draft. Review it before choosing **Save**, which commits `.pages.yml`.
 
 ## Convert a file collection

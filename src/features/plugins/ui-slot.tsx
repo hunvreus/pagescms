@@ -1,4 +1,6 @@
 import { CatchBoundary } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
+import { authenticationQueryOptions } from '#/client/queries/session'
 import { Suspense } from 'react'
 import deployment from '#pagescms/deployment/client'
 import { deferredComponent } from '#/lib/deferred-component'
@@ -15,7 +17,7 @@ function createSlot<TName extends keyof ClientSlotProps>(name: TName) {
     return contributions.map((Contribution, index) => (
       <CatchBoundary
         key={index}
-        getResetKey={() => props.accountId}
+        getResetKey={() => props.accountId ?? null}
         errorComponent={() => null}
         onCatch={(error) =>
           console.warn(`Failed to render plugin slot ${name}`, error)
@@ -27,6 +29,18 @@ function createSlot<TName extends keyof ClientSlotProps>(name: TName) {
       </CatchBoundary>
     ))
   }
+}
+
+const RootSlot = createSlot('appRoot')
+const hasRootSlot = deployment.slots.some((slots) => slots.appRoot)
+
+function SessionSlot() {
+  const { data } = useQuery({ ...authenticationQueryOptions(), enabled: false })
+  return data ? <RootSlot accountId={data.user?.id ?? null} /> : null
+}
+
+export function AppRoot() {
+  return hasRootSlot ? <SessionSlot /> : null
 }
 
 export const ProfileSetupFields = createSlot('profileSetupFields')

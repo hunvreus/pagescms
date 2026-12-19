@@ -2,6 +2,7 @@ import { authorizePolicyBatch } from '#/server/access/policy'
 import { CORE_ROOT_PATHS } from '#/lib/core-route-paths'
 import { assertPluginIds, isRecord } from './identity'
 import type {
+  AccountObserver,
   PluginAuthExtension,
   PluginHandler,
   PluginRoute,
@@ -233,6 +234,16 @@ function assertPluginHandler(pluginId: string, handler: PluginHandler) {
     throw new Error(`Handler path would shadow an editor route: ${path}`)
 }
 
+function composeObservers(hooks: AccountObserver[]) {
+  if (!hooks.length) return undefined
+  return (accountId: string, waitUntil?: (task: Promise<unknown>) => void) => {
+    const task = Promise.allSettled(
+      hooks.map(async (hook) => hook({ accountId })),
+    )
+    waitUntil?.(task)
+  }
+}
+
 export function composeServerPlugins(
   plugins: readonly ServerPlugin[],
   environment: unknown,
@@ -242,6 +253,11 @@ export function composeServerPlugins(
   let mediaProviderResolver: ServerPluginServices['mediaProviderResolver']
   const policies: AccessPolicy[] = []
   const revokers: NonNullable<ServerPluginServices['revokeCredentials']>[] = []
+  const observers = {
+    onAccountCreated: [] as AccountObserver[],
+    onContentSaved: [] as AccountObserver[],
+    onCollaboratorsInvited: [] as AccountObserver[],
+  }
   const guards: NonNullable<ServerPluginServices['beforeAccountDelete']>[] = []
   const leaveHooks: NonNullable<ServerPluginServices['onCollaboratorLeave']>[] =
     []
@@ -262,6 +278,7 @@ export function composeServerPlugins(
           'routes',
           'handlers',
           'auth',
+          ...Object.keys(observers),
           'beforeAccountDelete',
           'revokeCredentials',
           'onCollaboratorLeave',
@@ -367,6 +384,13 @@ export function composeServerPlugins(
         throw new Error(`Invalid credential revoker in plugin ${plugin.id}`)
       revokers.push(services.revokeCredentials)
     }
+    for (const name of Object.keys(observers) as (keyof typeof observers)[]) {
+      const hook = services[name]
+      if (hook === undefined) continue
+      if (typeof hook !== 'function')
+        throw new Error(`Invalid ${name} in plugin ${plugin.id}`)
+      observers[name].push(hook)
+    }
     if (services.beforeAccountDelete) guards.push(services.beforeAccountDelete)
     if (services.onCollaboratorLeave !== undefined) {
       if (typeof services.onCollaboratorLeave !== 'function')
@@ -389,6 +413,13 @@ export function composeServerPlugins(
       pluginRoutes[routeKey] = Object.freeze({ ...route })
     }
   }
+  const notifications: Partial<
+    Record<keyof typeof observers, ReturnType<typeof composeObservers>>
+  > = {}
+  for (const name of Object.keys(observers) as (keyof typeof observers)[]) {
+    if (observers[name].length)
+      notifications[name] = composeObservers(observers[name])
+  }
   return {
     emailProvider,
     mediaProviderResolver,
@@ -405,6 +436,7 @@ export function composeServerPlugins(
             revokers.flatMap((revoke) => revoke(userId)),
         }
       : {}),
+    ...notifications,
     beforeAccountDelete: guards.length
       ? async (input: { accountId: string }) => {
           for (const guard of guards) await guard(input)

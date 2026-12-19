@@ -1117,8 +1117,10 @@ export function createGitHubApi(
       }
     },
 
+    supportsRenameWithEdit: true,
     async renameFile(input: {
       expectedHead?: string
+      source?: string
       moves?: { path: string; newPath: string; sha: string }[]
       owner: string
       repo: string
@@ -1215,6 +1217,23 @@ export function createGitHubApi(
           { path: move.newPath, mode, type: 'blob', sha: move.sha },
         )
       }
+      // Only replace the active translation. All other moves keep their original blobs.
+      let sha = input.sha
+      if (input.source !== undefined) {
+        const target = treeEntries.find((entry) => entry.path === input.newPath)
+        if (!target || target.sha !== input.sha)
+          throw new Error('Invalid atomic rename plan')
+        const blob = requiredRecord(
+          await githubRequest(fetcher, token, `${repositoryPath}/git/blobs`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ content: input.source, encoding: 'utf-8' }),
+          }),
+          'new Git blob',
+        )
+        sha = requiredString(blob.sha, 'new Git blob sha')
+        target.sha = sha
+      }
       const baseTree = root.sha
       const newTree = requiredRecord(
         await githubRequest(fetcher, token, `${repositoryPath}/git/trees`, {
@@ -1255,7 +1274,7 @@ export function createGitHubApi(
       return {
         path: input.path,
         newPath: input.newPath,
-        sha: input.sha,
+        sha,
         commitSha,
         parentCommitSha: headSha,
         ...commitDate(commit),

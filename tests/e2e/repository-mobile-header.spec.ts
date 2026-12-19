@@ -242,13 +242,8 @@ for (const width of [320, 390, 767]) {
             .or(page.getByText('No history found.')),
         ).toBeVisible()
         await page.keyboard.press('Escape')
-        await expect(controls.getByRole('button')).toHaveCount(4)
-        for (const name of [
-          'Import',
-          'Save',
-          'Entry history',
-          'Entry actions',
-        ]) {
+        await expect(controls.getByRole('button')).toHaveCount(3)
+        for (const name of ['Save', 'Entry history', 'Entry actions']) {
           await expect(
             controls.getByRole('button', { name, exact: true }),
           ).toBeVisible()

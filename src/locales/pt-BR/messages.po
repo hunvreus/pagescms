@@ -2509,6 +2509,7 @@ msgstr "Insira um endereço de e-mail válido para cada pessoa"
 msgid "Enter a valid email address."
 msgstr "Insira um endereço de e-mail válido."
 
+#: ../components/content-entry-editor.tsx
 #: known-errors.ts
 msgid "Enter a valid filename without a folder path"
 msgstr "Digite um nome de arquivo válido sem o caminho da pasta"
@@ -3097,7 +3098,6 @@ msgid "Image URL"
 msgstr "URL da imagem"
 
 #: ../features/admin/configuration-import-dialog.tsx
-#: ../features/admin/configuration-setup.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Import"
 msgstr "Importar"
@@ -3124,8 +3124,9 @@ msgid "Import replaces the entire draft, including unsaved changes."
 msgstr "A importação substitui todo o rascunho, inclusive as alterações não salvas."
 
 #: ../features/admin/configuration-page.tsx
-#~ msgid "Import…"
-#~ msgstr "Importar…"
+#: ../features/admin/configuration-setup.tsx
+msgid "Import…"
+msgstr "Importar…"
 
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "in"
@@ -4957,6 +4958,10 @@ msgstr "Salvar texto alternativo"
 msgid "Save changes"
 msgstr "Salvar alterações"
 
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "Saved without a timezone. Editing this time will apply the configured timezone."
+msgstr "Salvo sem fuso horário. Ao editar este horário, será aplicado o fuso horário configurado."
+
 #: ../features/collections/collection-table.tsx
 msgid "Saving…"
 msgstr "Salvando…"
@@ -5736,6 +5741,14 @@ msgstr "Isso remove o item da lista."
 #: ../features/repository/repository-unavailable-error.tsx
 msgid "This repository may not exist, or you may not have access to it."
 msgstr "Este repositório pode não existir ou você pode não ter acesso a ele."
+
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "This time does not exist. Choose another time."
+msgstr "Este horário não existe. Escolha outro horário."
+
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "This time occurs twice. Choose an offset."
+msgstr "Este horário ocorre duas vezes. Escolha a diferença em relação ao UTC."
 
 #: ../features/admin/admin-page.tsx
 msgid "This user will be signed out of every session and their integration credentials will be revoked. They can sign in again."

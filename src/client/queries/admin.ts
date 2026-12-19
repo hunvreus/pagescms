@@ -4,6 +4,8 @@ import { getAdminDashboard } from '#/client/api/admin'
 
 import { queryKeys, queryTimes } from './keys'
 
+export const adminDashboardKey = [...queryKeys.admin(), 'dashboard'] as const
+
 export function adminDashboardQueryOptions(input: {
   query: string
   page: number
@@ -11,8 +13,10 @@ export function adminDashboardQueryOptions(input: {
   repoPage?: number
 }) {
   return queryOptions({
-    queryKey: [...queryKeys.admin(), input] as const,
+    queryKey: [...adminDashboardKey, input] as const,
     queryFn: () => getAdminDashboard(input),
+    retry: false,
+    refetchOnWindowFocus: false,
     staleTime: 10_000,
     gcTime: queryTimes.gc,
   })

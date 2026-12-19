@@ -148,8 +148,11 @@ export interface RepositoryApi {
     parentCommitSha?: string
     commitTimestamp?: string
   }>
+  /** The provider commits source and the rename atomically. */
+  readonly supportsRenameWithEdit?: boolean
   renameFile: (input: {
     expectedHead?: string
+    source?: string
     moves?: { path: string; newPath: string; sha: string }[]
     owner: string
     repo: string

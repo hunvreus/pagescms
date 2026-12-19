@@ -28,7 +28,7 @@ import {
   useFieldValidation,
 } from '#/features/editor/fields/field-validation'
 import { useEntryActions } from '#/features/content/use-entry-actions'
-import type { DraftSession } from '#/features/drafts/draft-session'
+import type { EntryDraftHandle } from '#/features/content/use-entry-actions'
 import {
   confirmContentWrite,
   confirmEntry,
@@ -88,6 +88,8 @@ import {
   FieldGroup,
   FieldLabel,
 } from '#/components/ui/field'
+import { filenamePathIssue } from '#/lib/content-filename'
+import type { RenameEdit } from '#/shared/requests/entry-write'
 import { Input } from '#/components/ui/input'
 import { buildEntryBreadcrumb } from '#/features/editor/entry-breadcrumb'
 import { EntryPageHeader } from '#/features/editor/entry-page-header'
@@ -158,10 +160,6 @@ export function ContentEntryEditor({
   )
 }
 
-type EntryDraftHandle = Pick<
-  DraftSession<unknown>,
-  'flush' | 'retain' | 'detach' | 'localError'
->
 function useEntryDeletion(
   coordinates: ContentEntryCoordinates,
   sha: string | null,
@@ -185,6 +183,8 @@ function useEntryDeletion(
   }
 }
 function useEntryRename(
+  initial: EntryData,
+  disabled: boolean,
   coordinates: ContentEntryCoordinates,
   sha: string | null,
   hrefBase?: string,
@@ -192,29 +192,67 @@ function useEntryRename(
 ) {
   const actions = useEntryActions()
   const activity = useContentActivity(coordinates)
+  const { t } = useUiMessages()
+  const [filename, setFilename] = useState(initial.filename)
+  const enabled = Boolean(
+    initial.filenameField &&
+    initial.operations.rename &&
+    initial.editable !== false &&
+    sha &&
+    hrefBase,
+  )
+  const changed = enabled && filename.trim() !== initial.filename
+  const invalid = changed && Boolean(filenamePathIssue(filename.trim(), false))
   return {
+    changed,
+    invalid,
+    filename: filename.trim(),
+    reset: () => setFilename(initial.filename),
+    field: enabled && (
+      <Field data-invalid={invalid || undefined}>
+        <FieldLabel htmlFor="edit-entry-filename">
+          <UiTrans>Filename</UiTrans>
+        </FieldLabel>
+        <Input
+          id="edit-entry-filename"
+          required
+          value={filename}
+          aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? 'filename-error' : undefined}
+          disabled={disabled || activity.pending}
+          onChange={(event) => setFilename(event.target.value)}
+        />
+        {invalid && (
+          <FieldError id="filename-error">
+            {t({ message: 'Enter a valid filename without a folder path' })}
+          </FieldError>
+        )}
+      </Field>
+    ),
     dialog: actions.confirmationDialog,
     renaming: activity.pending && activity.kind === 'rename',
     error: activity.error,
-    async rename(filename: string) {
+    async rename(nextFilename: string, edit?: RenameEdit, revision = sha) {
       if (
         !hrefBase ||
-        !sha ||
+        !revision ||
         activity.pending ||
-        !filename.trim() ||
-        filename.trim() === coordinates.path.split('/').at(-1)
+        !nextFilename.trim() ||
+        nextFilename.trim() === coordinates.path.split('/').at(-1)
       )
         return false
       try {
         const result = await actions.changeName(
           coordinates,
-          sha,
-          filename.trim(),
+          revision,
+          nextFilename.trim(),
           hrefBase,
           draft,
+          edit,
         )
         return result !== null
-      } catch {
+      } catch (cause) {
+        if (edit) throw cause
         return false
       }
     },
@@ -261,14 +299,30 @@ function RawEntryEditor({
     afterDeleteHref,
     draft.session,
   )
-  const rename = useEntryRename(coordinates, sha, renameBaseHref, draft.session)
-  useUnsavedWarning(dirty || saving)
+  const rename = useEntryRename(
+    initial,
+    saving,
+    coordinates,
+    sha,
+    renameBaseHref,
+    draft.session,
+  )
+  useUnsavedWarning(dirty || saving || rename.changed)
 
   async function persist(message?: string, handled = false) {
     const session = draft.session
     if (!session)
       throw new Error('Your draft is not ready. Reload and try again.')
     const { value: submitted, baseSha } = session.getSnapshot()
+    if (rename.changed) {
+      // A conflict review rebases the session before retrying the atomic write.
+      await rename.rename(
+        rename.filename,
+        { value: submitted, message },
+        baseSha,
+      )
+      return
+    }
     const target = { ...coordinates, repoId: session.summary.target.repoId }
     await mutation.run({
       id: session.key,
@@ -307,6 +361,7 @@ function RawEntryEditor({
   async function save() {
     if (
       initial.editable === false ||
+      rename.invalid ||
       requestLock.current ||
       activity.pending ||
       !draft.session
@@ -317,6 +372,10 @@ function RawEntryEditor({
     merge.clearError()
     let message: string | undefined
     try {
+      if (rename.changed && !dirty) {
+        await rename.rename(rename.filename)
+        return
+      }
       const requested = await commitMessage.request()
       if (requested === null) return
       message = requested
@@ -359,7 +418,7 @@ function RawEntryEditor({
                 currentValue={source}
                 draftReady={draft.ready}
                 allowCreate={initial.operations.create}
-                draftDirty={dirty}
+                draftDirty={dirty || rename.changed}
                 saved={Boolean(sha)}
                 flush={draft.flush}
                 onCopy={
@@ -378,14 +437,24 @@ function RawEntryEditor({
             content: savedSource,
           }}
           coordinates={coordinates}
-          dirty={dirty}
+          dirty={dirty || rename.changed}
+          filenameInvalid={rename.invalid}
           canDelete={initial.operations.delete && Boolean(sha)}
           initial={initial}
           saving={saving}
-          draft={draft}
+          draft={{
+            ...draft,
+            discard: async () => {
+              await draft.discard()
+              rename.reset()
+            },
+          }}
           deleting={deletion.deleting}
           canRename={
-            initial.operations.rename && Boolean(renameBaseHref) && Boolean(sha)
+            !rename.changed &&
+            initial.operations.rename &&
+            Boolean(renameBaseHref) &&
+            Boolean(sha)
           }
           renaming={rename.renaming}
           onDelete={() => deletion.remove()}
@@ -405,6 +474,7 @@ function RawEntryEditor({
       {rename.dialog}
       {merge.dialog}
       {commitMessage.dialog}
+      {draft.ready && rename.field}
       {draft.ready ? (
         <Suspense fallback={<EditorSkeleton />}>
           <CodeEditor
@@ -584,6 +654,7 @@ function StructuredEntryEditor({
     initial.mode === 'structured-list' ? initial.list : undefined,
     error,
     initial.i18n?.scheme === 'fields' ? localizationSchema : undefined,
+    sha ? savedContent : undefined,
   )
   const deletion = useEntryDeletion(
     coordinates,
@@ -591,8 +662,15 @@ function StructuredEntryEditor({
     afterDeleteHref,
     draft.session,
   )
-  const rename = useEntryRename(coordinates, sha, renameBaseHref, draft.session)
-  useUnsavedWarning(dirty || saving)
+  const rename = useEntryRename(
+    initial,
+    saving,
+    coordinates,
+    sha,
+    renameBaseHref,
+    draft.session,
+  )
+  useUnsavedWarning(dirty || saving || rename.changed)
 
   async function persist(message?: string, handled = false) {
     const session = draft.session
@@ -600,6 +678,15 @@ function StructuredEntryEditor({
       throw new Error('Your draft is not ready. Reload and try again.')
     const { value: submitted, baseSha } = session.getSnapshot()
     validation.assert(submitted)
+    if (rename.changed) {
+      // A conflict review rebases the session before retrying the atomic write.
+      await rename.rename(
+        rename.filename,
+        { value: submitted, message },
+        baseSha,
+      )
+      return
+    }
     const target = { ...coordinates, repoId: session.summary.target.repoId }
     await mutation.run({
       id: session.key,
@@ -652,12 +739,16 @@ function StructuredEntryEditor({
   async function save() {
     if (
       initial.editable === false ||
+      rename.invalid ||
       requestLock.current ||
       activity.pending ||
       !draft.session
     )
       return
-    if (!validation.validate(draft.session.getSnapshot().value)) {
+    if (
+      (!rename.changed || dirty) &&
+      !validation.validate(draft.session.getSnapshot().value)
+    ) {
       const code = issueLocale(
         localizationSchema,
         content,
@@ -671,6 +762,10 @@ function StructuredEntryEditor({
     merge.clearError()
     let message: string | undefined
     try {
+      if (rename.changed && !dirty) {
+        await rename.rename(rename.filename)
+        return
+      }
       const requested = await commitMessage.request()
       if (requested === null) return
       message = requested
@@ -805,7 +900,7 @@ function StructuredEntryEditor({
                 media={initial.media}
                 draftReady={draft.ready}
                 allowCreate={initial.operations.create}
-                draftDirty={dirty}
+                draftDirty={dirty || rename.changed}
                 saved={Boolean(sha)}
                 flush={draft.flush}
                 onCopy={
@@ -824,14 +919,24 @@ function StructuredEntryEditor({
             content: savedContent,
           }}
           coordinates={coordinates}
-          dirty={dirty}
+          dirty={dirty || rename.changed}
+          filenameInvalid={rename.invalid}
           canDelete={initial.operations.delete && Boolean(sha)}
           initial={initial}
           saving={saving}
-          draft={draft}
+          draft={{
+            ...draft,
+            discard: async () => {
+              await draft.discard()
+              rename.reset()
+            },
+          }}
           deleting={deletion.deleting}
           canRename={
-            initial.operations.rename && Boolean(renameBaseHref) && Boolean(sha)
+            !rename.changed &&
+            initial.operations.rename &&
+            Boolean(renameBaseHref) &&
+            Boolean(sha)
           }
           renaming={rename.renaming}
           onDelete={() => deletion.remove()}
@@ -868,6 +973,7 @@ function StructuredEntryEditor({
           <FieldValidationProvider validation={validation}>
             <FieldGroup ref={validation.root}>
               <FieldError errors={validation.unrenderedIssues} />
+              {rename.field}
               {initial.localized ? (
                 <StructuredContentField
                   schemaPath={[]}
@@ -966,6 +1072,7 @@ function EditorHeader({
   saving,
   draft,
   dirty,
+  filenameInvalid,
   canDelete,
   canRename,
   deleting,
@@ -982,6 +1089,7 @@ function EditorHeader({
   saving: boolean
   draft: DraftControls
   dirty: boolean
+  filenameInvalid: boolean
   canDelete: boolean
   canRename: boolean
   deleting: boolean
@@ -1075,6 +1183,8 @@ function EditorHeader({
                 {initial.editable !== false ? (
                   <DraftSaveButton
                     draft={draft}
+                    requireChanges={false}
+                    invalid={filenameInvalid || !dirty}
                     busy={saving}
                     disabled={deleting || renaming}
                     onSave={onSave}
@@ -1094,7 +1204,7 @@ function EditorHeader({
                     busy={busy}
                     triggerRef={triggerRef}
                     onCloseAutoFocus={onCloseAutoFocus}
-                    disabled={saving || deleting || renaming}
+                    disabled={busy || saving || deleting || renaming}
                     href={
                       canViewGitHub && initial.sha
                         ? `https://github.com/${encodeURIComponent(coordinates.owner)}/${encodeURIComponent(coordinates.repo)}/blob/${encodeURIComponent(coordinates.branch)}/${coordinates.path.split('/').map(encodeURIComponent).join('/')}`

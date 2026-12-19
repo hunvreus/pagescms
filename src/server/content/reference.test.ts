@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  registerRepositoryReader,
+  invalidateRepositoryReads,
+} from '#/server/cache/repository-read'
 import { loadReferenceOptions } from './reference'
 import { selectedReferenceOptions } from '#/lib/reference-pages'
+import type { RequestServices } from '#/server/context'
 import type { Database } from '#/server/db/client'
 import type { RepositoryAccessService } from '#/server/access/repository'
 
@@ -355,4 +360,365 @@ it('excludes canonical filenames from non-default language references', async ()
   expect(result.options).toEqual([
     { value: 'posts/one.fr.json', label: 'Bonjour' },
   ])
+})
+
+describe('references to a file containing a list', () => {
+  const getFile = vi.fn()
+  const authorizeFile = vi.fn(async (_path: string) => {})
+  const input = {
+    ...base,
+    repositoryAccess: {
+      resolve: async () => ({ api: { getFile } }),
+    } as unknown as RepositoryAccessService,
+    authorizeFile,
+    valueTemplate: '{id}',
+    labelTemplate: '{category}',
+    searchFields: ['category'],
+  }
+  const rows = Array.from({ length: 105 }, (_, index) => ({
+    id: index,
+    category: 'Topic ' + index,
+  }))
+  function fileRows(value: unknown, sha = 'current') {
+    getFile.mockResolvedValue({
+      sha,
+      content: Buffer.from(JSON.stringify(value)).toString('base64'),
+    })
+  }
+  beforeEach(() => {
+    mocks.schema = {
+      type: 'file',
+      name: 'posts',
+      path: 'static/topics.json',
+      format: 'json',
+      list: true,
+      fields: [
+        { name: 'category', type: 'string' },
+        { name: 'id', type: 'number' },
+      ],
+    }
+    fileRows(rows)
+  })
+  it('reads the configured file once, paginates and resolves selected values independently of search', async () => {
+    const first = await loadReferenceOptions(input)
+    expect(first.options).toHaveLength(100)
+    expect(first.options[0]).toEqual({ label: 'Topic 0', value: '0' })
+    expect(getFile).toHaveBeenCalledExactlyOnceWith(
+      'o',
+      'r',
+      'static/topics.json',
+      'main',
+    )
+    expect(mocks.get).not.toHaveBeenCalled()
+    const next = await loadReferenceOptions({ ...input, cursor: first.cursor })
+    expect(next.options).toHaveLength(5)
+    expect(next.cursor).toBeUndefined()
+    expect(
+      (await loadReferenceOptions({ ...input, query: 'TOPIC 104' })).options,
+    ).toEqual([{ label: 'Topic 104', value: '104' }])
+    expect(
+      (
+        await loadReferenceOptions({
+          ...input,
+          selectedValues: ['103', 'missing'],
+          query: 'unrelated',
+        })
+      ).options,
+    ).toEqual([{ label: 'Topic 103', value: '103' }])
+    fileRows(rows, 'changed')
+    await expect(
+      loadReferenceOptions({ ...input, cursor: first.cursor }),
+    ).rejects.toThrow(/changed/)
+  })
+  it('never substitutes the primary label for a missing name key', async () => {
+    mocks.schema.fields = [
+      { name: 'title', type: 'string' },
+      { name: 'name', type: 'string' },
+    ]
+    for (const name of [undefined, null, ' ']) {
+      fileRows([
+        { title: 'A', name: 'a' },
+        { title: 'B', name },
+      ])
+      await expect(
+        loadReferenceOptions({ ...input, valueTemplate: '{name}' }),
+      ).rejects.toThrow(/row 2/)
+    }
+    fileRows([{ title: 'B' }])
+    expect(
+      (
+        await loadReferenceOptions({
+          ...input,
+          valueTemplate: '{primary}',
+          labelTemplate: '{name}',
+        })
+      ).options,
+    ).toEqual([{ value: 'B', label: 'B' }])
+  })
+  it('rejects unsafe numeric keys, including nested and normalized values, but keeps string IDs exact', async () => {
+    const id = '9007199254740993'
+    getFile.mockResolvedValue({
+      sha: 'big',
+      content: btoa('[{"id":9007199254740993}]'),
+    })
+    await expect(loadReferenceOptions(input)).rejects.toThrow(/row 1.*string/i)
+    fileRows([{ id }])
+    await expect(loadReferenceOptions(input)).rejects.toThrow(/string/i)
+    fileRows([{ id: 1.5 }])
+    await expect(loadReferenceOptions(input)).rejects.toThrow(/safe integer/)
+    fileRows([{ data: { id: Number(id) } }])
+    await expect(
+      loadReferenceOptions({
+        ...input,
+        valueTemplate: 'prefix-{fields.data.id}',
+      }),
+    ).rejects.toThrow(/string/i)
+    mocks.schema.fields = [{ name: 'id', type: 'string' }]
+    fileRows([{ id }])
+    expect((await loadReferenceOptions(input)).options).toEqual([
+      { value: id, label: id },
+    ])
+    fileRows([{ id: Number.MAX_SAFE_INTEGER }])
+    expect((await loadReferenceOptions(input)).options[0].value).toBe(
+      String(Number.MAX_SAFE_INTEGER),
+    )
+  })
+  it('shares file reads across pages, searches and selections only after authorization and within a revision', async () => {
+    const api = { getFile }
+    registerRepositoryReader(api, 'reference-test')
+    const cached = {
+      ...input,
+      repositoryAccess: {
+        resolve: async () => ({ api }),
+      } as unknown as RepositoryAccessService,
+    }
+    const page = await loadReferenceOptions(cached)
+    await loadReferenceOptions({ ...cached, cursor: page.cursor })
+    await loadReferenceOptions({ ...cached, query: 'Topic 104' })
+    await loadReferenceOptions({ ...cached, selectedValues: ['2'] })
+    authorizeFile.mockRejectedValueOnce(new Error('denied'))
+    await expect(loadReferenceOptions(cached)).rejects.toThrow('denied')
+    expect(authorizeFile).toHaveBeenCalledTimes(5)
+    expect(getFile).toHaveBeenCalledTimes(1)
+    await loadReferenceOptions({ ...cached, branch: 'other' })
+    expect(getFile).toHaveBeenCalledTimes(2)
+    invalidateRepositoryReads('o', 'r')
+    fileRows([{ id: 'new' }], 'updated')
+    await expect(
+      loadReferenceOptions({ ...cached, cursor: page.cursor }),
+    ).rejects.toThrow(/changed/)
+    expect((await loadReferenceOptions(cached)).options[0].value).toBe('new')
+    expect(getFile).toHaveBeenCalledTimes(3)
+  })
+  it('rejects missing keys and duplicates even outside the current page and query', async () => {
+    fileRows([...rows, rows[1]])
+    await expect(
+      loadReferenceOptions({ ...input, query: 'other' }),
+    ).rejects.toThrow(/rows 2 and 106/i)
+    for (const id of ['   ', null, [], {}, undefined]) {
+      fileRows([{ id }])
+      await expect(loadReferenceOptions(input)).rejects.toThrow(/row 1/i)
+    }
+    await expect(
+      loadReferenceOptions({ ...input, valueTemplate: '{path}' }),
+    ).rejects.toThrow(/value/)
+  })
+  it('detects duplicate keys after formatting numbers and joining fields', async () => {
+    fileRows([
+      { id: 1, category: 'A' },
+      { id: '1', category: 'B' },
+    ])
+    await expect(loadReferenceOptions(input)).rejects.toThrow(/rows 1 and 2/)
+    fileRows([
+      { id: 1, category: '2-3' },
+      { id: 12, category: '-3' },
+    ])
+    await expect(
+      loadReferenceOptions({ ...input, valueTemplate: '{id}{category}' }),
+    ).rejects.toThrow(/rows 1 and 2/)
+  })
+  it('handles escaped tokens and falls back to the key for empty labels', async () => {
+    fileRows([{ id: 7, category: 'Cats' }])
+    expect(
+      (await loadReferenceOptions({ ...input, valueTemplate: '\\{{id}\\}' }))
+        .options,
+    ).toEqual([{ value: '{7}', label: 'Cats' }])
+    fileRows([{ id: 0 }, { id: 1, category: 'Alpha' }])
+    expect(
+      (
+        await loadReferenceOptions({
+          ...input,
+          valueTemplate: '\\{{id}\\}:{path}',
+          labelTemplate: '{name}',
+        })
+      ).options,
+    ).toEqual([
+      { value: '{0}:static/topics.json', label: '{0}:static/topics.json' },
+      { value: '{1}:static/topics.json', label: 'Alpha' },
+    ])
+    fileRows([
+      { id: 3, category: '' },
+      { id: 2, category: 'Beta' },
+      { id: 1, category: 'Alpha' },
+    ])
+    expect(
+      (
+        await loadReferenceOptions({
+          ...input,
+          selectedValues: ['1', '3'],
+          query: 'zzz',
+        })
+      ).options,
+    ).toEqual([
+      { value: '3', label: '3' },
+      { value: '1', label: 'Alpha' },
+    ])
+  })
+  it('only resolves own fields when searching and formatting rows', async () => {
+    fileRows([
+      { id: 1, category: 'Safe' },
+      { id: 2, category: 'Object model' },
+    ])
+    expect(
+      (
+        await loadReferenceOptions({
+          ...input,
+          valueTemplate: '{fields.id}',
+          labelTemplate: '{__proto__}{fields.category}',
+          searchFields: ['constructor', '__proto__', 'fields.category'],
+          query: 'object',
+        })
+      ).options,
+    ).toEqual([{ value: '2', label: 'Object model' }])
+  })
+  it('reports malformed files and enforces list limits', async () => {
+    getFile.mockResolvedValue({ sha: 'broken', content: btoa('[{') })
+    await expect(loadReferenceOptions(input)).rejects.toThrow(/valid JSON/)
+    fileRows([])
+    await expect(
+      loadReferenceOptions({ ...input, valueTemplate: '{path}' }),
+    ).rejects.toThrow(/unique row field/)
+    fileRows(Array(10001).fill({ id: 'a' }))
+    await expect(loadReferenceOptions(input)).rejects.toThrow(/10,000/)
+    fileRows([{ id: 'x'.repeat(513) }])
+    await expect(
+      loadReferenceOptions({ ...input, valueTemplate: '{id}{id}' }),
+    ).rejects.toThrow(/1,024/)
+    fileRows([{ id: 1, category: 'x'.repeat(4097) }])
+    await expect(loadReferenceOptions(input)).rejects.toThrow(/4,096/)
+  })
+  it('checks access to the localized path before fetching', async () => {
+    mocks.schema.i18n = {
+      scheme: 'files',
+      default: 'en',
+      locales: [{ code: 'en' }, { code: 'fr' }],
+      path: {
+        type: 'filename',
+        position: 'suffix',
+        default: 'omit',
+        separator: '.',
+      },
+    }
+    authorizeFile.mockRejectedValueOnce(new Error('denied'))
+    await expect(
+      loadReferenceOptions({ ...input, locale: 'fr' }),
+    ).rejects.toThrow('denied')
+    expect(authorizeFile).toHaveBeenCalledWith('static/topics.fr.json')
+    expect(getFile).not.toHaveBeenCalled()
+    await loadReferenceOptions({ ...input, locale: '../../other' })
+    expect(getFile).toHaveBeenCalledWith('o', 'r', 'static/topics.json', 'main')
+  })
+  it('handles localized YAML fields, with the row primary as the default label and search', async () => {
+    mocks.schema.i18n = {
+      scheme: 'fields',
+      default: 'en',
+      locales: [{ code: 'en' }, { code: 'fr' }],
+    }
+    mocks.schema.format = 'yaml'
+    mocks.schema.fields = [
+      { name: 'category', type: 'string', localized: true },
+      { name: 'id', type: 'string' },
+    ]
+    getFile.mockResolvedValue({
+      sha: 'yaml',
+      content: btoa('- id: dog\n  category: {en: Dog, fr: Chien}'),
+    })
+    const result = await loadReferenceOptions({
+      ...input,
+      locale: 'fr',
+      query: 'chie',
+      labelTemplate: '{name}',
+      searchFields: ['name'],
+    })
+    expect(result.options).toEqual([{ label: 'Chien', value: 'dog' }])
+  })
+  it('rejects invalid roots, scalar rows, non-list targets and malformed cursors', async () => {
+    for (const value of [{}, ['topic'], [null]]) {
+      fileRows(value)
+      await expect(loadReferenceOptions(input)).rejects.toThrow(/list|row/i)
+    }
+    fileRows([])
+    expect((await loadReferenceOptions(input)).options).toEqual([])
+    await expect(
+      loadReferenceOptions({
+        ...input,
+        cursor: '{"directories":["elsewhere"],"offset":1}',
+      }),
+    ).rejects.toThrow(/continuation/)
+    mocks.schema.list = false
+    await expect(loadReferenceOptions(input)).rejects.toThrow(/list/)
+  })
+})
+
+it('denies the resolved list file before any provider read even with reference access', async () => {
+  const { readReferenceOptions } = await import('#/server/services/reference')
+  const { createAccessPolicyGateway } = await import('#/server/access/policy')
+  mocks.schema = {
+    name: 'posts',
+    type: 'file',
+    path: 'data/topics.json',
+    list: true,
+    format: 'json',
+  }
+  const getFile = vi.fn()
+  const requests: string[] = []
+  const access = createAccessPolicyGateway({
+    required: true,
+    policy: {
+      authorize: async (request) => {
+        requests.push(request.operation + ':' + (request.target?.path ?? ''))
+        return request.operation === 'reference.read'
+          ? { allowed: true }
+          : { allowed: false, reason: 'permission_denied' }
+      },
+    },
+  })
+  const services = {
+    access,
+    cacheDatabase: base.database,
+    repositoryAccess: {
+      resolve: async () => ({ tokenSource: 'installation', api: { getFile } }),
+    },
+  } as unknown as RequestServices
+  await expect(
+    readReferenceOptions(
+      services,
+      { ...base.user, name: 'User', emailVerified: true },
+      {
+        owner: 'o',
+        repo: 'r',
+        branch: 'main',
+        collection: 'posts',
+        valueTemplate: '{id}',
+        labelTemplate: '{category}',
+        query: '',
+        searchFields: ['category'],
+        selectedValues: [],
+        cursor: undefined,
+        locale: undefined,
+      },
+    ),
+  ).rejects.toThrow()
+  expect(requests).toEqual(['reference.read:', 'entry.read:data/topics.json'])
+  expect(getFile).not.toHaveBeenCalled()
 })

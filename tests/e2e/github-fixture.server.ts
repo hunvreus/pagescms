@@ -117,6 +117,17 @@ content:
               - name: body
                 label: Body
                 type: rich-text
+  - name: editable-names
+    type: collection
+    path: content/editable-names
+    filename: {template: '{primary}.json', field: true}
+    fields:
+      - {name: title, label: Title, type: string, required: true}
+  - name: editable-source
+    type: collection
+    path: content/editable-source
+    filename: {template: '{primary}.txt', field: true}
+    format: raw
   - name: posts
     icon: News01
     label: Posts
@@ -189,6 +200,32 @@ content:
     label: Raw code
     type: file
     path: content/raw.ts
+  - name: date-controls
+    type: file
+    path: content/date-controls.json
+    fields:
+      - { name: title, type: string, label: Title }
+      - name: published
+        type: date
+        label: Published
+        options: { time: true, timezone: Europe/Paris, format: "yyyy-MM-dd'T'HH:mm:ssXXX" }
+      - name: other
+        type: date
+        label: Other
+        options: { time: true, timezone: Europe/Paris, format: "yyyy-MM-dd'T'HH:mm:ssXXX" }
+      - name: floating
+        type: date
+        label: Floating
+        options: {time: true, timezone: Europe/Paris}
+      - name: legacy
+        type: date
+        label: Legacy
+        options: {time: true, timezone: Europe/Paris}
+      - name: precise
+        type: date
+        label: Precise
+        options: {time: true, timezone: Europe/Paris, step: 60, format: "yyyy-MM-dd'T'HH:mm:ssXXX"}
+      - { name: missing, type: date, label: Missing }
   - name: field-parity
     label: Field parity
     type: file
@@ -215,6 +252,34 @@ content:
         options:
           multiple: true
           rename: safe
+  - name: topic-list
+    label: Topic list
+    type: file
+    path: content/topics.json
+    list: true
+    fields:
+      - {name: category, type: string}
+      - {name: id, type: string}
+  - name: topic-picker
+    label: Topic picker
+    type: file
+    path: content/picker.json
+    fields:
+      - name: topic
+        label: Featured topic
+        type: reference
+        options:
+          collection: topic-list
+          value: '{id}'
+          label: '{category}'
+          search: category
+      - name: more
+        label: More topics
+        type: reference
+        options:
+          collection: topic-list
+          value: '{category}'
+          multiple: true
   - name: selection-controls
     label: Selection controls
     type: file
@@ -534,6 +599,20 @@ const initialFiles = new Map([
     },
   ],
   [
+    'content/date-controls.json',
+    {
+      content: JSON.stringify({
+        title: 'Example',
+        published: '2026-10-25T02:30:45+01:00',
+        other: '2026-10-25T02:30:45+02:00',
+        floating: '2026-03-29T02:30',
+        legacy: '2026-05-12',
+        precise: '2026-04-17T13:41:33+02:00',
+      }),
+      sha: 'date-controls-sha-1',
+    },
+  ],
+  [
     'content/field-parity.json',
     {
       content: JSON.stringify({
@@ -565,6 +644,23 @@ const initialFiles = new Map([
   ],
   ['public/images/parity-a.txt', { content: 'A', sha: 'parity-media-a' }],
   [
+    'content/topics.json',
+    {
+      content: JSON.stringify([
+        { id: 't-1', category: 'Good' },
+        { id: 't-2', category: 'Fluffy' },
+      ]),
+      sha: 'topic-list-1',
+    },
+  ],
+  [
+    'content/picker.json',
+    {
+      content: JSON.stringify({ topic: 't-1', more: ['Good'] }),
+      sha: 'topic-picker-1',
+    },
+  ],
+  [
     'content/selection-controls.json',
     {
       content: JSON.stringify({
@@ -582,6 +678,15 @@ const initialFiles = new Map([
     'content/raw.ts',
     { content: 'const original: number = 42', sha: 'raw-code-sha-1' },
   ],
+  [
+    'content/editable-names/a.json',
+    { content: '{"title":"First"}', sha: 'first-sha' },
+  ],
+  [
+    'content/editable-names/b.json',
+    { content: '{"title":"Second"}', sha: 'second-sha' },
+  ],
+  ['content/editable-source/a.txt', { content: 'Source', sha: 'source-sha' }],
   ['.pages.yml', { content: configuration, sha: 'config-sha' }],
   [
     'content/posts/unchanged.md',
@@ -679,6 +784,7 @@ function encoded(value: string) {
 
 export function createGitHubFixtureFetch(metricsPath?: string): typeof fetch {
   let nextWorkflowRunId = 1_000
+  const pendingBlobs = new Map<string, { content: string; sha: string }>()
   const pendingTrees = new Map<
     string,
     Map<string, { content: string; sha: string }>
@@ -804,6 +910,7 @@ export function createGitHubFixtureFetch(metricsPath?: string): typeof fetch {
   function recordRequest(method: string, url: URL) {
     if (
       url.pathname !== '/graphql' &&
+      !url.pathname.endsWith('/contents/content/topics.json') &&
       !/^\/repositories\/[1-4]\/contents\/public\/images(?:\/|$)/.test(
         url.pathname,
       )
@@ -1188,6 +1295,17 @@ export function createGitHubFixtureFetch(metricsPath?: string): typeof fetch {
     if (
       repositoryName &&
       isFixtureRepository(repositoryName) &&
+      repositoryRoute === 'git/blobs' &&
+      method === 'POST'
+    ) {
+      const { content } = JSON.parse(String(init?.body)) as { content: string }
+      const sha = crypto.randomUUID()
+      pendingBlobs.set(sha, { content, sha })
+      return json({ sha })
+    }
+    if (
+      repositoryName &&
+      isFixtureRepository(repositoryName) &&
       repositoryRoute === 'git/trees' &&
       method === 'POST'
     ) {
@@ -1198,9 +1316,9 @@ export function createGitHubFixtureFetch(metricsPath?: string): typeof fetch {
       for (const entry of body.tree) {
         if (entry.sha === null) next.delete(entry.path)
         else {
-          const source = [...files.values()].find(
-            (file) => file.sha === entry.sha,
-          )
+          const source =
+            pendingBlobs.get(entry.sha) ??
+            [...files.values()].find((file) => file.sha === entry.sha)
           if (!source) return json({ message: 'Invalid tree update' }, 422)
           next.set(entry.path, { ...source })
         }

@@ -1,3 +1,4 @@
+import { userFacingError } from '#/lib/access-denial'
 import { useUploadConflictDialog } from '#/features/media/upload-conflict-dialog'
 import { deferredComponent } from '#/lib/deferred-component'
 import {
@@ -1847,7 +1848,7 @@ function ReferenceFieldControl({
   disabled: boolean
   onChange: (value: JsonValue | undefined) => void
 }) {
-  const { t: _t } = useUiMessages()
+  const { t: _t, i18n } = useUiMessages()
 
   const settings = isContentField(field.options) ? field.options : {}
   const collection =
@@ -1925,7 +1926,11 @@ function ReferenceFieldControl({
       <LoadError
         error={references.error}
         inline
-        message={_t({ message: 'Could not load references.' })}
+        message={userFacingError(
+          references.error,
+          _t({ message: 'Could not load references.' }),
+          i18n,
+        )}
         onRetry={references.retry}
         retrying={references.loading}
       />

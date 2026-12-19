@@ -34,8 +34,10 @@ import { adminNavigation } from '#/features/settings/settings-navigation'
 import { adminColumns } from './admin-loading'
 import { SignInAllowlist } from './sign-in-allowlist'
 import { runAdminAction } from '#/client/api/admin'
-import { adminDashboardQueryOptions } from '#/client/queries/admin'
-import { queryKeys } from '#/client/queries/keys'
+import {
+  adminDashboardKey,
+  adminDashboardQueryOptions,
+} from '#/client/queries/admin'
 
 type CacheTarget = 'all' | 'content' | 'configuration'
 type PendingAction = {
@@ -162,7 +164,9 @@ export function AdminPage() {
       }
       const { toast } = await import('#/lib/notifications')
       toast.success(result.message)
-      await queryClient.invalidateQueries({ queryKey: queryKeys.admin() })
+      if (value.action === 'reset-cache') {
+        await queryClient.invalidateQueries({ queryKey: adminDashboardKey })
+      }
     } catch (cause) {
       notifyError(cause, _t({ message: 'Admin action failed.' }), {
         account: data.user.id,

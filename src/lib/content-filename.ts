@@ -1,3 +1,4 @@
+import { isClockEdit } from './date-field'
 import { isRecord } from '#/shared/json'
 import { containsControlCharacter } from '#/shared/git-path'
 
@@ -106,7 +107,8 @@ export function generateContentFilename(
   const filename = dated.replace(
     /\{(?:fields\.)?([^}]+)\}/g,
     (_match, path: string) => {
-      const value = valueAtPath(content, path)
+      const item = valueAtPath(content, path)
+      const value = isClockEdit(item) ? item.local : item
       return value == null ? '' : slugifyFilenameValue(String(value))
     },
   )

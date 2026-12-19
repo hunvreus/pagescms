@@ -1,3 +1,4 @@
+import type { RenameEdit } from '#/shared/requests/entry-write'
 import {
   decodeBase64Utf8 as decodeBase64,
   encodeBase64Utf8 as encodeBase64,
@@ -63,11 +64,13 @@ import {
   getGitParentPath,
   normalizeGitPath,
 } from '#/shared/git-path'
-import { toJsonObject, toJsonValue } from '#/shared/json'
+import { needsOriginalDates, preserveEntryDates } from '#/lib/entry-dates'
+import { isRecord, toJsonObject, toJsonValue } from '#/shared/json'
 import type { JsonValue } from '#/shared/json'
 import { transformMediaFieldValues } from '#/lib/media-field-values'
 
 import { admittedConfigurationScope } from '#/server/cache/configuration'
+import { CONTENT_CONFLICT } from '#/shared/content-conflict'
 import { withContentConflict } from './conflict'
 import { updateRepositoryCacheAfterMutation } from '#/server/cache/repository'
 import {
@@ -181,6 +184,9 @@ function entrySchemaMetadata(
     schemaType: typeof schema.type === 'string' ? schema.type : 'file',
     rootPath: normalizeGitPath(String(schema.path ?? '')),
     filename: getGitFileName(path),
+    ...(schema.type === 'collection' && schema.filenameField === true
+      ? { filenameField: true as const }
+      : {}),
     primaryField: getContentPrimaryField(schema),
     groupTrail: getConfigurationNavigationGroupTrail(configuration, schemaName),
   }
@@ -580,6 +586,14 @@ async function saveStructuredWithContext(
   context: Awaited<ReturnType<typeof loadContext>>,
   newGroup = false,
 ) {
+  const source = await serializeStructuredEntry(input, context)
+  return writeEntry({ ...input, source }, context, newGroup)
+}
+
+async function serializeStructuredEntry(
+  input: Parameters<typeof saveStructuredEntry>[0],
+  context: Awaited<ReturnType<typeof loadContext>>,
+) {
   const value = toJsonValue(input.content)
   const fields = Array.isArray(context.schema.fields)
     ? context.schema.fields
@@ -601,8 +615,47 @@ async function saveStructuredWithContext(
         : 'Content must be an object',
     )
   }
-  if (contentI18n(context.schema)?.scheme === 'fields') {
-    const document = content
+  const localized = contentI18n(context.schema)?.scheme === 'fields'
+  const settings = toJsonObject(context.configuration.object.settings ?? {})
+  const contentSettings = toJsonObject(settings.content ?? {})
+  const merge =
+    contentSettings.merge === true &&
+    Boolean(input.sha) &&
+    !Array.isArray(content)
+  const format = context.schema.format as ContentFormat
+  const delimiters = context.schema.delimiters as
+    FrontmatterDelimiters | undefined
+  async function readRevision() {
+    const existing = await context.api.getFile(
+      input.owner,
+      input.repo,
+      context.path,
+      input.branch,
+    )
+    if (existing.sha !== input.sha)
+      await withContentConflict(async () => {
+        throw new RepositoryProviderError(
+          'The file changed; reload before saving this draft',
+          409,
+        )
+      })
+    const source = decodeBase64(existing.content)
+    return {
+      source,
+      value: toJsonValue(parseContent(source, { format, delimiters })),
+    }
+  }
+  // Fetch before validation only for dates whose validity or representation
+  // depends on the stored value. Invalid unrelated fields still need no I/O.
+  let revision =
+    input.sha && needsOriginalDates(context.schema, content)
+      ? await readRevision()
+      : undefined
+  const document =
+    revision?.value && typeof revision.value === 'object'
+      ? preserveEntryDates(context.schema, content, revision.value, true)
+      : content
+  if (localized) {
     const media = configuredMediaSchemas(context.configuration.object)
     const errors = localizedContentIssues(context.schema, document, media)
     if (errors.length) throw fieldValidationError(errors)
@@ -617,45 +670,22 @@ async function saveStructuredWithContext(
           { configuration: context.configuration.object },
         ),
     )
-    let documentForStorage = persisted
-    let originalSource: string | undefined
-    if (input.sha) {
-      const existing = await context.api.getFile(
-        input.owner,
-        input.repo,
-        context.path,
-        input.branch,
-      )
-      if (existing.sha !== input.sha)
-        await withContentConflict(async () => {
-          throw new RepositoryProviderError(
-            'The file changed; reload before saving this draft',
-            409,
-          )
-        })
-      originalSource = decodeBase64(existing.content)
-      const original = toJsonValue(
-        parseContent(originalSource, {
-          format: context.schema.format as ContentFormat,
-          delimiters: context.schema.delimiters as
-            FrontmatterDelimiters | undefined,
-        }),
-      )
-      documentForStorage = preserveUnmanagedDocument(
-        context.schema,
-        original,
-        persisted,
-      ) as typeof persisted
-    }
+    if (input.sha) revision ??= await readRevision()
+    const documentForStorage = revision
+      ? (preserveUnmanagedDocument(
+          context.schema,
+          revision.value,
+          persisted,
+        ) as typeof persisted)
+      : persisted
     const source = serializeContent(documentForStorage, {
-      originalSource,
-      format: context.schema.format as ContentFormat,
-      delimiters: context.schema.delimiters as
-        FrontmatterDelimiters | undefined,
+      originalSource: revision?.source,
+      format,
+      delimiters,
     })
-    return writeEntry({ ...input, source }, context, newGroup)
+    return source
   }
-  const managedContent = projectContentFields(fields, content)
+  const managedContent = projectContentFields(fields, document)
   // Validate submitted cardinality before output cleanup removes empty arrays.
   const errors = contentValidationIssues(
     fields,
@@ -669,19 +699,15 @@ async function saveStructuredWithContext(
     ? Array.isArray(sanitizedValue)
       ? sanitizedValue
       : []
-    : toJsonObject(sanitizedValue)
+    : isRecord(sanitizedValue)
+      ? sanitizedValue
+      : {}
   if (
     typeof context.schema.format !== 'string' ||
     !contentFormats.has(context.schema.format as ContentFormat)
   ) {
     throw new UserError('This content schema does not use a structured format')
   }
-  const settings = toJsonObject(context.configuration.object.settings ?? {})
-  const contentSettings = toJsonObject(settings.content ?? {})
-  const merge =
-    contentSettings.merge === true &&
-    Boolean(input.sha) &&
-    !Array.isArray(sanitizedContent)
   const persistedContent = transformContentFields(
     fields,
     transformMediaFieldValues(
@@ -693,42 +719,25 @@ async function saveStructuredWithContext(
     'write',
     { configuration: context.configuration.object },
   )
-  let finalContent = persistedContent
-  let originalSource: string | undefined
   if (
-    merge ||
-    (input.sha && ['toml', 'toml-frontmatter'].includes(context.schema.format))
-  ) {
-    const existing = await context.api.getFile(
-      input.owner,
-      input.repo,
-      context.path,
-      input.branch,
-    )
-    originalSource = decodeBase64(existing.content)
-  }
-  if (
-    merge &&
-    originalSource !== undefined &&
-    !Array.isArray(persistedContent)
-  ) {
-    const parsed = parseContent(originalSource, {
-      format: context.schema.format as ContentFormat,
-      delimiters: context.schema.delimiters as
-        FrontmatterDelimiters | undefined,
-    })
-    finalContent = preserveUnmanagedDocument(
-      context.schema,
-      toJsonObject(parsed),
-      persistedContent,
-    ) as typeof persistedContent
-  }
+    input.sha &&
+    (merge || format === 'toml' || format === 'toml-frontmatter')
+  )
+    revision ??= await readRevision()
+  const finalContent =
+    merge && revision && !Array.isArray(persistedContent)
+      ? (preserveUnmanagedDocument(
+          context.schema,
+          toJsonObject(revision.value),
+          persistedContent,
+        ) as typeof persistedContent)
+      : persistedContent
   const source = serializeContent(finalContent, {
-    originalSource,
-    format: context.schema.format as ContentFormat,
-    delimiters: context.schema.delimiters as FrontmatterDelimiters | undefined,
+    originalSource: revision?.source,
+    format,
+    delimiters,
   })
-  return writeEntry({ ...input, source }, context, newGroup)
+  return source
 }
 
 export async function saveRawEntry(input: {
@@ -762,6 +771,26 @@ export async function saveRawEntry(input: {
   return writeEntry(input, context)
 }
 
+function parseEntryWrite(
+  context: Awaited<ReturnType<typeof loadContext>>,
+  source: string,
+) {
+  if (new TextEncoder().encode(source).byteLength > 5_000_000)
+    throw new UserError('Entry exceeds the 5 MB limit')
+  // Validate the exact bytes to be written, including raw edits. Reuse that
+  // parse when building the response, even for a document containing null.
+  return typeof context.schema.format === 'string' &&
+    contentFormats.has(context.schema.format as ContentFormat)
+    ? {
+        value: parseContent(source, {
+          format: context.schema.format as ContentFormat,
+          delimiters: context.schema.delimiters as
+            FrontmatterDelimiters | undefined,
+        }),
+      }
+    : undefined
+}
+
 async function writeEntry(
   input: Parameters<typeof saveRawEntry>[0],
   context: Awaited<ReturnType<typeof loadContext>>,
@@ -785,21 +814,7 @@ async function writeEntry(
         'Use the collection creation flow to create a new translation group',
       )
   }
-  if (new TextEncoder().encode(input.source).byteLength > 5_000_000)
-    throw new UserError('Entry exceeds the 5 MB limit')
-  // Validate the exact bytes to be written, including raw edits. Reuse that
-  // parse when building the response, even for a document containing null.
-  const parsed =
-    typeof context.schema.format === 'string' &&
-    contentFormats.has(context.schema.format as ContentFormat)
-      ? {
-          value: parseContent(input.source, {
-            format: context.schema.format as ContentFormat,
-            delimiters: context.schema.delimiters as
-              FrontmatterDelimiters | undefined,
-          }),
-        }
-      : undefined
+  const parsed = parseEntryWrite(context, input.source)
   const commit = schemaCommitOptions(context.schema)
   const action = input.sha ? 'update' : 'create'
   const identity = resolveCommitIdentity({
@@ -1351,6 +1366,7 @@ async function planRename(
 export async function renameContentEntry(
   input: Parameters<typeof deleteContentEntry>[0] & {
     filename: string
+    edit?: RenameEdit
     confirmedMoves?: {
       path: string
       newPath: string
@@ -1371,6 +1387,7 @@ export async function renameContentEntry(
 export async function moveContentEntry(
   input: Parameters<typeof deleteContentEntry>[0] & {
     newPath: string
+    edit?: RenameEdit
     confirmedMoves?: {
       path: string
       newPath: string
@@ -1429,47 +1446,91 @@ export async function moveContentEntry(
     )
   if (destinationExists)
     throw new UserError(`An entry already exists at ${newPath}`)
+  let source: string | undefined
+  let persisted: unknown
+  if (input.edit) {
+    if (context.schema.filenameField !== true)
+      throw new UserError('Custom filenames are disabled for this collection')
+    if (!context.api.supportsRenameWithEdit)
+      throw new UserError(
+        'Save changes before renaming with this repository provider',
+      )
+    source =
+      typeof input.edit.value === 'string'
+        ? input.edit.value
+        : await serializeStructuredEntry(
+            { ...input, content: input.edit.value },
+            context,
+          )
+    const saved = entryData(
+      context,
+      source,
+      null,
+      parseEntryWrite(context, source),
+    )
+    if (saved.mode !== 'raw' && typeof input.edit.value === 'string')
+      throw new UserError('Expected structured content for this entry')
+    if (saved.mode !== 'raw') persisted = saved.content
+  }
   const commit = schemaCommitOptions(context.schema)
   const identity = resolveCommitIdentity({
     configuration: context.configuration.object,
     identityOverride: commit.identity,
   })
-  const message = resolveCommitMessage({
-    configuration: context.configuration.object,
-    templatesOverride: commit.templates,
-    action: 'rename',
-    tokens: buildCommitTokens({
-      action: 'rename',
+  const message =
+    allowsCustomCommitMessage(context.configuration.object, context.schema) &&
+    input.edit?.message?.trim()
+      ? input.edit.message.trim()
+      : resolveCommitMessage({
+          configuration: context.configuration.object,
+          templatesOverride: commit.templates,
+          action: 'rename',
+          tokens: buildCommitTokens({
+            action: 'rename',
+            owner: input.owner,
+            repo: input.repo,
+            branch: input.branch,
+            oldPath: context.path,
+            newPath,
+            contentName: input.name,
+            user: input.user.email,
+            userName: input.user.name,
+            userEmail: input.user.email,
+          }),
+        })
+  const result = await context.api
+    .renameFile({
+      moves,
+      ...(source !== undefined ? { source } : {}),
+      expectedHead: 'revision' in moves[0] ? moves[0].revision : undefined,
       owner: input.owner,
       repo: input.repo,
       branch: input.branch,
-      oldPath: context.path,
+      path: context.path,
       newPath,
-      contentName: input.name,
-      user: input.user.email,
-      userName: input.user.name,
-      userEmail: input.user.email,
-    }),
-  })
-  const result = await context.api.renameFile({
-    moves,
-    expectedHead: 'revision' in moves[0] ? moves[0].revision : undefined,
-    owner: input.owner,
-    repo: input.repo,
-    branch: input.branch,
-    path: context.path,
-    newPath,
-    sha: input.sha,
-    message,
-    ...(identity === 'user'
-      ? {
-          committer: {
-            name: input.user.name || input.user.email,
-            email: input.user.email,
-          },
-        }
-      : {}),
-  })
+      sha: input.sha,
+      message,
+      ...(identity === 'user'
+        ? {
+            committer: {
+              name: input.user.name || input.user.email,
+              email: input.user.email,
+            },
+          }
+        : {}),
+    })
+    .catch(async (error: unknown) => {
+      // A 409 can also mean the destination was taken. Only offer a content
+      // merge when the active file actually changed during the atomic write.
+      if (input.edit && isRepositoryProviderError(error, 409)) {
+        const current = await context.api
+          .getFile(input.owner, input.repo, context.path, input.branch)
+          .catch(() => null)
+        if (current && current.sha !== input.sha)
+          throw new Error(CONTENT_CONFLICT)
+      }
+      throw error
+    })
   await updateRepositoryCacheAfterMutation(
     input.database,
     context.api,
@@ -1482,12 +1543,13 @@ export async function moveContentEntry(
       {
         path: move.newPath,
         removed: false,
-        sourcePath: move.path,
-        sha: move.sha,
+        ...(source !== undefined && move.path === context.path
+          ? { sha: result.sha }
+          : { sourcePath: move.path, sha: move.sha }),
       },
     ]),
     undefined,
     context.configuration.repositoryId,
   )
-  return { ...result, moves }
+  return { ...result, moves, updated: source !== undefined, persisted }
 }

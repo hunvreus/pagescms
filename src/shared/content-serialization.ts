@@ -1,9 +1,6 @@
+import { parseTomlDates, restoreTomlDates } from './toml-dates'
 import { limitAliasExpansion } from '#/shared/yaml-aliases'
-import {
-  TomlDate,
-  parse as parseToml,
-  stringify as stringifyToml,
-} from 'smol-toml'
+import { stringify as stringifyToml } from 'smol-toml'
 import {
   CORE_SCHEMA,
   DEFAULT_SCALAR_STYLE_RULES,
@@ -67,28 +64,10 @@ function deserializeContent(source: string, format: SerializedFormat): unknown {
   }
   if (format === 'json') return JSON.parse(source) as unknown
 
-  return JSON.parse(JSON.stringify(parseToml(source))) as unknown
+  return JSON.parse(JSON.stringify(parseTomlDates(source))) as unknown
 }
 
 type StructuredValue = JsonObject | JsonValue[]
-
-function restoreTomlDates(value: JsonValue, original: unknown): unknown {
-  if (original instanceof TomlDate && original.toJSON() === value)
-    return original
-  if (Array.isArray(value) && Array.isArray(original))
-    return value.map((item, index) => restoreTomlDates(item, original[index]))
-  if (isRecord(value) && isRecord(original))
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [
-        key,
-        restoreTomlDates(
-          item,
-          Object.hasOwn(original, key) ? original[key] : undefined,
-        ),
-      ]),
-    )
-  return value
-}
 
 function serializeValue(
   value: StructuredValue,
@@ -113,7 +92,7 @@ function serializeValue(
     })
   if (format === 'json') return JSON.stringify(value, null, 2)
   return stringifyToml(
-    originalSource ? restoreTomlDates(value, parseToml(originalSource)) : value,
+    originalSource ? restoreTomlDates(value, originalSource) : value,
   )
 }
 

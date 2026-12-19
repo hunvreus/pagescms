@@ -49,14 +49,15 @@ For a page that any repository member can open, set `access: 'repository'` and p
 
 Register a component loader under `ui.slots`. Multiple plugins can use the same slot. Their components appear in registration order.
 
-| Slot                      | Where the component appears                          |
-| ------------------------- | ---------------------------------------------------- |
-| `profileSetupFields`      | Below the email field on **Confirm your details**    |
-| `dashboardTop`            | At the top of the dashboard                          |
-| `dashboardBeforeRecents`  | Above **Recently visited**                           |
-| `dashboardBeforePicker`   | Above the project picker or its empty state          |
-| `repositoryPageTop`       | Inside the page content, below the repository header |
-| `repositorySidebarFooter` | Above the account menu in the repository sidebar     |
+| Slot                      | Where the component appears                                                                         |
+| ------------------------- | --------------------------------------------------------------------------------------------------- |
+| `profileSetupFields`      | Below the email field on **Confirm your details**                                                   |
+| `appRoot`                 | In the application shell once the account is known. Receives `accountId` or `null` when signed out. |
+| `dashboardTop`            | At the top of the dashboard                                                                         |
+| `dashboardBeforeRecents`  | Above **Recently visited**                                                                          |
+| `dashboardBeforePicker`   | Above the project picker or its empty state                                                         |
+| `repositoryPageTop`       | Inside the page content, below the repository header                                                |
+| `repositorySidebarFooter` | Above the account menu in the repository sidebar                                                    |
 
 For example, a client plugin can register `ui.slots.dashboardTop` as `() => import('./dashboard-notice')`. Export the notice component as the default export of that module.
 
@@ -79,6 +80,12 @@ On Cloudflare, only `/api/*` and `/.well-known/*` reach the Worker by default. I
 Set `migrations` to a folder of SQLite-compatible Drizzle migrations. Generate them with `drizzle-kit generate`, using `dialect: 'sqlite'`, the plugin's schema as `schema` and that folder as `out`.
 
 `npm run migrate` applies core migrations, then each plugin's, tracked separately by plugin ID. On Cloudflare, use `npm run migrate:remote` for the deployed database.
+
+## Observe completed operations
+
+Return `onAccountCreated`, `onContentSaved` or `onCollaboratorsInvited` from your server plugin's `create` function. Each async callback receives `{ accountId }`. Content notifications cover raw and structured entry creation and updates. Invitations trigger one notification per successful batch.
+
+These callbacks run in the background. Failures do not undo the operation. Use access policies for authorization. In a plugin route, `context.services.waitUntil?.(task)` lets the runtime finish a background task after returning the response. Handle errors in the task.
 
 ## Next
 

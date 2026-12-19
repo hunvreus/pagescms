@@ -2,9 +2,8 @@ import type { DatabaseStatement } from '#/server/db/core'
 import { ADMIN_PAGE_SIZE } from '#/shared/requests/admin'
 import { executeAtomic } from '#/server/db/core'
 import { all, first } from '#/server/db/sql'
-import { invalidateRepositoryReads } from '#/server/cache/repository-read'
+import { clearRepositoryReads } from '#/server/cache/repository-read'
 import type { Database } from '#/server/db/client'
-import type { cacheFileMetaTable } from '#/server/db/schema'
 
 export async function loadAdminDashboard(
   database: Database,
@@ -23,11 +22,15 @@ export async function loadAdminDashboard(
     ? " WHERE instr(lower(owner || '/' || repo), ?) > 0"
     : ''
   const repoArgs = repoQuery ? [repoQuery.toLowerCase()] : []
+  // Materialize each page before doing any per-row lookups. A provider-first
+  // search would otherwise revisit unrelated GitHub accounts for each user.
   const [counts, cachePresence, users, repoCount, repositories] =
     await Promise.all([
-      first<{ users: number; matching: number }>(
+      first<{ users: number; matching?: number }>(
         database,
-        `SELECT (SELECT count(*) FROM user) AS users, (SELECT count(*) FROM user${userFilter}) AS matching`,
+        userFilter
+          ? `SELECT (SELECT count(*) FROM user) AS users, count(*) AS matching FROM user${userFilter}`
+          : 'SELECT count(*) AS users FROM user',
         userArgs,
       ),
       first<{
@@ -49,7 +52,18 @@ export async function loadAdminDashboard(
         githubLinked: number
       }>(
         database,
-        `SELECT id, name, email, email_verified AS emailVerified, github_username AS githubUsername, created_at AS createdAt, updated_at AS updatedAt, EXISTS (SELECT 1 FROM account WHERE account.user_id = user.id AND account.provider_id = 'github') AS githubLinked FROM user${userFilter} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
+        `WITH page AS MATERIALIZED (
+           SELECT id, name, email, email_verified AS emailVerified,
+                  github_username AS githubUsername, created_at AS createdAt,
+                  updated_at AS updatedAt
+           FROM user${userFilter}
+           ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?
+         )
+         SELECT page.*, EXISTS (
+           SELECT 1 FROM account INDEXED BY idx_account_userId
+           WHERE user_id = page.id AND provider_id = 'github'
+         ) AS githubLinked
+         FROM page ORDER BY createdAt DESC, id DESC`,
         [...userArgs, ADMIN_PAGE_SIZE, (input.page - 1) * ADMIN_PAGE_SIZE],
       ),
       first<{ count: number }>(
@@ -65,11 +79,20 @@ export async function loadAdminDashboard(
         collaborators: number
       }>(
         database,
-        `SELECT r.source, r.owner, r.repo, r.last_opened_at AS lastOpenedAt, (SELECT count(*) FROM collaborator c WHERE c.repo_id = CAST(r.external_id AS integer) AND c.owner_id = CAST(r.owner_id AS integer)) AS collaborators FROM repository r${repoFilter} ORDER BY r.last_opened_at DESC LIMIT ? OFFSET ?`,
+        `WITH page AS MATERIALIZED (
+           SELECT id, source, owner, repo, external_id, owner_id, last_opened_at
+           FROM repository${repoFilter}
+           ORDER BY last_opened_at DESC, id DESC LIMIT ? OFFSET ?
+         )
+         SELECT source, owner, repo, last_opened_at AS lastOpenedAt,
+           (SELECT count(*) FROM collaborator c
+            WHERE c.repo_id = CAST(page.external_id AS integer)
+              AND c.owner_id = CAST(page.owner_id AS integer)) AS collaborators
+         FROM page ORDER BY last_opened_at DESC, id DESC`,
         [...repoArgs, ADMIN_PAGE_SIZE, (repoPage - 1) * ADMIN_PAGE_SIZE],
       ),
     ])
-  const matchingUsers = Number(counts?.matching ?? 0)
+  const matchingUsers = Number(counts?.matching ?? counts?.users ?? 0)
   const matchingRepositories = Number(repoCount?.count ?? 0)
   return {
     metrics: {
@@ -130,19 +153,6 @@ export async function resetGlobalCache(
   database: Database,
   target: 'all' | 'content' | 'configuration' = 'all',
 ) {
-  const directories =
-    target === 'all' || target === 'content'
-      ? await all<
-          Pick<
-            typeof cacheFileMetaTable.$inferSelect,
-            'owner' | 'repo' | 'branch' | 'source'
-          >
-        >(
-          database,
-          'SELECT DISTINCT owner, repo, branch, source FROM cache_file_meta',
-          [],
-        )
-      : []
   await executeAtomic(database, [
     ...(target === 'all' || target === 'content'
       ? [
@@ -154,6 +164,5 @@ export async function resetGlobalCache(
       ? [{ sql: 'DELETE FROM config' }]
       : []),
   ])
-  for (const directory of directories)
-    invalidateRepositoryReads(directory.owner, directory.repo, directory.source)
+  if (target !== 'configuration') clearRepositoryReads()
 }

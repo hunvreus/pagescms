@@ -2395,6 +2395,7 @@ msgstr "Geben Sie eine gültige E-Mail-Adresse für jede Person ein"
 msgid "Enter a valid email address."
 msgstr "Geben Sie eine gültige E-Mail-Adresse ein."
 
+#: ../components/content-entry-editor.tsx
 #: known-errors.ts
 msgid "Enter a valid filename without a folder path"
 msgstr "Geben Sie einen gültigen Dateinamen ohne Ordnerpfad ein"
@@ -2968,7 +2969,6 @@ msgid "Image URL"
 msgstr "Bild-URL"
 
 #: ../features/admin/configuration-import-dialog.tsx
-#: ../features/admin/configuration-setup.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Import"
 msgstr "Importieren"
@@ -2986,8 +2986,9 @@ msgid "Import replaces the entire draft, including unsaved changes."
 msgstr "Der Import ersetzt den gesamten Entwurf einschließlich ungespeicherter Änderungen."
 
 #: ../features/admin/configuration-page.tsx
-#~ msgid "Import…"
-#~ msgstr "Importieren…"
+#: ../features/admin/configuration-setup.tsx
+msgid "Import…"
+msgstr "Importieren…"
 
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "in"
@@ -4784,6 +4785,10 @@ msgstr "Alternativtext speichern"
 msgid "Save changes"
 msgstr "Änderungen speichern"
 
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "Saved without a timezone. Editing this time will apply the configured timezone."
+msgstr "Ohne Zeitzone gespeichert. Beim Bearbeiten wird die konfigurierte Zeitzone angewendet."
+
 #: ../features/collections/collection-table.tsx
 msgid "Saving…"
 msgstr "Wird gespeichert…"
@@ -5513,6 +5518,14 @@ msgstr "Dadurch wird das Element aus der Liste entfernt."
 #: ../features/repository/repository-unavailable-error.tsx
 msgid "This repository may not exist, or you may not have access to it."
 msgstr "Dieses Repository existiert möglicherweise nicht, oder Sie haben keinen Zugriff darauf."
+
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "This time does not exist. Choose another time."
+msgstr "Diese Uhrzeit gibt es nicht. Wähle eine andere Uhrzeit."
+
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "This time occurs twice. Choose an offset."
+msgstr "Diese Uhrzeit kommt zweimal vor. Wähle einen UTC-Versatz."
 
 #: ../features/admin/admin-page.tsx
 msgid "This user will be signed out of every session and their integration credentials will be revoked. They can sign in again."

@@ -2509,6 +2509,7 @@ msgstr "Introduzca una dirección de correo electrónico válida para cada perso
 msgid "Enter a valid email address."
 msgstr "Introduzca una dirección de correo electrónico válida."
 
+#: ../components/content-entry-editor.tsx
 #: known-errors.ts
 msgid "Enter a valid filename without a folder path"
 msgstr "Introduzca un nombre de archivo válido sin la ruta de la carpeta"
@@ -3097,7 +3098,6 @@ msgid "Image URL"
 msgstr "URL de la imagen"
 
 #: ../features/admin/configuration-import-dialog.tsx
-#: ../features/admin/configuration-setup.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Import"
 msgstr "Importar"
@@ -3124,8 +3124,9 @@ msgid "Import replaces the entire draft, including unsaved changes."
 msgstr "La importación reemplaza todo el borrador, incluidos los cambios sin guardar."
 
 #: ../features/admin/configuration-page.tsx
-#~ msgid "Import…"
-#~ msgstr "Importar…"
+#: ../features/admin/configuration-setup.tsx
+msgid "Import…"
+msgstr "Importar…"
 
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "in"
@@ -4957,6 +4958,10 @@ msgstr "Guardar texto alternativo"
 msgid "Save changes"
 msgstr "Guardar cambios"
 
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "Saved without a timezone. Editing this time will apply the configured timezone."
+msgstr "Se guardó sin zona horaria. Al editar esta hora se aplicará la zona horaria configurada."
+
 #: ../features/collections/collection-table.tsx
 msgid "Saving…"
 msgstr "Guardando…"
@@ -5736,6 +5741,14 @@ msgstr "Esto elimina el elemento de la lista."
 #: ../features/repository/repository-unavailable-error.tsx
 msgid "This repository may not exist, or you may not have access to it."
 msgstr "Es posible que este repositorio no exista o que usted no tenga acceso a él."
+
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "This time does not exist. Choose another time."
+msgstr "Esta hora no existe. Elige otra hora."
+
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "This time occurs twice. Choose an offset."
+msgstr "Esta hora se repite. Elige un desfase horario."
 
 #: ../features/admin/admin-page.tsx
 msgid "This user will be signed out of every session and their integration credentials will be revoked. They can sign in again."

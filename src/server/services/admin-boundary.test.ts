@@ -25,10 +25,12 @@ describe('admin requests', () => {
       repoQuery: '',
       repoPage: 1,
     })
-    expect(() => parseAdminSearch({ page: 0 })).toThrow('page')
+    for (const page of [0, 1.5, Number.MAX_SAFE_INTEGER]) {
+      expect(() => parseAdminSearch({ page })).toThrow('page')
+      expect(() => parseAdminSearch({ repoPage: page })).toThrow('page')
+    }
     expect(
       parseAdminSearch({ repoQuery: ' owner/repo ', repoPage: 3 }),
     ).toEqual({ query: '', page: 1, repoQuery: 'owner/repo', repoPage: 3 })
-    expect(() => parseAdminSearch({ repoPage: 0 })).toThrow('page')
   })
 })

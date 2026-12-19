@@ -1,4 +1,5 @@
 import { msg } from '@lingui/core/macro'
+import { AppRoot } from '#/features/plugins/ui-slot'
 import { LocalizedRouteHead } from '#/i18n/localized-route-head'
 import { useLingui } from '@lingui/react'
 
@@ -82,6 +83,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         imageAlt={i18n._(socialImageAlt)}
       />
       {children}
+      <AppRoot />
       <Suspense fallback={null}>
         <Toaster position="bottom-right" />
         <LocalAccountData />

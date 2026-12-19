@@ -2599,6 +2599,7 @@ msgstr "Saisissez une adresse e-mail valide pour chaque personne"
 msgid "Enter a valid email address."
 msgstr "Saisissez une adresse e-mail valide."
 
+#: ../components/content-entry-editor.tsx
 #: known-errors.ts
 msgid "Enter a valid filename without a folder path"
 msgstr "Saisissez un nom de fichier valide sans chemin de dossier"
@@ -3196,7 +3197,6 @@ msgid "Image URL"
 msgstr "URL de l’image"
 
 #: ../features/admin/configuration-import-dialog.tsx
-#: ../features/admin/configuration-setup.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Import"
 msgstr "Importer"
@@ -3223,8 +3223,9 @@ msgid "Import replaces the entire draft, including unsaved changes."
 msgstr "L’import remplace tout le brouillon, y compris les modifications non enregistrées."
 
 #: ../features/admin/configuration-page.tsx
-#~ msgid "Import…"
-#~ msgstr "Importer…"
+#: ../features/admin/configuration-setup.tsx
+msgid "Import…"
+msgstr "Importer…"
 
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "in"
@@ -5107,6 +5108,10 @@ msgstr "Enregistrer le texte alternatif"
 msgid "Save changes"
 msgstr "Enregistrer les modifications"
 
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "Saved without a timezone. Editing this time will apply the configured timezone."
+msgstr "Heure enregistrée sans fuseau horaire. Le fuseau configuré sera appliqué si vous la modifiez."
+
 #: ../features/collections/collection-table.tsx
 msgid "Saving…"
 msgstr "Enregistrement…"
@@ -5910,6 +5915,14 @@ msgstr "Cette action retire l’élément de la liste."
 #: ../features/repository/repository-unavailable-error.tsx
 msgid "This repository may not exist, or you may not have access to it."
 msgstr "Ce dépôt n’existe peut-être pas ou vous n’y avez pas accès."
+
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "This time does not exist. Choose another time."
+msgstr "Cette heure n’existe pas. Choisissez une autre heure."
+
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "This time occurs twice. Choose an offset."
+msgstr "Cette heure existe deux fois. Choisissez un décalage horaire."
 
 #: ../features/admin/admin-page.tsx
 msgid "This user will be signed out of every session and their integration credentials will be revoked. They can sign in again."

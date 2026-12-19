@@ -1,13 +1,20 @@
 import { isRecord } from '#/shared/json'
 import type { JsonObject, JsonValue } from '#/shared/json'
 import { selectOptions } from './select-options'
-import { defaultDateValue, transformDateValue } from './date-field'
+import {
+  dateIssue,
+  isClockEdit,
+  isPreservedDate,
+  defaultDateValue,
+  transformDateValue,
+} from './date-field'
 import { customFieldDefinition } from '#/fields/registry'
 import { multipleFieldLimits, normalizeFieldValue } from './field-value-shapes'
 
 type Field = Record<string, unknown> & { name?: unknown; type?: unknown }
 
 function isEmpty(value: JsonValue | undefined) {
+  if (isPreservedDate(value)) value = value.raw
   return (
     value === undefined ||
     value === null ||
@@ -34,20 +41,6 @@ function validatesAsMultiple(field: Field) {
     isRecord(field.options) &&
     Boolean(field.options.multiple) &&
     ['select', 'reference', 'image', 'file'].includes(String(field.type))
-  )
-}
-
-function isValidCalendarDate(value: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value)
-  if (!match) return false
-  const year = Number(match[1])
-  const month = Number(match[2])
-  const day = Number(match[3])
-  const date = new Date(Date.UTC(year, month - 1, day))
-  return (
-    date.getUTCFullYear() === year &&
-    date.getUTCMonth() === month - 1 &&
-    date.getUTCDate() === day
   )
 }
 
@@ -108,23 +101,13 @@ function validateScalar(field: Field, value: JsonValue, path: string) {
   ) {
     return `${path} must be a valid UUID`
   }
-  if (field.type === 'date' && typeof value === 'string') {
-    const options = isRecord(field.options) ? field.options : {}
-    const pattern = options.time
-      ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?$/
-      : /^\d{4}-\d{2}-\d{2}$/
-    if (
-      !pattern.test(value) ||
-      !isValidCalendarDate(value) ||
-      Number.isNaN(Date.parse(value))
-    ) {
-      return `${path} must be a valid date`
-    }
-    if (typeof options.min === 'string' && value < options.min) {
-      return `${path} must be on or after ${options.min}`
-    }
-    if (typeof options.max === 'string' && value > options.max) {
-      return `${path} must be on or before ${options.max}`
+  if (field.type === 'date') {
+    const error = dateIssue(value, field)
+    if (error) return path + ' ' + error
+    if (isClockEdit(value)) value = value.local
+    if (isPreservedDate(value)) {
+      if (value.raw === null || value.raw === '') return
+      value = value.raw
     }
   }
   if (
@@ -383,10 +366,15 @@ function normalizedDefault(field: Field, value: JsonValue): JsonValue {
   return result
 }
 
-export function initializeStructuredContent(fields: unknown[]) {
+export function initializeStructuredContent(
+  fields: unknown[],
+  now = new Date(),
+  existing = false,
+) {
   const content: JsonObject = {}
   for (const candidate of fields) {
     if (!isRecord(candidate) || typeof candidate.name !== 'string') continue
+    if (existing && candidate.type === 'date') continue
     if (candidate.localized === true) {
       content[candidate.name] = {}
       continue
@@ -421,10 +409,13 @@ export function initializeStructuredContent(fields: unknown[]) {
         value = []
       } else if (candidate.type === 'boolean') value = false
       else if (candidate.type === 'uuid') value = crypto.randomUUID()
-      else if (candidate.type === 'date') value = defaultDateValue(candidate)
+      else if (candidate.type === 'date')
+        value = defaultDateValue(candidate, now)
       else if (candidate.type === 'object') {
         value = initializeStructuredContent(
           Array.isArray(candidate.fields) ? candidate.fields : [],
+          now,
+          existing,
         )
       } else if (candidate.type === 'block') value = null
     }
@@ -443,6 +434,7 @@ export function initializeStructuredContent(fields: unknown[]) {
 }
 
 function sanitizedValue(value: JsonValue): JsonValue | undefined {
+  if (isPreservedDate(value)) return value
   if (value === null || value === '') return undefined
   if (Array.isArray(value)) {
     const items = value.flatMap((item) => {

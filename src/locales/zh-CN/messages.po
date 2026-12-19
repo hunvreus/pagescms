@@ -2509,6 +2509,7 @@ msgstr "输入每个人的有效电子邮件地址"
 msgid "Enter a valid email address."
 msgstr "输入有效的电子邮件地址。"
 
+#: ../components/content-entry-editor.tsx
 #: known-errors.ts
 msgid "Enter a valid filename without a folder path"
 msgstr "请输入有效的文件名，不要包含文件夹路径"
@@ -3097,7 +3098,6 @@ msgid "Image URL"
 msgstr "图片网址"
 
 #: ../features/admin/configuration-import-dialog.tsx
-#: ../features/admin/configuration-setup.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Import"
 msgstr "导入"
@@ -3124,8 +3124,9 @@ msgid "Import replaces the entire draft, including unsaved changes."
 msgstr "导入会替换整个草稿，包括未保存的更改。"
 
 #: ../features/admin/configuration-page.tsx
-#~ msgid "Import…"
-#~ msgstr "导入…"
+#: ../features/admin/configuration-setup.tsx
+msgid "Import…"
+msgstr "导入…"
 
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "in"
@@ -4957,6 +4958,10 @@ msgstr "保存替代文本"
 msgid "Save changes"
 msgstr "保存更改"
 
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "Saved without a timezone. Editing this time will apply the configured timezone."
+msgstr "保存时未指定时区。修改此时间后将使用已配置的时区。"
+
 #: ../features/collections/collection-table.tsx
 msgid "Saving…"
 msgstr "正在保存…"
@@ -5736,6 +5741,14 @@ msgstr "这将从列表中删除该项。"
 #: ../features/repository/repository-unavailable-error.tsx
 msgid "This repository may not exist, or you may not have access to it."
 msgstr "该仓库可能不存在，或者您可能无权访问它。"
+
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "This time does not exist. Choose another time."
+msgstr "该时间不存在。请选择其他时间。"
+
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "This time occurs twice. Choose an offset."
+msgstr "该时间出现两次。请选择时区偏移量。"
 
 #: ../features/admin/admin-page.tsx
 msgid "This user will be signed out of every session and their integration credentials will be revoked. They can sign in again."

@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Added
+
+- Set `options.timezone` on a date and time field to share one clock across editors. Check skipped and repeated local times before saving. [#247](https://github.com/hunvreus/pagescms/issues/247)
+- Reference fields can select rows from JSON and YAML files with `list: true` using a unique row value. [#311](https://github.com/hunvreus/pagescms/issues/311)
+- Deployment plugins can mount a session-aware root component, schedule background work and observe successful account creation, content saves and collaborator invitations.
+
+### Fixed
+
+- Preserve date offsets, seconds and fractional precision when other fields change. Stop populating missing dates on existing entries. New date defaults use UTC unless a timezone is configured.
+- Show the filename when editing collection entries with `filename.field: true`. Save filename and content changes in a single commit. [#509](https://github.com/hunvreus/pagescms/issues/509)
+- Avoid an extra session request when you confirm your profile or save changes to it.
+- Load the Admin dashboard only when selected. Hovering over or focusing Admin in the account menu no longer starts dashboard queries.
+- Speed up Admin lists by indexing their sort order and checking GitHub connections and collaborator counts only for the displayed rows. Apply the database migration when upgrading.
+- Avoid loading the full directory inventory when clearing the content cache.
+
+### Changed
+
+- Move **Import…** into the configuration menu once you have a draft or a saved configuration.
+
 ## 3.4.1 - 2026-12-18
 
 ### Changed

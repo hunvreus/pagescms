@@ -17,21 +17,25 @@ const serial = <TName extends string>(name: TName) =>
   integer(name).primaryKey({ autoIncrement: true })
 const json = <TName extends string>(name: TName) => text(name, { mode: 'json' })
 
-const userTable = sqliteTable('user', {
-  id: text('id').notNull().primaryKey(),
-  name: text('name').notNull(),
-  image: text('image'),
-  githubUsername: text('github_username'),
-  onboardingCompletedAt: timestamp('onboarding_completed_at'),
-  preferences: json('preferences')
-    .$type<AccountPreferences>()
-    .notNull()
-    .default(sql`'{}'`),
-  email: text('email').notNull().unique(),
-  emailVerified: boolean('email_verified').notNull().default(false),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  updatedAt: timestamp('updated_at').notNull().defaultNow(),
-})
+const userTable = sqliteTable(
+  'user',
+  {
+    id: text('id').notNull().primaryKey(),
+    name: text('name').notNull(),
+    image: text('image'),
+    githubUsername: text('github_username'),
+    onboardingCompletedAt: timestamp('onboarding_completed_at'),
+    preferences: json('preferences')
+      .$type<AccountPreferences>()
+      .notNull()
+      .default(sql`'{}'`),
+    email: text('email').notNull().unique(),
+    emailVerified: boolean('email_verified').notNull().default(false),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  },
+  (table) => [index('idx_user_createdAt_id').on(table.createdAt, table.id)],
+)
 
 const userAvatarTable = sqliteTable('user_avatar', {
   userId: text('user_id')
@@ -189,6 +193,9 @@ const repositoryTable = sqliteTable(
     lastOpenedAt: timestamp('last_opened_at').notNull(),
   },
   (table) => ({
+    idx_repository_lastOpenedAt: index('idx_repository_lastOpenedAt').on(
+      table.lastOpenedAt,
+    ),
     uq_repository_source_external_id: uniqueIndex(
       'uq_repository_source_external_id',
     ).on(table.source, table.externalId),
@@ -392,6 +399,7 @@ const signInAllowlistTable = sqliteTable(
     createdAt: timestamp('created_at').notNull().defaultNow(),
   },
   (table) => [
+    index('idx_sign_in_allowlist_createdAt_id').on(table.createdAt, table.id),
     uniqueIndex('sign_in_allowlist_type_value_idx').on(table.type, table.value),
   ],
 )
