@@ -67,6 +67,28 @@ export function parseEntryRenamePlan(input: unknown) {
   }
 }
 
+export type RenameEdit = { value: string | object; message?: string }
+
+function parseRenameEdit(input: unknown): RenameEdit {
+  if (
+    !input ||
+    typeof input !== 'object' ||
+    !('value' in input) ||
+    !(
+      typeof input.value === 'string' ||
+      (input.value && typeof input.value === 'object')
+    )
+  ) {
+    throw new Error('Invalid entry update')
+  }
+  return {
+    value: input.value,
+    message: optionalCommitMessage(
+      'message' in input ? input.message : undefined,
+    ),
+  }
+}
+
 export function parseEntryRename(input: unknown) {
   const entry = parseEntryDelete(input)
   const value = input as Record<string, unknown>
@@ -76,6 +98,7 @@ export function parseEntryRename(input: unknown) {
   return {
     ...entry,
     filename: value.filename,
+    ...(value.edit !== undefined ? { edit: parseRenameEdit(value.edit) } : {}),
     confirmedMoves: confirmedMoves(value.confirmedMoves),
   }
 }

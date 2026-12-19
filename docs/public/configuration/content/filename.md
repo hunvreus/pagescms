@@ -58,6 +58,6 @@ filename:
 
 - `false` (default): hidden.
 - `create`: shown only when creating an entry.
-- `true`: shown when creating and editing. Editing it renames the file.
+- `true`: shown when creating and, if you can rename the entry, when editing. **Save** commits the new filename and any content changes together. If the name is taken, neither change is saved.
 
 An explicitly entered filename is a single filename in the selected folder. The rename field also accepts a single filename.

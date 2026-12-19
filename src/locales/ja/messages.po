@@ -2395,6 +2395,7 @@ msgstr "各ユーザーに有効なメールアドレスを入力してくださ
 msgid "Enter a valid email address."
 msgstr "有効なメールアドレスを入力してください。"
 
+#: ../components/content-entry-editor.tsx
 #: known-errors.ts
 msgid "Enter a valid filename without a folder path"
 msgstr "フォルダーのパスを含まない有効なファイル名を入力してください"

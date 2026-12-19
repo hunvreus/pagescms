@@ -2509,6 +2509,7 @@ msgstr "输入每个人的有效电子邮件地址"
 msgid "Enter a valid email address."
 msgstr "输入有效的电子邮件地址。"
 
+#: ../components/content-entry-editor.tsx
 #: known-errors.ts
 msgid "Enter a valid filename without a folder path"
 msgstr "请输入有效的文件名，不要包含文件夹路径"

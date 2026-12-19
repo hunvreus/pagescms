@@ -117,6 +117,17 @@ content:
               - name: body
                 label: Body
                 type: rich-text
+  - name: editable-names
+    type: collection
+    path: content/editable-names
+    filename: {template: '{primary}.json', field: true}
+    fields:
+      - {name: title, label: Title, type: string, required: true}
+  - name: editable-source
+    type: collection
+    path: content/editable-source
+    filename: {template: '{primary}.txt', field: true}
+    format: raw
   - name: posts
     icon: News01
     label: Posts
@@ -622,6 +633,15 @@ const initialFiles = new Map([
     'content/raw.ts',
     { content: 'const original: number = 42', sha: 'raw-code-sha-1' },
   ],
+  [
+    'content/editable-names/a.json',
+    { content: '{"title":"First"}', sha: 'first-sha' },
+  ],
+  [
+    'content/editable-names/b.json',
+    { content: '{"title":"Second"}', sha: 'second-sha' },
+  ],
+  ['content/editable-source/a.txt', { content: 'Source', sha: 'source-sha' }],
   ['.pages.yml', { content: configuration, sha: 'config-sha' }],
   [
     'content/posts/unchanged.md',
@@ -719,6 +739,7 @@ function encoded(value: string) {
 
 export function createGitHubFixtureFetch(metricsPath?: string): typeof fetch {
   let nextWorkflowRunId = 1_000
+  const pendingBlobs = new Map<string, { content: string; sha: string }>()
   const pendingTrees = new Map<
     string,
     Map<string, { content: string; sha: string }>
@@ -1228,6 +1249,17 @@ export function createGitHubFixtureFetch(metricsPath?: string): typeof fetch {
     if (
       repositoryName &&
       isFixtureRepository(repositoryName) &&
+      repositoryRoute === 'git/blobs' &&
+      method === 'POST'
+    ) {
+      const { content } = JSON.parse(String(init?.body)) as { content: string }
+      const sha = crypto.randomUUID()
+      pendingBlobs.set(sha, { content, sha })
+      return json({ sha })
+    }
+    if (
+      repositoryName &&
+      isFixtureRepository(repositoryName) &&
       repositoryRoute === 'git/trees' &&
       method === 'POST'
     ) {
@@ -1238,9 +1270,9 @@ export function createGitHubFixtureFetch(metricsPath?: string): typeof fetch {
       for (const entry of body.tree) {
         if (entry.sha === null) next.delete(entry.path)
         else {
-          const source = [...files.values()].find(
-            (file) => file.sha === entry.sha,
-          )
+          const source =
+            pendingBlobs.get(entry.sha) ??
+            [...files.values()].find((file) => file.sha === entry.sha)
           if (!source) return json({ message: 'Invalid tree update' }, 422)
           next.set(entry.path, { ...source })
         }

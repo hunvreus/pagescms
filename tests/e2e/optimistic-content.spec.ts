@@ -151,11 +151,124 @@ test('background create displays a pending row, then a usable confirmed entry', 
   expect(await drafts(page)).toHaveLength(0)
 })
 
+const namedEntry =
+  '/github/pagescms/fixture/main/collection/editable-names/entry/content/editable-names/a.json'
+
+test('filename and field edits save in one commit and keep the new revision', async ({
+  page,
+}) => {
+  await page.goto(namedEntry)
+  const filename = page.getByRole('textbox', { name: 'Filename', exact: true })
+  await expect(filename).toHaveValue('a.json')
+  await expect(save(page)).toBeDisabled()
+  await filename.fill('../outside.json')
+  await expect(save(page)).toBeDisabled()
+  await filename.fill('c.json')
+  await expect(save(page)).toBeEnabled()
+  await title(page).fill('Updated')
+  const writes: string[] = []
+  page.on('request', (request) => {
+    if (request.method() === 'PATCH' && request.url().includes('/api/entries/'))
+      writes.push(request.url())
+  })
+  await save(page).click()
+  await expect(page).toHaveURL(/\/editable-names\/c\.json$/)
+  expect(writes).toHaveLength(1)
+  await page.reload()
+  await expect(title(page)).toHaveValue('Updated')
+  await expect(filename).toHaveValue('c.json')
+  await expect(save(page)).toBeDisabled()
+  expect(await drafts(page)).toHaveLength(0)
+  await title(page).fill('Another edit')
+  await save(page).click()
+  await expect(page.getByText('File saved', { exact: true })).toBeVisible()
+})
+
+test('filename edits keep their destination through validation and conflict review', async ({
+  page,
+}) => {
+  await page.goto(namedEntry)
+  const filename = page.getByRole('textbox', { name: 'Filename', exact: true })
+  await title(page).fill('Updated')
+  await filename.fill('c.json')
+  let writes = 0
+  await page.route('**/api/entries/name', async (route) => {
+    if (route.request().method() !== 'PATCH') return route.continue()
+    writes++
+    if (writes === 1)
+      return route.fulfill({
+        status: 400,
+        json: {
+          code: 'operation_error',
+          message:
+            'Content validation failed: ' +
+            JSON.stringify([
+              { path: 'title', message: 'Choose another title' },
+            ]),
+        },
+      })
+    if (writes === 2)
+      return route.fulfill({ status: 409, json: { code: 'content_conflict' } })
+    return route.continue()
+  })
+  await save(page).click()
+  await expect(
+    page.getByText('Choose another title', { exact: true }).first(),
+  ).toBeVisible()
+  await title(page).fill('Reviewed')
+  await save(page).click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Save changes' })
+    .click()
+  await expect(page).toHaveURL(/\/editable-names\/c\.json$/)
+  expect(writes).toBe(3)
+  await expect(title(page)).toHaveValue('Reviewed')
+})
+
+test('an existing destination leaves both the source and local edits intact', async ({
+  page,
+}) => {
+  await page.goto(namedEntry)
+  const filename = page.getByRole('textbox', { name: 'Filename', exact: true })
+  await title(page).fill('Local change')
+  await filename.fill('b.json')
+  const response = page.waitForResponse(
+    (r) =>
+      r.url().includes('/api/entries/name') && r.request().method() === 'PATCH',
+  )
+  await save(page).click()
+  expect((await response).ok()).toBe(false)
+  await expect(page).toHaveURL(/\/editable-names\/a\.json$/)
+  await expect(title(page)).toHaveValue('Local change')
+  await expect(filename).toHaveValue('b.json')
+  await expect(save(page)).toBeEnabled()
+})
+
+test('raw entries can be renamed without editing the file', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(
+    '/github/pagescms/fixture/main/collection/editable-source/entry/content/editable-source/a.txt',
+  )
+  const filename = page.getByRole('textbox', { name: 'Filename', exact: true })
+  await expect(filename).toHaveValue('a.txt')
+  await filename.fill('c.txt')
+  await save(page).click()
+  await expect(page).toHaveURL(/\/editable-source\/c\.txt$/)
+  await expect(filename).toHaveValue('c.txt')
+  await expect(save(page)).toBeDisabled()
+})
+
 test('renaming an entry migrates unsaved content and its draft SHA', async ({
   page,
 }) => {
   await page.goto(entry)
   await expect(title(page)).toBeVisible()
+  await expect(
+    page.getByRole('textbox', { name: 'Filename', exact: true }),
+  ).toHaveCount(0)
   await title(page).fill('Dirty rename draft')
   await page.getByRole('button', { name: 'Entry actions' }).click()
   await page.getByRole('menuitem', { name: 'Rename', exact: true }).click()

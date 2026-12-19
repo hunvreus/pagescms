@@ -18,6 +18,7 @@ import { normalizeGitPath } from '#/shared/git-path'
 import { resolveRepositoryPrincipal } from '#/server/access/repository-policy'
 import { repositoryTenant } from '#/server/services/context'
 
+import type { RenameEdit } from '#/shared/requests/entry-write'
 import type { ContentOperations } from '#/lib/content-operations'
 import type { AccessRequest } from '#/server/access/policy'
 import type { ServiceContext, ServiceUser } from '#/server/services/context'
@@ -536,6 +537,7 @@ export async function renameEntry(
   data: EntryInput & {
     sha: string
     filename: string
+    edit?: RenameEdit
     confirmedMoves?: Move[]
   },
 ) {
@@ -549,8 +551,22 @@ export async function renameEntry(
       return services.access.execute(
         entryWriteRequest('entry.rename', resolved, data),
         async () => {
+          const authorizeRename = moveAuthorizer(services, resolved, data)
           return renameContentEntry({
-            authorizeMove: moveAuthorizer(services, resolved, data),
+            authorizeMove: async (path, newPath) => {
+              await authorizeRename(path, newPath)
+              if (data.edit && path === data.path) {
+                for (const target of [path, newPath]) {
+                  await services.access.execute(
+                    entryWriteRequest('entry.update', resolved, {
+                      ...data,
+                      path: target,
+                    }),
+                    async () => undefined,
+                  )
+                }
+              }
+            },
             database: services.cacheDatabase,
             repositoryAccess: services.repositoryAccess,
             user,

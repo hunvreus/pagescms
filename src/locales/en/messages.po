@@ -2599,6 +2599,7 @@ msgstr "Enter a valid email address for each person"
 msgid "Enter a valid email address."
 msgstr "Enter a valid email address."
 
+#: ../components/content-entry-editor.tsx
 #: known-errors.ts
 msgid "Enter a valid filename without a folder path"
 msgstr "Enter a valid filename without a folder path"
