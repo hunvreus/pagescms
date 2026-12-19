@@ -188,3 +188,33 @@ test('global administration uses compact settings groups and keeps user search',
   await expect(page).toHaveURL(/query=no-such-account/)
   await expect(userSearch).toBeFocused()
 })
+
+test('the Admin dashboard loads only when selected from the account menu', async ({
+  page,
+}) => {
+  await page.clock.install()
+  await page.goto('/')
+  await expect(page.getByPlaceholder('Search by name')).toBeEnabled()
+  let dashboardRequests = 0
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/admin/dashboard') {
+      dashboardRequests++
+    }
+  })
+  await page.getByRole('button', { name: 'User menu', exact: true }).click()
+  const admin = page.getByRole('menuitem', { name: 'Admin', exact: true })
+  await admin.hover()
+  await admin.focus()
+  // Advance past the router’s intent delay before moving to Account.
+  await page.clock.runFor(200)
+  const settings = page.waitForRequest('**/api/account/settings')
+  await page.getByRole('menuitem', { name: 'Account', exact: true }).hover()
+  await settings
+  expect(dashboardRequests).toBe(0)
+
+  await admin.click()
+  await expect(
+    page.getByRole('heading', { name: 'Admin', exact: true }),
+  ).toBeVisible()
+  expect(dashboardRequests).toBe(1)
+})

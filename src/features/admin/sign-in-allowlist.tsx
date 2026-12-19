@@ -83,6 +83,7 @@ export function SignInAllowlist() {
     queryFn: () => getSignInAllowlist({ query, page }),
     placeholderData: keepPreviousData,
     retry: false,
+    refetchOnWindowFocus: false,
   })
   const lastData = useRef<typeof list.data>(undefined)
   useEffect(() => {

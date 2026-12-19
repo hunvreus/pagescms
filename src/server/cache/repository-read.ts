@@ -119,7 +119,13 @@ function createReadCache(maxBytes: number) {
     }
   }
 
-  return { read, invalidate }
+  function clear() {
+    invalidations++
+    entries.clear()
+    size = 0
+  }
+
+  return { read, invalidate, clear }
 }
 const metadata = createReadCache(2_000_000)
 // Keep reference content separate so one large list cannot evict repository
@@ -127,6 +133,11 @@ const metadata = createReadCache(2_000_000)
 const references = createReadCache(10_001_000)
 export const readRepositoryCached = metadata.read
 export const readReferenceFileCached = references.read
+
+export function clearRepositoryReads() {
+  metadata.clear()
+  references.clear()
+}
 
 export function invalidateRepositoryReads(
   owner: string,
