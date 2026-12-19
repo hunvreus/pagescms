@@ -3098,7 +3098,6 @@ msgid "Image URL"
 msgstr "URL de la imagen"
 
 #: ../features/admin/configuration-import-dialog.tsx
-#: ../features/admin/configuration-setup.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Import"
 msgstr "Importar"
@@ -3125,8 +3124,9 @@ msgid "Import replaces the entire draft, including unsaved changes."
 msgstr "La importación reemplaza todo el borrador, incluidos los cambios sin guardar."
 
 #: ../features/admin/configuration-page.tsx
-#~ msgid "Import…"
-#~ msgstr "Importar…"
+#: ../features/admin/configuration-setup.tsx
+msgid "Import…"
+msgstr "Importar…"
 
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "in"

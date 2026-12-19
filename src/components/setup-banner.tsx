@@ -21,26 +21,26 @@ export function SetupBanner({
   return (
     <section
       aria-label={label}
-      className="@container relative isolate overflow-hidden rounded-xl border bg-muted/30 p-4"
+      className="@container rounded-xl border bg-muted/30 p-4"
     >
-      <div
-        aria-hidden="true"
-        className={cn(
-          'pointer-events-none absolute top-1/2 right-3 -z-10 w-48 origin-right -translate-y-1/2 place-items-center select-none @min-[30rem]:right-4 @min-[30rem]:scale-75 @min-[38rem]:right-5 @min-[38rem]:scale-100',
-          showArtworkOnMobile ? 'grid scale-55' : 'hidden @min-[30rem]:grid',
-        )}
-      >
-        {artwork}
-      </div>
-      <div className="@min-[30rem]:mr-40 @min-[38rem]:mr-52">
-        <div className={showArtworkOnMobile ? '@max-[30rem]:mr-26' : undefined}>
+      <div className="flex flex-col gap-4 @min-[32rem]:flex-row-reverse @min-[32rem]:items-center @min-[32rem]:gap-6">
+        <div
+          aria-hidden="true"
+          className={cn(
+            'pointer-events-none h-30 w-40 shrink-0 place-items-center self-center select-none',
+            showArtworkOnMobile ? 'grid' : 'hidden @min-[32rem]:grid',
+          )}
+        >
+          {artwork}
+        </div>
+        <div className="min-w-0 flex-1 wrap-anywhere">
           <h2 className="text-sm font-medium">{title}</h2>
           <div className="mt-1 mb-4 text-sm text-pretty text-muted-foreground">
             {description}
           </div>
+          <div className="flex flex-wrap gap-2">{children}</div>
+          {note && <p className="mt-3 text-xs text-muted-foreground">{note}</p>}
         </div>
-        <div className="flex flex-wrap gap-2">{children}</div>
-        {note && <p className="mt-3 text-xs text-muted-foreground">{note}</p>}
       </div>
     </section>
   )

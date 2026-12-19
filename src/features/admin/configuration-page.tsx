@@ -3,11 +3,11 @@ import {
   useLingui as useUiMessages,
 } from '@lingui/react/macro'
 import { ConfigurationImportDialog } from './configuration-import-dialog'
-import type { ConfigurationSetupOptions } from '#/plugins/client'
-import {
-  ConfigurationImportButton,
-  ConfigurationSetup,
-} from './configuration-setup'
+import type {
+  ConfigurationMenuAction,
+  ConfigurationSetupOptions,
+} from '#/plugins/client'
+import { ConfigurationSetup } from './configuration-setup'
 import { loadCodeEditor } from '#/features/editor/editor-component-loaders'
 import {
   ConfigurationContribution,
@@ -30,7 +30,7 @@ import {
   useOperation,
 } from '#/features/pending-writes/use-operation'
 import { FileEditorHistory } from '#/components/file-editor-history'
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { EditorSkeleton } from '#/components/editor-skeleton'
 import { createPortal } from 'react-dom'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
@@ -46,6 +46,7 @@ import { configurationEditorQueryOptions } from '#/client/queries/content'
 import { queryKeys } from '#/client/queries/keys'
 
 import { EditorLayout } from '#/components/editor-layout'
+import { DropdownMenuItem } from '#/components/ui/dropdown-menu'
 import { FileEditorMenu } from '#/components/file-editor-menu'
 import {
   RepositoryPageHeader,
@@ -97,6 +98,11 @@ export function ConfigurationPage({
     initialSha: initial.sha,
     title: 'Configuration',
   })
+  const setupTrigger = useRef<HTMLButtonElement>(null)
+  const actionTrigger = useRef<HTMLButtonElement>(null)
+  const [menuAction, setMenuAction] = useState<ConfigurationMenuAction | null>(
+    null,
+  )
   const [importing, setImporting] = useState(false)
   const [generating, setGenerating] = useState(false)
   const source = draft.value
@@ -165,7 +171,8 @@ export function ConfigurationPage({
 
   async function save() {
     const session = draft.session
-    if (errors.length || !session || !draft.ready || saving) return
+    if (errors.length || !session || !draft.ready || saving || generating)
+      return
     merge.clearError()
     try {
       await persist()
@@ -196,16 +203,20 @@ export function ConfigurationPage({
     disabled: !draft.ready || saving || generating,
     onImport: () => setImporting(true),
   }
-  const renderSetup = !sha
-    ? (options?: ConfigurationSetupOptions) => (
-        <ConfigurationSetup {...importProps} {...options} />
-      )
-    : undefined
+  const renderSetup =
+    !sha && !source.trim()
+      ? (options?: ConfigurationSetupOptions) => (
+          <ConfigurationSetup
+            triggerRef={setupTrigger}
+            {...importProps}
+            {...options}
+          />
+        )
+      : undefined
   const setup = renderSetup?.() ?? null
   const controls = (
     <>
       <div ref={setActionsTarget} className="flex empty:hidden" />
-      {sha && <ConfigurationImportButton inHeader {...importProps} />}
       <DraftBadge draft={draft} busy={saving || generating} />
       <DraftSaveButton
         draft={draft}
@@ -230,13 +241,34 @@ export function ConfigurationPage({
           />
         ) : null}
         <FileEditorMenu
+          triggerRef={actionTrigger}
           disabled={saving}
+          busy={generating && !setup}
           href={
             showGitHubLink && sha
               ? `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/blob/${encodeURIComponent(branch)}/.pages.yml`
               : undefined
           }
-        />
+        >
+          {!setup && draft.ready ? (
+            <>
+              {menuAction && (
+                <DropdownMenuItem
+                  disabled={generating || menuAction.disabled}
+                  onSelect={() => menuAction.onSelect(actionTrigger.current)}
+                >
+                  {menuAction.label}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem
+                disabled={importProps.disabled}
+                onSelect={importProps.onImport}
+              >
+                <UiTrans>Import…</UiTrans>
+              </DropdownMenuItem>
+            </>
+          ) : null}
+        </FileEditorMenu>
       </ButtonGroup>
     </>
   )
@@ -271,6 +303,12 @@ export function ConfigurationPage({
           replace={!!source.trim()}
           onImport={setSource}
           onClose={() => setImporting(false)}
+          onCloseAutoFocus={(event) => {
+            const trigger = setupTrigger.current ?? actionTrigger.current
+            if (!trigger) return
+            event.preventDefault()
+            trigger.focus()
+          }}
         />
       )}
       {!draft.ready && draft.error ? (
@@ -306,6 +344,7 @@ export function ConfigurationPage({
               disabled={saving}
               onChange={setSource}
               onBusyChange={setGenerating}
+              onMenuActionChange={setMenuAction}
               setup={setup}
               renderSetup={renderSetup}
               renderActions={(content) =>

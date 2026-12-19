@@ -8,7 +8,7 @@ Import converts your Decap CMS (formerly Netlify CMS) configuration to `.pages.y
 ## Try it on a branch
 
 1. Create a test branch containing your content. Copy your existing CMS configuration, usually `public/admin/config.yml`.
-2. As a project manager, open that branch in Pages CMS. In **Configuration**, choose **Import** in the setup panel or, if you already have a configuration, in the header.
+2. As a project manager, open that branch in Pages CMS. In **Configuration**, choose **Import…** in the setup panel. If you already have a configuration, open **⋮** and choose **Import…**.
 3. Select the YAML file or paste its contents. Choose **Import** to replace the editor draft. Save a copy of any unsaved work first.
 4. Check paths, required fields and the settings below. Choose **Save** to commit `.pages.yml`. The previous CMS configuration stays in the repository.
 5. Edit a title and inspect the GitHub diff. Create a post on the test branch, upload an image and run the site build. Check the URL and cover before switching editors.

@@ -3098,7 +3098,6 @@ msgid "Image URL"
 msgstr "图片网址"
 
 #: ../features/admin/configuration-import-dialog.tsx
-#: ../features/admin/configuration-setup.tsx
 #: ../features/admin/sign-in-allowlist.tsx
 msgid "Import"
 msgstr "导入"
@@ -3125,8 +3124,9 @@ msgid "Import replaces the entire draft, including unsaved changes."
 msgstr "导入会替换整个草稿，包括未保存的更改。"
 
 #: ../features/admin/configuration-page.tsx
-#~ msgid "Import…"
-#~ msgstr "导入…"
+#: ../features/admin/configuration-setup.tsx
+msgid "Import…"
+msgstr "导入…"
 
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "in"

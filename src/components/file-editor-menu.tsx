@@ -48,7 +48,7 @@ export function FileEditorMenu({
           ref={triggerRef}
           aria-label={_t({ message: 'Entry actions' })}
           aria-busy={busy}
-          disabled={disabled || busy}
+          disabled={disabled}
           size="icon"
           variant="outline"
         >
