@@ -189,6 +189,32 @@ content:
     label: Raw code
     type: file
     path: content/raw.ts
+  - name: date-controls
+    type: file
+    path: content/date-controls.json
+    fields:
+      - { name: title, type: string, label: Title }
+      - name: published
+        type: date
+        label: Published
+        options: { time: true, timezone: Europe/Paris, format: "yyyy-MM-dd'T'HH:mm:ssXXX" }
+      - name: other
+        type: date
+        label: Other
+        options: { time: true, timezone: Europe/Paris, format: "yyyy-MM-dd'T'HH:mm:ssXXX" }
+      - name: floating
+        type: date
+        label: Floating
+        options: {time: true, timezone: Europe/Paris}
+      - name: legacy
+        type: date
+        label: Legacy
+        options: {time: true, timezone: Europe/Paris}
+      - name: precise
+        type: date
+        label: Precise
+        options: {time: true, timezone: Europe/Paris, step: 60, format: "yyyy-MM-dd'T'HH:mm:ssXXX"}
+      - { name: missing, type: date, label: Missing }
   - name: field-parity
     label: Field parity
     type: file
@@ -531,6 +557,20 @@ const initialFiles = new Map([
         layout: [{ _block: 'widget', heading: 'First block', body: 'Hello' }],
       }),
       sha: 'groups-sha-1',
+    },
+  ],
+  [
+    'content/date-controls.json',
+    {
+      content: JSON.stringify({
+        title: 'Example',
+        published: '2026-10-25T02:30:45+01:00',
+        other: '2026-10-25T02:30:45+02:00',
+        floating: '2026-03-29T02:30',
+        legacy: '2026-05-12',
+        precise: '2026-04-17T13:41:33+02:00',
+      }),
+      sha: 'date-controls-sha-1',
     },
   ],
   [

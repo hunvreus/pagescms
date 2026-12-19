@@ -675,3 +675,34 @@ it('validates maxsize on media libraries and image/file/rich-text fields', () =>
     }).success,
   ).toBe(false)
 })
+
+it.each([
+  [{ time: true, timezone: 'Europe/Paris' }, true],
+  [
+    {
+      time: true,
+      timezone: 'Asia/Kathmandu',
+      format: "yyyy-MM-dd'T'HH:mm:ssXXX",
+    },
+    true,
+  ],
+  [{ time: true, timezone: 'UTC', format: "yyyy-MM-dd'T'HH:mm:ssxxx" }, true],
+  [{ time: true, timezone: 'Mars/Phobos' }, false],
+  [{ time: true, timezone: '+02:00' }, false],
+  [{ time: true, timezone: 'UTC', format: "yyyy-MM-dd HH:mm 'XXX'" }, false],
+  [{ timezone: 'Europe/Paris' }, false],
+  [{ format: "yyyy-MM-dd'T'HH:mm:ssXXX" }, true],
+])('validates the optional date timezone %j', (options, valid) => {
+  expect(
+    ConfigurationSchema.safeParse({
+      content: [
+        {
+          name: 'page',
+          type: 'file',
+          path: 'page.json',
+          fields: [{ name: 'date', type: 'date', options }],
+        },
+      ],
+    }).success,
+  ).toBe(valid)
+})

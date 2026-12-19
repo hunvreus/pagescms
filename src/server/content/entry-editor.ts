@@ -63,7 +63,8 @@ import {
   getGitParentPath,
   normalizeGitPath,
 } from '#/shared/git-path'
-import { toJsonObject, toJsonValue } from '#/shared/json'
+import { needsOriginalDates, preserveEntryDates } from '#/lib/entry-dates'
+import { isRecord, toJsonObject, toJsonValue } from '#/shared/json'
 import type { JsonValue } from '#/shared/json'
 import { transformMediaFieldValues } from '#/lib/media-field-values'
 
@@ -601,8 +602,47 @@ async function saveStructuredWithContext(
         : 'Content must be an object',
     )
   }
-  if (contentI18n(context.schema)?.scheme === 'fields') {
-    const document = content
+  const localized = contentI18n(context.schema)?.scheme === 'fields'
+  const settings = toJsonObject(context.configuration.object.settings ?? {})
+  const contentSettings = toJsonObject(settings.content ?? {})
+  const merge =
+    contentSettings.merge === true &&
+    Boolean(input.sha) &&
+    !Array.isArray(content)
+  const format = context.schema.format as ContentFormat
+  const delimiters = context.schema.delimiters as
+    FrontmatterDelimiters | undefined
+  async function readRevision() {
+    const existing = await context.api.getFile(
+      input.owner,
+      input.repo,
+      context.path,
+      input.branch,
+    )
+    if (existing.sha !== input.sha)
+      await withContentConflict(async () => {
+        throw new RepositoryProviderError(
+          'The file changed; reload before saving this draft',
+          409,
+        )
+      })
+    const source = decodeBase64(existing.content)
+    return {
+      source,
+      value: toJsonValue(parseContent(source, { format, delimiters })),
+    }
+  }
+  // Fetch before validation only for dates whose validity or representation
+  // depends on the stored value. Invalid unrelated fields still need no I/O.
+  let revision =
+    input.sha && needsOriginalDates(context.schema, content)
+      ? await readRevision()
+      : undefined
+  const document =
+    revision?.value && typeof revision.value === 'object'
+      ? preserveEntryDates(context.schema, content, revision.value, true)
+      : content
+  if (localized) {
     const media = configuredMediaSchemas(context.configuration.object)
     const errors = localizedContentIssues(context.schema, document, media)
     if (errors.length) throw fieldValidationError(errors)
@@ -617,45 +657,22 @@ async function saveStructuredWithContext(
           { configuration: context.configuration.object },
         ),
     )
-    let documentForStorage = persisted
-    let originalSource: string | undefined
-    if (input.sha) {
-      const existing = await context.api.getFile(
-        input.owner,
-        input.repo,
-        context.path,
-        input.branch,
-      )
-      if (existing.sha !== input.sha)
-        await withContentConflict(async () => {
-          throw new RepositoryProviderError(
-            'The file changed; reload before saving this draft',
-            409,
-          )
-        })
-      originalSource = decodeBase64(existing.content)
-      const original = toJsonValue(
-        parseContent(originalSource, {
-          format: context.schema.format as ContentFormat,
-          delimiters: context.schema.delimiters as
-            FrontmatterDelimiters | undefined,
-        }),
-      )
-      documentForStorage = preserveUnmanagedDocument(
-        context.schema,
-        original,
-        persisted,
-      ) as typeof persisted
-    }
+    if (input.sha) revision ??= await readRevision()
+    const documentForStorage = revision
+      ? (preserveUnmanagedDocument(
+          context.schema,
+          revision.value,
+          persisted,
+        ) as typeof persisted)
+      : persisted
     const source = serializeContent(documentForStorage, {
-      originalSource,
-      format: context.schema.format as ContentFormat,
-      delimiters: context.schema.delimiters as
-        FrontmatterDelimiters | undefined,
+      originalSource: revision?.source,
+      format,
+      delimiters,
     })
     return writeEntry({ ...input, source }, context, newGroup)
   }
-  const managedContent = projectContentFields(fields, content)
+  const managedContent = projectContentFields(fields, document)
   // Validate submitted cardinality before output cleanup removes empty arrays.
   const errors = contentValidationIssues(
     fields,
@@ -669,19 +686,15 @@ async function saveStructuredWithContext(
     ? Array.isArray(sanitizedValue)
       ? sanitizedValue
       : []
-    : toJsonObject(sanitizedValue)
+    : isRecord(sanitizedValue)
+      ? sanitizedValue
+      : {}
   if (
     typeof context.schema.format !== 'string' ||
     !contentFormats.has(context.schema.format as ContentFormat)
   ) {
     throw new UserError('This content schema does not use a structured format')
   }
-  const settings = toJsonObject(context.configuration.object.settings ?? {})
-  const contentSettings = toJsonObject(settings.content ?? {})
-  const merge =
-    contentSettings.merge === true &&
-    Boolean(input.sha) &&
-    !Array.isArray(sanitizedContent)
   const persistedContent = transformContentFields(
     fields,
     transformMediaFieldValues(
@@ -693,40 +706,23 @@ async function saveStructuredWithContext(
     'write',
     { configuration: context.configuration.object },
   )
-  let finalContent = persistedContent
-  let originalSource: string | undefined
   if (
-    merge ||
-    (input.sha && ['toml', 'toml-frontmatter'].includes(context.schema.format))
-  ) {
-    const existing = await context.api.getFile(
-      input.owner,
-      input.repo,
-      context.path,
-      input.branch,
-    )
-    originalSource = decodeBase64(existing.content)
-  }
-  if (
-    merge &&
-    originalSource !== undefined &&
-    !Array.isArray(persistedContent)
-  ) {
-    const parsed = parseContent(originalSource, {
-      format: context.schema.format as ContentFormat,
-      delimiters: context.schema.delimiters as
-        FrontmatterDelimiters | undefined,
-    })
-    finalContent = preserveUnmanagedDocument(
-      context.schema,
-      toJsonObject(parsed),
-      persistedContent,
-    ) as typeof persistedContent
-  }
+    input.sha &&
+    (merge || format === 'toml' || format === 'toml-frontmatter')
+  )
+    revision ??= await readRevision()
+  const finalContent =
+    merge && revision && !Array.isArray(persistedContent)
+      ? (preserveUnmanagedDocument(
+          context.schema,
+          toJsonObject(revision.value),
+          persistedContent,
+        ) as typeof persistedContent)
+      : persistedContent
   const source = serializeContent(finalContent, {
-    originalSource,
-    format: context.schema.format as ContentFormat,
-    delimiters: context.schema.delimiters as FrontmatterDelimiters | undefined,
+    originalSource: revision?.source,
+    format,
+    delimiters,
   })
   return writeEntry({ ...input, source }, context, newGroup)
 }

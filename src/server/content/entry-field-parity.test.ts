@@ -59,6 +59,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   mocks.putFile.mockResolvedValue({ sha: 'sha-2', commitSha: 'commit' })
   mocks.getFile.mockResolvedValue({
+    sha: input.sha,
     content: btoa(
       JSON.stringify({
         title: 'Old',
@@ -111,7 +112,8 @@ describe('structured persistence parity', () => {
     await saveStructuredEntry(input)
     const saved = JSON.parse(atob(mocks.putFile.mock.calls[0][0].content))
     expect(saved).toEqual({ title: 'New', date: '02/10/2026' })
-    expect(mocks.getFile).not.toHaveBeenCalled()
+    // A picker string may be the original ISO date in a file that now uses a custom format.
+    expect(mocks.getFile).toHaveBeenCalledTimes(1)
   })
   it('reads existing server content for merge and replaces cleared arrays', async () => {
     mocks.getConfiguration.mockResolvedValue({
@@ -149,6 +151,7 @@ describe('structured persistence parity', () => {
       },
     })
     mocks.getFile.mockResolvedValue({
+      sha: input.sha,
       content: btoa(
         JSON.stringify({
           navigation: { key: 'old', parent: 'old parent', extra: 'keep' },
@@ -176,6 +179,7 @@ describe('structured persistence parity', () => {
       },
     })
     mocks.getFile.mockResolvedValue({
+      sha: input.sha,
       content: btoa(
         JSON.stringify({ navigation: { key: 'old' }, unrelated: 'keep' }),
       ),
@@ -206,6 +210,7 @@ describe('structured persistence parity', () => {
       },
     })
     mocks.getFile.mockResolvedValue({
+      sha: input.sha,
       content: btoa(
         '---\neleventyNavigation:\n  key: Old\nunmanaged: Keep\n---\nBody',
       ),

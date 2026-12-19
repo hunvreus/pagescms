@@ -4784,6 +4784,10 @@ msgstr "代替テキストを保存"
 msgid "Save changes"
 msgstr "変更を保存"
 
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "Saved without a timezone. Editing this time will apply the configured timezone."
+msgstr "タイムゾーンなしで保存されています。編集すると設定済みのタイムゾーンが適用されます。"
+
 #: ../features/collections/collection-table.tsx
 msgid "Saving…"
 msgstr "保存中…"
@@ -5513,6 +5517,14 @@ msgstr "リストから項目を削除します。"
 #: ../features/repository/repository-unavailable-error.tsx
 msgid "This repository may not exist, or you may not have access to it."
 msgstr "このリポジトリは存在しないか、アクセス権がない可能性があります。"
+
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "This time does not exist. Choose another time."
+msgstr "この時刻は存在しません。別の時刻を選択してください。"
+
+#: ../features/editor/fields/core-field-renderers.tsx
+msgid "This time occurs twice. Choose an offset."
+msgstr "この時刻は2回あります。UTC オフセットを選択してください。"
 
 #: ../features/admin/admin-page.tsx
 msgid "This user will be signed out of every session and their integration credentials will be revoked. They can sign in again."
