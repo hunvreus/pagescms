@@ -1,5 +1,7 @@
 import { expect, it, vi } from 'vitest'
 import {
+  invalidateRepositoryReads,
+  readReferenceFileCached,
   readRepositoryCached,
   registerRepositoryReader,
 } from '#/server/cache/repository-read'
@@ -82,4 +84,50 @@ it('accepts cache policy settings', () => {
     180_000,
   )
   expect(() => parseCachePolicy({ CACHE_CHECK_MIN: 'NaN' })).toThrow()
+})
+
+it('does not cache a stale list that finished loading after a write', async () => {
+  const api = {}
+  registerRepositoryReader(api, 'list-writer')
+  const read = (load: () => Promise<string>) =>
+    readReferenceFileCached(api, 'org', 'blog', 'topics', 15_000, load)
+  let finish!: (value: string) => void
+  const pending = read(
+    () =>
+      new Promise<string>((resolve) => {
+        finish = resolve
+      }),
+  )
+  await vi.waitFor(() => expect(finish).toBeTypeOf('function'))
+  invalidateRepositoryReads('org', 'blog')
+  expect(await read(async () => 'new')).toBe('new')
+  finish('old')
+  expect(await pending).toBe('old')
+  expect(await read(async () => 'miss')).toBe('new')
+})
+
+it('isolates reference files by credential and expires them without a webhook', async () => {
+  const first = {},
+    other = {}
+  registerRepositoryReader(first, 'one')
+  registerRepositoryReader(other, 'two')
+  const read = (api: object, value: string) =>
+    readReferenceFileCached(
+      api,
+      'org',
+      'site',
+      'topics',
+      15_000,
+      async () => value,
+    )
+  vi.useFakeTimers()
+  try {
+    expect(await read(first, 'first')).toBe('first')
+    expect(await read(other, 'other')).toBe('other')
+    expect(await read(first, 'miss')).toBe('first')
+    vi.advanceTimersByTime(15_001)
+    expect(await read(first, 'updated')).toBe('updated')
+  } finally {
+    vi.useRealTimers()
+  }
 })
