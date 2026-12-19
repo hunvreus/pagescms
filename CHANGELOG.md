@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 3.5.0 - 2026-12-19
+
 ### Added
 
 - Set `options.timezone` on a date and time field to share one clock across editors. Check skipped and repeated local times before saving. [#247](https://github.com/hunvreus/pagescms/issues/247)
