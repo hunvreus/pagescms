@@ -116,6 +116,8 @@ export async function addCollaborators(
         repositoryAccess: services.repositoryAccess,
         installationLookup: installationLookup(services),
       })
+      if (rows.length)
+        services.onCollaboratorsInvited?.(user.id, services.waitUntil)
       return Promise.all(
         rows.map(async (row) => ({
           ...row,

@@ -18,7 +18,9 @@ export type ServiceContext = Pick<
   | 'mediaProviderResolver'
   | 'repositories'
 > &
-  Partial<Pick<RequestServices, 'configuration'>>
+  Partial<
+    Pick<RequestServices, 'configuration' | 'onContentSaved' | 'waitUntil'>
+  >
 
 /** The current account an operation runs for. Never a synthetic session. */
 export interface ServiceUser extends RepositoryUser {

@@ -19,6 +19,7 @@ export type ClientUiSlots = Omit<
 >
 
 const clientSlotNames = {
+  appRoot: true,
   profileSetupFields: true,
   dashboardTop: true,
   dashboardBeforeRecents: true,

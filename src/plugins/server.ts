@@ -19,7 +19,8 @@ export type PluginRequestServices = Pick<
   | 'mediaProviderResolver'
   | 'repositories'
   | 'getSession'
->
+> &
+  Partial<Pick<RequestServices, 'waitUntil'>>
 
 export interface PluginRequestContext {
   services: PluginRequestServices
@@ -74,7 +75,13 @@ export interface PluginAuthExtension {
   schema?: Readonly<Record<string, object>>
 }
 
+export type AccountObserver = (input: { accountId: string }) => Promise<void>
+
 export interface ServerPluginServices {
+  /** Best-effort notifications after successful operations. Cannot veto a write. */
+  onAccountCreated?: AccountObserver
+  onContentSaved?: AccountObserver
+  onCollaboratorsInvited?: AccountObserver
   emailProvider?: EmailProvider
   mediaProviderResolver?: MediaProviderResolver
   policies?: readonly AccessPolicy[]
