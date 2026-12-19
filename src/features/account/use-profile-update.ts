@@ -30,9 +30,7 @@ export function useProfileUpdate() {
             queryKey: accountSettingsQueryOptions().queryKey,
           })
           if (!active()) return
-          void client.invalidateQueries({
-            queryKey: authenticationQueryOptions().queryKey,
-          })
+          // The save returns the profile. Refetching here races onboarding navigation.
           client.setQueryData(authenticationQueryOptions().queryKey, (auth) =>
             auth?.user?.id === accountId
               ? {

@@ -92,6 +92,11 @@ test('new accounts confirm their profile before opening a direct content link', 
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true)
+    const sessionRequests: string[] = []
+    page.on('request', (request) => {
+      const path = new URL(request.url()).pathname
+      if (path === '/api/session') sessionRequests.push(path)
+    })
     await page.getByRole('button', { name: 'Continue', exact: true }).click()
     await expect(page).toHaveURL(destination)
     const account = (
@@ -107,6 +112,7 @@ test('new accounts confirm their profile before opening a direct content link', 
       exact: true,
     })
     await expect(entryActions).toBeVisible()
+    expect(sessionRequests).toHaveLength(0)
     await page.reload()
     await expect(page).toHaveURL(destination)
     await expect(entryActions).toBeVisible()
