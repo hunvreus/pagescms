@@ -145,6 +145,7 @@ export type PluginTranslations = { en: TranslationCatalogLoader } & Partial<
 >
 
 export interface ClientSlotProps {
+  appRoot: { accountId: string | null }
   profileSetupFields: {
     accountId: string
     disabled: boolean

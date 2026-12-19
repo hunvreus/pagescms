@@ -322,3 +322,35 @@ it('combines denied content operations for single and batched reads', async () =
   expect(await composed.authorize(request)).toMatchObject(expected)
   expect(await composed.authorizeMany!([request])).toMatchObject([expected])
 })
+
+it('isolates observers and schedules only the requested notification', async () => {
+  const invited = vi.fn(async () => {})
+  const saved = vi.fn(async () => {})
+  const { onContentSaved, onAccountCreated } = composeServerPlugins(
+    [
+      {
+        id: 'one',
+        create: () => ({
+          onContentSaved: async () => {
+            throw new Error('offline')
+          },
+        }),
+      },
+      {
+        id: 'two',
+        create: () => ({
+          onContentSaved: saved,
+          onCollaboratorsInvited: invited,
+        }),
+      },
+    ],
+    {},
+  )
+  const tasks: Promise<unknown>[] = []
+  expect(onAccountCreated).toBeUndefined()
+  expect(onContentSaved?.('abc', (task) => tasks.push(task))).toBeUndefined()
+  expect(tasks).toHaveLength(1)
+  await Promise.all(tasks)
+  expect(saved).toHaveBeenCalledExactlyOnceWith({ accountId: 'abc' })
+  expect(invited).not.toHaveBeenCalled()
+})

@@ -163,6 +163,9 @@ export function createRequestServices(
           configuration: authConfiguration,
           emailProvider,
           extension: deploymentServices.authExtension,
+          onAccountCreated: deploymentServices.onAccountCreated,
+          // Auth is cached. Only use the runtime-wide background task function.
+          keepAlive: dependencies.keepAuthAlive,
         }),
       dependencies.keepAuthAlive,
     ))
@@ -247,6 +250,8 @@ export function createRequestServices(
     ...(deploymentServices.revokeCredentials
       ? { revokeCredentials: deploymentServices.revokeCredentials }
       : {}),
+    onContentSaved: deploymentServices.onContentSaved,
+    onCollaboratorsInvited: deploymentServices.onCollaboratorsInvited,
     beforeAccountDelete: deploymentServices.beforeAccountDelete,
     onCollaboratorLeave: deploymentServices.onCollaboratorLeave,
     configuration,

@@ -204,7 +204,7 @@ async function saveEntry(
   kind: 'raw' | 'structured',
 ) {
   data = { ...data, path: normalizeGitPath(data.path) }
-  return services.repositoryAccess.executeMutation(
+  const saved = await services.repositoryAccess.executeMutation(
     user,
     data,
     'single',
@@ -235,6 +235,8 @@ async function saveEntry(
       })
     },
   )
+  services.onContentSaved?.(user.id, services.waitUntil)
+  return saved
 }
 
 export async function planEntryRename(
@@ -379,7 +381,7 @@ async function createEntry(
     parent:
       data.parent === undefined ? undefined : normalizeGitPath(data.parent),
   }
-  return services.repositoryAccess.executeMutation(
+  const saved = await services.repositoryAccess.executeMutation(
     user,
     data,
     'single',
@@ -417,6 +419,8 @@ async function createEntry(
       })
     },
   )
+  services.onContentSaved?.(user.id, services.waitUntil)
+  return saved
 }
 
 export async function createStructuredEntry(
@@ -542,7 +546,7 @@ export async function renameEntry(
   },
 ) {
   data = { ...data, path: normalizeGitPath(data.path) }
-  return services.repositoryAccess.executeMutation(
+  const result = await services.repositoryAccess.executeMutation(
     user,
     data,
     'multi',
@@ -576,6 +580,8 @@ export async function renameEntry(
       )
     },
   )
+  if (result.updated) services.onContentSaved?.(user.id, services.waitUntil)
+  return result
 }
 
 export async function moveEntry(

@@ -66,6 +66,7 @@ function setup(read: boolean | 'failure', write = true) {
   })
   const services = {
     access,
+    onContentSaved: vi.fn(),
     getSession: async () => ({
       user: {
         id: 'editor',
@@ -124,6 +125,10 @@ describe('canonical write response authorization', () => {
       expect(result).toMatchObject({ path: 'posts/post.md', sha: 'saved-sha' })
       expect(result.entry).toBeUndefined()
       expect(save).toHaveBeenCalledTimes(1)
+      expect(services.onContentSaved).toHaveBeenCalledExactlyOnceWith(
+        'editor',
+        undefined,
+      )
       expect(requests.at(-1)).toMatchObject({
         operation: 'entry.read',
         target: { collection: 'posts', path: 'posts/post.md' },
@@ -154,5 +159,6 @@ describe('canonical write response authorization', () => {
       403,
     )
     expect(save).not.toHaveBeenCalled()
+    expect(services.onContentSaved).not.toHaveBeenCalled()
   })
 })

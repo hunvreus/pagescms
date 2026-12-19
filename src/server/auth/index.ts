@@ -60,12 +60,19 @@ export function createPagesCmsAuth({
   configuration,
   emailProvider,
   extension,
+  onAccountCreated,
+  keepAlive,
 }: {
   database: Database
   configuration: AuthRuntimeConfiguration
   emailProvider?: EmailProvider
   /** Deployment plugin additions; core models and plugins are always present. */
   extension?: PluginAuthExtension
+  onAccountCreated?: (
+    id: string,
+    keepAlive?: (task: Promise<unknown>) => void,
+  ) => void
+  keepAlive?: (task: Promise<unknown>) => void
 }) {
   const adapter = drizzleAdapter(database, {
     provider: 'sqlite',
@@ -218,6 +225,9 @@ export function createPagesCmsAuth({
         create: {
           before: async (user) => {
             await assertEmailCanSignIn(database, user.email)
+          },
+          after: async (user) => {
+            onAccountCreated?.(user.id, keepAlive)
           },
         },
       },
