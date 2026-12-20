@@ -137,9 +137,32 @@ export class GitHubAppRequestError extends Error {
     readonly appId: string,
     readonly githubRequestId: string | null,
     readonly retryAfter?: string,
+    private readonly quotaExceeded = false,
   ) {
     super(`GitHub App request failed with status ${status}`)
     this.name = 'GitHubAppRequestError'
+  }
+
+  get failure() {
+    if (!this.rateLimited && (this.status === 401 || this.status === 403))
+      return {
+        status: 503,
+        reason: 'github_app_denied',
+        message:
+          'GitHub rejected the Pages CMS app. Ask your Pages CMS administrator to check the app credentials and permissions.',
+      } as const
+    return {
+      status: this.rateLimited ? 429 : 503,
+      reason: 'github_unavailable',
+      message: 'Could not check GitHub App access. Try again later.',
+    } as const
+  }
+
+  get rateLimited() {
+    return (
+      this.status === 429 ||
+      (this.status === 403 && (Boolean(this.retryAfter) || this.quotaExceeded))
+    )
   }
 }
 
@@ -165,13 +188,22 @@ export function createGitHubAppApi(
     const body: unknown = await response.json().catch(() => ({}))
     if (!response.ok) {
       const retry = response.headers.get('retry-after')
+      const retryAfter = retry && /^\d{1,8}$/.test(retry) ? retry : undefined
+      const quotaExceeded =
+        response.headers.get('x-ratelimit-remaining') === '0' ||
+        (typeof body === 'object' &&
+          body !== null &&
+          'message' in body &&
+          typeof body.message === 'string' &&
+          /rate limit/i.test(body.message))
       const requestId = response.headers.get('x-github-request-id')
       throw new GitHubAppRequestError(
         operation,
         response.status,
         configuration.appId,
         requestId && /^[a-z0-9:_-]{1,128}$/i.test(requestId) ? requestId : null,
-        retry && /^\d{1,8}$/.test(retry) ? retry : undefined,
+        retryAfter,
+        quotaExceeded,
       )
     }
     return requiredRecord(body)

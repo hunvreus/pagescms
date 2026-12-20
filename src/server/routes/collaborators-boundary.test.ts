@@ -81,3 +81,37 @@ it('preserves the installation failure for core and plugin readers', async () =>
     error: 'Check GitHub access',
   })
 })
+
+it.each([
+  [401, 503, 'github_app_denied'],
+  [429, 429, 'github_unavailable'],
+  [503, 503, 'github_unavailable'],
+] as const)(
+  'handles GitHub App token HTTP %i without revoking repository access',
+  async (status, expected, reason) => {
+    const { GitHubAppRequestError } = await import('#/server/github/app')
+    const retry = status === 401 ? undefined : '60'
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      operations.readCollaborators.mockRejectedValueOnce(
+        new GitHubAppRequestError(
+          'installationToken',
+          status,
+          '123',
+          'ABC',
+          retry,
+        ),
+      )
+      const response = await request('list', repository)
+      expect(response.status).toBe(expected)
+      expect(response.headers.get('retry-after')).toBe(retry ?? null)
+      expect(await response.json()).toEqual({
+        code: 'operation_error',
+        reason,
+        message: expect.any(String),
+      })
+    } finally {
+      log.mockRestore()
+    }
+  },
+)

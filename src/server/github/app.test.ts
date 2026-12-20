@@ -24,6 +24,35 @@ function decodeSegment(value: string) {
 }
 
 describe('GitHub App authentication', () => {
+  it.each([
+    [403, 'Forbidden', false],
+    [403, 'Secondary rate limit', true],
+    [503, 'Unavailable', false],
+  ] as const)('classifies %i %s', async (status, message, rateLimited) => {
+    const { privateKey } = keyPair('pkcs8')
+    const api = createGitHubAppApi({ appId: '123', privateKey }, async () =>
+      Response.json(
+        { message },
+        {
+          status,
+          headers: status === 503 ? { 'retry-after': '60' } : undefined,
+        },
+      ),
+    )
+    await expect(
+      api.getRepositoryInstallation('owner', 'repo'),
+    ).rejects.toMatchObject({
+      status,
+      rateLimited,
+      failure: {
+        reason:
+          status === 403 && !rateLimited
+            ? 'github_app_denied'
+            : 'github_unavailable',
+        status: rateLimited ? 429 : 503,
+      },
+    })
+  })
   it('keeps safe GitHub diagnostics even for a non-JSON error', async () => {
     const { privateKey } = keyPair('pkcs8')
     const api = createGitHubAppApi(

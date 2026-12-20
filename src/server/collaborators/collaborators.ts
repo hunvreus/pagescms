@@ -25,7 +25,8 @@ export class CollaboratorRequestError extends Error {
   constructor(
     message: string,
     readonly status: 400 | 403 | 404 | 409 | 429 | 503 = 400,
-    readonly reason?: 'installation_unavailable' | 'github_unavailable',
+    readonly reason?:
+      'installation_unavailable' | 'github_unavailable' | 'github_app_denied',
     readonly retryAfter?: string,
   ) {
     super(message)
@@ -102,6 +103,7 @@ async function requireManager(
     throw new CollaboratorRequestError(
       'GitHub App credentials are required to manage collaborators',
       503,
+      'github_app_denied',
     )
   const installation = await installationLookup(
     repository.owner,
@@ -135,9 +137,9 @@ async function requireManager(
       )
     }
     throw new CollaboratorRequestError(
-      'Could not check GitHub App access. Try again later.',
-      error.status === 429 || error.retryAfter ? 429 : 503,
-      'github_unavailable',
+      error.failure.message,
+      error.failure.status,
+      error.failure.reason,
       error.retryAfter,
     )
   })

@@ -44,7 +44,10 @@ describe('inviteCollaborators', () => {
   it.each([
     [404, 403, 1],
     [429, 429, 0],
+    [401, 503, 0],
+    [403, 429, 0],
     [502, 503, 0],
+    [503, 503, 0],
   ])(
     'handles installation HTTP %i without invalidating a valid writer',
     async (status, expected, probes) => {
@@ -72,7 +75,7 @@ describe('inviteCollaborators', () => {
             status,
             '123',
             'A:12',
-            status === 429 ? '60' : undefined,
+            [403, 429, 503].includes(status) ? '60' : undefined,
           ),
         )
       try {
@@ -89,8 +92,12 @@ describe('inviteCollaborators', () => {
         ).rejects.toMatchObject({
           status: expected,
           reason:
-            status === 404 ? 'installation_unavailable' : 'github_unavailable',
-          retryAfter: status === 429 ? '60' : undefined,
+            status === 404
+              ? 'installation_unavailable'
+              : status === 401
+                ? 'github_app_denied'
+                : 'github_unavailable',
+          retryAfter: [403, 429, 503].includes(status) ? '60' : undefined,
         })
         expect(lookup).toHaveBeenCalledWith('new-owner', 'current')
         expect(access.recheck).toHaveBeenCalledTimes(probes)

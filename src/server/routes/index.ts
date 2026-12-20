@@ -90,11 +90,11 @@ api.onError((error, context) => {
     return Response.json(
       {
         code: 'operation_error',
-        reason: 'github_unavailable',
-        message: 'Could not check GitHub App access. Try again later.',
+        reason: error.failure.reason,
+        message: error.failure.message,
       },
       {
-        status: error.status === 429 || error.retryAfter ? 429 : 503,
+        status: error.failure.status,
         headers: error.retryAfter
           ? { 'retry-after': error.retryAfter }
           : undefined,
