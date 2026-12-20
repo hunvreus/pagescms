@@ -428,14 +428,10 @@ export function createRepositoryAccessService(input: {
       collaborator.installationId === null ||
       collaborator.email === null
     ) {
-      if (!credentialFailed)
-        throw new RepositoryAccessDenied(
-          { owner, repo, repoId: expectedRepoId },
-          user.id,
-        )
-      throw new AccessDeniedError(
-        { allowed: false, reason: 'permission_denied' },
-        `You do not have permission to access "${owner}/${repo}"`,
+      throw new RepositoryAccessDenied(
+        { owner, repo, repoId: expectedRepoId },
+        user.id,
+        credentialFailed ? 'repository_unverified' : 'repository',
       )
     }
     const token = await getInstallationToken(collaborator.installationId)

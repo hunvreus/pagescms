@@ -1960,6 +1960,7 @@ msgstr "変更を保存できませんでした"
 msgid "Could not save changes. Check the draft for details."
 msgstr "変更を保存できませんでした。詳細は下書きを確認してください。"
 
+#: ../features/drafts/draft-merge-dialog.tsx
 #: ../features/drafts/use-draft-merge.tsx
 msgid "Could not save your changes. Your draft is retained."
 msgstr "変更を保存できませんでした。下書きは保持されています。"
@@ -5868,6 +5869,10 @@ msgstr "アカウント → コンテンツ編集で変更できます。"
 #: known-errors.ts
 msgid "You can only cancel your own action runs"
 msgstr "キャンセルできるのは自分が開始したアクションの実行のみです"
+
+#: ../components/content-entry-editor.tsx
+msgid "You can view this file, but you cannot save these changes."
+msgstr "このファイルは閲覧できますが、変更を保存することはできません。"
 
 #: ../features/repository/repository-route-state.tsx
 #: known-errors.ts

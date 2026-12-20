@@ -133,7 +133,7 @@ api.onError((error, context) => {
       {
         code: 'access_denied',
         ...(error instanceof RepositoryAccessDenied && {
-          scope: 'repository',
+          scope: error.scope,
           repository: error.repository,
           accountId: error.accountId,
           error:

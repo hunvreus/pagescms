@@ -88,12 +88,20 @@ it('limits cleanup to a repository denial for the same active account', async ()
   const fetcher = vi
     .fn()
     .mockResolvedValueOnce(failed(denial))
+    .mockResolvedValueOnce(
+      failed({ ...denial, scope: 'repository_unverified' }),
+    )
     .mockImplementation(async () => failed({ ...denial, scope: 'repository' }))
   vi.stubGlobal('fetch', fetcher)
   await expect(readApi('/api/repository')).rejects.toMatchObject({
     status: 403,
     requestId: 'request-123',
   })
+  await expect(readApi('/api/repository')).rejects.toMatchObject({
+    repository,
+    confirmed: false,
+  })
+  expect(cleanup).not.toHaveBeenCalled()
   const pending = readApi('/api/repository')
   account = 'bob'
   await expect(pending).rejects.toThrow()

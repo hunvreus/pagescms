@@ -22,7 +22,7 @@ export function getContext() {
         )
           return
         const denial = repositoryDenial(error.data)
-        if (denial && denial.accountId === currentAccount())
+        if (denial?.confirmed && denial.accountId === currentAccount())
           forgetAccess(denial.accountId, denial.repository)
       },
     }),

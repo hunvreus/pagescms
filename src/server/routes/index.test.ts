@@ -156,29 +156,32 @@ it.each([
   expect(resolve).not.toHaveBeenCalled()
 })
 
-it('distinguishes a repository denial from an operation denial', async () => {
-  const repository = { owner: 'owner', repo: 'site', repoId: '123' }
-  const services = {
-    getSession: async () => ({ user: { id: 'editor' } }),
-    repositoryAccess: {
-      resolve: async () => {
-        throw new RepositoryAccessDenied(repository, 'editor')
+it.each(['repository', 'repository_unverified'] as const)(
+  'preserves the %s scope of an admission failure',
+  async (scope) => {
+    const repository = { owner: 'owner', repo: 'site', repoId: '123' }
+    const services = {
+      getSession: async () => ({ user: { id: 'editor' } }),
+      repositoryAccess: {
+        resolve: async () => {
+          throw new RepositoryAccessDenied(repository, 'editor', scope)
+        },
       },
-    },
-  } as unknown as RequestServices
-  const response = await api.request(
-    '/api/repository?owner=owner&repo=site&branch=main',
-    {},
-    { publicBaseUrl: 'https://cms.test', getServices: () => services },
-  )
-  expect(response.status).toBe(403)
-  expect(await response.json()).toMatchObject({
-    code: 'access_denied',
-    scope: 'repository',
-    accountId: 'editor',
-    repository,
-  })
-})
+    } as unknown as RequestServices
+    const response = await api.request(
+      '/api/repository?owner=owner&repo=site&branch=main',
+      {},
+      { publicBaseUrl: 'https://cms.test', getServices: () => services },
+    )
+    expect(response.status).toBe(403)
+    expect(await response.json()).toMatchObject({
+      code: 'access_denied',
+      scope,
+      accountId: 'editor',
+      repository,
+    })
+  },
+)
 it('denies collection reads when repository admission fails', async () => {
   const services = {
     getSession: async () => ({ user: { id: 'user' } }),

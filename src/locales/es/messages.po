@@ -2066,6 +2066,7 @@ msgstr "No se pudieron guardar los cambios. Consulte el borrador para más infor
 #~ msgid "Could not save the local draft."
 #~ msgstr "No se pudo guardar el borrador local."
 
+#: ../features/drafts/draft-merge-dialog.tsx
 #: ../features/drafts/use-draft-merge.tsx
 msgid "Could not save your changes. Your draft is retained."
 msgstr "No se pudieron guardar los cambios. Se ha conservado su borrador."
@@ -6091,6 +6092,10 @@ msgstr "Puede cambiar esto en Cuenta → Edición de contenido."
 #: known-errors.ts
 msgid "You can only cancel your own action runs"
 msgstr "Solo puede cancelar sus propias ejecuciones de acciones."
+
+#: ../components/content-entry-editor.tsx
+msgid "You can view this file, but you cannot save these changes."
+msgstr "Puedes ver este archivo, pero no puedes guardar estos cambios."
 
 #: ../features/repository/repository-route-state.tsx
 #: known-errors.ts

@@ -1960,6 +1960,7 @@ msgstr "Änderungen konnten nicht gespeichert werden"
 msgid "Could not save changes. Check the draft for details."
 msgstr "Änderungen konnten nicht gespeichert werden. Details finden Sie im Entwurf."
 
+#: ../features/drafts/draft-merge-dialog.tsx
 #: ../features/drafts/use-draft-merge.tsx
 msgid "Could not save your changes. Your draft is retained."
 msgstr "Ihre Änderungen konnten nicht gespeichert werden. Ihr Entwurf bleibt erhalten."
@@ -5868,6 +5869,10 @@ msgstr "Sie können dies unter Konto → Inhaltsbearbeitung ändern."
 #: known-errors.ts
 msgid "You can only cancel your own action runs"
 msgstr "Sie können nur Ihre eigenen Aktionsausführungen abbrechen"
+
+#: ../components/content-entry-editor.tsx
+msgid "You can view this file, but you cannot save these changes."
+msgstr "Du kannst diese Datei ansehen, aber diese Änderungen nicht speichern."
 
 #: ../features/repository/repository-route-state.tsx
 #: known-errors.ts

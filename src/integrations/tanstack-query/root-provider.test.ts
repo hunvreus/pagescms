@@ -49,6 +49,7 @@ it('clears the matching account and repository only for confirmed plugin admissi
       },
     })
   await deny('action')
+  await deny('repository_unverified')
   expect(readRecentRepositories('alice')).toHaveLength(1)
   expect(queryClient.getQueryData(key)).toBe('cached')
   await deny('repository')

@@ -2066,6 +2066,7 @@ msgstr "Não foi possível salvar as alterações. Consulte o rascunho para mais
 #~ msgid "Could not save the local draft."
 #~ msgstr "Não foi possível salvar o rascunho local."
 
+#: ../features/drafts/draft-merge-dialog.tsx
 #: ../features/drafts/use-draft-merge.tsx
 msgid "Could not save your changes. Your draft is retained."
 msgstr "Não foi possível salvar suas alterações. Seu rascunho foi mantido."
@@ -6091,6 +6092,10 @@ msgstr "Você pode alterar isso em Conta → Edição de conteúdo."
 #: known-errors.ts
 msgid "You can only cancel your own action runs"
 msgstr "Você só pode cancelar as execuções de ações iniciadas por você"
+
+#: ../components/content-entry-editor.tsx
+msgid "You can view this file, but you cannot save these changes."
+msgstr "Você pode visualizar este arquivo, mas não pode salvar estas alterações."
 
 #: ../features/repository/repository-route-state.tsx
 #: known-errors.ts

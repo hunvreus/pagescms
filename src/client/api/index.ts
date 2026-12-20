@@ -21,6 +21,7 @@ export class RepositoryUnavailableError extends Error {
   constructor(
     readonly repository: DeniedRepository,
     readonly accountId: string,
+    readonly confirmed: boolean,
   ) {
     super('This repository may not exist, or you may not have access to it.')
     this.name = 'AccessDeniedError'
@@ -64,6 +65,7 @@ export async function readApi<T>(url: string, init?: RequestInit): Promise<T> {
     const error = apiFailure(response, details)
     if (
       error instanceof RepositoryUnavailableError &&
+      error.confirmed &&
       account === error.accountId &&
       account === currentAccount()
     ) {
@@ -173,7 +175,7 @@ export function repositoryDenial(input: unknown) {
   const body = input as Record<string, unknown>
   if (
     body.code !== 'access_denied' ||
-    body.scope !== 'repository' ||
+    (body.scope !== 'repository' && body.scope !== 'repository_unverified') ||
     body.reason !== 'permission_denied' ||
     typeof body.accountId !== 'string' ||
     !body.repository ||
@@ -189,5 +191,6 @@ export function repositoryDenial(input: unknown) {
     return new RepositoryUnavailableError(
       { owner: repo.owner, repo: repo.repo, repoId: repo.repoId },
       body.accountId,
+      body.scope === 'repository',
     )
 }

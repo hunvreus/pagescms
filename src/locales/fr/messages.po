@@ -2144,6 +2144,7 @@ msgstr "Impossible d’enregistrer les modifications. Consultez le brouillon pou
 #~ msgid "Could not save the local draft."
 #~ msgstr "Impossible d’enregistrer le brouillon local."
 
+#: ../features/drafts/draft-merge-dialog.tsx
 #: ../features/drafts/use-draft-merge.tsx
 msgid "Could not save your changes. Your draft is retained."
 msgstr "Impossible d’enregistrer vos modifications. Votre brouillon a été conservé."
@@ -6297,6 +6298,10 @@ msgstr "Vous pouvez modifier ce réglage dans Compte → Édition du contenu."
 #: known-errors.ts
 msgid "You can only cancel your own action runs"
 msgstr "Vous ne pouvez annuler que vos propres exécutions d’actions"
+
+#: ../components/content-entry-editor.tsx
+msgid "You can view this file, but you cannot save these changes."
+msgstr "Vous pouvez consulter ce fichier, mais vous ne pouvez pas enregistrer ces modifications."
 
 #: ../features/repository/repository-route-state.tsx
 #: known-errors.ts

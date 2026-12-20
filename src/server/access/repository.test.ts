@@ -413,7 +413,9 @@ describe('repository access', () => {
       await expect(result).rejects.toMatchObject({
         reason: 'permission_denied',
       })
-      await expect(result).rejects.not.toHaveProperty('repository')
+      await expect(result).rejects.toMatchObject({
+        scope: 'repository_unverified',
+      })
     },
   )
 

@@ -128,11 +128,12 @@ export class AccessDeniedError extends Error {
   }
 }
 
-// Only the repository admission service can rule out both access paths.
+// A provider failure blocks this request but cannot confirm loss of access.
 export class RepositoryAccessDenied extends AccessDeniedError {
   constructor(
     readonly repository: { owner: string; repo: string; repoId?: string },
     readonly accountId: string,
+    readonly scope: 'repository' | 'repository_unverified' = 'repository',
   ) {
     super(
       { allowed: false, reason: 'permission_denied' },

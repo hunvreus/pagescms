@@ -2066,6 +2066,7 @@ msgstr "无法保存更改。请查看草稿了解详情。"
 #~ msgid "Could not save the local draft."
 #~ msgstr "无法保存本地草稿。"
 
+#: ../features/drafts/draft-merge-dialog.tsx
 #: ../features/drafts/use-draft-merge.tsx
 msgid "Could not save your changes. Your draft is retained."
 msgstr "无法保存更改。您的草稿已保留。"
@@ -6091,6 +6092,10 @@ msgstr "您可以在“账户 → 内容编辑”中更改此设置。"
 #: known-errors.ts
 msgid "You can only cancel your own action runs"
 msgstr "您只能取消自己发起的操作运行"
+
+#: ../components/content-entry-editor.tsx
+msgid "You can view this file, but you cannot save these changes."
+msgstr "你可以查看此文件，但无法保存这些更改。"
 
 #: ../features/repository/repository-route-state.tsx
 #: known-errors.ts
