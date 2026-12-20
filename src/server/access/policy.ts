@@ -128,6 +128,19 @@ export class AccessDeniedError extends Error {
   }
 }
 
+// Only the repository admission service can rule out both access paths.
+export class RepositoryAccessDenied extends AccessDeniedError {
+  constructor(
+    readonly repository: { owner: string; repo: string; repoId?: string },
+    readonly accountId: string,
+  ) {
+    super(
+      { allowed: false, reason: 'permission_denied' },
+      `You do not have permission to access "${repository.owner}/${repository.repo}"`,
+    )
+  }
+}
+
 export class AccessPolicyConfigurationError extends Error {
   constructor(message: string) {
     super(message)

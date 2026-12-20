@@ -61,3 +61,23 @@ it('returns collaborator errors with their message and status', async () => {
     message: 'Invitations are unavailable',
   })
 })
+
+it('preserves the installation failure for core and plugin readers', async () => {
+  const { CollaboratorRequestError } =
+    await import('#/server/collaborators/collaborators')
+  operations.readCollaborators.mockRejectedValueOnce(
+    new CollaboratorRequestError(
+      'Check GitHub access',
+      403,
+      'installation_unavailable',
+    ),
+  )
+  const response = await request('list', repository)
+  expect(response.status).toBe(403)
+  expect(await response.json()).toEqual({
+    code: 'operation_error',
+    reason: 'installation_unavailable',
+    message: 'Check GitHub access',
+    error: 'Check GitHub access',
+  })
+})

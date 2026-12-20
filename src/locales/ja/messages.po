@@ -753,6 +753,10 @@ msgstr "中止されたアップロードのパスがリクエストと一致し
 msgid "About Pages CMS"
 msgstr "Pages CMS について"
 
+#: ../components/content-entry-editor.tsx
+msgid "Access could not be verified. Keep this editor open or download your draft."
+msgstr "アクセスを確認できませんでした。エディターを開いたままにするか、下書きをダウンロードしてください。"
+
 #: ../features/repository/repository-route-state.tsx
 #: known-errors.ts
 msgid "Access denied"
@@ -1217,6 +1221,10 @@ msgstr "{0} のファイル名を変更します。"
 #: ../components/content-entry-editor.tsx
 msgid "Change the filename for this entry. Saving creates a commit."
 msgstr "このエントリーのファイル名を変更します。保存するとコミットが作成されます。"
+
+#: ../components/content-entry-editor.tsx
+msgid "Check access"
+msgstr "アクセスを確認"
 
 #: ../features/account/profile-setup-heading.tsx
 msgid "Check your name and picture before you continue."
@@ -1944,6 +1952,10 @@ msgstr "変更を確認できませんでした"
 msgid "Could not run action."
 msgstr "アクションを実行できませんでした。"
 
+#: ../components/content-entry-editor.tsx
+msgid "Could not save changes"
+msgstr "変更を保存できませんでした"
+
 #: ../features/drafts/use-content-draft.tsx
 msgid "Could not save changes. Check the draft for details."
 msgstr "変更を保存できませんでした。詳細は下書きを確認してください。"
@@ -2259,6 +2271,7 @@ msgstr "ダブルクリックしてソースを編集"
 msgid "Download"
 msgstr "ダウンロード"
 
+#: ../components/content-entry-editor.tsx
 #: ../features/drafts/draft-save-button.tsx
 #: ../features/drafts/saved-draft-menu.tsx
 msgid "Download draft"
@@ -5603,6 +5616,7 @@ msgstr "別の検索をお試しください。"
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/repository/repository-route-state.tsx
+#: ../features/repository/repository-unavailable-error.tsx
 #: known-errors.ts
 msgid "Try again"
 msgstr "再試行"
@@ -5859,6 +5873,10 @@ msgstr "キャンセルできるのは自分が開始したアクションの実
 #: known-errors.ts
 msgid "You do not have permission to do this."
 msgstr "この操作を行う権限がありません。"
+
+#: ../components/content-entry-editor.tsx
+msgid "You no longer have access to this repository. Your changes are still in this editor."
+msgstr "このリポジトリへのアクセス権がなくなりました。変更内容はこのエディターに残っています。"
 
 #: ../features/content/unavailable-entry.tsx
 msgid "You still have a draft in this browser."

@@ -15,14 +15,13 @@ import {
   MEDIA_COPY_CONFLICT,
 } from '#/shared/media-error'
 import { fieldValidationIssues } from '#/shared/field-validation-error'
+import { UserError, getRequestId, logServerEvent } from '#/server/http'
 import {
-  UserError,
-  getRequestId,
-  logServerEvent,
-  serverErrorDetails,
-} from '#/server/http'
-import { AccessDeniedError } from '#/server/access/policy'
+  AccessDeniedError,
+  RepositoryAccessDenied,
+} from '#/server/access/policy'
 import { isRepositoryProviderError } from '#/server/repository/provider'
+import { GitHubAppRequestError } from '#/server/github/app'
 import { GitHubApiError } from '#/server/github/api'
 import repositoriesRoutes from '#/server/routes/repositories'
 import mediaRoutes from '#/server/routes/media'
@@ -66,9 +65,42 @@ api.onError((error, context) => {
     return Response.json({ code: 'payload_too_large' }, { status: 413 })
   if (error instanceof CollaboratorRequestError)
     return Response.json(
-      { code: 'operation_error', message: error.message },
-      { status: error.status },
+      {
+        code: 'operation_error',
+        message: error.message,
+        reason: error.reason,
+        ...(error.reason && { error: error.message }),
+      },
+      {
+        status: error.status,
+        headers: error.retryAfter
+          ? { 'retry-after': error.retryAfter }
+          : undefined,
+      },
     )
+  if (error instanceof GitHubAppRequestError) {
+    logServerEvent('error', {
+      event: 'github_app_failed',
+      requestId: context.env.requestId,
+      operation: error.operation,
+      appId: error.appId,
+      status: error.status,
+      githubRequestId: error.githubRequestId,
+    })
+    return Response.json(
+      {
+        code: 'operation_error',
+        reason: 'github_unavailable',
+        message: 'Could not check GitHub App access. Try again later.',
+      },
+      {
+        status: error.status === 429 || error.retryAfter ? 429 : 503,
+        headers: error.retryAfter
+          ? { 'retry-after': error.retryAfter }
+          : undefined,
+      },
+    )
+  }
   if (error instanceof MediaUploadConflict)
     return Response.json(
       {
@@ -100,6 +132,13 @@ api.onError((error, context) => {
     return Response.json(
       {
         code: 'access_denied',
+        ...(error instanceof RepositoryAccessDenied && {
+          scope: 'repository',
+          repository: error.repository,
+          accountId: error.accountId,
+          error:
+            'This repository may not exist, or you may not have access to it.',
+        }),
         reason: error.reason,
         actionUrl: error.actionUrl,
       },
@@ -140,11 +179,8 @@ api.onError((error, context) => {
           : undefined,
       },
     )
-  logServerEvent('error', {
-    event: 'api_error',
-    path: context.req.path,
-    ...serverErrorDetails(error),
-  })
+  if (context.env.recordFailure) context.env.recordFailure(error)
+  else logServerEvent('error', { event: 'api_error', errorName: error.name })
   return Response.json({ code: 'internal_error' }, { status: 500 })
 })
 

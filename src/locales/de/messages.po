@@ -753,6 +753,10 @@ msgstr "Der Pfad des abgebrochenen Uploads stimmt nicht mit der Anfrage überein
 msgid "About Pages CMS"
 msgstr "Über Pages CMS"
 
+#: ../components/content-entry-editor.tsx
+msgid "Access could not be verified. Keep this editor open or download your draft."
+msgstr "Der Zugriff konnte nicht überprüft werden. Lassen Sie diesen Editor geöffnet oder laden Sie Ihren Entwurf herunter."
+
 #: ../features/repository/repository-route-state.tsx
 #: known-errors.ts
 msgid "Access denied"
@@ -1217,6 +1221,10 @@ msgstr "Ändern Sie den Dateinamen für {0}."
 #: ../components/content-entry-editor.tsx
 msgid "Change the filename for this entry. Saving creates a commit."
 msgstr "Ändern Sie den Dateinamen für diesen Eintrag. Beim Speichern wird ein Commit erstellt."
+
+#: ../components/content-entry-editor.tsx
+msgid "Check access"
+msgstr "Zugriff prüfen"
 
 #: ../features/account/profile-setup-heading.tsx
 msgid "Check your name and picture before you continue."
@@ -1944,6 +1952,10 @@ msgstr "Änderungen konnten nicht überprüft werden"
 msgid "Could not run action."
 msgstr "Die Aktion konnte nicht ausgeführt werden."
 
+#: ../components/content-entry-editor.tsx
+msgid "Could not save changes"
+msgstr "Änderungen konnten nicht gespeichert werden"
+
 #: ../features/drafts/use-content-draft.tsx
 msgid "Could not save changes. Check the draft for details."
 msgstr "Änderungen konnten nicht gespeichert werden. Details finden Sie im Entwurf."
@@ -2259,6 +2271,7 @@ msgstr "Zum Bearbeiten des Quelltexts doppelklicken"
 msgid "Download"
 msgstr "Herunterladen"
 
+#: ../components/content-entry-editor.tsx
 #: ../features/drafts/draft-save-button.tsx
 #: ../features/drafts/saved-draft-menu.tsx
 msgid "Download draft"
@@ -5603,6 +5616,7 @@ msgstr "Versuchen Sie eine andere Suche."
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/repository/repository-route-state.tsx
+#: ../features/repository/repository-unavailable-error.tsx
 #: known-errors.ts
 msgid "Try again"
 msgstr "Erneut versuchen"
@@ -5859,6 +5873,10 @@ msgstr "Sie können nur Ihre eigenen Aktionsausführungen abbrechen"
 #: known-errors.ts
 msgid "You do not have permission to do this."
 msgstr "Sie haben dafür keine Berechtigung."
+
+#: ../components/content-entry-editor.tsx
+msgid "You no longer have access to this repository. Your changes are still in this editor."
+msgstr "Sie haben keinen Zugriff mehr auf dieses Repository. Ihre Änderungen sind noch in diesem Editor."
 
 #: ../features/content/unavailable-entry.tsx
 msgid "You still have a draft in this browser."

@@ -46,6 +46,17 @@ export function RootError({ error, reset }: ErrorComponentProps) {
                   },
                 )}
           </EmptyDescription>
+          {!reconnect &&
+          error instanceof Error &&
+          'requestId' in error &&
+          typeof error.requestId === 'string' &&
+          'status' in error &&
+          typeof error.status === 'number' &&
+          error.status >= 500 ? (
+            <code className="break-all text-xs text-muted-foreground" dir="ltr">
+              {error.requestId}
+            </code>
+          ) : null}
         </EmptyHeader>
         <EmptyContent>
           {reconnect ? (

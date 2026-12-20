@@ -754,6 +754,10 @@ msgstr "中止的上传路径与其请求不匹配"
 msgid "About Pages CMS"
 msgstr "关于 Pages CMS"
 
+#: ../components/content-entry-editor.tsx
+msgid "Access could not be verified. Keep this editor open or download your draft."
+msgstr "无法验证访问权限。请保持编辑器打开或下载草稿。"
+
 #: ../features/repository/repository-route-state.tsx
 #: known-errors.ts
 msgid "Access denied"
@@ -1242,6 +1246,10 @@ msgstr "更改 {0} 的文件名。"
 #: ../components/content-entry-editor.tsx
 msgid "Change the filename for this entry. Saving creates a commit."
 msgstr "更改此条目的文件名。保存会创建一个提交。"
+
+#: ../components/content-entry-editor.tsx
+msgid "Check access"
+msgstr "检查访问权限"
 
 #: ../features/media/media-browser.tsx
 #~ msgid "Check your connection and try again."
@@ -2042,6 +2050,10 @@ msgstr "无法运行操作。"
 #~ msgid "Could not save"
 #~ msgstr "无法保存"
 
+#: ../components/content-entry-editor.tsx
+msgid "Could not save changes"
+msgstr "无法保存更改"
+
 #: ../features/drafts/use-content-draft.tsx
 msgid "Could not save changes. Check the draft for details."
 msgstr "无法保存更改。请查看草稿了解详情。"
@@ -2373,6 +2385,7 @@ msgstr "下载"
 #~ msgid "Download a copy of your draft."
 #~ msgstr "下载草稿副本。"
 
+#: ../components/content-entry-editor.tsx
 #: ../features/drafts/draft-save-button.tsx
 #: ../features/drafts/saved-draft-menu.tsx
 msgid "Download draft"
@@ -5826,6 +5839,7 @@ msgstr "尝试不同的搜索。"
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/repository/repository-route-state.tsx
+#: ../features/repository/repository-unavailable-error.tsx
 #: known-errors.ts
 msgid "Try again"
 msgstr "重试"
@@ -6082,6 +6096,10 @@ msgstr "您只能取消自己发起的操作运行"
 #: known-errors.ts
 msgid "You do not have permission to do this."
 msgstr "您无权执行此操作。"
+
+#: ../components/content-entry-editor.tsx
+msgid "You no longer have access to this repository. Your changes are still in this editor."
+msgstr "你已无权访问此仓库。更改仍保留在此编辑器中。"
 
 #: ../features/content/unavailable-entry.tsx
 msgid "You still have a draft in this browser."

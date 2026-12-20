@@ -754,6 +754,10 @@ msgstr "La ruta de la subida cancelada no coincide con su solicitud"
 msgid "About Pages CMS"
 msgstr "Acerca de Pages CMS"
 
+#: ../components/content-entry-editor.tsx
+msgid "Access could not be verified. Keep this editor open or download your draft."
+msgstr "No se pudo verificar el acceso. Mantén abierto este editor o descarga tu borrador."
+
 #: ../features/repository/repository-route-state.tsx
 #: known-errors.ts
 msgid "Access denied"
@@ -1242,6 +1246,10 @@ msgstr "Cambie el nombre del archivo de {0}."
 #: ../components/content-entry-editor.tsx
 msgid "Change the filename for this entry. Saving creates a commit."
 msgstr "Cambie el nombre de archivo de esta entrada. Al guardar se crea un commit."
+
+#: ../components/content-entry-editor.tsx
+msgid "Check access"
+msgstr "Comprobar acceso"
 
 #: ../features/media/media-browser.tsx
 #~ msgid "Check your connection and try again."
@@ -2042,6 +2050,10 @@ msgstr "No se pudo ejecutar la acción."
 #~ msgid "Could not save"
 #~ msgstr "No se pudo guardar"
 
+#: ../components/content-entry-editor.tsx
+msgid "Could not save changes"
+msgstr "No se pudieron guardar los cambios"
+
 #: ../features/drafts/use-content-draft.tsx
 msgid "Could not save changes. Check the draft for details."
 msgstr "No se pudieron guardar los cambios. Consulte el borrador para más información."
@@ -2373,6 +2385,7 @@ msgstr "Descargar"
 #~ msgid "Download a copy of your draft."
 #~ msgstr "Descarga una copia de tu borrador."
 
+#: ../components/content-entry-editor.tsx
 #: ../features/drafts/draft-save-button.tsx
 #: ../features/drafts/saved-draft-menu.tsx
 msgid "Download draft"
@@ -5826,6 +5839,7 @@ msgstr "Pruebe una búsqueda diferente."
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/repository/repository-route-state.tsx
+#: ../features/repository/repository-unavailable-error.tsx
 #: known-errors.ts
 msgid "Try again"
 msgstr "Inténtelo de nuevo"
@@ -6082,6 +6096,10 @@ msgstr "Solo puede cancelar sus propias ejecuciones de acciones."
 #: known-errors.ts
 msgid "You do not have permission to do this."
 msgstr "No tiene permiso para hacer esto."
+
+#: ../components/content-entry-editor.tsx
+msgid "You no longer have access to this repository. Your changes are still in this editor."
+msgstr "Ya no tienes acceso a este repositorio. Tus cambios siguen en este editor."
 
 #: ../features/content/unavailable-entry.tsx
 msgid "You still have a draft in this browser."

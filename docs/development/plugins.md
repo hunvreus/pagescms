@@ -98,6 +98,8 @@ Server plugins can register `onAccountCreated`, `onContentSaved` and `onCollabor
 
 Server plugins can implement `onCollaboratorLeave` to clean up data after a user revokes their own membership. The hook receives the revoked membership ID, actor ID, and provider, repository, and owner identifiers. Core commits the revocation first and logs hook failures. Extensions should treat cleanup as idempotent.
 
+For failed repository queries, preserve the HTTP status on the thrown error and the parsed error body in its `data` property. Core clears the current account’s recent shortcut and invalidates that repository’s cached reads only for an explicit `403` with `code: "access_denied"`, `reason: "permission_denied"`, `scope: "repository"`, the current `accountId` and the denied `repository`. Let core issue that response after checking both admission paths. A missing installation or a denied action alone does not establish loss of repository access.
+
 Use exported UI primitives and `pagescms/lib/notifications` for consistent presentation. Give each action one error owner: use `notifyError` for manually owned actions, or let the shared mutation boundary report it. A caller that catches the failure to retain form state must not notify again or render the same error as an alert. Use explicit delegation when a controller owns Retry or conflict review. Pass the initiating account to manual notifications. Keep field validation inline and failed reads in `OperationError`; see the [UI contribution guidelines](interface.md). Custom field definitions and lazy components register through the browser-safe plugin manifest; the same pure definitions participate in server-side value handling.
 
 ## Verification

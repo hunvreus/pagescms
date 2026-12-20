@@ -129,11 +129,29 @@ function requiredRecord(value: unknown) {
   return value as Record<string, unknown>
 }
 
+export class GitHubAppRequestError extends Error {
+  constructor(
+    readonly operation:
+      'installationAccount' | 'repositoryInstallation' | 'installationToken',
+    readonly status: number,
+    readonly appId: string,
+    readonly githubRequestId: string | null,
+    readonly retryAfter?: string,
+  ) {
+    super(`GitHub App request failed with status ${status}`)
+    this.name = 'GitHubAppRequestError'
+  }
+}
+
 export function createGitHubAppApi(
   configuration: Pick<GitHubAppConfiguration, 'appId' | 'privateKey'>,
   fetcher: typeof fetch = fetch,
 ) {
-  async function request(path: string, init: RequestInit = {}) {
+  async function request(
+    operation: GitHubAppRequestError['operation'],
+    path: string,
+    init: RequestInit = {},
+  ) {
     const response = await fetcher(`${GITHUB_API_URL}${path}`, {
       ...init,
       headers: {
@@ -146,11 +164,14 @@ export function createGitHubAppApi(
     })
     const body: unknown = await response.json().catch(() => ({}))
     if (!response.ok) {
-      const message = requiredRecord(body).message
-      throw new Error(
-        typeof message === 'string'
-          ? message
-          : `GitHub App request failed with status ${response.status}`,
+      const retry = response.headers.get('retry-after')
+      const requestId = response.headers.get('x-github-request-id')
+      throw new GitHubAppRequestError(
+        operation,
+        response.status,
+        configuration.appId,
+        requestId && /^[a-z0-9:_-]{1,128}$/i.test(requestId) ? requestId : null,
+        retry && /^\d{1,8}$/.test(retry) ? retry : undefined,
       )
     }
     return requiredRecord(body)
@@ -163,7 +184,10 @@ export function createGitHubAppApi(
     }> {
       if (!Number.isInteger(installationId) || installationId <= 0)
         throw new Error('Invalid GitHub installation id')
-      const body = await request(`/app/installations/${installationId}`)
+      const body = await request(
+        'installationAccount',
+        `/app/installations/${installationId}`,
+      )
       const account = requiredRecord(body.account)
       if (
         body.id !== installationId ||
@@ -184,6 +208,7 @@ export function createGitHubAppApi(
       account: { login: string; type: 'User' | 'Organization' }
     }> {
       const body = await request(
+        'repositoryInstallation',
         `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/installation`,
       )
       const account = requiredRecord(body.account)
@@ -209,6 +234,7 @@ export function createGitHubAppApi(
         throw new Error('Invalid GitHub installation id')
       }
       const body = await request(
+        'installationToken',
         `/app/installations/${installationId}/access_tokens`,
         { method: 'POST' },
       )

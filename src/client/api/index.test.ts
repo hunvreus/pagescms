@@ -68,3 +68,61 @@ it.each([undefined, true])(
     })
   },
 )
+
+it('limits cleanup to a repository denial for the same active account', async () => {
+  const cleanup = vi.fn()
+  let account = 'alice'
+  bindApiAccount(() => account, cleanup)
+  const repository = { owner: 'owner', repo: 'site', repoId: '42' }
+  const denial = {
+    code: 'access_denied',
+    reason: 'permission_denied',
+    repository,
+    accountId: 'alice',
+  }
+  const failed = (body: unknown) =>
+    Response.json(body, {
+      status: 403,
+      headers: { 'x-request-id': 'request-123' },
+    })
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(failed(denial))
+    .mockImplementation(async () => failed({ ...denial, scope: 'repository' }))
+  vi.stubGlobal('fetch', fetcher)
+  await expect(readApi('/api/repository')).rejects.toMatchObject({
+    status: 403,
+    requestId: 'request-123',
+  })
+  const pending = readApi('/api/repository')
+  account = 'bob'
+  await expect(pending).rejects.toThrow()
+  expect(cleanup).not.toHaveBeenCalled()
+  account = 'alice'
+  await expect(readApi('/api/repository')).rejects.toMatchObject({
+    repository,
+    accountId: 'alice',
+  })
+  expect(cleanup).toHaveBeenCalledExactlyOnceWith('alice', repository)
+})
+it('retains the retry delay and operation reason', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () =>
+      Response.json(
+        {
+          code: 'operation_error',
+          reason: 'github_unavailable',
+          message: 'Try later',
+        },
+        { status: 429, headers: { 'retry-after': '60' } },
+      ),
+    ),
+  )
+  await expect(readApi('/api/collaborators')).rejects.toMatchObject({
+    code: 'operation_error',
+    reason: 'github_unavailable',
+    status: 429,
+    retryAfter: '60',
+  })
+})

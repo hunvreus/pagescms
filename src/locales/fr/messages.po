@@ -788,6 +788,10 @@ msgstr "À propos de Pages CMS"
 #~ msgid "Accept this invitation to open the repository."
 #~ msgstr "Acceptez cette invitation pour ouvrir le dépôt."
 
+#: ../components/content-entry-editor.tsx
+msgid "Access could not be verified. Keep this editor open or download your draft."
+msgstr "Impossible de vérifier l’accès. Gardez cet éditeur ouvert ou téléchargez votre brouillon."
+
 #: ../features/repository/repository-route-state.tsx
 #: known-errors.ts
 msgid "Access denied"
@@ -1288,6 +1292,10 @@ msgstr "Modifiez le nom de fichier de {0}."
 #: ../components/content-entry-editor.tsx
 msgid "Change the filename for this entry. Saving creates a commit."
 msgstr "Modifiez le nom de fichier de cette entrée. L’enregistrement crée un commit."
+
+#: ../components/content-entry-editor.tsx
+msgid "Check access"
+msgstr "Vérifier l’accès"
 
 #: ../features/media/media-browser.tsx
 #~ msgid "Check your connection and try again."
@@ -2120,6 +2128,10 @@ msgstr "Impossible d’exécuter l’action."
 #~ msgid "Could not save"
 #~ msgstr "Impossible d’enregistrer"
 
+#: ../components/content-entry-editor.tsx
+msgid "Could not save changes"
+msgstr "Impossible d’enregistrer les modifications"
+
 #: ../features/drafts/use-content-draft.tsx
 msgid "Could not save changes. Check the draft for details."
 msgstr "Impossible d’enregistrer les modifications. Consultez le brouillon pour en savoir plus."
@@ -2459,6 +2471,7 @@ msgstr "Télécharger"
 #~ msgid "Download a copy of your draft."
 #~ msgstr "Téléchargez une copie de votre brouillon."
 
+#: ../components/content-entry-editor.tsx
 #: ../features/drafts/draft-save-button.tsx
 #: ../features/drafts/saved-draft-menu.tsx
 msgid "Download draft"
@@ -6020,6 +6033,7 @@ msgstr "Essayez une autre recherche."
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/repository/repository-route-state.tsx
+#: ../features/repository/repository-unavailable-error.tsx
 #: known-errors.ts
 msgid "Try again"
 msgstr "Réessayer"
@@ -6288,6 +6302,10 @@ msgstr "Vous ne pouvez annuler que vos propres exécutions d’actions"
 #: known-errors.ts
 msgid "You do not have permission to do this."
 msgstr "Vous n’avez pas l’autorisation d’effectuer cette action."
+
+#: ../components/content-entry-editor.tsx
+msgid "You no longer have access to this repository. Your changes are still in this editor."
+msgstr "Vous n’avez plus accès à ce dépôt. Vos modifications sont toujours dans cet éditeur."
 
 #: ../features/content/unavailable-entry.tsx
 msgid "You still have a draft in this browser."
