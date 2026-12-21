@@ -11,6 +11,8 @@ You need write access to a GitHub repository. Self-hosting? [Set up your instanc
 2. Install the GitHub App on the account or organization that owns the repository.
 3. Search for the repository by name and open it. On later visits you can also pick it from your recent projects.
 
+Already signed in with email or Google? Open **Account → Sign-in methods** and choose **Connect** next to GitHub. Your verified GitHub email must match your Pages CMS email. [Troubleshoot a GitHub connection](/docs/guides/connect-github/).
+
 Starting a new site? Choose **Browse templates** in Projects and pick a framework or open the [Astro blog template](https://app.pagescms.org/?template=astro-blog). Check the selected GitHub account. Under **Name**, enter a repository name that’s unique within that account. Leave **Make this repository private** on unless you want a public repository. Choose **Create site**. The new repository includes a `.pages.yml` file, so you can [skip to your first edit](#4-save-and-edit).
 
 On a self-hosted instance, use the same path (`/?template=astro-blog`) on your own domain. Your [GitHub App](/docs/self-hosting/github-app/) needs permission to create repositories from templates.

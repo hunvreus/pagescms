@@ -88,6 +88,7 @@
         "guides/translations",
         "guides/actions",
         "guides/collaborators",
+        "guides/connect-github",
         {
           "type": "submenu",
           "id": "integrations",

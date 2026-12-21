@@ -1573,6 +1573,10 @@ msgid "Connect"
 msgstr "接続"
 
 #: ../features/dashboard/repository-dashboard.tsx
+msgid "Connect GitHub"
+msgstr "GitHub を接続"
+
+#: ../features/dashboard/repository-dashboard.tsx
 #: ../features/settings/user-settings.tsx
 msgid "Connect to access your GitHub repositories."
 msgstr "接続して GitHub リポジトリにアクセスします。"
@@ -1707,6 +1711,10 @@ msgstr "メディア操作を完了できませんでした。"
 #: known-errors.ts
 msgid "Could not complete the operation."
 msgstr "操作を完了できませんでした。"
+
+#: ../features/account/github-connection-error.tsx
+msgid "Could not connect GitHub. Try again."
+msgstr "GitHub に接続できませんでした。もう一度お試しください。"
 
 #: ../features/editor/file-locale-menu.tsx
 msgid "Could not copy this language."
@@ -3456,6 +3464,7 @@ msgid "Latest saved version"
 msgstr "最新の保存バージョン"
 
 #: ../components/operation-error.tsx
+#: ../features/account/github-connection-error.tsx
 #: ../features/media/media-browser.tsx
 #: ../lib/notifications.ts
 msgid "Learn more"
@@ -5023,7 +5032,6 @@ msgid "Sign in to Pages CMS"
 msgstr "Pages CMS にサインイン"
 
 #: ../components/sign-in-form.tsx
-#: ../features/dashboard/repository-dashboard.tsx
 msgid "Sign in with GitHub"
 msgstr "GitHub でサインイン"
 
@@ -5489,6 +5497,10 @@ msgstr "このファイルはサイズが大きすぎるため、名前の変更
 msgid "This file was deleted before your replacement finished. Upload it anyway to recreate the file, save it with a new name, or skip it."
 msgstr "置き換えが完了する前にファイルが削除されました。アップロードして再作成するか、別の名前で保存するか、スキップしてください。"
 
+#: ../features/account/github-connection-error.tsx
+msgid "This GitHub account is already connected to another Pages CMS account."
+msgstr "この GitHub アカウントは別の Pages CMS アカウントにすでに接続されています。"
+
 #: known-errors.ts
 msgid "This media item already has an operation in progress."
 msgstr "このメディア項目ではすでに操作が進行中です。"
@@ -5919,6 +5931,7 @@ msgstr "確認画面の読み込み中も、下書きは保持されます。"
 msgid "Your draft is retained. Try saving again to review the latest changes."
 msgstr "下書きは保持されています。最新の変更を確認するには、もう一度保存してください。"
 
+#: ../features/account/github-connection-error.tsx
 #: ../features/account/github-reconnect-actions.tsx
 msgid "Your GitHub email address must match your Pages CMS email address."
 msgstr "GitHub と Pages CMS のメールアドレスが一致している必要があります。"
@@ -5935,6 +5948,7 @@ msgstr "写真は既定のアバターに置き換えられます。"
 msgid "Your profile, sign-in methods and collaborator access will be permanently deleted. GitHub repositories and their content will be kept. This cannot be undone."
 msgstr "プロフィール、サインイン方法、共同編集者としてのアクセス権が完全に削除されます。GitHub のリポジトリとその内容は保持されます。この操作は取り消せません。"
 
+#: ../features/account/github-connection-error.tsx
 #: known-errors.ts
 msgid "Your sign-in provider did not confirm a verified email address. Verify your email with that provider and try again."
 msgstr "サインインプロバイダーでメールアドレスの確認が完了していません。プロバイダー側でメールアドレスを確認してから、もう一度お試しください。"

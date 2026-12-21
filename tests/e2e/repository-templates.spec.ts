@@ -202,14 +202,32 @@ test('an email user connects GitHub and returns to their template', async ({
       json: { ...data, githubConnected: false, accounts: [] },
     })
   })
-  await page.route('**/api/auth/sign-in/social', async (route) => {
-    const { callbackURL } = route.request().postDataJSON()
+  let retry = false
+  await page.route('**/api/auth/link-social', async (route) => {
+    const { callbackURL, errorCallbackURL } = route.request().postDataJSON()
     expect(callbackURL).toBe('/?template=nuxt-blog')
+    expect(errorCallbackURL).toBe('/?template=nuxt-blog&githubConnect=true')
+    if (!retry) {
+      retry = true
+      return route.fulfill({
+        json: {
+          url: errorCallbackURL + '&error=email_does_not_match',
+          redirect: false,
+        },
+      })
+    }
     await page.unroute('**/api/dashboard')
     return route.fulfill({ json: { url: callbackURL, redirect: false } })
   })
   await page.goto('/?template=nuxt-blog')
-  await page.getByRole('button', { name: 'Sign in with GitHub' }).click()
+  const connect = page.getByRole('button', { name: 'Connect GitHub' })
+  await connect.click()
+  const help = page.getByRole('alert').getByRole('link', { name: 'Learn more' })
+  await expect(help).toHaveAttribute(
+    'href',
+    'https://pagescms.org/docs/guides/connect-github/',
+  )
+  await connect.click()
   await expect(page.getByRole('dialog').getByRole('textbox')).toHaveValue(
     'nuxt-blog',
   )

@@ -204,7 +204,7 @@ export function createRequestServices(
     githubApiFactory,
     dependencies.waitUntil,
   )
-  // GitHub profiles are synchronized when a session is created, not on reads.
+  // GitHub profile synchronization runs at sign-in and when linking GitHub.
   const getSession = createSessionReader(async () => {
     if (!requestHeaders.has('cookie') && !requestHeaders.has('authorization'))
       return null

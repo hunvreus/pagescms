@@ -32,6 +32,7 @@ import {
   AccountAccessTable,
   accountAccessCellClassName,
 } from './account-access-table'
+import { GitHubConnectionError } from '#/features/account/github-connection-error'
 import { useConnectGithub } from '#/features/account/use-connect-github'
 import { authClient } from '#/client/api/auth'
 import { queryKeys } from '#/client/queries/keys'
@@ -190,6 +191,9 @@ function AccountSettings({
                     })
                   )}
                 </div>
+                {data?.githubAvailable && !data.githubConnected ? (
+                  <GitHubConnectionError />
+                ) : null}
               </div>
               {!data ? (
                 <Button

@@ -1660,6 +1660,10 @@ msgid "Connect"
 msgstr "Connect"
 
 #: ../features/dashboard/repository-dashboard.tsx
+msgid "Connect GitHub"
+msgstr "Connect GitHub"
+
+#: ../features/dashboard/repository-dashboard.tsx
 #: ../features/settings/user-settings.tsx
 msgid "Connect to access your GitHub repositories."
 msgstr "Connect to access your GitHub repositories."
@@ -1830,6 +1834,10 @@ msgstr "Could not complete the media operation."
 #: known-errors.ts
 msgid "Could not complete the operation."
 msgstr "Could not complete the operation."
+
+#: ../features/account/github-connection-error.tsx
+msgid "Could not connect GitHub. Try again."
+msgstr "Could not connect GitHub. Try again."
 
 #: ../features/editor/file-locale-menu.tsx
 msgid "Could not copy this language."
@@ -3701,6 +3709,7 @@ msgid "Latest saved version"
 msgstr "Latest saved version"
 
 #: ../components/operation-error.tsx
+#: ../features/account/github-connection-error.tsx
 #: ../features/media/media-browser.tsx
 #: ../lib/notifications.ts
 msgid "Learn more"
@@ -5380,7 +5389,6 @@ msgid "Sign in to Pages CMS"
 msgstr "Sign in to Pages CMS"
 
 #: ../components/sign-in-form.tsx
-#: ../features/dashboard/repository-dashboard.tsx
 msgid "Sign in with GitHub"
 msgstr "Sign in with GitHub"
 
@@ -5874,6 +5882,10 @@ msgstr "This file is too large to rename or move."
 msgid "This file was deleted before your replacement finished. Upload it anyway to recreate the file, save it with a new name, or skip it."
 msgstr "This file was deleted before your replacement finished. Upload it anyway to recreate the file, save it with a new name, or skip it."
 
+#: ../features/account/github-connection-error.tsx
+msgid "This GitHub account is already connected to another Pages CMS account."
+msgstr "This GitHub account is already connected to another Pages CMS account."
+
 #: ../features/account/invite-page.tsx
 #~ msgid "This invitation belongs to a different verified email address."
 #~ msgstr "This invitation belongs to a different verified email address."
@@ -6348,6 +6360,7 @@ msgstr "Your draft is retained while the review loads."
 msgid "Your draft is retained. Try saving again to review the latest changes."
 msgstr "Your draft is retained. Try saving again to review the latest changes."
 
+#: ../features/account/github-connection-error.tsx
 #: ../features/account/github-reconnect-actions.tsx
 msgid "Your GitHub email address must match your Pages CMS email address."
 msgstr "Your GitHub email address must match your Pages CMS email address."
@@ -6364,6 +6377,7 @@ msgstr "Your picture will be replaced with your default avatar."
 msgid "Your profile, sign-in methods and collaborator access will be permanently deleted. GitHub repositories and their content will be kept. This cannot be undone."
 msgstr "Your profile, sign-in methods and collaborator access will be permanently deleted. GitHub repositories and their content will be kept. This cannot be undone."
 
+#: ../features/account/github-connection-error.tsx
 #: known-errors.ts
 msgid "Your sign-in provider did not confirm a verified email address. Verify your email with that provider and try again."
 msgstr "Your sign-in provider did not confirm a verified email address. Verify your email with that provider and try again."

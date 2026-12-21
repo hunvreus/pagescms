@@ -5,6 +5,7 @@ import {
 import { Fragment, useEffect, useState } from 'react'
 
 import type { RepositoryTemplate } from '#/shared/repository-templates'
+import { GitHubConnectionError } from '#/features/account/github-connection-error'
 import { useConnectGithub } from '#/features/account/use-connect-github'
 import { ProjectLoadError } from './project-load-error'
 import { Spinner } from '#/components/ui/spinner'
@@ -263,6 +264,7 @@ function TemplateConnection({
       </EmptyHeader>
       {available ? (
         <EmptyContent>
+          <GitHubConnectionError />
           <Button
             type="button"
             size="sm"
@@ -270,7 +272,7 @@ function TemplateConnection({
             disabled={connecting}
             onClick={() => void connectGithub()}
           >
-            <UiTrans>Sign in with GitHub</UiTrans>
+            <UiTrans>Connect GitHub</UiTrans>
             {connecting ? <Spinner aria-hidden="true" /> : null}
           </Button>
         </EmptyContent>

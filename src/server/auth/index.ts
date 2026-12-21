@@ -5,7 +5,8 @@ import { encryptAccountTokens } from '#/server/auth/oauth-token-crypto'
 import { withOAuthTokenReads } from '#/server/auth/oauth-token-adapter'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { betterAuth } from 'better-auth/minimal'
-import { APIError, createAuthMiddleware } from 'better-auth/api'
+import { expireCookie } from 'better-auth/cookies'
+import { APIError, createAuthMiddleware, getOAuthState } from 'better-auth/api'
 import { z } from 'zod'
 import type { BetterAuthPlugin } from 'better-auth'
 import { emailOTP } from 'better-auth/plugins'
@@ -42,6 +43,14 @@ const loginOtpBody = z.object({
     .transform((value) => value.toLowerCase())
     .pipe(z.email()),
 })
+
+function logProfileSyncFailure(userId: string, error: unknown) {
+  logServerEvent('error', {
+    event: 'github_profile_sync_failed',
+    userId,
+    ...serverErrorDetails(error),
+  })
+}
 
 export function authBaseUrl(baseUrl: string) {
   const url = new URL(baseUrl)
@@ -236,6 +245,21 @@ export function createPagesCmsAuth({
           before: async (account) => ({
             data: await encryptAccountTokens(account, configuration.secret),
           }),
+          after: async (account, ctx) => {
+            // Explicit linking keeps the session, so its creation hook won't sync the profile.
+            if (
+              !ctx ||
+              account.providerId !== 'github' ||
+              !(await getOAuthState())?.link
+            )
+              return
+            try {
+              if (await syncCallbackProfile(database, account.userId))
+                expireCookie(ctx, ctx.context.authCookies.sessionData)
+            } catch (error) {
+              logProfileSyncFailure(account.userId, error)
+            }
+          },
         },
         update: {
           before: async (account) => ({
@@ -262,11 +286,7 @@ export function createPagesCmsAuth({
                 account?.accessToken ?? null,
               )
             } catch (error) {
-              logServerEvent('error', {
-                event: 'github_profile_sync_failed',
-                userId: session.userId,
-                ...serverErrorDetails(error),
-              })
+              logProfileSyncFailure(session.userId, error)
             }
           },
         },

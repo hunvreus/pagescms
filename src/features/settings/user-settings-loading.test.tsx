@@ -9,6 +9,10 @@ import { UserSettings } from './user-settings'
 import { authenticationQueryOptions } from '#/client/queries/session'
 
 const api = vi.hoisted(() => ({ settings: vi.fn() }))
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useLocation: () => null,
+}))
 vi.mock('#/client/api/account', () => ({
   getAccountSettings: api.settings,
   getSharedProjects: async () => [],

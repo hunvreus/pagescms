@@ -1610,6 +1610,10 @@ msgid "Connect"
 msgstr "连接"
 
 #: ../features/dashboard/repository-dashboard.tsx
+msgid "Connect GitHub"
+msgstr "连接 GitHub"
+
+#: ../features/dashboard/repository-dashboard.tsx
 #: ../features/settings/user-settings.tsx
 msgid "Connect to access your GitHub repositories."
 msgstr "连接以访问您的 GitHub 仓库。"
@@ -1752,6 +1756,10 @@ msgstr "无法完成媒体操作。"
 #: known-errors.ts
 msgid "Could not complete the operation."
 msgstr "无法完成操作。"
+
+#: ../features/account/github-connection-error.tsx
+msgid "Could not connect GitHub. Try again."
+msgstr "无法连接 GitHub。请重试。"
 
 #: ../features/editor/file-locale-menu.tsx
 msgid "Could not copy this language."
@@ -3598,6 +3606,7 @@ msgid "Latest saved version"
 msgstr "最新保存版本"
 
 #: ../components/operation-error.tsx
+#: ../features/account/github-connection-error.tsx
 #: ../features/media/media-browser.tsx
 #: ../lib/notifications.ts
 msgid "Learn more"
@@ -5222,7 +5231,6 @@ msgid "Sign in to Pages CMS"
 msgstr "登录 Pages CMS"
 
 #: ../components/sign-in-form.tsx
-#: ../features/dashboard/repository-dashboard.tsx
 msgid "Sign in with GitHub"
 msgstr "使用 GitHub 登录"
 
@@ -5712,6 +5720,10 @@ msgstr "此文件太大，无法重命名或移动。"
 msgid "This file was deleted before your replacement finished. Upload it anyway to recreate the file, save it with a new name, or skip it."
 msgstr "替换完成前文件已被删除。你可以继续上传以重新创建文件、另存为其他名称，或跳过此文件。"
 
+#: ../features/account/github-connection-error.tsx
+msgid "This GitHub account is already connected to another Pages CMS account."
+msgstr "此 GitHub 账号已关联其他 Pages CMS 账号。"
+
 #: known-errors.ts
 msgid "This media item already has an operation in progress."
 msgstr "该媒体项目已有一项正在进行的操作。"
@@ -6142,6 +6154,7 @@ msgstr "加载审阅时，您的草稿会保留。"
 msgid "Your draft is retained. Try saving again to review the latest changes."
 msgstr "您的草稿已保留。请再次保存以查看最新更改。"
 
+#: ../features/account/github-connection-error.tsx
 #: ../features/account/github-reconnect-actions.tsx
 msgid "Your GitHub email address must match your Pages CMS email address."
 msgstr "你的 GitHub 邮箱地址必须与 Pages CMS 的邮箱地址一致。"
@@ -6158,6 +6171,7 @@ msgstr "您的图片将被替换为您的默认头像。"
 msgid "Your profile, sign-in methods and collaborator access will be permanently deleted. GitHub repositories and their content will be kept. This cannot be undone."
 msgstr "您的个人资料、登录方式和协作者访问权限将被永久删除。GitHub 仓库及其内容将保留。此操作无法撤销。"
 
+#: ../features/account/github-connection-error.tsx
 #: known-errors.ts
 msgid "Your sign-in provider did not confirm a verified email address. Verify your email with that provider and try again."
 msgstr "您的登录提供商未确认已验证的电子邮件地址。请在该提供商处验证您的电子邮件，然后重试。"
