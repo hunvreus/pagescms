@@ -59,7 +59,7 @@ Field descriptions support inline Markdown for bold, italics, code, and links to
 ```yaml
 - name: slug
   type: string
-  description: 'Use **lowercase** letters and `-` between words. See the [writing guide](https://example.com/style).'
+  description: "Use **lowercase** letters and `-` between words. See the [writing guide](https://example.com/style)."
 ```
 
 ## The `body` field
@@ -100,7 +100,7 @@ Use an object to set limits and collapse long lists:
     max: 10
     collapsible:
       collapsed: true
-      summary: '{index}. {question}'
+      summary: "{index}. {question}"
   fields:
     - name: question
       type: string
