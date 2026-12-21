@@ -1,3 +1,5 @@
+import { parseImageTemplates } from './media/image-templates'
+import type { ImageTemplates } from './media/image-templates'
 import { isRecord } from '#/shared/json'
 import { isLocale, locales } from '#/i18n/locale'
 import type { Locale } from '#/i18n/locale'
@@ -52,6 +54,7 @@ export type AuthRuntimeConfiguration = Readonly<{
 export type RuntimeConfiguration = Readonly<{
   inviteLimits?: InviteLimits
   mediaMaxBytes?: number
+  imageTemplates?: ImageTemplates
   adminEmails: readonly string[]
   defaultLanguage: Locale
   auth: AuthRuntimeConfiguration
@@ -254,6 +257,7 @@ export function parseRuntimeConfiguration(
         defaultInviteLimits.repositoryDaily,
       ),
     },
+    imageTemplates: parseImageTemplates(environment),
     mediaMaxBytes: positiveIntegerSetting(
       environment,
       'PAGESCMS_MEDIA_MAX_BYTES',

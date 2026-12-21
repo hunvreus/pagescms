@@ -226,6 +226,48 @@ test('filename edits keep their destination through validation and conflict revi
   await expect(title(page)).toHaveValue('Reviewed')
 })
 
+test('denied rename keeps conflict review and the draft open', async ({
+  page,
+}) => {
+  await page.goto(namedEntry)
+  await title(page).fill('Reviewed')
+  await page
+    .getByRole('textbox', { name: 'Filename', exact: true })
+    .fill('c.json')
+  let writes = 0
+  await page.route('**/api/entries/name', async (route) => {
+    if (++writes === 1)
+      return route.fulfill({ status: 409, json: { code: 'content_conflict' } })
+    const request = route.request()
+    await route.fulfill({
+      status: 403,
+      json: {
+        code: 'access_denied',
+        reason: 'permission_denied',
+        scope: 'repository_unverified',
+        accountId: request.headers()['x-pagescms-account'],
+        repository: {
+          owner: 'pagescms',
+          repo: 'fixture',
+          repoId: request.postDataJSON().repoId,
+        },
+      },
+    })
+  })
+  await save(page).click()
+  const dialog = page.getByRole('dialog')
+  const retry = dialog.getByRole('button', { name: 'Save changes' })
+  await retry.click()
+  await expect(
+    dialog.getByText('Could not save your changes. Your draft is retained.'),
+  ).toBeVisible()
+  await expect(retry).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await expect(title(page)).toHaveValue('Reviewed')
+  await expect(save(page)).toBeDisabled()
+  expect(writes).toBe(2)
+})
+
 test('an existing destination leaves both the source and local edits intact', async ({
   page,
 }) => {

@@ -9,6 +9,10 @@ import { UserSettings } from './user-settings'
 import { authenticationQueryOptions } from '#/client/queries/session'
 
 const api = vi.hoisted(() => ({ settings: vi.fn() }))
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useLocation: () => null,
+}))
 vi.mock('#/client/api/account', () => ({
   getAccountSettings: api.settings,
   getSharedProjects: async () => [],
@@ -86,6 +90,9 @@ it('reveals independent account sections without waiting for installations and p
   )
   expect(document.body.textContent).toContain('Independent preferences')
   expect(document.body.textContent).toContain('Independent hosted sections')
+  const placeholder = host.querySelector('#security [data-slot="skeleton"]')
+  expect(placeholder).not.toBeNull()
+  expect(placeholder!.closest('p')).toBeNull()
   const name = document.querySelector<HTMLInputElement>('input')!
   name.value = 'Unsaved name'
   expect(

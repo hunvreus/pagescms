@@ -1341,7 +1341,8 @@ function ImageFieldThumbnail({
           repoId={context.repoId}
           repositorySource={context.source}
           branch={context.branch}
-          className="size-28 rounded-lg"
+          variant="field"
+          className="isolate size-28 rounded-lg"
           name={mediaName}
           path={path}
         />

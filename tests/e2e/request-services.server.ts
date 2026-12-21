@@ -54,6 +54,13 @@ export function createRequestServicesForRequest(
   return createRequestServices(
     {
       ADMIN_EMAILS: process.env.ADMIN_EMAILS,
+      ...(request.headers.get('x-pagescms-e2e-images') === 'true'
+        ? {
+            IMAGE_COVER_URL:
+              'https://resize.example/{width}/{height}?url={url}',
+            IMAGE_RESIZE_URL: 'https://resize.example/{width}?url={url}',
+          }
+        : {}),
       PAGESCMS_INVITE_BATCH_LIMIT: process.env.PAGESCMS_INVITE_BATCH_LIMIT,
       PAGESCMS_INVITE_SENDER_DAILY_LIMIT:
         process.env.PAGESCMS_INVITE_SENDER_DAILY_LIMIT,

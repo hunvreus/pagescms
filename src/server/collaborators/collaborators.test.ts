@@ -6,6 +6,7 @@ import {
   listCollaborators,
 } from '../__tests__/credentials'
 import { listCollaborators as listWithAccess } from './collaborators'
+import { GitHubAppRequestError } from '#/server/github/app'
 import { registerAtomicExecutor } from '#/server/db/core'
 
 import type { Database } from '#/server/db/client'
@@ -40,6 +41,86 @@ const githubApi = vi.hoisted(() => ({
 }))
 
 describe('inviteCollaborators', () => {
+  it.each([
+    [404, 403, 1],
+    [429, 429, 0],
+    [401, 503, 0],
+    [403, 429, 0],
+    [502, 503, 0],
+    [503, 503, 0],
+  ])(
+    'handles installation HTTP %i without invalidating a valid writer',
+    async (status, expected, probes) => {
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+      const user = {
+        id: 'manager',
+        email: 'manager@example.com',
+        githubUsername: 'manager',
+      }
+      const repository = {
+        id: 10,
+        owner: 'new-owner',
+        repo: 'current',
+        canPush: true,
+      }
+      const access = {
+        resolve: vi.fn().mockResolvedValue({ tokenSource: 'user', repository }),
+        recheck: vi.fn(),
+      }
+      const lookup = vi
+        .fn()
+        .mockRejectedValue(
+          new GitHubAppRequestError(
+            'repositoryInstallation',
+            status,
+            '123',
+            'A:12',
+            [403, 429, 503].includes(status) ? '60' : undefined,
+          ),
+        )
+      try {
+        await expect(
+          listWithAccess(
+            {} as Database,
+            user,
+            'old',
+            'site',
+            access,
+            lookup,
+            '10',
+          ),
+        ).rejects.toMatchObject({
+          status: expected,
+          reason:
+            status === 404
+              ? 'installation_unavailable'
+              : status === 401
+                ? 'github_app_denied'
+                : 'github_unavailable',
+          retryAfter: [403, 429, 503].includes(status) ? '60' : undefined,
+        })
+        expect(lookup).toHaveBeenCalledWith('new-owner', 'current')
+        expect(access.recheck).toHaveBeenCalledTimes(probes)
+        if (probes)
+          expect(access.recheck).toHaveBeenCalledWith(
+            user,
+            'new-owner',
+            'current',
+            '10',
+          )
+        expect(JSON.parse(log.mock.calls[0][0] as string)).toEqual({
+          event: 'repository_installation_failed',
+          operation: 'repositoryInstallation',
+          appId: '123',
+          repoId: 10,
+          status,
+          githubRequestId: 'A:12',
+        })
+      } finally {
+        log.mockRestore()
+      }
+    },
+  )
   it('requires the direct installation lookup when app credentials are missing', async () => {
     const listInstallations = vi.fn()
     const listInstallationRepositories = vi.fn()
@@ -76,7 +157,12 @@ describe('inviteCollaborators', () => {
       $client: { execute: vi.fn(async () => ({ rows: [] })) },
     } as unknown as Database
     const api = {
-      getRepository: vi.fn().mockResolvedValue({ id: 10, canPush: true }),
+      getRepository: vi.fn().mockResolvedValue({
+        id: 10,
+        owner: 'pages-cms',
+        repo: 'new-site',
+        canPush: true,
+      }),
       listInstallations: vi.fn(),
       listInstallationRepositories: vi.fn(),
     }
@@ -97,7 +183,7 @@ describe('inviteCollaborators', () => {
       () => api as never,
       lookup,
     )
-    expect(lookup).toHaveBeenCalledWith('pages-cms', 'site')
+    expect(lookup).toHaveBeenCalledWith('pages-cms', 'new-site')
     expect(api.listInstallations).not.toHaveBeenCalled()
     expect(api.listInstallationRepositories).not.toHaveBeenCalled()
     api.getRepository.mockResolvedValueOnce({ canPush: false })

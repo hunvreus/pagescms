@@ -1,3 +1,4 @@
+import { RepositoryUnavailableError } from '#/client/api'
 import {
   Trans as UiTrans,
   useLingui as useUiMessages,
@@ -176,7 +177,9 @@ export function useDraftMerge<T>(
       _t({ message: 'Could not save your changes. Your draft is retained.' }),
       {
         active: accountIsActive(client, session.summary.account),
-        handled: (failure) => Boolean(fieldValidationIssues(failure)),
+        handled: (failure) =>
+          failure instanceof RepositoryUnavailableError ||
+          Boolean(fieldValidationIssues(failure)),
       },
     )
   }

@@ -68,6 +68,67 @@ Administrators can manage sign-in rules under **Admin → Sign-in access**. Add 
 
 The Admin dashboard shows 10 sign-in rules, users or repositories per page in each list. Use the corresponding search field to find a specific entry.
 
+## Image previews
+
+Choose one provider below and set its variables for the whole installation. Leave both unset to load original files directly. Pages CMS only resizes previews of JPEG, PNG, WebP and AVIF files stored in GitHub. Downloads, files in Git and saved content stay unchanged.
+
+- `IMAGE_RESIZE_URL` keeps the whole image visible. The rich-text editor requests a width of 1440 pixels.
+- `IMAGE_COVER_URL` crops images to fill collection and media lists (64 × 64), image fields (224 × 224) and the media grid (384 × 216). If you set only `IMAGE_RESIZE_URL`, these views crop in the browser. If you set only `IMAGE_COVER_URL`, rich text uses the original.
+
+Pages CMS substitutes `{width}`, `{height}` (cover only) and the source URL. Use `{url}` for a percent-encoded URL or `{rawUrl}` for the original URL. The browser requests the result directly. Use HTTPS outside local development. Templates cannot sign individual requests.
+
+> [!WARNING]
+> These examples assume public files. The settings also apply to private repositories. The service receives temporary GitHub file tokens, and logs or cached previews can outlive those tokens. For private files, use a service that checks access before serving cached images and protects its logs. Otherwise, leave both variables unset. Keep secrets out of templates.
+
+### imgproxy
+
+Replace `images.example.com` with your [imgproxy host](https://docs.imgproxy.net/usage/processing). On that host, set [`IMGPROXY_ALLOWED_SOURCES`](https://docs.imgproxy.net/configuration/options) to a repository prefix such as `https://raw.githubusercontent.com/OWNER/REPO/`. Keep the trailing slash.
+
+```dotenv
+IMAGE_RESIZE_URL="https://images.example.com/unsafe/rs:fit:{width}:0/plain/{url}@webp"
+IMAGE_COVER_URL="https://images.example.com/unsafe/rs:fill:{width}:{height}:1/plain/{url}@webp"
+```
+
+The `unsafe` path is for an unsigned instance behind access controls. If your instance requires [URL signatures](https://docs.imgproxy.net/usage/signing_url), use a server-side signing proxy or a custom delivery provider.
+
+### Cloudflare Images
+
+Enable [URL transformations](https://developers.cloudflare.com/images/optimization/transformations/url/) on your Cloudflare domain and [allow the source](https://developers.cloudflare.com/images/optimization/transformations/sources/) `raw.githubusercontent.com`. Limit the allowed path to your repository where possible. Replace `images.example.com` with that Cloudflare domain.
+
+```dotenv
+IMAGE_RESIZE_URL="https://images.example.com/cdn-cgi/image/width={width},fit=scale-down,format=webp/{rawUrl}"
+IMAGE_COVER_URL="https://images.example.com/cdn-cgi/image/width={width},height={height},fit=cover,format=webp/{rawUrl}"
+```
+
+### Netlify Image CDN
+
+Allow [remote images](https://docs.netlify.com/build/image-cdn/overview/) in the Netlify site's `netlify.toml`. Replace `OWNER/REPO` with your GitHub repository and redeploy the site.
+
+```toml
+[images]
+  remote_images = ['https://raw\.githubusercontent\.com/OWNER/REPO/.*']
+```
+
+Replace `your-site.netlify.app` with the site's hostname.
+
+```dotenv
+IMAGE_RESIZE_URL="https://your-site.netlify.app/.netlify/images?url={url}&w={width}&fm=webp"
+IMAGE_COVER_URL="https://your-site.netlify.app/.netlify/images?url={url}&w={width}&h={height}&fit=cover&fm=webp"
+```
+
+### Cloudinary
+
+In your Cloudinary security settings, allow [unsigned image fetches](https://cloudinary.com/documentation/fetch_remote_images) and add `raw.githubusercontent.com` to **Allowed fetch domains**. This allows images from other GitHub repositories too. Replace `YOUR_CLOUD_NAME` with your cloud name.
+
+```dotenv
+IMAGE_RESIZE_URL="https://res.cloudinary.com/YOUR_CLOUD_NAME/image/fetch/c_limit,w_{width},f_webp/{url}"
+IMAGE_COVER_URL="https://res.cloudinary.com/YOUR_CLOUD_NAME/image/fetch/c_fill,w_{width},h_{height},f_webp/{url}"
+```
+
+### Check your setup
+
+Restart Pages CMS and open the browser's Network panel. Browse a GitHub media folder with a JPEG. With both templates set, check for a WebP response at width 384 in the grid and 64 in list view. If a resized preview fails, select **Load original image** to fetch just that file.
+
 ## Cache tuning
 
 The defaults suit most instances. Times are in minutes unless the name ends in `_MS`.

@@ -136,7 +136,10 @@ describe('repository access', () => {
         'single',
         operation,
       ),
-    ).rejects.toThrow('do not have permission')
+    ).rejects.toMatchObject({
+      accountId: user.id,
+      repository: { owner: 'pagescms', repo: 'pagescms' },
+    })
     expect(fetcher).toHaveBeenCalledTimes(2)
     expect(operation).not.toHaveBeenCalled()
   })
@@ -389,6 +392,32 @@ describe('repository access', () => {
       service.resolve(user, 'pagescms', 'pagescms', 'main', '10'),
     ).rejects.toThrow('address changed')
   })
+
+  it.each([401, 403, 404])(
+    'does not remove history for an ambiguous GitHub %i',
+    async (status) => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => Response.json({ message: 'Denied' }, { status })),
+      )
+      const { database } = databaseWith({
+        account: { accessToken: 'unavailable' },
+        collaborator: null,
+      })
+      const service = createRepositoryAccessService({
+        database,
+        cacheDatabase: database,
+        githubApp: undefined,
+      })
+      const result = service.resolve(user, 'pagescms', 'pagescms')
+      await expect(result).rejects.toMatchObject({
+        reason: 'permission_denied',
+      })
+      await expect(result).rejects.toMatchObject({
+        scope: 'repository_unverified',
+      })
+    },
+  )
 
   it('denies users with neither direct nor collaborator access', async () => {
     const { database } = databaseWith({ account: null, collaborator: null })

@@ -1,3 +1,5 @@
+import { useRouteRetry } from '#/hooks/use-route-retry'
+import { Spinner } from '#/components/ui/spinner'
 import { Link } from '@tanstack/react-router'
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import { Trans as UiTrans } from '@lingui/react/macro'
@@ -14,6 +16,7 @@ import {
 import { RootError } from '#/components/root-error'
 
 export function RepositoryUnavailableError(props: ErrorComponentProps) {
+  const { retry, retrying } = useRouteRetry(props.reset)
   if (
     !(props.error instanceof Error) ||
     !(
@@ -38,6 +41,15 @@ export function RepositoryUnavailableError(props: ErrorComponentProps) {
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
+          <Button
+            size="sm"
+            onClick={() => void retry()}
+            disabled={retrying}
+            aria-busy={retrying}
+          >
+            <UiTrans>Try again</UiTrans>
+            {retrying && <Spinner />}
+          </Button>
           <Button asChild size="sm" variant="outline">
             <Link to="/">
               <UiTrans>Back to projects</UiTrans>

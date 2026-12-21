@@ -257,17 +257,53 @@ export default function RichTextField({
                 return undefined
               }
               image.classList.add('invisible')
-              return bindMediaImage(
+              const alt = image.getAttribute('alt')
+              const originalLabel = _t({ message: 'Load original image' })
+              let actionable = false
+              const binding = bindMediaImage(
                 queryClient,
                 { ...mediaContext, path, variant: 'preview' },
                 image,
-                ({ loaded, failed, loading }) => {
+                ({ loaded, failed, loading, canLoadOriginal }) => {
                   image.classList.toggle(
                     'invisible',
                     !loaded && (!failed || loading),
                   )
+                  const available = Boolean(
+                    canLoadOriginal && failed && !loading,
+                  )
+                  if (actionable === available) return
+                  actionable = available
+                  image.classList.toggle('cursor-pointer', available)
+                  if (available) {
+                    image.tabIndex = 0
+                    image.setAttribute('role', 'button')
+                    image.alt = originalLabel
+                  } else {
+                    image.removeAttribute('tabindex')
+                    image.removeAttribute('role')
+                    if (alt === null) image.removeAttribute('alt')
+                    else image.alt = alt
+                  }
                 },
-              ).destroy
+              )
+              const activate = (event: MouseEvent | KeyboardEvent) => {
+                if (
+                  !actionable ||
+                  ('key' in event && !['Enter', ' '].includes(event.key))
+                )
+                  return
+                event.preventDefault()
+                event.stopImmediatePropagation()
+                binding.retry()
+              }
+              image.addEventListener('click', activate, true)
+              image.addEventListener('keydown', activate, true)
+              return () => {
+                image.removeEventListener('click', activate, true)
+                image.removeEventListener('keydown', activate, true)
+                binding.destroy()
+              }
             }}
             ariaLabel={label}
             disabled={disabled}

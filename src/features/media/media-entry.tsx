@@ -284,14 +284,7 @@ export const MediaGridEntry = memo(function MediaGridEntry({
           </button>
         ) : (
           <>
-            <button
-              aria-disabled={!select}
-              aria-pressed={selected}
-              className="block w-full rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              tabIndex={select ? undefined : -1}
-              type="button"
-              onClick={() => select?.(entry.path)}
-            >
+            <div className="relative">
               <EntryPreview
                 coordinates={coordinates}
                 entry={entry}
@@ -299,7 +292,16 @@ export const MediaGridEntry = memo(function MediaGridEntry({
                 source={source}
                 variant="grid"
               />
-            </button>
+              <button
+                aria-label={entry.name}
+                aria-disabled={!select}
+                aria-pressed={selected}
+                className="absolute inset-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                tabIndex={select ? undefined : -1}
+                type="button"
+                onClick={() => select?.(entry.path)}
+              />
+            </div>
             <div className="flex min-w-0 items-start gap-1 pt-2">
               <button
                 aria-disabled={!select}
@@ -380,24 +382,9 @@ export const MediaTableRow = memo(function MediaTableRow({
       {...dnd.listeners}
     >
       <TableCell className="py-0">
-        <button
+        <div
           data-media-drag-label
-          disabled={Boolean(pending)}
-          aria-pressed={entry.type === 'file' ? selected : undefined}
-          className={cn(
-            'flex min-w-0 items-center gap-3 text-left',
-            entry.type === 'dir'
-              ? 'cursor-pointer'
-              : canMove && !tooLargeToMove
-                ? 'cursor-grab active:cursor-grabbing'
-                : onSelect && 'cursor-pointer',
-          )}
-          type="button"
-          onClick={() =>
-            entry.type === 'dir'
-              ? onNavigate(entry.path)
-              : onSelect?.(entry.path)
-          }
+          className="relative flex w-fit min-w-0 max-w-full items-center gap-3"
         >
           <EntryPreview
             coordinates={coordinates}
@@ -405,11 +392,30 @@ export const MediaTableRow = memo(function MediaTableRow({
             className="size-8"
             source={source}
           />
-          <span className="truncate font-medium">{entry.name}</span>
-          {pending ? (
-            <span className="text-xs text-muted-foreground">{pending}</span>
-          ) : null}
-        </button>
+          <button
+            disabled={Boolean(pending)}
+            aria-pressed={entry.type === 'file' ? selected : undefined}
+            className={cn(
+              'flex min-w-0 items-center gap-3 text-left after:absolute after:inset-0',
+              entry.type === 'dir'
+                ? 'cursor-pointer'
+                : canMove && !tooLargeToMove
+                  ? 'cursor-grab active:cursor-grabbing'
+                  : onSelect && 'cursor-pointer',
+            )}
+            type="button"
+            onClick={() =>
+              entry.type === 'dir'
+                ? onNavigate(entry.path)
+                : onSelect?.(entry.path)
+            }
+          >
+            <span className="truncate font-medium">{entry.name}</span>
+            {pending ? (
+              <span className="text-xs text-muted-foreground">{pending}</span>
+            ) : null}
+          </button>
+        </div>
       </TableCell>
       <TableCell>{formatMediaSize(entry.size)}</TableCell>
       <TableCell className="py-0 text-right">

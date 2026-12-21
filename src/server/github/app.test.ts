@@ -24,6 +24,56 @@ function decodeSegment(value: string) {
 }
 
 describe('GitHub App authentication', () => {
+  it.each([
+    [403, 'Forbidden', false],
+    [403, 'Secondary rate limit', true],
+    [503, 'Unavailable', false],
+  ] as const)('classifies %i %s', async (status, message, rateLimited) => {
+    const { privateKey } = keyPair('pkcs8')
+    const api = createGitHubAppApi({ appId: '123', privateKey }, async () =>
+      Response.json(
+        { message },
+        {
+          status,
+          headers: status === 503 ? { 'retry-after': '60' } : undefined,
+        },
+      ),
+    )
+    await expect(
+      api.getRepositoryInstallation('owner', 'repo'),
+    ).rejects.toMatchObject({
+      status,
+      rateLimited,
+      failure: {
+        reason:
+          status === 403 && !rateLimited
+            ? 'github_app_denied'
+            : 'github_unavailable',
+        status: rateLimited ? 429 : 503,
+      },
+    })
+  })
+  it('keeps safe GitHub diagnostics even for a non-JSON error', async () => {
+    const { privateKey } = keyPair('pkcs8')
+    const api = createGitHubAppApi(
+      { appId: '12345', privateKey },
+      async () =>
+        new Response('private detail', {
+          status: 404,
+          headers: { 'x-github-request-id': 'A:123' },
+        }),
+    )
+    await expect(
+      api.getRepositoryInstallation('private', 'site'),
+    ).rejects.toMatchObject({
+      name: 'GitHubAppRequestError',
+      operation: 'repositoryInstallation',
+      status: 404,
+      githubRequestId: 'A:123',
+      appId: '12345',
+      message: 'GitHub App request failed with status 404',
+    })
+  })
   it('verifies the current account for an installation with App authentication', async () => {
     const { privateKey } = keyPair('pkcs8')
     const fetcher = vi.fn(

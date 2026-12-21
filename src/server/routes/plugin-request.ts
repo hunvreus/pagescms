@@ -1,5 +1,8 @@
 import { sameOriginRequest } from '#/server/csrf'
-import { AccessDeniedError } from '#/server/access/policy'
+import {
+  AccessDeniedError,
+  RepositoryAccessDenied,
+} from '#/server/access/policy'
 import { repositoryRef, branchName } from '#/lib/repository'
 import {
   requireRepositoryManager,
@@ -103,6 +106,7 @@ export async function handlePluginRequest(
       repositoryIdentity,
     })
   } catch (error) {
+    if (error instanceof RepositoryAccessDenied) throw error
     if (error instanceof AccessDeniedError)
       return new Response('Access denied', { status: 403 })
     throw error

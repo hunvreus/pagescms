@@ -1,3 +1,4 @@
+import { RepositoryUnavailableError } from '#/client/api'
 import { msg, plural } from '@lingui/core/macro'
 import {
   Trans as UiTrans,
@@ -95,7 +96,11 @@ export function DraftMergeDialog<T>({
     try {
       await onApply(plan.resolve(choices))
     } catch (failure) {
-      if (fieldValidationIssues(failure)) setError(failure)
+      if (
+        fieldValidationIssues(failure) ||
+        failure instanceof RepositoryUnavailableError
+      )
+        setError(failure)
     } finally {
       setApplying(false)
     }
@@ -256,6 +261,14 @@ export function DraftMergeDialog<T>({
               )
             })}
           </div>
+          {error instanceof RepositoryUnavailableError && (
+            <OperationError
+              error={error}
+              title={_t({
+                message: 'Could not save your changes. Your draft is retained.',
+              })}
+            />
+          )}
           <FieldError errors={fieldValidationIssues(error)} />
           <OperationError
             error={loadError}
@@ -306,7 +319,11 @@ export function DraftMergeDialog<T>({
             </Button>
             <Button
               aria-busy={applying}
-              disabled={applying || remaining > 0}
+              disabled={
+                applying ||
+                remaining > 0 ||
+                error instanceof RepositoryUnavailableError
+              }
               onClick={() => void apply()}
             >
               <UiTrans>Save changes</UiTrans>

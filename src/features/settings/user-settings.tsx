@@ -32,6 +32,7 @@ import {
   AccountAccessTable,
   accountAccessCellClassName,
 } from './account-access-table'
+import { GitHubConnectionError } from '#/features/account/github-connection-error'
 import { useConnectGithub } from '#/features/account/use-connect-github'
 import { authClient } from '#/client/api/auth'
 import { queryKeys } from '#/client/queries/keys'
@@ -171,7 +172,7 @@ function AccountSettings({
             <li className={rowClassName}>
               <div className="min-w-0 flex-1">
                 <p className="font-medium">GitHub</p>
-                <p className="mt-0.5 truncate text-muted-foreground">
+                <div className="mt-0.5 truncate text-muted-foreground">
                   {!data ? (
                     error ? (
                       _t({ message: 'Unavailable' })
@@ -189,7 +190,10 @@ function AccountSettings({
                       message: 'Connect to access your GitHub repositories.',
                     })
                   )}
-                </p>
+                </div>
+                {data?.githubAvailable && !data.githubConnected ? (
+                  <GitHubConnectionError />
+                ) : null}
               </div>
               {!data ? (
                 <Button

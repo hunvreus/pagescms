@@ -24,6 +24,7 @@ export default {
     const requestId = getRequestId(request)
     const startedAt = Date.now()
     const responseHeaders = new Headers()
+    let errorName: string | undefined
     const response = await api.fetch(request, {
       get publicBaseUrl() {
         return getPublicBaseUrl()
@@ -34,16 +35,27 @@ export default {
         waitUntil,
       ),
       requestId,
+      recordFailure(error) {
+        errorName = error.name
+      },
     })
-    if (response.status >= 500)
-      logServerEvent('error', {
-        event: 'request_failed',
+    const durationMs = Date.now() - startedAt
+    if (response.status >= 500 || durationMs >= 5000)
+      logServerEvent(response.status >= 500 ? 'error' : 'info', {
+        event: response.status >= 500 ? 'request_failed' : 'request_slow',
+        errorName,
         requestId,
         handlerType: 'api',
         method: request.method,
-        path,
+        path: path.startsWith('/api/plugins/')
+          ? '/api/plugins'
+          : path.startsWith('/api/auth/')
+            ? '/api/auth'
+            : path.startsWith('/api/')
+              ? path
+              : 'plugin',
         status: response.status,
-        durationMs: Date.now() - startedAt,
+        durationMs,
       })
     const result = withRequestId(response, requestId)
     if (result.headers.get('content-type')?.startsWith('text/html')) {

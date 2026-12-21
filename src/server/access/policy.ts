@@ -128,6 +128,20 @@ export class AccessDeniedError extends Error {
   }
 }
 
+// A provider failure blocks this request but cannot confirm loss of access.
+export class RepositoryAccessDenied extends AccessDeniedError {
+  constructor(
+    readonly repository: { owner: string; repo: string; repoId?: string },
+    readonly accountId: string,
+    readonly scope: 'repository' | 'repository_unverified' = 'repository',
+  ) {
+    super(
+      { allowed: false, reason: 'permission_denied' },
+      `You do not have permission to access "${repository.owner}/${repository.repo}"`,
+    )
+  }
+}
+
 export class AccessPolicyConfigurationError extends Error {
   constructor(message: string) {
     super(message)
@@ -148,6 +162,10 @@ export interface AccessPolicyGateway {
   authorizeMany: (
     requests: readonly AccessRequest[],
   ) => Promise<readonly (AccessGrant | undefined)[]>
+  /** Filter mixed listings. Authentication, quota and policy failures still abort the request. */
+  allowedMany: (
+    requests: readonly AccessRequest[],
+  ) => Promise<readonly boolean[]>
   discover: (
     request: AccessDiscoveryRequest,
   ) => Promise<AccessDiscoveryDecision>
@@ -280,6 +298,24 @@ export function createAccessPolicyGateway({
       for (const request of requests)
         grants.push(requireGrant(await configuredPolicy.authorize(request)))
       return grants
+    },
+
+    async allowedMany(requests) {
+      assertAccessBatchSize(requests)
+      if (!requests.length) return []
+      const allowed = (decision: AccessDecision) => {
+        if (decision.allowed) return true
+        if (decision.reason === 'permission_denied') return false
+        throw new AccessDeniedError(decision)
+      }
+      if (configuredPolicy.authorizeMany)
+        return (await authorizePolicyBatch(configuredPolicy, requests)).map(
+          allowed,
+        )
+      const results: boolean[] = []
+      for (const request of requests)
+        results.push(allowed(await configuredPolicy.authorize(request)))
+      return results
     },
 
     async discover(request) {

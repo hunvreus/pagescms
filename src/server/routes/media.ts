@@ -3,7 +3,7 @@ import type { ApiEnvironment } from './shared'
 import { validatedRead, validatedWrite } from './shared'
 import { mediaPreviewResponse } from '#/server/media/preview'
 import {
-  parseMediaRequest,
+  parseMediaDirectoryRequest,
   parseMediaDeliveryRequest,
   parseMediaUpload,
   parseMediaDelete,
@@ -97,6 +97,9 @@ router.patch(
 
 router.patch('/api/media/files/path', validatedWrite(parseMediaMove, moveMedia))
 
-router.get('/api/media', validatedRead(parseMediaRequest, readMediaDirectory))
+router.get(
+  '/api/media',
+  validatedRead(parseMediaDirectoryRequest, readMediaDirectory),
+)
 
 export default router

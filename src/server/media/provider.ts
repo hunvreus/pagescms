@@ -15,6 +15,7 @@ import type { Clock } from '../runtime/runtime-ports'
 
 import { systemClock } from '../runtime/runtime-ports'
 
+export { imagePresets } from '#/lib/media-variants'
 export type { MediaVariant } from '#/lib/media-variants'
 
 export type MediaAssetKind = 'directory' | 'file'
@@ -196,6 +197,8 @@ export interface MediaStorage {
 }
 
 export interface MediaDelivery {
+  /** Resolve initial GitHub directory URLs in the same batch as the listing. */
+  fromDirectory?: boolean
   id: string
   resolve: (
     origins: MediaOrigin[],
@@ -251,6 +254,7 @@ export interface MediaProviderResolver {
     MediaStorage | null | undefined | Promise<MediaStorage | null | undefined>
   resolveDelivery: (
     context: MediaProviderSelection,
+    request?: { storageId: string; variant: MediaVariant },
   ) =>
     MediaDelivery | null | undefined | Promise<MediaDelivery | null | undefined>
 }
@@ -319,17 +323,24 @@ export async function resolveMediaProvider({
   selection,
   fallbackStorage,
   fallbackDelivery,
+  variant,
 }: {
   resolver?: MediaProviderResolver
   selection: MediaProviderSelection
   fallbackStorage: MediaStorage
   fallbackDelivery: MediaDelivery
+  variant?: MediaVariant
 }) {
   const resolvedStorage = await resolver?.resolveStorage(selection)
   const storage = resolvedStorage ?? fallbackStorage
-  const delivery =
-    (await resolver?.resolveDelivery(selection)) ?? fallbackDelivery
   if (!isStorage(storage)) throw new Error('Invalid media storage provider')
+  const delivery =
+    (variant && variant !== 'original'
+      ? await resolver?.resolveDelivery(selection, {
+          storageId: storage.id,
+          variant,
+        })
+      : await resolver?.resolveDelivery(selection)) ?? fallbackDelivery
   if (!isDelivery(delivery)) throw new Error('Invalid media delivery provider')
   return { storage, delivery }
 }

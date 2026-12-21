@@ -321,15 +321,14 @@ test('another tab cannot silently overwrite a newer local draft', async ({
   await expectDraft(second, 'Newer revision in second tab')
   await page.waitForLoadState('networkidle')
   await title.fill('Stale tab revision')
-  await page
-    .getByRole('button', { name: 'Local draft: needs attention' })
-    .click()
   await expect(
-    page.getByText(
-      'This draft changed in another tab. Reload before continuing.',
-      { exact: true },
-    ),
+    page.getByRole('button', { name: 'Local draft: needs attention' }),
   ).toBeVisible()
+  await expect(
+    page.getByRole('dialog', { name: 'Local draft', exact: true }),
+  ).toContainText(
+    'This draft changed in another tab. Reload before continuing.',
+  )
   await page.reload()
   await expect(title).toHaveValue('Newer revision in second tab')
 })
@@ -523,3 +522,71 @@ test('new entries retain distinct resumable drafts in the same collection', asyn
   await page.goto(second)
   await expect(title).toHaveValue('Second new draft')
 })
+
+for (const width of [390, 1280]) {
+  for (const scope of ['repository', 'repository_unverified'])
+    test(`${scope} protects an unsaved draft at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 840 })
+      await page.goto(entry)
+      const title = page.getByRole('textbox', { name: 'Title', exact: true })
+      const save = page.getByRole('button', { name: 'Save', exact: true })
+      await title.fill('Keep my local edits')
+      await expectDraft(page, 'Keep my local edits')
+      await page.route('**/api/entries/structured', async (route) => {
+        const request = route.request()
+        await route.fulfill({
+          status: 403,
+          json: {
+            code: 'access_denied',
+            reason: 'permission_denied',
+            scope,
+            accountId: request.headers()['x-pagescms-account'],
+            repository: {
+              owner: 'pagescms',
+              repo: 'fixture',
+              repoId: request.postDataJSON().repoId,
+            },
+          },
+        })
+      })
+      await save.click()
+      await expect(
+        page.getByText('Could not save changes', { exact: true }),
+      ).toBeVisible()
+      if (scope === 'repository_unverified')
+        await expect(
+          page.getByText('Access could not be verified.', { exact: false }),
+        ).toBeVisible()
+      await expect(save).toBeDisabled()
+      await expect(title).toHaveValue('Keep my local edits')
+      const download = page.waitForEvent('download')
+      await page
+        .getByRole('button', { name: 'Download draft', exact: true })
+        .click()
+      expect((await download).suggestedFilename()).toBe('content-draft.json')
+      await page.route(
+        '**/api/entries?*',
+        async (route) => {
+          const response = await route.fetch()
+          await route.fulfill({
+            response,
+            json: { ...(await response.json()), editable: false },
+          })
+        },
+        { times: 1 },
+      )
+      const check = page.getByRole('button', { name: 'Check access' })
+      await check.click()
+      await expect(
+        page.getByText(
+          'You can view this file, but you cannot save these changes.',
+        ),
+      ).toBeVisible()
+      await expect(save).toBeDisabled()
+      await check.click()
+      await expect(save).toBeEnabled()
+      await expect(title).toHaveValue('Keep my local edits')
+    })
+}

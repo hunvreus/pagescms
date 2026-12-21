@@ -61,3 +61,57 @@ it('returns collaborator errors with their message and status', async () => {
     message: 'Invitations are unavailable',
   })
 })
+
+it('preserves the installation failure for core and plugin readers', async () => {
+  const { CollaboratorRequestError } =
+    await import('#/server/collaborators/collaborators')
+  operations.readCollaborators.mockRejectedValueOnce(
+    new CollaboratorRequestError(
+      'Check GitHub access',
+      403,
+      'installation_unavailable',
+    ),
+  )
+  const response = await request('list', repository)
+  expect(response.status).toBe(403)
+  expect(await response.json()).toEqual({
+    code: 'operation_error',
+    reason: 'installation_unavailable',
+    message: 'Check GitHub access',
+    error: 'Check GitHub access',
+  })
+})
+
+it.each([
+  [401, 503, 'github_app_denied'],
+  [429, 429, 'github_unavailable'],
+  [503, 503, 'github_unavailable'],
+] as const)(
+  'handles GitHub App token HTTP %i without revoking repository access',
+  async (status, expected, reason) => {
+    const { GitHubAppRequestError } = await import('#/server/github/app')
+    const retry = status === 401 ? undefined : '60'
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      operations.readCollaborators.mockRejectedValueOnce(
+        new GitHubAppRequestError(
+          'installationToken',
+          status,
+          '123',
+          'ABC',
+          retry,
+        ),
+      )
+      const response = await request('list', repository)
+      expect(response.status).toBe(expected)
+      expect(response.headers.get('retry-after')).toBe(retry ?? null)
+      expect(await response.json()).toEqual({
+        code: 'operation_error',
+        reason,
+        message: expect.any(String),
+      })
+    } finally {
+      log.mockRestore()
+    }
+  },
+)

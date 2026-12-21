@@ -11,6 +11,7 @@ export type ApiEnvironment = {
     publicBaseUrl: string
     getServices: () => RequestServices
     requestId?: string
+    recordFailure?: (error: Error) => void
   }
 }
 

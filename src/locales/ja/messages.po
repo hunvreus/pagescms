@@ -753,6 +753,10 @@ msgstr "中止されたアップロードのパスがリクエストと一致し
 msgid "About Pages CMS"
 msgstr "Pages CMS について"
 
+#: ../components/content-entry-editor.tsx
+msgid "Access could not be verified. Keep this editor open or download your draft."
+msgstr "アクセスを確認できませんでした。エディターを開いたままにするか、下書きをダウンロードしてください。"
+
 #: ../features/repository/repository-route-state.tsx
 #: known-errors.ts
 msgid "Access denied"
@@ -1218,6 +1222,10 @@ msgstr "{0} のファイル名を変更します。"
 msgid "Change the filename for this entry. Saving creates a commit."
 msgstr "このエントリーのファイル名を変更します。保存するとコミットが作成されます。"
 
+#: ../components/content-entry-editor.tsx
+msgid "Check access"
+msgstr "アクセスを確認"
+
 #: ../features/account/profile-setup-heading.tsx
 msgid "Check your name and picture before you continue."
 msgstr "続行する前に、お名前と写真を確認してください。"
@@ -1565,6 +1573,10 @@ msgid "Connect"
 msgstr "接続"
 
 #: ../features/dashboard/repository-dashboard.tsx
+msgid "Connect GitHub"
+msgstr "GitHub を接続"
+
+#: ../features/dashboard/repository-dashboard.tsx
 #: ../features/settings/user-settings.tsx
 msgid "Connect to access your GitHub repositories."
 msgstr "接続して GitHub リポジトリにアクセスします。"
@@ -1699,6 +1711,10 @@ msgstr "メディア操作を完了できませんでした。"
 #: known-errors.ts
 msgid "Could not complete the operation."
 msgstr "操作を完了できませんでした。"
+
+#: ../features/account/github-connection-error.tsx
+msgid "Could not connect GitHub. Try again."
+msgstr "GitHub に接続できませんでした。もう一度お試しください。"
 
 #: ../features/editor/file-locale-menu.tsx
 msgid "Could not copy this language."
@@ -1944,10 +1960,15 @@ msgstr "変更を確認できませんでした"
 msgid "Could not run action."
 msgstr "アクションを実行できませんでした。"
 
+#: ../components/content-entry-editor.tsx
+msgid "Could not save changes"
+msgstr "変更を保存できませんでした"
+
 #: ../features/drafts/use-content-draft.tsx
 msgid "Could not save changes. Check the draft for details."
 msgstr "変更を保存できませんでした。詳細は下書きを確認してください。"
 
+#: ../features/drafts/draft-merge-dialog.tsx
 #: ../features/drafts/use-draft-merge.tsx
 msgid "Could not save your changes. Your draft is retained."
 msgstr "変更を保存できませんでした。下書きは保持されています。"
@@ -2259,6 +2280,7 @@ msgstr "ダブルクリックしてソースを編集"
 msgid "Download"
 msgstr "ダウンロード"
 
+#: ../components/content-entry-editor.tsx
 #: ../features/drafts/draft-save-button.tsx
 #: ../features/drafts/saved-draft-menu.tsx
 msgid "Download draft"
@@ -3442,6 +3464,7 @@ msgid "Latest saved version"
 msgstr "最新の保存バージョン"
 
 #: ../components/operation-error.tsx
+#: ../features/account/github-connection-error.tsx
 #: ../features/media/media-browser.tsx
 #: ../lib/notifications.ts
 msgid "Learn more"
@@ -3490,6 +3513,11 @@ msgstr "リストビュー"
 #: ../components/option-combobox.tsx
 msgid "Load more"
 msgstr "さらに読み込む"
+
+#: ../components/media-thumbnail.tsx
+#: ../components/rich-text-field.tsx
+msgid "Load original image"
+msgstr "元の画像を読み込む"
 
 #: ../components/ui/spinner.tsx
 msgid "Loading"
@@ -5009,7 +5037,6 @@ msgid "Sign in to Pages CMS"
 msgstr "Pages CMS にサインイン"
 
 #: ../components/sign-in-form.tsx
-#: ../features/dashboard/repository-dashboard.tsx
 msgid "Sign in with GitHub"
 msgstr "GitHub でサインイン"
 
@@ -5475,6 +5502,10 @@ msgstr "このファイルはサイズが大きすぎるため、名前の変更
 msgid "This file was deleted before your replacement finished. Upload it anyway to recreate the file, save it with a new name, or skip it."
 msgstr "置き換えが完了する前にファイルが削除されました。アップロードして再作成するか、別の名前で保存するか、スキップしてください。"
 
+#: ../features/account/github-connection-error.tsx
+msgid "This GitHub account is already connected to another Pages CMS account."
+msgstr "この GitHub アカウントは別の Pages CMS アカウントにすでに接続されています。"
+
 #: known-errors.ts
 msgid "This media item already has an operation in progress."
 msgstr "このメディア項目ではすでに操作が進行中です。"
@@ -5603,6 +5634,7 @@ msgstr "別の検索をお試しください。"
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/repository/repository-route-state.tsx
+#: ../features/repository/repository-unavailable-error.tsx
 #: known-errors.ts
 msgid "Try again"
 msgstr "再試行"
@@ -5855,10 +5887,18 @@ msgstr "アカウント → コンテンツ編集で変更できます。"
 msgid "You can only cancel your own action runs"
 msgstr "キャンセルできるのは自分が開始したアクションの実行のみです"
 
+#: ../components/content-entry-editor.tsx
+msgid "You can view this file, but you cannot save these changes."
+msgstr "このファイルは閲覧できますが、変更を保存することはできません。"
+
 #: ../features/repository/repository-route-state.tsx
 #: known-errors.ts
 msgid "You do not have permission to do this."
 msgstr "この操作を行う権限がありません。"
+
+#: ../components/content-entry-editor.tsx
+msgid "You no longer have access to this repository. Your changes are still in this editor."
+msgstr "このリポジトリへのアクセス権がなくなりました。変更内容はこのエディターに残っています。"
 
 #: ../features/content/unavailable-entry.tsx
 msgid "You still have a draft in this browser."
@@ -5896,6 +5936,7 @@ msgstr "確認画面の読み込み中も、下書きは保持されます。"
 msgid "Your draft is retained. Try saving again to review the latest changes."
 msgstr "下書きは保持されています。最新の変更を確認するには、もう一度保存してください。"
 
+#: ../features/account/github-connection-error.tsx
 #: ../features/account/github-reconnect-actions.tsx
 msgid "Your GitHub email address must match your Pages CMS email address."
 msgstr "GitHub と Pages CMS のメールアドレスが一致している必要があります。"
@@ -5912,6 +5953,7 @@ msgstr "写真は既定のアバターに置き換えられます。"
 msgid "Your profile, sign-in methods and collaborator access will be permanently deleted. GitHub repositories and their content will be kept. This cannot be undone."
 msgstr "プロフィール、サインイン方法、共同編集者としてのアクセス権が完全に削除されます。GitHub のリポジトリとその内容は保持されます。この操作は取り消せません。"
 
+#: ../features/account/github-connection-error.tsx
 #: known-errors.ts
 msgid "Your sign-in provider did not confirm a verified email address. Verify your email with that provider and try again."
 msgstr "サインインプロバイダーでメールアドレスの確認が完了していません。プロバイダー側でメールアドレスを確認してから、もう一度お試しください。"

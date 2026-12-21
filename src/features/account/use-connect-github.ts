@@ -9,11 +9,13 @@ export function useConnectGithub(userId: string, callbackURL: string) {
   async function connectGithub() {
     setConnecting(true)
     try {
-      const { signIn } = await import('#/client/api/auth')
-      const result = await signIn.social({
+      const { authClient } = await import('#/client/api/auth')
+      const failure = new URL(callbackURL, window.location.origin)
+      failure.searchParams.set('githubConnect', 'true')
+      const result = await authClient.linkSocial({
         provider: 'github',
         callbackURL,
-        errorCallbackURL: callbackURL,
+        errorCallbackURL: failure.pathname + failure.search + failure.hash,
         disableRedirect: true,
       })
       if (result.error) throw result.error

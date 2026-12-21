@@ -45,6 +45,7 @@ import {
 import type { ContentCoordinates } from './content-mutations'
 import type { readRawEntry as getRawEntry } from '#/server/services/content'
 import type { getCollection } from '#/client/api/collections'
+import { RepositoryUnavailableError } from '#/client/api'
 import type { RenameEdit } from '#/shared/requests/entry-write'
 import type { DraftSession } from '#/features/drafts/draft-session'
 import { isContentConflict } from '#/shared/content-conflict'
@@ -257,7 +258,9 @@ export function useEntryActions() {
       kind: 'rename',
       handledError: edit
         ? (error) =>
-            isContentConflict(error) || Boolean(fieldValidationIssues(error))
+            error instanceof RepositoryUnavailableError ||
+            isContentConflict(error) ||
+            Boolean(fieldValidationIssues(error))
         : undefined,
       title: coordinates.path,
       retain: draft ? () => draft.retain() : undefined,

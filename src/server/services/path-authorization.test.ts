@@ -306,6 +306,47 @@ describe('in-process media authorization', () => {
       expect(mocks.directory).not.toHaveBeenCalled()
     },
   )
+  it('checks folder image permissions before issuing preview URLs with one admission', async () => {
+    const { services, resolve, authorize } = setup(
+      (request) => request.target?.path !== 'posts/hidden.png',
+    )
+    mocks.directory.mockImplementationOnce(async ({ deniedPaths }) => {
+      expect(await deniedPaths(['posts/a.png', 'posts/hidden.png'])).toEqual(
+        new Set(['posts/hidden.png']),
+      )
+      return { entries: [] }
+    })
+    await readMediaDirectory(services, user, {
+      ...coordinates,
+      path: 'posts',
+      variant: 'card',
+    })
+    expect(resolve).toHaveBeenCalledOnce()
+    expect(authorize).toHaveBeenCalledWith(
+      expect.objectContaining({
+        target: expect.objectContaining({ path: 'posts/hidden.png' }),
+        facts: { variant: 'card' },
+      }),
+    )
+  })
+
+  it('keeps allowed previews when a batch contains a denied file', async () => {
+    const { services, resolve } = setup(
+      (request) => request.target?.path !== 'posts/hidden.png',
+    )
+    mocks.delivery.mockResolvedValueOnce({ leases: [], errors: [] })
+    const result = await readMediaDelivery(services, user, {
+      ...coordinates,
+      variant: 'thumbnail',
+      paths: ['posts/a.png', 'posts/x/../hidden.png'],
+    })
+    expect(resolve).toHaveBeenCalledOnce()
+    expect(mocks.delivery.mock.calls[0][0].paths).toEqual(['posts/a.png'])
+    expect(result.errors.map((error) => error.path)).toEqual([
+      'posts/hidden.png',
+    ])
+  })
+
   it('authorizes each delivery path without repeating admission', async () => {
     const { services, resolve } = setup(
       (request) => request.target?.path !== 'private/image.png',

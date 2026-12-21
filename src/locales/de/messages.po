@@ -753,6 +753,10 @@ msgstr "Der Pfad des abgebrochenen Uploads stimmt nicht mit der Anfrage überein
 msgid "About Pages CMS"
 msgstr "Über Pages CMS"
 
+#: ../components/content-entry-editor.tsx
+msgid "Access could not be verified. Keep this editor open or download your draft."
+msgstr "Der Zugriff konnte nicht überprüft werden. Lassen Sie diesen Editor geöffnet oder laden Sie Ihren Entwurf herunter."
+
 #: ../features/repository/repository-route-state.tsx
 #: known-errors.ts
 msgid "Access denied"
@@ -1218,6 +1222,10 @@ msgstr "Ändern Sie den Dateinamen für {0}."
 msgid "Change the filename for this entry. Saving creates a commit."
 msgstr "Ändern Sie den Dateinamen für diesen Eintrag. Beim Speichern wird ein Commit erstellt."
 
+#: ../components/content-entry-editor.tsx
+msgid "Check access"
+msgstr "Zugriff prüfen"
+
 #: ../features/account/profile-setup-heading.tsx
 msgid "Check your name and picture before you continue."
 msgstr "Überprüfen Sie Ihren Namen und Ihr Bild, bevor Sie fortfahren."
@@ -1565,6 +1573,10 @@ msgid "Connect"
 msgstr "Verbinden"
 
 #: ../features/dashboard/repository-dashboard.tsx
+msgid "Connect GitHub"
+msgstr "GitHub verbinden"
+
+#: ../features/dashboard/repository-dashboard.tsx
 #: ../features/settings/user-settings.tsx
 msgid "Connect to access your GitHub repositories."
 msgstr "Verbinden Sie sich, um auf Ihre GitHub-Repositorys zuzugreifen."
@@ -1699,6 +1711,10 @@ msgstr "Der Medienvorgang konnte nicht abgeschlossen werden."
 #: known-errors.ts
 msgid "Could not complete the operation."
 msgstr "Der Vorgang konnte nicht abgeschlossen werden."
+
+#: ../features/account/github-connection-error.tsx
+msgid "Could not connect GitHub. Try again."
+msgstr "GitHub konnte nicht verbunden werden. Versuche es erneut."
 
 #: ../features/editor/file-locale-menu.tsx
 msgid "Could not copy this language."
@@ -1944,10 +1960,15 @@ msgstr "Änderungen konnten nicht überprüft werden"
 msgid "Could not run action."
 msgstr "Die Aktion konnte nicht ausgeführt werden."
 
+#: ../components/content-entry-editor.tsx
+msgid "Could not save changes"
+msgstr "Änderungen konnten nicht gespeichert werden"
+
 #: ../features/drafts/use-content-draft.tsx
 msgid "Could not save changes. Check the draft for details."
 msgstr "Änderungen konnten nicht gespeichert werden. Details finden Sie im Entwurf."
 
+#: ../features/drafts/draft-merge-dialog.tsx
 #: ../features/drafts/use-draft-merge.tsx
 msgid "Could not save your changes. Your draft is retained."
 msgstr "Ihre Änderungen konnten nicht gespeichert werden. Ihr Entwurf bleibt erhalten."
@@ -2259,6 +2280,7 @@ msgstr "Zum Bearbeiten des Quelltexts doppelklicken"
 msgid "Download"
 msgstr "Herunterladen"
 
+#: ../components/content-entry-editor.tsx
 #: ../features/drafts/draft-save-button.tsx
 #: ../features/drafts/saved-draft-menu.tsx
 msgid "Download draft"
@@ -3442,6 +3464,7 @@ msgid "Latest saved version"
 msgstr "Neueste gespeicherte Version"
 
 #: ../components/operation-error.tsx
+#: ../features/account/github-connection-error.tsx
 #: ../features/media/media-browser.tsx
 #: ../lib/notifications.ts
 msgid "Learn more"
@@ -3490,6 +3513,11 @@ msgstr "Listenansicht"
 #: ../components/option-combobox.tsx
 msgid "Load more"
 msgstr "Mehr laden"
+
+#: ../components/media-thumbnail.tsx
+#: ../components/rich-text-field.tsx
+msgid "Load original image"
+msgstr "Originalbild laden"
 
 #: ../components/ui/spinner.tsx
 msgid "Loading"
@@ -5009,7 +5037,6 @@ msgid "Sign in to Pages CMS"
 msgstr "Bei Pages CMS anmelden"
 
 #: ../components/sign-in-form.tsx
-#: ../features/dashboard/repository-dashboard.tsx
 msgid "Sign in with GitHub"
 msgstr "Mit GitHub anmelden"
 
@@ -5475,6 +5502,10 @@ msgstr "Diese Datei ist zu groß zum Umbenennen oder Verschieben."
 msgid "This file was deleted before your replacement finished. Upload it anyway to recreate the file, save it with a new name, or skip it."
 msgstr "Die Datei wurde während des Ersetzens gelöscht. Lade sie erneut hoch, um sie wiederherzustellen, speichere sie unter einem neuen Namen oder überspringe sie."
 
+#: ../features/account/github-connection-error.tsx
+msgid "This GitHub account is already connected to another Pages CMS account."
+msgstr "Dieses GitHub-Konto ist bereits mit einem anderen Pages CMS-Konto verbunden."
+
 #: known-errors.ts
 msgid "This media item already has an operation in progress."
 msgstr "Für dieses Medienelement läuft bereits ein Vorgang."
@@ -5603,6 +5634,7 @@ msgstr "Versuchen Sie eine andere Suche."
 #: ../features/editor/file-locale-menu.tsx
 #: ../features/media/media-browser.tsx
 #: ../features/repository/repository-route-state.tsx
+#: ../features/repository/repository-unavailable-error.tsx
 #: known-errors.ts
 msgid "Try again"
 msgstr "Erneut versuchen"
@@ -5855,10 +5887,18 @@ msgstr "Sie können dies unter Konto → Inhaltsbearbeitung ändern."
 msgid "You can only cancel your own action runs"
 msgstr "Sie können nur Ihre eigenen Aktionsausführungen abbrechen"
 
+#: ../components/content-entry-editor.tsx
+msgid "You can view this file, but you cannot save these changes."
+msgstr "Du kannst diese Datei ansehen, aber diese Änderungen nicht speichern."
+
 #: ../features/repository/repository-route-state.tsx
 #: known-errors.ts
 msgid "You do not have permission to do this."
 msgstr "Sie haben dafür keine Berechtigung."
+
+#: ../components/content-entry-editor.tsx
+msgid "You no longer have access to this repository. Your changes are still in this editor."
+msgstr "Sie haben keinen Zugriff mehr auf dieses Repository. Ihre Änderungen sind noch in diesem Editor."
 
 #: ../features/content/unavailable-entry.tsx
 msgid "You still have a draft in this browser."
@@ -5896,6 +5936,7 @@ msgstr "Ihr Entwurf bleibt erhalten, während die Überprüfung geladen wird."
 msgid "Your draft is retained. Try saving again to review the latest changes."
 msgstr "Ihr Entwurf bleibt erhalten. Speichern Sie erneut, um die neuesten Änderungen zu prüfen."
 
+#: ../features/account/github-connection-error.tsx
 #: ../features/account/github-reconnect-actions.tsx
 msgid "Your GitHub email address must match your Pages CMS email address."
 msgstr "Die E-Mail-Adresse deines GitHub-Kontos muss mit der deines Pages-CMS-Kontos übereinstimmen."
@@ -5912,6 +5953,7 @@ msgstr "Ihr Bild wird durch Ihren Standardavatar ersetzt."
 msgid "Your profile, sign-in methods and collaborator access will be permanently deleted. GitHub repositories and their content will be kept. This cannot be undone."
 msgstr "Ihr Profil, Ihre Anmeldemethoden und Ihre Zugriffsrechte als Mitarbeiter werden dauerhaft gelöscht. GitHub-Repositorys und deren Inhalte bleiben erhalten. Dies lässt sich nicht rückgängig machen."
 
+#: ../features/account/github-connection-error.tsx
 #: known-errors.ts
 msgid "Your sign-in provider did not confirm a verified email address. Verify your email with that provider and try again."
 msgstr "Ihr Anmeldeanbieter hat keine verifizierte E-Mail-Adresse bestätigt. Verifizieren Sie Ihre E-Mail-Adresse bei diesem Anbieter und versuchen Sie es erneut."

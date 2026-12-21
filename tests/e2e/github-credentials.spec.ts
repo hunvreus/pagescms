@@ -7,7 +7,10 @@ test('an expired GitHub token supports retry, reconnection feedback and sign-out
   const dashboard = await page.request.get('/api/dashboard')
   expect(dashboard.status()).toBe(200)
 
-  const database = createClient({ url: process.env.E2E_DATABASE_URL! })
+  const database = createClient({
+    url: process.env.E2E_DATABASE_URL!,
+    timeout: 1000,
+  })
   const setExpiry = (expiresAt: number | null) =>
     database.execute({
       sql: "UPDATE account SET access_token_expires_at = ? WHERE id = 'playwright-github'",
@@ -84,4 +87,67 @@ test('an expired GitHub token supports retry, reconnection feedback and sign-out
     await setExpiry(null)
     database.close()
   }
+})
+
+test('Connect in Account links GitHub and explains failures without switching accounts', async ({
+  page,
+}) => {
+  await page.route('**/api/account/settings', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({
+      response,
+      json: {
+        ...(await response.json()),
+        githubConnected: false,
+        githubAvailable: true,
+      },
+    })
+  })
+  let error = ''
+  await page.route('**/api/auth/link-social', (route) => {
+    const body = route.request().postDataJSON()
+    expect(body).toMatchObject({
+      provider: 'github',
+      callbackURL: '/settings#security',
+      errorCallbackURL: '/settings?githubConnect=true#security',
+    })
+    const url = new URL(body.errorCallbackURL, page.url())
+    url.searchParams.set('error', error)
+    return route.fulfill({ json: { url: url.href, redirect: false } })
+  })
+  await page.goto('/settings#security')
+  const connect = page.getByRole('button', { name: 'Connect', exact: true })
+  const alert = page.getByRole('alert')
+  const help = alert.getByRole('link', { name: 'Learn more' })
+  for (const [code, message] of [
+    [
+      'email_does_not_match',
+      'Your GitHub email address must match your Pages CMS email address.',
+    ],
+    [
+      'account_already_linked_to_different_user',
+      'This GitHub account is already connected to another Pages CMS account.',
+    ],
+    [
+      'email_not_verified',
+      'Your sign-in provider did not confirm a verified email address.',
+    ],
+    ['unknown', 'Could not connect GitHub. Try again.'],
+  ]) {
+    error = code
+    await connect.click()
+    await expect(alert).toContainText(message)
+    await expect(help).toBeVisible()
+    await expect(help).toHaveAttribute(
+      'href',
+      'https://pagescms.org/docs/guides/connect-github/',
+    )
+    await expect(help).toHaveAttribute('target', '_blank')
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0)
+    await expect(connect).toBeEnabled()
+    await page.setViewportSize({ width: 375, height: 667 })
+  }
+  expect((await (await page.request.get('/api/session')).json()).user.id).toBe(
+    'playwright-user',
+  )
 })

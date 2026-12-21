@@ -3,6 +3,9 @@ import {
   Trans as UiTrans,
 } from '@lingui/react/macro'
 
+import { RepositoryUnavailableError } from '#/client/api'
+import { readFile } from '#/client/api/fixed-file'
+import { accountIsActive } from '#/features/pending-writes/account-operation'
 import { EditorSkeleton } from '#/components/editor-skeleton'
 import { useLocaleSelection } from '#/features/editor/locale-selection'
 import {
@@ -182,6 +185,101 @@ function useEntryDeletion(
     },
   }
 }
+function useSaveAccess(
+  coordinates: ContentEntryCoordinates,
+  draft: DraftControls,
+  renaming: boolean,
+  initial: EntryData,
+) {
+  const client = useQueryClient()
+  const generation = useRef(0)
+  const [readOnly, setReadOnly] = useState(false)
+  const { t } = useUiMessages()
+  const [denial, setDenial] = useState<RepositoryUnavailableError>()
+  const [checking, setChecking] = useState(false)
+  const [failedCheck, setFailedCheck] = useState(false)
+  async function check() {
+    if (!denial || checking) return
+    const active = accountIsActive(client, denial.accountId)
+    if (!active()) return
+    const request = ++generation.current
+    setChecking(true)
+    const target = {
+      ...coordinates,
+      repoId: denial.repository.repoId ?? coordinates.repoId,
+    }
+    try {
+      const entry =
+        initial.sha === null
+          ? await readFile({ ...target, locale: initial.locale ?? undefined })
+          : await readEntry(target)
+      if (request !== generation.current || !active()) return
+      const blocked =
+        entry.editable === false || (renaming && !entry.operations.rename)
+      setReadOnly(blocked)
+      setFailedCheck(false)
+      if (!blocked) setDenial(undefined)
+    } catch (error) {
+      if (request !== generation.current || !active()) return
+      setReadOnly(false)
+      if (error instanceof RepositoryUnavailableError) setDenial(error)
+      setFailedCheck(
+        !(error instanceof RepositoryUnavailableError && error.confirmed),
+      )
+    } finally {
+      if (request === generation.current) setChecking(false)
+    }
+  }
+  return {
+    blocked: Boolean(denial),
+    handle(error: unknown) {
+      if (!(error instanceof RepositoryUnavailableError)) return false
+      generation.current++
+      setChecking(false)
+      setReadOnly(false)
+      setFailedCheck(false)
+      setDenial(error)
+      return true
+    },
+    alert: denial && (
+      <div className="space-y-2">
+        <OperationError
+          error={
+            new Error(
+              readOnly
+                ? t({
+                    message:
+                      'You can view this file, but you cannot save these changes.',
+                  })
+                : failedCheck || !denial.confirmed
+                  ? t({
+                      message:
+                        'Access could not be verified. Keep this editor open or download your draft.',
+                    })
+                  : t({
+                      message:
+                        'You no longer have access to this repository. Your changes are still in this editor.',
+                    }),
+            )
+          }
+          title={t({ message: 'Could not save changes' })}
+          onRetry={() => void check()}
+          retrying={checking}
+          retryLabel={t({ message: 'Check access' })}
+        />
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          onClick={draft.download}
+        >
+          <UiTrans>Download draft</UiTrans>
+        </Button>
+      </div>
+    ),
+  }
+}
+
 function useEntryRename(
   initial: EntryData,
   disabled: boolean,
@@ -309,6 +407,7 @@ function RawEntryEditor({
   )
   useUnsavedWarning(dirty || saving || rename.changed)
 
+  const access = useSaveAccess(coordinates, draft, rename.changed, initial)
   async function persist(message?: string, handled = false) {
     const session = draft.session
     if (!session)
@@ -316,11 +415,12 @@ function RawEntryEditor({
     const { value: submitted, baseSha } = session.getSnapshot()
     if (rename.changed) {
       // A conflict review rebases the session before retrying the atomic write.
-      await rename.rename(
-        rename.filename,
-        { value: submitted, message },
-        baseSha,
-      )
+      await rename
+        .rename(rename.filename, { value: submitted, message }, baseSha)
+        .catch((cause: unknown) => {
+          access.handle(cause)
+          throw cause
+        })
       return
     }
     const target = { ...coordinates, repoId: session.summary.target.repoId }
@@ -328,7 +428,8 @@ function RawEntryEditor({
       id: session.key,
       coordinates,
       kind: 'save',
-      handledError: (failure) => draft.reportSaveError(failure) || handled,
+      handledError: (failure) =>
+        access.handle(failure) || draft.reportSaveError(failure) || handled,
       title: initial.label,
       expectedAccount: session.summary.account,
       retain: () => session.retain(),
@@ -361,6 +462,7 @@ function RawEntryEditor({
   async function save() {
     if (
       initial.editable === false ||
+      access.blocked ||
       rename.invalid ||
       requestLock.current ||
       activity.pending ||
@@ -438,7 +540,7 @@ function RawEntryEditor({
           }}
           coordinates={coordinates}
           dirty={dirty || rename.changed}
-          filenameInvalid={rename.invalid}
+          filenameInvalid={rename.invalid || access.blocked}
           canDelete={initial.operations.delete && Boolean(sha)}
           initial={initial}
           saving={saving}
@@ -463,6 +565,7 @@ function RawEntryEditor({
         />
       }
     >
+      {access.alert}
       <OperationError
         error={merge.error}
         title={_t({ message: 'Could not review changes' })}
@@ -672,6 +775,7 @@ function StructuredEntryEditor({
   )
   useUnsavedWarning(dirty || saving || rename.changed)
 
+  const access = useSaveAccess(coordinates, draft, rename.changed, initial)
   async function persist(message?: string, handled = false) {
     const session = draft.session
     if (!session)
@@ -680,11 +784,12 @@ function StructuredEntryEditor({
     validation.assert(submitted)
     if (rename.changed) {
       // A conflict review rebases the session before retrying the atomic write.
-      await rename.rename(
-        rename.filename,
-        { value: submitted, message },
-        baseSha,
-      )
+      await rename
+        .rename(rename.filename, { value: submitted, message }, baseSha)
+        .catch((cause: unknown) => {
+          access.handle(cause)
+          throw cause
+        })
       return
     }
     const target = { ...coordinates, repoId: session.summary.target.repoId }
@@ -692,7 +797,8 @@ function StructuredEntryEditor({
       id: session.key,
       coordinates,
       kind: 'save',
-      handledError: (failure) => draft.reportSaveError(failure) || handled,
+      handledError: (failure) =>
+        access.handle(failure) || draft.reportSaveError(failure) || handled,
       title: getEntryTitle({
         content: submitted,
         schema: localizationSchema,
@@ -739,6 +845,7 @@ function StructuredEntryEditor({
   async function save() {
     if (
       initial.editable === false ||
+      access.blocked ||
       rename.invalid ||
       requestLock.current ||
       activity.pending ||
@@ -920,7 +1027,7 @@ function StructuredEntryEditor({
           }}
           coordinates={coordinates}
           dirty={dirty || rename.changed}
-          filenameInvalid={rename.invalid}
+          filenameInvalid={rename.invalid || access.blocked}
           canDelete={initial.operations.delete && Boolean(sha)}
           initial={initial}
           saving={saving}
@@ -945,6 +1052,7 @@ function StructuredEntryEditor({
         />
       }
     >
+      {access.alert}
       <OperationError
         error={merge.error}
         title={_t({ message: 'Could not review changes' })}

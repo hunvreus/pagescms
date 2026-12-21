@@ -13,7 +13,7 @@ import {
 import { logServerEvent, serverErrorDetails } from '../http'
 import { executeAtomic } from '#/server/db/core'
 import { all, first } from '#/server/db/sql'
-import { createGitHubAppApi } from '#/server/github/app'
+import { createGitHubAppApi, GitHubAppRequestError } from '#/server/github/app'
 import { DEFAULT_REPOSITORY_SOURCE } from '../repository/provider'
 
 import type { Database, DatabaseStatement } from '#/server/db/client'
@@ -25,6 +25,9 @@ export class CollaboratorRequestError extends Error {
   constructor(
     message: string,
     readonly status: 400 | 403 | 404 | 409 | 429 | 503 = 400,
+    readonly reason?:
+      'installation_unavailable' | 'github_unavailable' | 'github_app_denied',
+    readonly retryAfter?: string,
   ) {
     super(message)
     this.name = 'CollaboratorRequestError'
@@ -66,7 +69,7 @@ async function requireManager(
   user: Manager,
   owner: string,
   repo: string,
-  repositoryAccess: Pick<RepositoryAccessService, 'resolve'>,
+  repositoryAccess: RepositoryAccessService,
   installationLookup?: InstallationLookup,
   repoId?: string,
 ) {
@@ -100,9 +103,49 @@ async function requireManager(
     throw new CollaboratorRequestError(
       'GitHub App credentials are required to manage collaborators',
       503,
+      'github_app_denied',
     )
-  const installation = await installationLookup(owner, repo)
-  if (installation.account.login.toLowerCase() !== owner.toLowerCase())
+  const installation = await installationLookup(
+    repository.owner,
+    repository.repo,
+  ).catch(async (error: unknown) => {
+    if (
+      !(error instanceof GitHubAppRequestError) ||
+      error.operation !== 'repositoryInstallation'
+    )
+      throw error
+    logServerEvent('error', {
+      event: 'repository_installation_failed',
+      operation: error.operation,
+      status: error.status,
+      githubRequestId: error.githubRequestId,
+      appId: error.appId,
+      repoId: repository.id,
+    })
+    if (error.status === 404 && !error.retryAfter) {
+      // A missing installation alone says nothing about the user's admission.
+      await repositoryAccess.recheck?.(
+        user,
+        repository.owner,
+        repository.repo,
+        String(repository.id),
+      )
+      throw new CollaboratorRequestError(
+        'Check that the Pages CMS GitHub App has access to this repository, or ask its owner to check.',
+        403,
+        'installation_unavailable',
+      )
+    }
+    throw new CollaboratorRequestError(
+      error.failure.message,
+      error.failure.status,
+      error.failure.reason,
+      error.retryAfter,
+    )
+  })
+  if (
+    installation.account.login.toLowerCase() !== repository.owner.toLowerCase()
+  )
     throw new CollaboratorRequestError(
       'Repository installation owner does not match',
     )
@@ -127,7 +170,7 @@ export async function listCollaborators(
   user: Manager,
   owner: string,
   repo: string,
-  repositoryAccess: Pick<RepositoryAccessService, 'resolve'>,
+  repositoryAccess: Pick<RepositoryAccessService, 'resolve' | 'recheck'>,
   installationLookup?: InstallationLookup,
   repoId?: string,
 ) {
@@ -207,7 +250,7 @@ export async function inviteCollaborators(input: {
    */
   afterCreate?: (membership: CreatedMembership) => Promise<void>
   afterCreateFailure?: (membership: CreatedMembership) => Promise<void>
-  repositoryAccess: Pick<RepositoryAccessService, 'resolve'>
+  repositoryAccess: Pick<RepositoryAccessService, 'resolve' | 'recheck'>
   installationLookup?: InstallationLookup
 }) {
   const access = await requireManager(
@@ -545,7 +588,7 @@ export async function removeCollaborator(input: {
   repoId?: string
   id: number
   waitUntil?: (promise: Promise<unknown>) => void
-  repositoryAccess: Pick<RepositoryAccessService, 'resolve'>
+  repositoryAccess: Pick<RepositoryAccessService, 'resolve' | 'recheck'>
   installationLookup?: InstallationLookup
 }) {
   const { repository } = await requireManager(

@@ -1,4 +1,7 @@
-import { AccessDeniedError } from '#/server/access/policy'
+import {
+  AccessDeniedError,
+  RepositoryAccessDenied,
+} from '#/server/access/policy'
 import {
   ensureRepositoryIdentity,
   findRepositoryIdentity,
@@ -174,7 +177,7 @@ export function createRepositoryAccessService(input: {
     knownIdentity?: NonNullable<
       Awaited<ReturnType<GitHubAccountReader>>
     >['repositoryIdentity'],
-  ): Promise<RepositoryAccess | undefined> {
+  ): Promise<RepositoryAccess | 'credential_failed' | 'no_write_access'> {
     const api = githubApiFactory(token)
     try {
       const metadata = await api.getRepository(owner, repo, { fresh })
@@ -186,7 +189,7 @@ export function createRepositoryAccessService(input: {
           'The repository at this address changed. Reload before continuing.',
         )
       }
-      if (!metadata.canPush) return undefined
+      if (!metadata.canPush) return 'no_write_access'
       const reuseIdentity =
         knownIdentity !== undefined &&
         knownIdentity.source === api.source &&
@@ -234,7 +237,8 @@ export function createRepositoryAccessService(input: {
       }
     } catch (error) {
       if (!lostAccess(error)) throw error
-      return undefined
+      // An invalid credential or ambiguous provider denial must not erase history.
+      return 'credential_failed'
     }
   }
 
@@ -251,6 +255,7 @@ export function createRepositoryAccessService(input: {
       repo,
       ...(cacheDatabase === database && branch && { branch }),
     })
+    let credentialFailed = false
     if (account?.accessToken) {
       const admission = await resolveWriter(
         account.accessToken,
@@ -260,7 +265,8 @@ export function createRepositoryAccessService(input: {
         fresh,
         account.repositoryIdentity,
       )
-      if (admission) {
+      credentialFailed = admission === 'credential_failed'
+      if (typeof admission !== 'string') {
         rememberCredential(
           await credentialKey(
             account.accessToken,
@@ -280,6 +286,7 @@ export function createRepositoryAccessService(input: {
       expectedRepoId,
       fresh,
       cacheDatabase === database ? branch : undefined,
+      credentialFailed,
     )
     if (account?.accessToken)
       rememberCredential(
@@ -299,6 +306,7 @@ export function createRepositoryAccessService(input: {
     expectedRepoId?: string,
     fresh = false,
     branch?: string,
+    credentialFailed = false,
   ) {
     const readAdmission = () =>
       all<{
@@ -381,7 +389,10 @@ export function createRepositoryAccessService(input: {
             { fresh: true },
           )
         } catch (error) {
-          if (lostAccess(error)) continue
+          if (lostAccess(error)) {
+            credentialFailed = true
+            continue
+          }
           throw error
         }
         if (
@@ -417,9 +428,10 @@ export function createRepositoryAccessService(input: {
       collaborator.installationId === null ||
       collaborator.email === null
     ) {
-      throw new AccessDeniedError(
-        { allowed: false, reason: 'permission_denied' },
-        `You do not have permission to access "${owner}/${repo}"`,
+      throw new RepositoryAccessDenied(
+        { owner, repo, repoId: expectedRepoId },
+        user.id,
+        credentialFailed ? 'repository_unverified' : 'repository',
       )
     }
     const token = await getInstallationToken(collaborator.installationId)
@@ -626,7 +638,7 @@ export function createRepositoryAccessService(input: {
       true,
       account.repositoryIdentity,
     )
-    return admission
+    return typeof admission !== 'string'
       ? { admission, token: account.accessToken }
       : {
           admission: await resolveInstallation(
@@ -636,11 +648,15 @@ export function createRepositoryAccessService(input: {
             expectedRepoId,
             true,
             branch,
+            admission === 'credential_failed',
           ),
         }
   }
 
   return {
+    recheck(user: RepositoryUser, owner: string, repo: string, repoId: string) {
+      return resolveUncached(user, owner, repo, repoId, true)
+    },
     configurationStore,
     waitUntil: input.waitUntil,
     readConfigurationFile: configurationReader.read,
@@ -767,6 +783,7 @@ export type RepositoryAccessService = Pick<
   Partial<
     Pick<
       ReturnType<typeof createRepositoryAccessService>,
+      | 'recheck'
       | 'readConfigurationFile'
       | 'clearConfigurationReads'
       | 'waitUntil'

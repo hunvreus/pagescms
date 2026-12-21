@@ -33,7 +33,7 @@
 - Run the media provider conformance suite against a disposable live S3-compatible bucket.
 - Investigate folder renames for media and colocated entries, including content references, collisions, partial failures and concurrent edits. Define when an entry must be saved before adding colocated media.
 - Evaluate operator-defined upload limits below the 20 MB per-file maximum. Improve HTTP 413 handling for Git media uploads and large collection responses on [Vercel and Netlify](docs/development/testing.md#vercel-and-netlify).
-- Evaluate image optimization and provider-specific delivery URL transformations. Before enabling a processor, design durable version-keyed derivatives and measure cost and latency.
+- Measure thumbnail transfer size and latency with operator-configured optimizers on large private media directories.
 
 ## Editing and localization
 

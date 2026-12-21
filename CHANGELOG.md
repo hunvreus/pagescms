@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added
+
+- Self-hosters can use `IMAGE_RESIZE_URL` and `IMAGE_COVER_URL` to serve smaller GitHub images in lists, the media library, image fields and rich text.
+
+### Fixed
+
+- Keep unsaved entry changes available for download when repository access is lost. Check access again without reloading the editor.
+- Check the current GitHub repository address when managing collaborators. A missing installation now explains how to check GitHub App access.
+- Connecting GitHub from Account or a site template keeps you signed in to your current Pages CMS account. [#394](https://github.com/hunvreus/pagescms/issues/394)
+
 ## 3.5.0 - 2026-12-19
 
 ### Added

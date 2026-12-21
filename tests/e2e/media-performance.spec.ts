@@ -54,6 +54,102 @@ function summary(values: Array<number>) {
   }
 }
 
+test('loads the requested image variant directly from the folder and switches sizes in a batch', async ({
+  page,
+}) => {
+  await page.route('**/api/media**', (route) =>
+    route.continue({
+      headers: {
+        ...route.request().headers(),
+        'x-pagescms-e2e-images': 'true',
+      },
+    }),
+  )
+  await page.route('https://resize.example/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
+    }),
+  )
+  const deliveries: string[] = []
+  page.on('request', (req) => {
+    if (req.url().endsWith('/api/media/delivery'))
+      deliveries.push(req.postDataJSON().variant)
+  })
+  await writeFile(metricsPath(), '')
+  const path = 'public/images/perf-999'
+  await page.goto(
+    '/github/pagescms/private-performance-fixture/main/media/default?path=' +
+      encodeURIComponent(path),
+  )
+  const loaded = page.locator('[data-state="loaded"] img')
+  await expect(loaded).toHaveCount(2)
+  await expect(loaded.first()).toHaveAttribute(
+    'src',
+    /^https:\/\/resize\.example\/384\/216\?url=/,
+  )
+  expect(deliveries).toEqual([])
+  expect(
+    (await fixtureRequests()).filter((r) =>
+      r.path.endsWith('/contents/' + path),
+    ),
+  ).toHaveLength(1)
+  await page.getByRole('radio', { name: 'List view' }).click()
+  await expect(loaded).toHaveCount(2)
+  await expect(loaded.first()).toHaveAttribute(
+    'src',
+    /^https:\/\/resize\.example\/64\/64\?url=/,
+  )
+  expect(deliveries).toEqual(['thumbnail'])
+})
+
+test('keeps failed thumbnails small until the user requests one original', async ({
+  page,
+}) => {
+  await page.route('**/api/media**', (route) =>
+    route.continue({
+      headers: {
+        ...route.request().headers(),
+        'x-pagescms-e2e-images': 'true',
+      },
+    }),
+  )
+  let previewRequests = 0
+  await page.route('https://resize.example/**', (route) => {
+    previewRequests++
+    return route.fulfill({
+      status: 429,
+      headers: { 'cache-control': 'no-store' },
+    })
+  })
+  const deliveries: string[] = []
+  page.on('request', (req) => {
+    if (req.url().endsWith('/api/media/delivery'))
+      deliveries.push(req.postDataJSON().variant)
+  })
+  await page.goto(
+    '/github/pagescms/private-performance-fixture/main/media/default?path=public%2Fimages%2Fperf-997',
+  )
+  const originals = page.getByRole('button', { name: 'Load original image' })
+  await expect(originals).toHaveCount(2)
+  // Move one thumbnail outside the preload margin and back.
+  const preview = page.locator('img[src^="https://resize.example/"]').first()
+  await preview.evaluate(
+    (image) => (image.style.transform = 'translateY(200vh)'),
+  )
+  await expect(preview).not.toBeInViewport()
+  await preview.evaluate((image) => image.style.removeProperty('transform'))
+  await expect(preview).toBeInViewport()
+  await expect(originals).toHaveCount(2)
+  expect(previewRequests).toBe(2)
+  expect(deliveries).toEqual([])
+  await originals.first().click()
+  await expect(page.locator('[data-state="loaded"] img')).toHaveCount(1)
+  await expect(originals).toHaveCount(1)
+  expect(deliveries).toEqual(['original'])
+  expect(previewRequests).toBe(2)
+})
+
 test('loads a media manifest and its image sources from one GitHub directory request', async ({
   page,
 }) => {
