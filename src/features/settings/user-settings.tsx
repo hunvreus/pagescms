@@ -171,7 +171,7 @@ function AccountSettings({
             <li className={rowClassName}>
               <div className="min-w-0 flex-1">
                 <p className="font-medium">GitHub</p>
-                <p className="mt-0.5 truncate text-muted-foreground">
+                <div className="mt-0.5 truncate text-muted-foreground">
                   {!data ? (
                     error ? (
                       _t({ message: 'Unavailable' })
@@ -189,7 +189,7 @@ function AccountSettings({
                       message: 'Connect to access your GitHub repositories.',
                     })
                   )}
-                </p>
+                </div>
               </div>
               {!data ? (
                 <Button
