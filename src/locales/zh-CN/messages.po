@@ -3656,6 +3656,11 @@ msgstr "列表视图"
 msgid "Load more"
 msgstr "加载更多"
 
+#: ../components/media-thumbnail.tsx
+#: ../components/rich-text-field.tsx
+msgid "Load original image"
+msgstr "加载原图"
+
 #: ../components/ui/spinner.tsx
 msgid "Loading"
 msgstr "加载中"

@@ -33,6 +33,12 @@ export function parseMediaRequest(input: unknown) {
   }
 }
 
+export function parseMediaDirectoryRequest(input: unknown) {
+  const media = parseMediaRequest(input)
+  const value = input as Record<string, unknown>
+  return { ...media, variant: parseMediaVariant(value.variant) }
+}
+
 export function parseMediaDeliveryRequest(input: unknown) {
   const media = parseMediaRequest(input)
   const value = input as Record<string, unknown>

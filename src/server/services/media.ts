@@ -26,6 +26,7 @@ import { base64ByteLength } from '#/lib/base64'
 import { resolveRepositoryPrincipal } from '#/server/access/repository-policy'
 import { repositoryTenant } from '#/server/services/context'
 
+import { AccessDeniedError } from '#/server/access/policy'
 import type { AccessRequest } from '#/server/access/policy'
 import type { RepositoryUser } from '#/server/repository/repositories'
 import type { UploadRename } from '#/lib/media-upload-name'
@@ -145,37 +146,59 @@ export async function mediaAccessRequest(
   }
 }
 
+async function deniedMediaPaths(
+  services: ServiceContext,
+  request: AccessRequest,
+  paths: string[],
+) {
+  const denied = new Set<string>()
+  if (services.access.hasPolicy === false) return denied
+  for (let i = 0; i < paths.length; i += 1000) {
+    const batch = paths.slice(i, i + 1000)
+    const allowed = await services.access.allowedMany(
+      batch.map((path) => ({
+        ...request,
+        target: { ...request.target, path },
+      })),
+    )
+    batch.forEach((path, index) => {
+      if (!allowed[index]) denied.add(path)
+    })
+  }
+  return denied
+}
+
 export async function readMediaDirectory(
   services: ServiceContext,
   user: ServiceUser,
-  data: MediaOperationInput,
+  data: MediaOperationInput & { variant?: MediaVariant },
 ) {
   data = {
     ...data,
     path: data.path === undefined ? undefined : normalizeGitPath(data.path),
   }
-  return services.access.execute(
-    await mediaAccessRequest(data, 'media.read', services, user),
-    async (grant) => {
-      const result = await loadMediaDirectory({
-        database: services.cacheDatabase,
-        identityDatabase: services.database,
-        mediaProviderResolver: services.mediaProviderResolver,
-        repositoryAccess: services.repositoryAccess,
-        user,
-        ...data,
-      })
-      if (grant?.deniedOperations?.includes('media.replace'))
-        return {
-          ...result,
-          media: {
-            ...result.media,
-            capabilities: { ...result.media.capabilities, replace: false },
-          },
-        }
-      return result
-    },
-  )
+  const request = await mediaAccessRequest(data, 'media.read', services, user)
+  return services.access.execute(request, async (grant) => {
+    const result = await loadMediaDirectory({
+      deniedPaths: (paths) => deniedMediaPaths(services, request, paths),
+      imageTemplates: services.configuration?.imageTemplates,
+      database: services.cacheDatabase,
+      identityDatabase: services.database,
+      mediaProviderResolver: services.mediaProviderResolver,
+      repositoryAccess: services.repositoryAccess,
+      user,
+      ...data,
+    })
+    if (grant?.deniedOperations?.includes('media.replace'))
+      return {
+        ...result,
+        media: {
+          ...result.media,
+          capabilities: { ...result.media.capabilities, replace: false },
+        },
+      }
+    return result
+  })
 }
 
 export async function readMediaDelivery(
@@ -194,27 +217,29 @@ export async function readMediaDelivery(
   }
   const request = await mediaAccessRequest(data, 'media.read', services, user)
   return services.access.execute(request, async () => {
-    if (services.access.hasPolicy !== false) {
-      await services.access.authorizeMany(
-        data.paths.map((path) => ({
-          ...request,
-          target: {
-            repository: data,
-            branch: data.branch,
-            media: data.name,
-            path,
-          },
-        })),
-      )
-    }
-    return loadMediaDelivery({
+    const denied = await deniedMediaPaths(services, request, data.paths)
+    const paths = data.paths.filter((path) => !denied.has(path))
+    if (
+      denied.size &&
+      (!paths.length || !data.variant || data.variant === 'original')
+    )
+      throw new AccessDeniedError({
+        allowed: false,
+        reason: 'permission_denied',
+      })
+    const result = await loadMediaDelivery({
+      imageTemplates: services.configuration?.imageTemplates,
       database: services.cacheDatabase,
       identityDatabase: services.database,
       mediaProviderResolver: services.mediaProviderResolver,
       repositoryAccess: services.repositoryAccess,
       user,
       ...data,
+      paths,
     })
+    for (const path of denied)
+      result.errors.push({ path, message: 'Media delivery is unavailable' })
+    return result
   })
 }
 

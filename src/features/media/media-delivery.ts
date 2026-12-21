@@ -21,6 +21,7 @@ export interface MediaImageState {
   loaded: boolean
   loading: boolean
   failed: boolean
+  canLoadOriginal?: boolean
 }
 type Pending = {
   input: MediaImageInput
@@ -195,9 +196,11 @@ export function bindMediaImage(
   let lease: MediaDeliveryLease | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
   let retryTimer: ReturnType<typeof setTimeout> | undefined
-  const options = mediaAssetQueryOptions(client, input)
+  let options = mediaAssetQueryOptions(client, input)
+  let canLoadOriginal = false
   if (
     initialLease &&
+    (!initialLease.variant || initialLease.variant === input.variant) &&
     (!initialLease.expiresAt ||
       Date.parse(initialLease.expiresAt) > Date.now() + 30_000) &&
     !client.getQueryData(options.queryKey)
@@ -206,7 +209,13 @@ export function bindMediaImage(
   const query = new QueryObserver(client, { ...options, enabled: false })
   const emit = (loading = false) => {
     if (active)
-      changed({ source: image.getAttribute('src'), loaded, failed, loading })
+      changed({
+        source: image.getAttribute('src'),
+        loaded,
+        failed,
+        loading,
+        canLoadOriginal,
+      })
   }
   const expired = () =>
     !lease ||
@@ -250,9 +259,11 @@ export function bindMediaImage(
         (next.cacheKey === null && !input.revision && invalidated) ||
         image.getAttribute('src') !== next.url ||
         identity !== nextIdentity ||
-        failed
+        // Re-entering the viewport must not retry the same failed preview.
+        (failed && !canLoadOriginal)
       ) {
         loaded = false
+        canLoadOriginal = false
         failed = false
         image.src = next.url
       }
@@ -283,6 +294,17 @@ export function bindMediaImage(
     loaded = false
     failed = true
     clearTimeout(timer)
+    // Retrying a failed transformation can double a rate-limited burst. Only
+    // renew expired links automatically. Loading a full file needs a user click.
+    if (
+      lease?.variant &&
+      lease.variant !== 'original' &&
+      (!expired() || attempts > 0)
+    ) {
+      canLoadOriginal = true
+      emit()
+      return
+    }
     if (attempts++ < 1) {
       emit(true)
       retryTimer = setTimeout(() => {
@@ -302,25 +324,22 @@ export function bindMediaImage(
   image.loading = 'lazy'
   image.addEventListener('load', onLoad)
   image.addEventListener('error', onError)
-  const stopVisibility = observeMediaVisibility(image, (value) => {
-    if (value) {
-      query.setOptions({ ...options, enabled: true })
-      visible = true
-      const cached = query.getCurrentResult().data
-      if (cached) lease = cached
-      if ((!loaded || !identity) && expired()) refresh()
-      else if (
-        lease &&
-        !query.getCurrentResult().isFetching &&
-        !query.getCurrentResult().isStale
-      )
-        apply(lease)
-    } else {
-      visible = false
-      query.setOptions({ ...options, enabled: false })
+  const updateVisibility = (value: boolean) => {
+    // setOptions can emit a cached URL synchronously. Check its expiry before
+    // applying it, both on viewport entry and when switching to the original.
+    visible = false
+    query.setOptions({ ...options, enabled: value })
+    visible = value
+    if (!visible) {
       clearTimeout(timer)
+      return
     }
-  })
+    const result = query.getCurrentResult()
+    if (result.data) lease = result.data
+    if ((!loaded || !identity) && expired()) refresh()
+    else if (lease && !result.isFetching && !result.isStale) apply(lease)
+  }
+  const stopVisibility = observeMediaVisibility(image, updateVisibility)
   window.addEventListener('focus', resume)
   window.addEventListener('online', resume)
   document.addEventListener('visibilitychange', resume)
@@ -340,8 +359,20 @@ export function bindMediaImage(
   return {
     destroy,
     retry: () => {
+      if (!active) return
       attempts = 0
       clearTimeout(retryTimer)
+      if (canLoadOriginal) {
+        canLoadOriginal = false
+        lease = undefined
+        options = mediaAssetQueryOptions(client, {
+          ...input,
+          variant: 'original',
+        })
+        emit(true)
+        updateVisibility(visible)
+        return
+      }
       refresh(true)
     },
   }

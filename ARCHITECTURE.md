@@ -70,6 +70,8 @@ Directory snapshots store raw collection content, which listings parse on each r
 
 Media manifests store metadata, not binary contents or private delivery URLs. Authenticated delivery leases resolve visible assets; saved rich-text references never contain short-lived URLs. Provider identity and authorization are checked at delivery; the client batches visible assets. Storage providers can direct authenticated previews to a signed HTTPS URL. This bypasses server-side file reads for every preview variant, including when signing fails.
 
+Image templates apply to GitHub delivery only. A deployment can supply a delivery provider instead. The initial grid or list can resolve size-specific URLs from the authorized directory batch. The client reuses only matching variants and renews missing or expired URLs together. Image fields and embedded rich-text images use separate presets.
+
 Drafts live in IndexedDB with their original file revision. Overview queries lightweight summaries by account, source, repository ID, and branch. Summary and draft changes commit in the same browser transaction. Local revision guards prevent stale tabs or cleanup from overwriting newer drafts; acknowledging a save clears only the submitted snapshot and preserves later edits. The server still decides whether a remote write conflicts. Activity is separate from cache state, deduplicates local writes and webhooks, and applies current resource permissions when read. See [local drafts](docs/features/local-drafts.md) and [activity](docs/features/activity.md).
 
 ## Content pipeline

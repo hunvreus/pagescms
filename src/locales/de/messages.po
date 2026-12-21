@@ -3514,6 +3514,11 @@ msgstr "Listenansicht"
 msgid "Load more"
 msgstr "Mehr laden"
 
+#: ../components/media-thumbnail.tsx
+#: ../components/rich-text-field.tsx
+msgid "Load original image"
+msgstr "Originalbild laden"
+
 #: ../components/ui/spinner.tsx
 msgid "Loading"
 msgstr "Wird geladen"

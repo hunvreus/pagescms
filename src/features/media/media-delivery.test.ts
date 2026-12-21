@@ -40,15 +40,16 @@ function image(
   stops.push(binding.destroy)
   return { element, binding }
 }
-function visible(...elements: Element[]) {
+function setVisible(isIntersecting: boolean, ...elements: Element[]) {
   intersection(
     elements.map((target) => ({
       target,
-      isIntersecting: true,
+      isIntersecting,
     })) as IntersectionObserverEntry[],
     {} as IntersectionObserver,
   )
 }
+const visible = (...elements: Element[]) => setVisible(true, ...elements)
 const flush = () => vi.advanceTimersByTimeAsync(25)
 
 beforeEach(() => {
@@ -312,6 +313,101 @@ describe('shared image delivery', () => {
     await flush()
     expect(api).toHaveBeenCalledTimes(2)
     expect(a.element.src).toBe(original)
+  })
+
+  it('requests a failed preview’s original only on demand, keeping the preview cache separate', async () => {
+    const states: MediaImageState[] = []
+    const path = 'images/large.png'
+    const input = { ...ref, path }
+    const element = document.createElement('img')
+    const binding = bindMediaImage(
+      client,
+      input,
+      element,
+      (state) => states.push(state),
+      {
+        assetId: path,
+        path,
+        cacheKey: version,
+        expiresAt: null,
+        variant: 'thumbnail',
+        url: 'https://resize.example/small',
+      },
+    )
+    stops.push(binding.destroy)
+    visible(element)
+    await flush()
+    element.dispatchEvent(new Event('error'))
+    await vi.advanceTimersByTimeAsync(1500)
+    const writes = vi.spyOn(element, 'src', 'set')
+    setVisible(false, element)
+    visible(element)
+    await flush()
+    expect(writes).not.toHaveBeenCalled()
+    expect(api).not.toHaveBeenCalled()
+    expect(states.at(-1)).toMatchObject({ canLoadOriginal: true, failed: true })
+    const original = mediaAssetQueryOptions(client, {
+      ...input,
+      variant: 'original',
+    })
+    client.setQueryData(original.queryKey, {
+      assetId: path,
+      path,
+      cacheKey: version,
+      expiresAt: new Date(Date.now() - 1000).toISOString(),
+      url: 'https://raw.example/expired',
+    })
+    binding.retry()
+    await flush()
+    expect(api).toHaveBeenCalledOnce()
+    expect(api.mock.calls[0][0]).toMatchObject({
+      variant: 'original',
+      paths: [path],
+      forceRefresh: true,
+    })
+    expect(writes).toHaveBeenCalledOnce()
+    expect(element.src).toContain('raw.example')
+    element.dispatchEvent(new Event('load'))
+    expect(states.at(-1)).toMatchObject({
+      canLoadOriginal: false,
+      loaded: true,
+    })
+    expect(
+      client.getQueryData(mediaAssetQueryOptions(client, input).queryKey),
+    ).toMatchObject({ url: 'https://resize.example/small' })
+  })
+
+  it('renews a failed preview when it returns after its link expires', async () => {
+    const path = 'images/expiring.png'
+    const input = { ...ref, path }
+    const preview = {
+      assetId: path,
+      path,
+      cacheKey: version,
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      variant: 'thumbnail',
+      url: 'https://resize.example/old',
+    }
+    client.setQueryData(mediaAssetQueryOptions(client, input).queryKey, preview)
+    const { element } = image(path)
+    visible(element)
+    element.dispatchEvent(new Event('error'))
+    setVisible(false, element)
+    await vi.advanceTimersByTimeAsync(65_000)
+    expect(api).not.toHaveBeenCalled()
+    api.mockResolvedValueOnce({
+      leases: [
+        { ...preview, url: 'https://resize.example/new', expiresAt: null },
+      ],
+    })
+    visible(element)
+    await flush()
+    expect(api).toHaveBeenCalledOnce()
+    expect(api.mock.calls[0][0]).toMatchObject({
+      variant: 'thumbnail',
+      forceRefresh: true,
+    })
+    expect(element.src).toBe('https://resize.example/new')
   })
 
   it('settles a skipped hidden-tab retry into an actionable failed state', async () => {

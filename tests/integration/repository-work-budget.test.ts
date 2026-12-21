@@ -138,6 +138,15 @@ describe('composed repository work budget', () => {
           getRefSha: vi.fn(async () => 'head'),
           getMediaDirectory: vi.fn(async () => [
             {
+              type: 'dir',
+              name: 'private',
+              path: 'public/images/private',
+              sha: 'directory-sha',
+              content: null,
+              size: 0,
+              downloadUrl: null,
+            },
+            {
               type: 'file',
               name: 'a.png',
               path: 'public/images/a.png',
@@ -520,9 +529,25 @@ describe('composed repository work budget', () => {
         execute.mockClear()
         batch.mockClear()
         const media = await readMediaDirectory(makeServices(), user, mediaInput)
-        expect(media.entries).toHaveLength(1)
+        expect(media.entries).toHaveLength(2)
         expect(execute.mock.calls.length).toBeLessThanOrEqual(4)
         expect(batch).not.toHaveBeenCalled()
+        // A warm directory must still honor the next caller's path policy.
+        const restricted = makeServices()
+        restricted.access = createAccessPolicyGateway({
+          policy: {
+            authorize: async ({ target }) =>
+              target?.path === 'public/images/a.png' ||
+              target?.path === 'public/images/private'
+                ? { allowed: false, reason: 'permission_denied' }
+                : { allowed: true },
+          },
+        })
+        const filtered = await readMediaDirectory(restricted, user, {
+          ...mediaInput,
+          variant: 'card',
+        })
+        expect(filtered.entries).toEqual([])
         const referenceInput = {
           ...input,
           collection: 'posts',

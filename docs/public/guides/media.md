@@ -15,7 +15,13 @@ Files upload in order. When a name is taken, choose **Keep Both** to save a numb
 
 In an image or file field, choose **Select** to pick an existing file from the library, or upload a new one directly from the field. In a rich-text field, type `/` to insert an image, or paste or drop several images together. Each paste or drop uses the same batch choices as the media library.
 
-The field stores the file's public path, such as `/uploads/photo.jpg`. Previews inside Pages CMS can use temporary URLs; those are never written to your content.
+The field stores the file's public path, such as `/uploads/photo.jpg`. Pages CMS keeps temporary preview URLs out of your content.
+
+## Image previews
+
+When [self-hosted image resizing](/docs/self-hosting/environment-variables/#image-previews) or [Hosted Pro previews](/docs/billing/#image-previews) are enabled, collection lists, the media library and image fields can show smaller, cropped images. Images in the rich-text editor keep their original proportions. Your original files stay unchanged.
+
+If a resized preview fails, select **Load original image** on that image. Only the selected file loads at full size. This can take a moment for large photos.
 
 ## Move, rename and delete
 

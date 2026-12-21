@@ -3759,6 +3759,11 @@ msgstr "Vue en liste"
 msgid "Load more"
 msgstr "Charger plus"
 
+#: ../components/media-thumbnail.tsx
+#: ../components/rich-text-field.tsx
+msgid "Load original image"
+msgstr "Charger l’image originale"
+
 #: ../components/ui/spinner.tsx
 msgid "Loading"
 msgstr "Chargement"

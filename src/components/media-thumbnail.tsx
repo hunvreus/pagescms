@@ -110,6 +110,9 @@ export function MediaThumbnail({
   const loading =
     Boolean(path) && !state.loaded && (!state.failed || state.loading)
   const failed = state.failed
+  const action = state.canLoadOriginal
+    ? _t({ message: 'Load original image' })
+    : _t({ message: 'Retry image' })
   const presentation = !path
     ? 'empty'
     : state.loaded
@@ -155,8 +158,9 @@ export function MediaThumbnail({
         >
           <button
             type="button"
-            aria-label={_t({ message: 'Retry image' })}
-            className="cursor-pointer"
+            aria-label={action}
+            title={action}
+            className="relative z-10 flex size-full cursor-pointer items-center justify-center"
             onClick={(event) => {
               event.stopPropagation()
               retryRef.current?.()
@@ -176,7 +180,7 @@ export function MediaThumbnail({
           draggable={false}
           className={cn(
             'absolute inset-0 size-full object-cover',
-            state.loaded ? 'opacity-100' : 'opacity-0',
+            state.loaded ? 'opacity-100' : 'pointer-events-none opacity-0',
           )}
           loading="lazy"
           referrerPolicy="no-referrer"

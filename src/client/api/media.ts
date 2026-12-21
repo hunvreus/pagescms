@@ -1,3 +1,4 @@
+import { readMediaView } from '#/features/media/media-view'
 import type { readMediaDirectory as getMedia } from '#/server/services/media'
 import { apiMutation, readApi } from '#/client/api/index'
 import type * as operations from '#/server/services/media'
@@ -17,6 +18,7 @@ export async function readMedia(input: Input): ReturnType<typeof getMedia> {
     repo: input.repo,
     branch: input.branch,
     name: input.name,
+    variant: readMediaView() === 'list' ? 'thumbnail' : 'card',
   })
   if (input.repoId) params.set('repoId', input.repoId)
   if (input.path) params.set('path', input.path)

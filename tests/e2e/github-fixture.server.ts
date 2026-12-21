@@ -862,7 +862,7 @@ export function createGitHubFixtureFetch(metricsPath?: string): typeof fetch {
     }
     const performanceDirectory = /^public\/images\/perf-\d+$/.test(path)
     if (performanceDirectory) {
-      return ['hero.svg', 'cover.svg'].map((name, index) => ({
+      return ['hero.png', 'cover.jpg'].map((name, index) => ({
         name,
         path: `${path}/${name}`,
         type: 'file',

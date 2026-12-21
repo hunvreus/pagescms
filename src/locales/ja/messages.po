@@ -3514,6 +3514,11 @@ msgstr "リストビュー"
 msgid "Load more"
 msgstr "さらに読み込む"
 
+#: ../components/media-thumbnail.tsx
+#: ../components/rich-text-field.tsx
+msgid "Load original image"
+msgstr "元の画像を読み込む"
+
 #: ../components/ui/spinner.tsx
 msgid "Loading"
 msgstr "読み込み中"

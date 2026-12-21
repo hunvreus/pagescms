@@ -262,6 +262,33 @@ describe('quota-consuming operations', () => {
 })
 
 describe('batch authorization', () => {
+  it('filters only explicit permission denials in one batch and propagates other failures', async () => {
+    const authorizeMany = vi
+      .fn<NonNullable<AccessPolicy['authorizeMany']>>()
+      .mockResolvedValueOnce([
+        { allowed: true },
+        { allowed: false, reason: 'permission_denied' },
+        { allowed: true },
+      ])
+      .mockResolvedValueOnce([{ allowed: false, reason: 'policy_unavailable' }])
+      .mockResolvedValueOnce([])
+    const gateway = createAccessPolicyGateway({
+      policy: { authorize: vi.fn(), authorizeMany },
+    })
+    expect(await gateway.allowedMany([request, request, request])).toEqual([
+      true,
+      false,
+      true,
+    ])
+    expect(authorizeMany).toHaveBeenCalledOnce()
+    await expect(gateway.allowedMany([request])).rejects.toMatchObject({
+      reason: 'policy_unavailable',
+    })
+    await expect(gateway.allowedMany([request])).rejects.toThrow(
+      'one ordered decision',
+    )
+  })
+
   it('uses ordered individual checks and stops at the first denial without a batch capability', async () => {
     const authorize = vi.fn(async (value: AccessRequest) =>
       value.target?.path === 'denied'

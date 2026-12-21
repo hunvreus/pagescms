@@ -239,9 +239,15 @@ export const UploadableImage = Image.extend<
             stop &&
             mutation.type === 'attributes' &&
             mutation.target === dom &&
-            ['src', 'loading', 'referrerpolicy', 'class'].includes(
-              mutation.attributeName ?? '',
-            ),
+            [
+              'src',
+              'loading',
+              'referrerpolicy',
+              'class',
+              'role',
+              'tabindex',
+              'alt',
+            ].includes(mutation.attributeName ?? ''),
           ),
         destroy: () => stop?.(),
       }

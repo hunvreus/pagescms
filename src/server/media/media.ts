@@ -1,3 +1,5 @@
+import { templateDelivery } from './image-templates'
+import type { ImageTemplates } from './image-templates'
 import { configurationStoreFor } from '#/server/cache/configuration-access'
 import { UserError } from '#/server/http'
 import { MediaNotFoundError, MediaUploadConflict } from '#/shared/media-error'
@@ -74,6 +76,8 @@ type MediaInput = {
   branch: string
   name: string
   mediaProviderResolver?: MediaProviderResolver
+  imageTemplates?: ImageTemplates
+  variant?: MediaVariant
   authorizeReplace?: (path: string) => Promise<void>
   expectedVersion?: string
   rename?: UploadRename
@@ -267,6 +271,7 @@ async function context(input: MediaInput) {
     selection,
     fallbackStorage: githubStorage,
     fallbackDelivery: githubDelivery,
+    variant: input.variant,
   })
   const invalidate = (paths: string[], revision?: string | null) =>
     invalidateDirectoryCacheAfterMutation(
@@ -279,14 +284,22 @@ async function context(input: MediaInput) {
       repositorySource(api),
       configuration.repositoryId,
     )
+  const directGitHub = storage === githubStorage && delivery === githubDelivery
   return {
     api,
     configuration,
     schema,
     selection,
     storage,
-    delivery,
-    directGitHub: storage === githubStorage && delivery === githubDelivery,
+    delivery:
+      directGitHub &&
+      input.imageTemplates &&
+      input.variant &&
+      input.variant !== 'original'
+        ? templateDelivery(input.imageTemplates)
+        : delivery,
+    directGitHub,
+    github: storage === githubStorage,
     invalidate,
   }
 }
@@ -321,20 +334,24 @@ function committer(
 }
 
 export async function loadMediaDirectory(
-  input: MediaInput & { path?: string },
+  input: MediaInput & {
+    path?: string
+    deniedPaths: (paths: string[]) => Promise<ReadonlySet<string>>
+  },
 ) {
-  const { schema, storage, directGitHub } = await context(input)
+  const { schema, storage, directGitHub, github, delivery } =
+    await context(input)
   const path = mediaDirectoryPath(schema, input.path)
   const manifest = await storage.list(path)
   const downloadUrls = new Map(
-    directGitHub
+    directGitHub || (github && delivery.fromDirectory)
       ? manifest.downloadUrls?.map(({ path: assetPath, url }) => [
           assetPath,
           url,
         ])
       : [],
   )
-  const entries = confineMediaAssets(schema, path, manifest.assets)
+  const candidates = confineMediaAssets(schema, path, manifest.assets)
     .filter(
       (entry) =>
         entry.name !== '.gitkeep' &&
@@ -347,6 +364,38 @@ export async function loadMediaDirectory(
           ? -1
           : 1,
     )
+  // Apply path rules even on a warm listing with no download URLs.
+  const denied = await input.deniedPaths(candidates.map((entry) => entry.path))
+  const entries = candidates.filter((entry) => !denied.has(entry.path))
+  const origins: MediaOrigin[] = []
+  const now = new Date()
+  for (const entry of entries) {
+    const url = downloadUrls.get(entry.path)
+    if (
+      entry.kind !== 'file' ||
+      !url ||
+      !/^https?:$/.test(URL.parse(url)?.protocol ?? '')
+    )
+      continue
+    origins.push({
+      assetId: entry.id,
+      path: entry.path,
+      url,
+      expiresAt: mediaUrlExpiry(url, now),
+      cacheKey: entry.sha,
+    })
+  }
+  const variant = input.variant ?? 'original'
+  let issued: MediaDeliveryLease[] = origins
+  if (origins.length && delivery.fromDirectory) {
+    const paths = origins.map((origin) => origin.path)
+    issued = confineMediaDeliveryValues(
+      schema,
+      paths,
+      await delivery.resolve(origins, { variant }),
+    )
+  }
+  const leases = new Map(issued.map((lease) => [lease.path, lease]))
   return {
     media: {
       name: schema.name,
@@ -371,23 +420,7 @@ export async function loadMediaDirectory(
       capabilities: storage.capabilities,
     },
     entries: entries.map((entry) => {
-      let delivery: MediaDeliveryLease | undefined
-      const downloadUrl = downloadUrls.get(entry.path)
-      if (entry.kind === 'file' && downloadUrl) {
-        try {
-          const url = new URL(downloadUrl)
-          if (url.protocol === 'https:' || url.protocol === 'http:')
-            delivery = {
-              assetId: entry.id,
-              path: entry.path,
-              url: downloadUrl,
-              expiresAt: mediaUrlExpiry(downloadUrl, new Date()),
-              cacheKey: entry.sha,
-            }
-        } catch {
-          // Invalid provider URLs can be resolved through the delivery API.
-        }
-      }
+      const lease = leases.get(entry.path)
       return {
         id: entry.id,
         type: entry.kind === 'directory' ? ('dir' as const) : ('file' as const),
@@ -396,7 +429,7 @@ export async function loadMediaDirectory(
         sha: entry.sha,
         size: entry.size,
         contentType: entry.contentType,
-        ...(delivery ? { delivery } : {}),
+        ...(lease ? { delivery: lease } : {}),
       }
     }),
   }

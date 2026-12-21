@@ -95,20 +95,24 @@ export function withRepositoryPolicyIdentity(
       },
     }
   }
+  async function resolveMany(requests: readonly AccessRequest[]) {
+    assertAccessBatchSize(requests)
+    const rows = new Map<
+      string,
+      Promise<Awaited<ReturnType<typeof findRepositoryIdentity>>>
+    >()
+    const resolved: AccessRequest[] = []
+    for (const request of requests) resolved.push(await resolve(request, rows))
+    return resolved
+  }
+
   return {
     ...access,
     authorize: async (request) => access.authorize(await resolve(request)),
-    authorizeMany: async (requests) => {
-      assertAccessBatchSize(requests)
-      const rows = new Map<
-        string,
-        Promise<Awaited<ReturnType<typeof findRepositoryIdentity>>>
-      >()
-      const resolved: AccessRequest[] = []
-      for (const request of requests)
-        resolved.push(await resolve(request, rows))
-      return access.authorizeMany(resolved)
-    },
+    authorizeMany: async (requests) =>
+      access.authorizeMany(await resolveMany(requests)),
+    allowedMany: async (requests) =>
+      access.allowedMany(await resolveMany(requests)),
     discover: async (request) => access.discover(await resolve(request)),
     execute: async (request, operation) =>
       access.execute(await resolve(request), operation),

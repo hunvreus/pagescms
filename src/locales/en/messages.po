@@ -3759,6 +3759,11 @@ msgstr "List view"
 msgid "Load more"
 msgstr "Load more"
 
+#: ../components/media-thumbnail.tsx
+#: ../components/rich-text-field.tsx
+msgid "Load original image"
+msgstr "Load original image"
+
 #: ../components/ui/spinner.tsx
 msgid "Loading"
 msgstr "Loading"

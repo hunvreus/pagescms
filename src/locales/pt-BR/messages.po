@@ -3656,6 +3656,11 @@ msgstr "Visualização de lista"
 msgid "Load more"
 msgstr "Carregar mais"
 
+#: ../components/media-thumbnail.tsx
+#: ../components/rich-text-field.tsx
+msgid "Load original image"
+msgstr "Carregar imagem original"
+
 #: ../components/ui/spinner.tsx
 msgid "Loading"
 msgstr "Carregando"

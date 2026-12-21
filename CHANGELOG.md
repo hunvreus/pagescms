@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Self-hosters can use `IMAGE_RESIZE_URL` and `IMAGE_COVER_URL` to serve smaller GitHub images in lists, the media library, image fields and rich text.
+
 ### Fixed
 
 - Keep unsaved entry changes available for download when repository access is lost. Check access again without reloading the editor.

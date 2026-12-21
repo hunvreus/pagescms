@@ -51,9 +51,11 @@ Push handling checks cached metadata first. Empty caches and already-current sna
 
 ## Private media
 
-Durable media manifests contain no binary contents or private download URLs. Authenticated, client-only delivery leases are batched and renewed before expiry or once after image failure. Previous thumbnails stay visible during renewal. Private GitHub delivery looks up download URLs for the requested paths in batches by folder. Private URLs never enter public CDN caches.
+Durable media manifests contain metadata only. The server checks file permissions even when the directory is cached. It can issue links from GitHub's folder response or resolve missing URLs in batches by folder. The browser requests images near the viewport and keeps loaded thumbnails visible during renewal. A failed resize offers the original on demand. Direct image failures can trigger one URL refresh.
 
-Authenticated previews use ETags and `private, max-age=60, stale-while-revalidate=300`. GitHub previews stream the conditional raw response after access, root and extension checks. Other providers may implement `MediaStorage.preview(path, ifNoneMatch)` or use buffered `read`. A `304` must reflect current provider state, not a stale directory SHA.
+[Image delivery providers](plugins.md#image-delivery-and-variants) control caching for their own URLs. A self-hosted image service receives the source URL, including any temporary token. Its operator must protect private images in logs and caches.
+
+The authenticated `/api/media-preview/*` route uses ETags and `private, max-age=60, stale-while-revalidate=300`. GitHub previews stream the conditional raw response after access, root and extension checks. Other providers may implement `MediaStorage.preview(path, ifNoneMatch)` or use buffered `read`. A `304` must reflect current provider state, not a stale directory SHA.
 
 ## Verification
 
