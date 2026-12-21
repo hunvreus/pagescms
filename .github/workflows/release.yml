@@ -37,6 +37,14 @@ jobs:
           for manifest in package.json packages/create-pagescms/package.json; do
             test "$(jq -r .version "$manifest")" = "$GITHUB_REF_NAME"
           done
+      - name: Verify release notes before publishing
+        run: node scripts/release-notes.mjs "$GITHUB_REF_NAME" > "$RUNNER_TEMP/release-notes.md"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/release-notes.md
+          if-no-files-found: error
+          overwrite: true
       - name: Find packages from successful main CI
         id: packages
         env:
@@ -125,10 +133,13 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-notes
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --notes-file release-notes.md
 
   announce:
     needs: release

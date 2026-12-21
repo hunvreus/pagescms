@@ -8,6 +8,12 @@ The [release workflow](.github/workflows/release.yml) publishes both npm package
 2. Open a separate release PR. Finalize the changelog, update both package manifests and the version in `packages/create-pagescms/create.mjs`, then run `pnpm reference:build`. Review and commit the generated changes.
 3. After merge, wait for successful CI on the exact `main` commit you intend to tag.
 
+## Review release notes
+
+Write the release notes in `CHANGELOG.md` under `## X.Y.Z - YYYY-MM-DD`. Use `###` for subsections. Lead with what users can do, include upgrade steps and distinguish optional or pending Hosted features. Use absolute links so they work on GitHub and Discord.
+
+Preview the exact text with `node scripts/release-notes.mjs X.Y.Z` in the release PR. The tag workflow checks for a single nonempty section before publishing either package. GitHub uses that section as the release body and Discord uses the published body.
+
 ## Publish and verify
 
 Push the approved tag in `X.Y.Z` format on that commit. The workflow reuses the tested artifacts from that commit's CI run when available. Otherwise it runs CI and packs both packages again.
