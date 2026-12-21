@@ -362,6 +362,8 @@
     "!src/**/*.test.ts",
     "!src/**/*.test.tsx",
     "!src/**/__tests__/**",
+    "!src/i18n/test-provider.tsx",
+    "!src/locales/**/messages.js",
     "dist/package",
     "dist/types",
     "scripts/setup-github-app.mjs",

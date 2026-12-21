@@ -162,6 +162,21 @@ await cp(
   join(root, 'proof.mjs'),
 )
 run(['install', '--ignore-scripts'])
+for (const directory of ['src', 'dist/types']) {
+  const files = await readdir(join(root, 'node_modules/pagescms', directory), {
+    recursive: true,
+  })
+  const unexpected = files.filter((file) => {
+    const path = file.replaceAll('\\', '/')
+    return (
+      path.split('/').includes('__tests__') ||
+      /\.(?:spec|test)\.(?:d\.)?tsx?$/.test(path) ||
+      /^i18n\/test-provider\.(?:tsx|d\.ts)$/.test(path) ||
+      /^locales\/[^/]+\/messages\.js$/.test(path)
+    )
+  })
+  assert.deepEqual(unexpected, [], `Unexpected files shipped in ${directory}`)
+}
 run(['exec', 'pagescms-setup-github-app', '--help'])
 run([
   'exec',
