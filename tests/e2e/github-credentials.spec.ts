@@ -7,7 +7,10 @@ test('an expired GitHub token supports retry, reconnection feedback and sign-out
   const dashboard = await page.request.get('/api/dashboard')
   expect(dashboard.status()).toBe(200)
 
-  const database = createClient({ url: process.env.E2E_DATABASE_URL! })
+  const database = createClient({
+    url: process.env.E2E_DATABASE_URL!,
+    timeout: 1000,
+  })
   const setExpiry = (expiresAt: number | null) =>
     database.execute({
       sql: "UPDATE account SET access_token_expires_at = ? WHERE id = 'playwright-github'",

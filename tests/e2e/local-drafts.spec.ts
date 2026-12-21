@@ -321,15 +321,14 @@ test('another tab cannot silently overwrite a newer local draft', async ({
   await expectDraft(second, 'Newer revision in second tab')
   await page.waitForLoadState('networkidle')
   await title.fill('Stale tab revision')
-  await page
-    .getByRole('button', { name: 'Local draft: needs attention' })
-    .click()
   await expect(
-    page.getByText(
-      'This draft changed in another tab. Reload before continuing.',
-      { exact: true },
-    ),
+    page.getByRole('button', { name: 'Local draft: needs attention' }),
   ).toBeVisible()
+  await expect(
+    page.getByRole('dialog', { name: 'Local draft', exact: true }),
+  ).toContainText(
+    'This draft changed in another tab. Reload before continuing.',
+  )
   await page.reload()
   await expect(title).toHaveValue('Newer revision in second tab')
 })
