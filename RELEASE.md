@@ -10,9 +10,9 @@ The [release workflow](.github/workflows/release.yml) publishes both npm package
 
 ## Review release notes
 
-Write the release notes in `CHANGELOG.md` under `## X.Y.Z - YYYY-MM-DD`. Use `###` for subsections. Lead with what users can do, include upgrade steps and distinguish optional or pending Hosted features. Use absolute links so they work on GitHub and Discord.
+Follow the 3.6.0 entry in `CHANGELOG.md`. Below the dated version heading, write a short title and group concise bullets under **What’s new**, **What’s changed** and **What’s fixed**. Omit empty sections. Include **How to upgrade** with any migration or configuration steps.
 
-Preview the exact text with `node scripts/release-notes.mjs X.Y.Z` in the release PR. The tag workflow checks for a single nonempty section before publishing either package. GitHub uses that section as the release body and Discord uses the published body.
+Preview with `node scripts/release-notes.mjs X.Y.Z`. The first line becomes the GitHub title. The remaining lines become the release body and Discord announcement. The comparison link is automatic.
 
 ## Publish and verify
 

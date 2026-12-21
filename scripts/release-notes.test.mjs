@@ -13,6 +13,7 @@ function run(changelog, tag = '3.6.0') {
       [resolve('scripts/release-notes.mjs'), tag],
       {
         cwd,
+        env: { ...process.env, GITHUB_REPOSITORY: 'hunvreus/pagescms' },
         encoding: 'utf8',
       },
     )
@@ -22,30 +23,42 @@ function run(changelog, tag = '3.6.0') {
 }
 
 const heading = '## 3.6.0 - 2026-12-21'
-it('publishes only the tagged section and preserves Markdown', () => {
+const previous = '## 3.5.0 - 2026-12-19\nEarlier'
+const changes = '### What’s new\n\n- Added **previews**'
+const upgrade = '### How to upgrade\n\nRedeploy.'
+const entry = [heading, 'Image previews', changes, upgrade].join('\n\n')
+
+it('formats only the tagged version with a title, upgrade steps and comparison', () => {
   const result = run(
-    [
-      '## Unreleased',
-      'Later',
-      heading,
-      '',
-      '### Added',
-      '',
-      '- **Preview**',
-      '',
-      '## 3.5.0 - 2026-12-19',
-      'Earlier',
-    ].join('\r\n'),
+    ['## Unreleased', 'Later', entry, previous]
+      .join('\n')
+      .replaceAll('\n', '\r\n'),
   )
   expect(result.status).toBe(0)
-  expect(result.stdout).toBe('### Added\n\n- **Preview**\n')
+  expect(result.stdout).toBe(`3.6.0: Image previews
+## What’s new
+
+- Added **previews**
+
+## How to upgrade
+
+Redeploy.
+
+**Full Changelog**: https://github.com/hunvreus/pagescms/compare/3.5.0...3.6.0
+`)
 })
 
 it.each([
-  '## 3.6.01 - 2026-12-21\nWrong version',
-  heading + '\n\n## 3.5.0 - 2026-12-19\nOlder notes',
-  heading + '\nFirst\n' + heading + '\nSecond',
-  '## 3.6.0 - TBD\nNot ready',
-])('rejects missing, empty, duplicate or undated notes (%#)', (changelog) => {
-  expect(run(changelog).status).not.toBe(0)
-})
+  entry.replace('3.6.0', '3.6.01'),
+  heading,
+  entry + '\n' + entry,
+  entry.replace('2026-12-21', 'TBD'),
+  entry.replace(changes, ''),
+  entry.replace(upgrade, ''),
+  entry.replace('Image previews', ''),
+])(
+  'rejects missing, malformed or duplicate release notes (%#)',
+  (changelog) => {
+    expect(run(changelog + '\n' + previous).status).not.toBe(0)
+  },
+)

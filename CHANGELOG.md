@@ -4,52 +4,33 @@
 
 ## 3.6.0 - 2026-12-21
 
-Pages CMS 3.6.0 keeps your work available when GitHub access changes, fixes account switching when you connect GitHub, and lets self-hosters serve smaller previews of images stored in GitHub.
+Image previews, draft recovery and GitHub access fixes
 
-### Keep editing when GitHub access changes
+### What’s new
 
-Imagine you’re halfway through a post when someone changes your repository permissions. You click **Save**. Pages CMS now keeps the editor open, explains why it couldn’t save, and gives you two options.
+- Added optional image optimization for GitHub images in lists, media grids, image fields and rich text
+- Added a **Load original image** option when a preview fails
+- Added **Check access** and **Download draft** when a save is blocked by repository permissions
 
-- **Check access** retries the permission check without reloading the page.
-- **Download draft** saves a local copy of your unsaved changes.
+### What’s changed
 
-If you’re resolving a conflict, your review stays open too. A temporary GitHub outage or an expired authorization won’t wipe a project from **Recently visited**. Pages CMS removes the shortcut for the current account only after confirming that repository access is gone.
+- Kept unsaved edits and conflict reviews open when GitHub access changes
+- Stopped removing repositories from Recently visited on temporary GitHub failures
+- Improved error messages for missing GitHub App access, expired credentials and rate limits
+- Added batch permission checks and image preview presets for plugins
 
-Collaborator management now checks the repository’s current owner and name after a rename or transfer. Errors distinguish missing GitHub App access, authorization problems, rate limits, and temporary failures so you know what to try next.
+### What’s fixed
 
-### Connect GitHub without switching accounts
+- Fixed an account switch when linking GitHub from Settings or a site template ([#394](https://github.com/hunvreus/pagescms/issues/394))
+- Fixed collaborator access checks after renaming or transferring a repository
+- Fixed the GitHub loading placeholder in Settings
+- Removed test helpers and generated translation catalogs from the npm package
 
-Linking GitHub from **Account → Sign-in methods** or while setting up a site from a template keeps you signed in to your current Pages CMS account. If the email addresses don’t match, GitHub can’t verify your email, or another account already uses that GitHub identity, you’ll see an explanation and a link to the [connection guide](https://github.com/hunvreus/pagescms/blob/3.6.0/docs/public/guides/connect-github.md). [Fixes #394](https://github.com/hunvreus/pagescms/issues/394)
+### How to upgrade
 
-### Smaller image previews for self-hosted sites
+Update `pagescms` to `3.6.0` and redeploy. No database migration is needed from 3.5.0.
 
-A media grid no longer needs to fetch a full-resolution photo for every thumbnail. Configure an image optimizer once and Pages CMS can request a different size for each view.
-
-| View                       | Requested preview                        |
-| -------------------------- | ---------------------------------------- |
-| Collection and media lists | 64 × 64                                  |
-| Image fields               | 224 × 224                                |
-| Media grid                 | 384 × 216                                |
-| Rich-text editor           | 1440 pixels wide, preserving proportions |
-
-If a preview fails, choose **Load original image** to fetch just that file. Downloads, files committed to Git, and image URLs saved in your content stay unchanged.
-
-Set `IMAGE_COVER_URL` for cropped thumbnails and `IMAGE_RESIZE_URL` for proportional previews. Both are optional. The [setup guide](https://github.com/hunvreus/pagescms/blob/3.6.0/docs/public/self-hosting/environment-variables.md#image-previews) includes examples for imgproxy, Cloudflare Images, Netlify Image CDN, and Cloudinary.
-
-> [!IMPORTANT]
-> These settings apply to private repositories too. The optimizer receives temporary GitHub file URLs. Use a service that protects its logs and checks access before serving cached images. Otherwise, leave both settings unset.
-
-### For plugin authors and self-hosters
-
-- Media delivery providers can use the initial GitHub folder listing to resolve previews, reuse the built-in image presets, and select a delivery method by storage and image variant.
-- Access policies can implement `authorizeMany` to check a batch of requests in one call. See the [plugin guide](https://github.com/hunvreus/pagescms/blob/3.6.0/docs/development/plugins.md).
-- The npm package excludes test helpers and generated translation catalogs. The configuration reference now explains shared time zones and references to individual rows in list files.
-
-### Upgrading
-
-Both `pagescms` and `create-pagescms` are available at **3.6.0**. Upgrading from 3.5.0 requires no database migration. Image optimization stays off until configured.
-
-[Full changelog](https://github.com/hunvreus/pagescms/compare/3.5.0...3.6.0)
+[Image previews](https://github.com/hunvreus/pagescms/blob/3.6.0/docs/public/self-hosting/environment-variables.md#image-previews) are optional and disabled by default.
 
 ## 3.5.0 - 2026-12-19
 
