@@ -1,4 +1,4 @@
-import { mkdir, readdir, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, resolve } from 'node:path'
 import { randomBytes } from 'node:crypto'
 
@@ -129,6 +129,16 @@ export async function createProject(directory, target) {
       null,
       2,
     )}\n`
+  }
+  if (target === 'node') {
+    for (const file of ['Dockerfile', 'compose.yaml', 'dockerignore']) {
+      files[file === 'dockerignore' ? '.dockerignore' : file] = await readFile(
+        new URL(`./docker/${file}`, import.meta.url),
+        'utf8',
+      )
+    }
+    files['README.md'] +=
+      '\nFor Docker, run `npm install` to create package-lock.json and follow the [Docker Compose setup](https://pagescms.org/docs/self-hosting/node/#docker-compose).\n'
   }
   await Promise.all(
     Object.entries(files).map(async ([file, content]) => {

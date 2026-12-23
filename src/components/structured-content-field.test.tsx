@@ -37,7 +37,7 @@ describe('StructuredContentField', () => {
     expect(html).toContain('**Title guidance** ')
   })
 
-  it('distinguishes clearing a selected block from removing its list item', () => {
+  it('uses one actions menu for an editable block row', () => {
     const html = renderToStaticMarkup(
       <TestI18n>
         {
@@ -54,10 +54,8 @@ describe('StructuredContentField', () => {
         }
       </TestI18n>,
     )
-    const clearStart = html.indexOf('aria-label="Reset block in item 1"')
-    const removeStart = html.indexOf('aria-label="Remove item 1"')
-    expect(clearStart).toBeGreaterThanOrEqual(0)
-    expect(removeStart).toBeGreaterThan(clearStart)
+    expect(html).toContain('aria-label="Actions for item 1"')
+    expect(html).not.toContain('aria-label="Reset block in item 1"')
   })
   it('moves unequal-sized sortable items without scaling or fading them', () => {
     const style = sortableItemStyle(
@@ -301,7 +299,7 @@ describe('field validation presentation', () => {
         </TestI18n>,
       )
       expect(html).toMatch(/<input[^>]*disabled=""/)
-      expect(html).not.toContain('Remove item')
+      expect(html).not.toContain('Actions for item')
       expect(html).not.toContain('Add item')
     },
   )

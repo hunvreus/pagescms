@@ -51,35 +51,13 @@ export async function localizedDirectory(
     read(physical),
     parentMode && physical !== canonical ? read(canonical) : null,
   ])
-  const entries = [
-    ...primary.entries.filter((entry) => !parentMode || entry.type !== 'dir'),
-    ...(secondary?.entries.filter((entry) => entry.type === 'dir') ??
-      (parentMode
-        ? primary.entries.filter((entry) => entry.type === 'dir')
-        : [])),
-  ]
-  const locales = new Set(settings.locales.map((item) => item.code))
-  const localizedEntries = entries.flatMap((entry) => {
-    if (entry.type === 'file') {
-      const parsed = parseLocalizedPath(schema, entry.path)
-      return parsed?.locale === selected ? [entry] : []
-    }
-    if (
-      settings.path?.type === 'folder' &&
-      (parentMode ||
-        (settings.path.position === 'collection' &&
-          canonical === schema.path &&
-          selected === settings.default &&
-          settings.path.default === 'omit')) &&
-      locales.has(entry.name)
-    )
-      return []
-    const relative = getGitRelativePath(
-      entry.path,
-      parentMode ? canonical : physical,
-    )
-    return [{ ...entry, path: joinGitPath(canonical, relative) }]
-  })
+  const localizedEntries = projectDirectory(
+    schema,
+    canonical,
+    selected!,
+    primary.entries,
+    secondary?.entries,
+  )
   if (input.nodeFilename) {
     const paths = localizedEntries
       .filter((entry) => entry.type === 'dir')
@@ -101,4 +79,47 @@ export async function localizedDirectory(
     }
   }
   return { ...primary, entries: localizedEntries }
+}
+
+export function projectDirectory<
+  T extends { name: string; path: string; type: 'dir' | 'file' },
+>(
+  schema: ContentSchema,
+  canonical: string,
+  selected: string,
+  primary: T[],
+  secondary?: T[],
+) {
+  const settings = contentI18n(schema)
+  if (settings?.scheme !== 'files') return primary
+  const physical = localeDirectory(schema, canonical, selected)
+  const parentMode =
+    settings.path?.type === 'folder' && settings.path.position === 'parent'
+  const entries = [
+    ...primary.filter((entry) => !parentMode || entry.type !== 'dir'),
+    ...(secondary?.filter((entry) => entry.type === 'dir') ??
+      (parentMode ? primary.filter((entry) => entry.type === 'dir') : [])),
+  ]
+  const locales = new Set(settings.locales.map((item) => item.code))
+  return entries.flatMap((entry) => {
+    if (entry.type === 'file') {
+      const parsed = parseLocalizedPath(schema, entry.path)
+      return parsed?.locale === selected ? [entry] : []
+    }
+    if (
+      settings.path?.type === 'folder' &&
+      (parentMode ||
+        (settings.path.position === 'collection' &&
+          canonical === schema.path &&
+          selected === settings.default &&
+          settings.path.default === 'omit')) &&
+      locales.has(entry.name)
+    )
+      return []
+    const relative = getGitRelativePath(
+      entry.path,
+      parentMode ? canonical : physical,
+    )
+    return [{ ...entry, path: joinGitPath(canonical, relative) }]
+  })
 }

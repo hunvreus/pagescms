@@ -1,0 +1,15 @@
+services:
+  cms:
+    build: .
+    env_file: .env.production.local
+    environment:
+      DATABASE_URL: file:/data/pagescms.db
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - cms-data:/data
+    init: true
+    restart: unless-stopped
+
+volumes:
+  cms-data:

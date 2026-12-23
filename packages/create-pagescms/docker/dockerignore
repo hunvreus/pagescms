@@ -1,0 +1,15 @@
+*
+!package.json
+!package-lock.json
+!pagescms.config.ts
+!src/
+!src/**
+!plugins/
+!plugins/**
+**/.env*
+**/.dev.vars*
+**/*.pem
+**/*.key
+**/*.db*
+**/*.sqlite*
+**/node_modules

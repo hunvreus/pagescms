@@ -42,3 +42,16 @@ The app listens on port 3000. Change it with `npm start -- --port 8080 --host 0.
 Terminate HTTPS at the proxy and forward to the app's port. The proxy must **overwrite** `X-Forwarded-For` with the client IP, since sign-in rate limits rely on it. Don't expose the app's port directly.
 
 Open your URL and sign in with GitHub.
+
+## Docker Compose
+
+The Node.js starter includes a Dockerfile, Compose file and `.dockerignore`. Use them for a single instance with SQLite. For an existing Node project, copy those three files from a fresh Node starter. Keep your own configuration and credentials.
+
+1. Run `npm install` in the project directory to create `package-lock.json`. Commit the lockfile alongside the Docker files. If your configuration imports local files outside `src/` or `plugins/`, allow those paths in `.dockerignore` too.
+2. Register the GitHub App as described above. In `.env.production.local`, keep the GitHub App credentials and set `BETTER_AUTH_URL` to the public HTTPS URL. Set `BETTER_AUTH_SECRET` and `CRYPTO_KEY` to separate values generated with `openssl rand -base64 32`. Keep both stable across deployments. Add `ADMIN_EMAILS` if needed. Keep this file out of Git.
+3. Run `docker compose up -d --build` and check `docker compose logs cms`. The container runs migrations before starting the server. Compose mounts the named volume `cms-data` at `/data` and sets `DATABASE_URL=file:/data/pagescms.db`, overriding the environment file.
+4. Check `curl -I http://127.0.0.1:3000/` on the host. Configure the reverse proxy as above, open the public URL and sign in. A proxy running in the same Docker network can use `http://cms:3000`.
+
+On a host that builds the Dockerfile directly, supply the same environment variables at runtime, route traffic to port 3000 and mount a persistent volume writable by the container's `node` user at `/data`. The Dockerfile defaults to SQLite there.
+
+Before upgrading, stop the service and back up the volume. Rebuild with `docker compose up -d --build`. To roll back, restore the previous project files, lockfile and matching database backup before rebuilding. `docker compose down` keeps the volume. Adding `-v` deletes it.

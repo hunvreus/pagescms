@@ -335,6 +335,7 @@ content:
         type: number
         list:
           min: 1
+          max: 4
       - name: sections
         label: Sections
         type: object
@@ -483,6 +484,14 @@ content:
       default: de
       locales: [de, en]
       path: {type: folder, position: parent}
+  - name: checked-tree
+    type: collection
+    path: content/checked-tree
+    extension: json
+    exclude: [ignore.json]
+    view: { layout: tree, node: index.json, checkChildren: true }
+    fields:
+      - {name: title, type: string}
   - name: folder-languages
     extension: json
     label: Folder languages
@@ -497,6 +506,21 @@ content:
 `
 
 const initialFiles = new Map([
+  [
+    'content/checked-tree/leaf/index.json',
+    { sha: 'leaf', content: '{"title":"Leaf"}' },
+  ],
+  ['content/checked-tree/leaf/.gitkeep', { sha: 'keep', content: '' }],
+  ['content/checked-tree/leaf/ignore.json', { sha: 'ignore', content: '{}' }],
+  ['content/checked-tree/leaf/README.md', { sha: 'md', content: '' }],
+  [
+    'content/checked-tree/parent/index.json',
+    { sha: 'parent', content: '{"title":"Parent"}' },
+  ],
+  [
+    'content/checked-tree/parent/article.json',
+    { sha: 'article', content: '{"title":"Article"}' },
+  ],
   ['hugo/posts/news/.gitkeep', { sha: 'empty-news', content: '' }],
   ['hugo/archive/news/.gitkeep', { sha: 'empty-archive-news', content: '' }],
   [
@@ -1081,6 +1105,7 @@ export function createGitHubFixtureFetch(metricsPath?: string): typeof fetch {
     }
     if (url.pathname === '/graphql' && method === 'POST') {
       const payload = JSON.parse(String(init?.body)) as {
+        query: string
         variables: { expression?: string; [key: string]: unknown }
       }
       const expressions = Object.entries(payload.variables).filter(([name]) =>
@@ -1093,6 +1118,11 @@ export function createGitHubFixtureFetch(metricsPath?: string): typeof fetch {
               expressions.map(([name, value]) => {
                 const expression = String(value)
                 const path = expression.slice(expression.indexOf(':') + 1)
+                if (payload.query.includes('PagesCmsDirectoryMetadata'))
+                  return [
+                    name.replace('exp', 'file'),
+                    { entries: directEntries(path) },
+                  ]
                 const file = files.get(path)
                 return [
                   name.replace('exp', 'file'),
