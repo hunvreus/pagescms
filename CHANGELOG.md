@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Dismiss the rich-text slash menu when the image picker opens ([#546](https://github.com/hunvreus/pagescms/issues/546)).
+
 ## 3.6.0 - 2026-12-21
 
 ### Added
