@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 3.7.0 - 2026-12-23
+
 ### Added
 
 - Insert rows above or below a list item and duplicate an item from its actions menu ([#397](https://github.com/hunvreus/pagescms/issues/397), [discussion #434](https://github.com/hunvreus/pagescms/discussions/434)).
