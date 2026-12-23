@@ -839,6 +839,11 @@ msgstr "Aktionen für {0}"
 msgid "Actions for {title}"
 msgstr "Aktionen für {title}"
 
+#. placeholder {0}: index + 1
+#: ../components/structured-content-field.tsx
+msgid "Actions for item {0}"
+msgstr "Aktionen für Element {0}"
+
 #. placeholder {0}: run.id
 #: ../features/admin/actions-page.tsx
 msgid "Actions for run {0}"
@@ -2314,6 +2319,7 @@ msgid "Drop files into “{folder}”"
 msgstr "Dateien in „{folder}“ ablegen"
 
 #: ../components/file-editor-menu.tsx
+#: ../components/structured-content-field.tsx
 #: ../features/collections/collection-table.tsx
 msgid "Duplicate"
 msgstr "Duplizieren"
@@ -3019,6 +3025,14 @@ msgstr "Importieren…"
 #: ../features/admin/action-run-status.tsx
 msgid "In progress"
 msgstr "In Bearbeitung"
+
+#: ../components/structured-content-field.tsx
+msgid "Insert above"
+msgstr "Oberhalb einfügen"
+
+#: ../components/structured-content-field.tsx
+msgid "Insert below"
+msgstr "Unterhalb einfügen"
 
 #: ../features/dashboard/repository-dashboard.tsx
 msgid "Install GitHub App"
@@ -4500,8 +4514,8 @@ msgstr "Element entfernen"
 
 #. placeholder {0}: index + 1
 #: ../components/structured-content-field.tsx
-msgid "Remove item {0}"
-msgstr "Element {0} entfernen"
+#~ msgid "Remove item {0}"
+#~ msgstr "Element {0} entfernen"
 
 #: ../components/ui/editor/index.tsx
 msgid "Remove link"
@@ -4694,8 +4708,8 @@ msgstr "Block zurücksetzen"
 
 #. placeholder {0}: index + 1
 #: ../components/structured-content-field.tsx
-msgid "Reset block in item {0}"
-msgstr "Block in Element {0} zurücksetzen"
+#~ msgid "Reset block in item {0}"
+#~ msgstr "Block in Element {0} zurücksetzen"
 
 #: ../features/dashboard/repository-selector.tsx
 msgid "Reset search"
@@ -5543,8 +5557,8 @@ msgid "This removes the item and all of its nested fields."
 msgstr "Dadurch werden das Element und alle verschachtelten Felder entfernt."
 
 #: ../components/structured-content-field.tsx
-msgid "This removes the item from the list."
-msgstr "Dadurch wird das Element aus der Liste entfernt."
+#~ msgid "This removes the item from the list."
+#~ msgstr "Dadurch wird das Element aus der Liste entfernt."
 
 #: ../features/repository/repository-unavailable-error.tsx
 msgid "This repository may not exist, or you may not have access to it."

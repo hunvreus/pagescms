@@ -66,6 +66,18 @@ import Trash2 from '@hugeicons/core-free-icons/Delete02Icon'
 import Upload from '@hugeicons/core-free-icons/Upload01Icon'
 import X from '@hugeicons/core-free-icons/XIcon'
 
+import MoreHorizontal from '@hugeicons/core-free-icons/MoreHorizontalIcon'
+import Copy from '@hugeicons/core-free-icons/Copy01Icon'
+import ArrowUp from '@hugeicons/core-free-icons/ArrowUp01Icon'
+import ArrowDown from '@hugeicons/core-free-icons/ArrowDown01Icon'
+import RotateLeft from '@hugeicons/core-free-icons/RotateLeft01Icon'
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from '#/components/ui/dropdown-menu'
 import { Button } from '#/components/ui/button'
 import { EditorSkeleton } from '#/components/editor-skeleton'
 import { FieldDescriptionMarkdown } from '#/components/field-description-markdown'
@@ -117,7 +129,10 @@ import {
   getListItemSummary,
 } from '#/features/editor/fields/structured-field-options'
 import { useReferenceOptions } from '#/features/editor/fields/use-reference-options'
-import { initializeStructuredContent } from '#/lib/field-values'
+import {
+  duplicateListItem,
+  initializeStructuredContent,
+} from '#/lib/field-values'
 import { customFieldDefinition } from '#/fields/registry'
 import { parseUploadRename } from '#/lib/media-upload-name'
 import { customFieldEditors } from '#/features/editor/fields/custom-field-components'
@@ -275,82 +290,150 @@ function initialFieldValue(field: JsonObject): JsonValue {
   return ''
 }
 
-function ConfirmRemoveButton({
-  label,
+function RemovalDialogContent({
+  kind,
   description,
-  kind = 'item',
-  disabled = false,
   onConfirm,
+  onCloseAutoFocus,
 }: {
-  label: string
+  onCloseAutoFocus?: (event: Event) => void
+  kind: 'item' | 'block'
   description: string
-  kind?: 'item' | 'block'
-  disabled?: boolean
   onConfirm: () => void
 }) {
   const { t: _t } = useUiMessages()
-
-  const Icon = kind === 'block' ? X : Trash2
-  const tooltip =
-    kind === 'block'
-      ? _t({ message: 'Reset block' })
-      : _t({ message: 'Remove item' })
-  if (disabled) {
-    return (
-      <Button
-        aria-label={label}
-        className="text-muted-foreground hover:text-foreground"
-        disabled
-        size="icon-sm"
-        type="button"
-        variant="ghost"
-      >
-        <HugeiconsIcon aria-hidden="true" icon={Icon} />
-      </Button>
-    )
-  }
-
   return (
-    <AlertDialog>
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <AlertDialogTrigger asChild>
-              <Button
-                aria-label={label}
-                className="text-muted-foreground hover:text-foreground"
-                size="icon-sm"
-                type="button"
-                variant="ghost"
-              >
-                <HugeiconsIcon aria-hidden="true" icon={Icon} />
-              </Button>
-            </AlertDialogTrigger>
-          </TooltipTrigger>
-          <TooltipContent>{tooltip}</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {kind === 'block'
-              ? _t({ message: 'Reset this block?' })
-              : _t({ message: 'Remove this item?' })}
-          </AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>
-            <UiTrans>Cancel</UiTrans>
-          </AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>
-            {kind === 'block'
-              ? _t({ message: 'Reset' })
-              : _t({ message: 'Remove' })}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
+      <AlertDialogHeader>
+        <AlertDialogTitle>
+          {kind === 'block'
+            ? _t({ message: 'Reset this block?' })
+            : _t({ message: 'Remove this item?' })}
+        </AlertDialogTitle>
+        <AlertDialogDescription>{description}</AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel>
+          <UiTrans>Cancel</UiTrans>
+        </AlertDialogCancel>
+        <AlertDialogAction variant="destructive" onClick={onConfirm}>
+          {kind === 'block'
+            ? _t({ message: 'Reset' })
+            : _t({ message: 'Remove' })}
+        </AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  )
+}
+
+function ListItemActions({
+  index,
+  canInsert,
+  canRemove,
+  onInsert,
+  onDuplicate,
+  onRemove,
+  onReset,
+}: {
+  index: number
+  canInsert: boolean
+  canRemove: boolean
+  onInsert: (at: number) => void
+  onDuplicate: () => void
+  onRemove: () => void
+  onReset?: () => void
+}) {
+  const { t: _t } = useUiMessages()
+  const [confirming, setConfirming] = useState<'item' | 'block' | null>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            ref={trigger}
+            size="icon-sm"
+            type="button"
+            variant="ghost"
+            className="text-muted-foreground hover:text-foreground"
+            aria-label={_t({ message: `Actions for item ${index + 1}` })}
+          >
+            <HugeiconsIcon aria-hidden="true" icon={MoreHorizontal} />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="end"
+          className="w-48"
+          onCloseAutoFocus={(event) => {
+            if (confirming) event.preventDefault()
+          }}
+        >
+          <DropdownMenuItem
+            disabled={!canInsert}
+            onSelect={() => onInsert(index)}
+          >
+            <HugeiconsIcon icon={ArrowUp} aria-hidden="true" />
+            <UiTrans>Insert above</UiTrans>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={!canInsert}
+            onSelect={() => onInsert(index + 1)}
+          >
+            <HugeiconsIcon icon={ArrowDown} aria-hidden="true" />
+            <UiTrans>Insert below</UiTrans>
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled={!canInsert} onSelect={onDuplicate}>
+            <HugeiconsIcon icon={Copy} aria-hidden="true" />
+            <UiTrans>Duplicate</UiTrans>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          {onReset && (
+            <DropdownMenuItem onSelect={() => setConfirming('block')}>
+              <HugeiconsIcon icon={RotateLeft} aria-hidden="true" />
+              <UiTrans>Reset block</UiTrans>
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem
+            variant="destructive"
+            disabled={!canRemove}
+            onSelect={() => setConfirming('item')}
+          >
+            <HugeiconsIcon icon={Trash2} aria-hidden="true" />
+            <UiTrans>Remove item</UiTrans>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {confirming && (
+        <AlertDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) {
+              setConfirming(null)
+            }
+          }}
+        >
+          <RemovalDialogContent
+            kind={confirming}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault()
+              trigger.current?.focus()
+            }}
+            description={
+              confirming === 'block'
+                ? _t({
+                    message:
+                      'This clears the selected block and its fields, keeping the list item so you can choose another block.',
+                  })
+                : _t({
+                    message:
+                      'This removes the item and all of its nested fields.',
+                  })
+            }
+            onConfirm={confirming === 'block' && onReset ? onReset : onRemove}
+          />
+        </AlertDialog>
+      )}
+    </>
   )
 }
 
@@ -494,6 +577,27 @@ function ListFieldControl({
     onChange(copy)
   }
 
+  function insert(
+    index: number,
+    next: JsonValue = initialFieldValue(field),
+    open = true,
+  ) {
+    if (disabled || values.length >= options.max) return
+    const id = `${listId}-${nextItemId.current++}`
+    validation.clear(path)
+    setItemIds((current) => [
+      ...current.slice(0, index),
+      id,
+      ...current.slice(index),
+    ])
+    setOpenItems((current) => [
+      ...current.slice(0, index),
+      open,
+      ...current.slice(index),
+    ])
+    onChange([...values.slice(0, index), next, ...values.slice(index)])
+  }
+
   function remove(index: number) {
     validation.clear(path)
     onChange(values.filter((_, itemIndex) => itemIndex !== index))
@@ -582,6 +686,23 @@ function ListFieldControl({
             <div className="space-y-2">
               {values.map((item, index) => {
                 const selectedBlock = selectedFieldBlock(field, item)
+                const actions = disabled ? null : (
+                  <ListItemActions
+                    index={index}
+                    canInsert={values.length < options.max}
+                    canRemove={values.length > options.min}
+                    onInsert={insert}
+                    onDuplicate={() =>
+                      insert(index + 1, duplicateListItem(itemField, item))
+                    }
+                    onRemove={() => remove(index)}
+                    onReset={
+                      options.collapsible && selectedBlock
+                        ? () => update(index, null)
+                        : undefined
+                    }
+                  />
+                )
                 return (
                   <SortableListItem
                     disabled={disabled}
@@ -622,43 +743,16 @@ function ListFieldControl({
                               </Button>
                             </CollapsibleTrigger>
                             {selectedBlock ? (
-                              <>
-                                <Badge
-                                  variant="outline"
-                                  className="text-muted-foreground"
-                                >
-                                  {String(
-                                    selectedBlock.label ?? selectedBlock.name,
-                                  )}
-                                </Badge>
-                                {!disabled ? (
-                                  <ConfirmRemoveButton
-                                    kind="block"
-                                    description={_t({
-                                      message:
-                                        'This clears the selected block and its fields, keeping the list item so you can choose another block.',
-                                    })}
-                                    label={_t({
-                                      message: `Reset block in item ${index + 1}`,
-                                    })}
-                                    onConfirm={() => update(index, null)}
-                                  />
-                                ) : null}
-                              </>
+                              <Badge
+                                variant="outline"
+                                className="text-muted-foreground"
+                              >
+                                {String(
+                                  selectedBlock.label ?? selectedBlock.name,
+                                )}
+                              </Badge>
                             ) : null}
-                            {!disabled ? (
-                              <ConfirmRemoveButton
-                                description={_t({
-                                  message:
-                                    'This removes the item and all of its nested fields.',
-                                })}
-                                disabled={values.length <= options.min}
-                                label={_t({
-                                  message: `Remove item ${index + 1}`,
-                                })}
-                                onConfirm={() => remove(index)}
-                              />
-                            ) : null}
+                            {actions}
                           </div>
                           <MountedGroupContent
                             open={
@@ -697,18 +791,7 @@ function ListFieldControl({
                               onChange={(next) => update(index, next)}
                             />
                           </div>
-                          {!disabled ? (
-                            <ConfirmRemoveButton
-                              description={_t({
-                                message: 'This removes the item from the list.',
-                              })}
-                              disabled={values.length <= options.min}
-                              label={_t({
-                                message: `Remove item ${index + 1}`,
-                              })}
-                              onConfirm={() => remove(index)}
-                            />
-                          ) : null}
+                          {actions}
                         </div>
                       )
                     }
@@ -729,10 +812,13 @@ function ListFieldControl({
           size="sm"
           type="button"
           variant="outline"
-          onClick={() => {
-            validation.clear(path)
-            onChange([...values, initialFieldValue(field)])
-          }}
+          onClick={() =>
+            insert(
+              values.length,
+              initialFieldValue(field),
+              !options.initiallyCollapsed,
+            )
+          }
         >
           <HugeiconsIcon
             aria-hidden="true"
@@ -848,15 +934,36 @@ function BlockFieldControl({
                   : selectedName}
               </Badge>
               {!disabled ? (
-                <ConfirmRemoveButton
-                  kind="block"
-                  description={_t({
-                    message:
-                      'This clears the selected block and its fields so you can choose another block.',
-                  })}
-                  label={_t({ message: 'Reset block' })}
-                  onConfirm={() => onChange(null)}
-                />
+                <AlertDialog>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            type="button"
+                            size="icon-sm"
+                            variant="ghost"
+                            className="text-muted-foreground hover:text-foreground"
+                            aria-label={_t({ message: 'Reset block' })}
+                          >
+                            <HugeiconsIcon aria-hidden="true" icon={X} />
+                          </Button>
+                        </AlertDialogTrigger>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <UiTrans>Reset block</UiTrans>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                  <RemovalDialogContent
+                    kind="block"
+                    description={_t({
+                      message:
+                        'This clears the selected block and its fields so you can choose another block.',
+                    })}
+                    onConfirm={() => onChange(null)}
+                  />
+                </AlertDialog>
               ) : null}
             </div>
           ) : null}
