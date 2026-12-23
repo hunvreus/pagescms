@@ -204,3 +204,35 @@ test('inserts above and below scalar rows and respects list limits on mobile', a
     page.getByRole('menuitem', { name: 'Remove item' }),
   ).toBeEnabled()
 })
+
+test('standalone objects retain edits, expand on validation and save without a list wrapper', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/main/file/seo')
+  const group = page.locator('[data-field-path="meta"]')
+  const toggle = group.getByRole('button', { name: 'About us', exact: true })
+  const title = page.getByRole('textbox', { name: 'Page title', exact: true })
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(title).toHaveCount(0)
+  await toggle.press('Enter')
+  await title.fill('')
+  const fallback = group.getByRole('button', { name: 'SEO', exact: true })
+  await fallback.press('Space')
+  await expect(title).toBeHidden()
+  const save = page.getByRole('button', { name: 'Save', exact: true })
+  await save.click()
+  await expect(title).toBeVisible()
+  await expect(title).toBeFocused()
+  await title.fill('Studio')
+  await group.getByRole('button', { name: 'Studio', exact: true }).click()
+  await expect(title).toBeHidden()
+  await save.click()
+  await expect(save).toHaveAttribute('aria-busy', 'false')
+  await expect(save).toBeDisabled()
+  await page.reload()
+  await group.getByRole('button', { name: 'Studio', exact: true }).click()
+  await expect(title).toHaveValue('Studio')
+  await expect(
+    group.getByRole('button', { name: /Actions for item/ }),
+  ).toHaveCount(0)
+})

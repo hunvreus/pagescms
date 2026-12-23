@@ -77,6 +77,86 @@ beforeEach(() => {
 })
 
 describe('reference resolution', () => {
+  it('uses the filename stem independently of the primary and slug fields', async () => {
+    mocks.get.mockResolvedValue({
+      entries: [
+        file('audit.json', {
+          title: 'Performance Audit',
+          slug: 'performance-audit',
+        }),
+        file('other.v2.json', {}),
+      ],
+    })
+    const request = {
+      ...base,
+      valueTemplate: '{basename}',
+      labelTemplate: '{basename} {primary} {slug} {fields.slug} {name}',
+    }
+    const result = await loadReferenceOptions(request)
+    expect(result.options[0]).toEqual({
+      value: 'audit',
+      label:
+        'audit Performance Audit performance-audit performance-audit audit.json',
+    })
+    expect(result.options[1].value).toBe('other.v2')
+    expect(
+      (await loadReferenceOptions({ ...request, selectedValues: ['audit'] }))
+        .options,
+    ).toEqual([result.options[0]])
+  })
+  it('resolves localized bundle nodes to the final folder and searches by basename', async () => {
+    mocks.schema.view = { node: { filename: '_index.json' } }
+    mocks.schema.subfolders = false
+    mocks.schema.i18n = {
+      scheme: 'files',
+      default: 'en',
+      locales: [{ code: 'en' }, { code: 'fr' }],
+      path: {
+        type: 'filename',
+        position: 'suffix',
+        separator: '.',
+        default: 'omit',
+      },
+    }
+    mocks.get.mockResolvedValue({
+      entries: [
+        file('_index.fr.json', {}, 'posts/jane.doe/_index.fr.json'),
+        file('audit.fr.json', {}),
+        file('_index.fr.json', {}),
+      ],
+    })
+    const input = {
+      ...base,
+      locale: 'fr',
+      valueTemplate: '{basename}',
+      searchFields: ['basename'],
+    }
+    expect(
+      (await loadReferenceOptions(input)).options.map((x) => x.value),
+    ).toEqual(['jane.doe', 'audit', '_index'])
+    expect(
+      (await loadReferenceOptions({ ...input, query: 'JANE' })).options,
+    ).toEqual([{ value: 'jane.doe', label: '_index.fr.json' }])
+  })
+  it('retains existing basename fields and never fills in a missing declared field', async () => {
+    mocks.get.mockResolvedValue({
+      entries: [file('a.json', { basename: 'custom' }), file('b.json', {})],
+    })
+    const request = {
+      ...base,
+      valueTemplate: '{basename}',
+      labelTemplate: '{fields.basename}',
+    }
+    expect((await loadReferenceOptions(request)).options).toEqual([
+      { value: 'custom', label: 'custom' },
+      { value: 'b', label: '' },
+    ])
+    mocks.schema.fields = [{ name: 'basename', type: 'string' }]
+    expect((await loadReferenceOptions(request)).options).toEqual([
+      { value: 'custom', label: 'custom' },
+    ])
+  })
+
   it('shares frozen configuration with custom field reads', async () => {
     mocks.schema.fields = [{ name: 'title', type: 'test-reference-custom' }]
     mocks.get.mockResolvedValue({
@@ -398,6 +478,13 @@ describe('references to a file containing a list', () => {
       ],
     }
     fileRows(rows)
+  })
+  it('keeps basename as a row field on list files', async () => {
+    fileRows([{ basename: 'custom', category: 'Topic' }])
+    expect(
+      (await loadReferenceOptions({ ...input, valueTemplate: '{basename}' }))
+        .options,
+    ).toEqual([{ value: 'custom', label: 'Topic' }])
   })
   it('reads the configured file once, paginates and resolves selected values independently of search', async () => {
     const first = await loadReferenceOptions(input)

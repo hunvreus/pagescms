@@ -193,6 +193,26 @@ body {
   }
 }
 
+.field-color-picker.react-colorful {
+  width: 100%;
+  gap: 0.875rem;
+}
+
+.field-color-picker .react-colorful__saturation {
+  border: 0;
+  border-radius: var(--radius-md);
+}
+
+.field-color-picker :is(.react-colorful__hue, .react-colorful__alpha) {
+  height: 0.75rem;
+  border-radius: 9999px;
+}
+
+.field-color-picker .react-colorful__pointer {
+  width: 1rem;
+  height: 1rem;
+}
+
 .toaster[data-sonner-toaster] {
   width: min(
     var(--width),

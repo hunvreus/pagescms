@@ -1,3 +1,5 @@
+import type { EmbedOptions } from '#/shared/embeds'
+import { frameId, frameNodes, serializeFrames, matches } from './frame'
 import { TemplateLexer, templateLinks } from './preserve'
 import type { templateSyntax } from './preserve'
 import type { I18n } from '@lingui/core'
@@ -17,6 +19,7 @@ import { DOMSerializer, Slice } from '@tiptap/pm/model'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 
 export type MarkdownHtmlPolicy = {
+  embeds?: EmbedOptions
   keep?: string[]
   strip?: string[]
   drop?: string[]
@@ -25,9 +28,10 @@ export type MarkdownHtmlPolicy = {
 }
 
 // A native selectionchange can arrive after the first keypress. Commit a click
-// in text immediately when the previous selection was an atomic source item.
+// in text before an immediate Enter / paste can target the previous block.
 export function selectClickedText(view: EditorView, event: MouseEvent) {
-  if (!(view.state.selection instanceof NodeSelection)) return false
+  if (event.shiftKey || event.metaKey || event.ctrlKey || event.altKey)
+    return false
   if (
     event.target instanceof Element &&
     event.target.closest('[contenteditable="false"]')
@@ -39,10 +43,14 @@ export function selectClickedText(view: EditorView, event: MouseEvent) {
     !selection?.isCollapsed ||
     !anchor ||
     anchor.nodeType !== 3 ||
-    !view.dom.contains(anchor)
+    !view.dom.contains(anchor) ||
+    !(event.target instanceof Element) ||
+    !event.target.contains(anchor)
   )
     return false
   const position = view.posAtDOM(anchor, selection.anchorOffset)
+  if (view.state.selection.empty && view.state.selection.from === position)
+    return false
   if (!view.state.doc.resolve(position).parent.inlineContent) return false
   view.dispatch(
     view.state.tr.setSelection(TextSelection.create(view.state.doc, position)),
@@ -200,16 +208,6 @@ function isSvg(element: Element) {
   return element.namespaceURI === 'http://www.w3.org/2000/svg'
 }
 
-function matches(element: Element, selectors: string[] = []) {
-  return selectors.some((selector) => {
-    try {
-      return element.matches(selector)
-    } catch {
-      return false
-    }
-  })
-}
-
 function action(element: Element, policy?: MarkdownHtmlPolicy) {
   if (matches(element, policy?.drop)) return 'drop'
   if (matches(element, policy?.strip)) return 'strip'
@@ -219,6 +217,14 @@ function action(element: Element, policy?: MarkdownHtmlPolicy) {
 
 /** Apply selectors to the original tree, then sanitize every retained descendant. */
 export function sanitizeEditorHtml(html: string, policy?: MarkdownHtmlPolicy) {
+  return sanitizeFragment(html, policy)
+}
+
+function sanitizeFragment(
+  html: string,
+  policy?: MarkdownHtmlPolicy,
+  markers?: ReadonlyMap<string, HTMLElement>,
+) {
   if (typeof document === 'undefined') return ''
   const template = document.createElement('template')
   // Sanitization comes before selectors as well as after them, so forbidden elements
@@ -231,7 +237,10 @@ export function sanitizeEditorHtml(html: string, policy?: MarkdownHtmlPolicy) {
   const decisions = new Map(
     Array.from(template.content.querySelectorAll('*')).map((element) => [
       element,
-      action(element, policy),
+      // Apply policy to stored frames once, never to their internal stand-ins.
+      markers?.has(element.getAttribute('title') ?? '')
+        ? null
+        : action(element, policy),
     ]),
   )
   const visit = (element: Element) => {
@@ -376,7 +385,7 @@ function serializeNode(editor: Editor, node: JSONContent) {
   )
   const template = inert.createElement('template')
   template.content.append(dom)
-  return template.innerHTML
+  return serializeFrames(template.content, () => template.innerHTML)
 }
 
 // Use Marked's HTML tokens, including its handling of quoted attributes and code,
@@ -403,6 +412,71 @@ function htmlFragment(src: string) {
     if (depth === 0) return raw
   }
   return first.raw
+}
+
+/** Preserve only real iframe elements from stored content, never pasted HTML. */
+export function importEditorHtml(html: string, policy?: MarkdownHtmlPolicy) {
+  if (typeof document === 'undefined') return ''
+  if (!/<iframe[\s/>]/i.test(html)) return sanitizeEditorHtml(html, policy)
+  const template = document.createElement('template')
+  template.innerHTML = html
+  const frames = template.content.querySelectorAll('iframe')
+  if (!frames.length) return sanitizeEditorHtml(html, policy)
+  // Mark candidate offsets in a separate, inert parse. Only actual iframe
+  // elements get an attribute, never lookalikes in comments, text or attributes.
+  const key = 'data-' + frameId()
+  const indexed = document.createElement('template')
+  indexed.innerHTML = html.replace(
+    /<iframe(?=[\s/>])/gi,
+    (tag, offset: number) => tag + ' ' + key + '=' + offset + ' ',
+  )
+  const positions = indexed.content.querySelectorAll('iframe')
+  const pattern =
+    /<iframe(?=[\s/>])(?:[^"'>]|"[^"]*"|'[^']*')*>[\s\S]*?<\/iframe\s*>/iy
+  const markers = new Map<string, HTMLElement>()
+  for (const [index, el] of frames.entries()) {
+    const offset =
+      positions.length === frames.length
+        ? positions[index].getAttribute(key)
+        : null
+    let raw = el.outerHTML
+    if (offset) {
+      pattern.lastIndex = Number(offset)
+      const match = pattern.exec(html)
+      if (match) {
+        const fragment = document.createElement('template')
+        fragment.innerHTML = match[0]
+        if (
+          fragment.content.childNodes.length === 1 &&
+          fragment.content.firstElementChild?.outerHTML === el.outerHTML
+        )
+          raw = match[0]
+      }
+    }
+    if (action(el, policy) === 'drop' || action(el, policy) === 'strip') {
+      el.remove()
+      continue
+    }
+    const marker = document.createElement('span')
+    marker.title = frameId()
+    const atom = document.createElement(
+      el.closest(
+        'p,span,a,h1,h2,h3,h4,h5,h6,summary,em,strong,b,i,u,s,small,mark,sub,sup,del,ins,figcaption,li,td,th',
+      )
+        ? 'span'
+        : 'div',
+    )
+    atom.dataset['editorFrame'] = ''
+    atom.textContent = raw
+    markers.set(marker.title, atom)
+    el.replaceWith(marker)
+  }
+  template.innerHTML = sanitizeFragment(template.innerHTML, policy, markers)
+  for (const el of template.content.querySelectorAll('span[title]')) {
+    const atom = markers.get(el.getAttribute('title') ?? '')
+    if (atom) el.replaceWith(atom)
+  }
+  return template.innerHTML
 }
 
 function expandMarkdownHtml(html: string, policy?: MarkdownHtmlPolicy) {
@@ -544,6 +618,7 @@ export function createMarkdownHtmlExtensions(
     }),
   )
 
+  nodes.push(...frameNodes(policy, i18n))
   for (const block of [false, true]) {
     nodes.push(
       TiptapNode.create({
@@ -633,9 +708,41 @@ export function createMarkdownHtmlExtensions(
     'mark',
     'label',
   ]
-  const rawDom = (source: string, block: boolean) => {
+  // Kept elements are atomic. Save their imported frame sources separately
+  // from the sanitized wrapper, and only render inert stand-ins in the DOM.
+  const keptSource = (element: Element) => {
+    const copy = element.cloneNode(true) as HTMLElement
+    return serializeFrames(copy, () =>
+      sanitizeStoredHtml(copy.outerHTML, policy),
+    )
+  }
+  const keptDom = (source: string) => {
     const template = document.createElement('template')
-    template.innerHTML = sanitizeStoredHtml(source, policy)
+    template.innerHTML = importEditorHtml(
+      source,
+      policy?.attributes ? { attributes: policy.attributes } : undefined,
+    )
+    return template
+  }
+  // A wrapper edit may retain existing frames, but cannot introduce new ones.
+  const editKeptSource = (source: string, original: string) => {
+    const selector = '[data-editor-frame]'
+    const allowed = Array.from(
+      keptDom(original).content.querySelectorAll(selector),
+      (el) => el.textContent,
+    )
+    if (!allowed.length) return sanitizeEditorHtml(source, policy)
+    const template = document.createElement('template')
+    template.innerHTML = importEditorHtml(source, policy)
+    for (const frame of template.content.querySelectorAll(selector)) {
+      const index = allowed.indexOf(frame.textContent)
+      if (index < 0) frame.remove()
+      else allowed.splice(index, 1)
+    }
+    return serializeFrames(template.content, () => template.innerHTML)
+  }
+  const rawDom = (source: string, block: boolean) => {
+    const template = keptDom(source)
     if (
       template.content.childNodes.length === 1 &&
       template.content.firstElementChild
@@ -670,7 +777,7 @@ export function createMarkdownHtmlExtensions(
                     ),
                   )
                   return inline === !block
-                    ? { source: sanitizeStoredHtml(element.outerHTML, policy) }
+                    ? { source: keptSource(element) }
                     : false
                 }
                 // A single linked image has its own editable image node.
@@ -694,7 +801,7 @@ export function createMarkdownHtmlExtensions(
                 )
                   return false
                 return {
-                  source: sanitizeStoredHtml(element.outerHTML, policy),
+                  source: keptSource(element),
                 }
               },
             },
@@ -704,10 +811,8 @@ export function createMarkdownHtmlExtensions(
           return rawDom(String(node.attrs['source'] ?? ''), block)
         },
         renderMarkdown(node) {
-          return sanitizeStoredHtml(
-            String(node.attrs?.['source'] ?? ''),
-            policy,
-          )
+          const template = keptDom(String(node.attrs?.['source'] ?? ''))
+          return serializeFrames(template.content, () => template.innerHTML)
         },
         addNodeView() {
           return ({ node, editor, getPos }) => {
@@ -715,6 +820,10 @@ export function createMarkdownHtmlExtensions(
               String(node.attrs['source'] ?? ''),
               block,
             ) as HTMLElement
+            for (const frame of dom.querySelectorAll('[data-editor-frame]'))
+              frame.textContent = i18n
+                ? i18n._(msg({ message: 'Preview disabled' }))
+                : 'Preview disabled'
             dom.setAttribute('contenteditable', 'false')
             const updateTitle = () => {
               dom.title = i18n
@@ -749,10 +858,17 @@ export function createMarkdownHtmlExtensions(
                 String(node.attrs['source'] ?? ''),
               )
               const pos = getPos()
-              if (source !== null && typeof pos === 'number')
+              if (
+                source !== null &&
+                source !== node.attrs['source'] &&
+                typeof pos === 'number'
+              )
                 editor.view.dispatch(
                   editor.state.tr.setNodeMarkup(pos, undefined, {
-                    source: sanitizeEditorHtml(source, policy),
+                    source: editKeptSource(
+                      source,
+                      String(node.attrs['source'] ?? ''),
+                    ),
                   }),
                 )
             })
@@ -807,6 +923,17 @@ export function createMarkdownHtmlExtensions(
             ? { type: 'paragraph', content: [{ type: 'text', text: value }] }
             : { type: 'text', text: value }
         }
+        if (
+          root?.localName === 'iframe' &&
+          original.content.childElementCount === 1 &&
+          html.trim().toLowerCase().endsWith('</iframe>') &&
+          !original.content.textContent.trim()
+        ) {
+          return {
+            type: block ? 'frameBlock' : 'frameInline',
+            attrs: { source: html.trim() },
+          }
+        }
         // Unsupported syntax anywhere in a fragment must not disappear inside
         // an otherwise editable wrapper. Keep that fragment as visible source.
         const opaque = new Lexer(htmlMarkdown.defaults)
@@ -820,10 +947,7 @@ export function createMarkdownHtmlExtensions(
             )
           })
         if (opaque) return sourceNode(html, block)
-        const safe = sanitizeEditorHtml(
-          expandMarkdownHtml(html, policy),
-          policy,
-        )
+        const safe = importEditorHtml(expandMarkdownHtml(html, policy), policy)
         if (!safe.trim()) return omitted(block)
         const parsed = generateJSON(
           !block && /^<svg(?:\s|>)/i.test(safe) ? `<p>${safe}</p>` : safe,

@@ -62,6 +62,15 @@ const templateToken = /\\([{}])|\{([^}]+)\}/g
 function isRowField(token: string | undefined) {
   return token && token !== 'path' && token !== 'locale'
 }
+function entryBasename(path: string, root: string, node: string | undefined) {
+  const parts = path.split('/')
+  const filename = parts.pop()!
+  if (filename === node && parts.length && parts.join('/') !== root)
+    return parts.at(-1)!
+  const dot = filename.lastIndexOf('.')
+  return dot > 0 ? filename.slice(0, dot) : filename
+}
+
 function interpolate(
   template: string,
   item: Record<string, unknown>,
@@ -74,7 +83,7 @@ function interpolate(
     templateToken,
     (_match, escaped: string | undefined, token: string) => {
       if (escaped) return escaped
-      const value = ['name', 'path', 'primary', 'locale'].includes(token)
+      const value = Object.hasOwn(item, token)
         ? item[token]
         : access(fields, token.replace(/^fields\./, ''))
       if (list?.kind === 'value' && isRowField(token)) {
@@ -198,7 +207,8 @@ function matchesSearch(
     !query ||
     input.searchFields.some((field) =>
       String(
-        ['name', 'path', 'primary'].includes(field)
+        ['name', 'path', 'primary'].includes(field) ||
+          (field === 'basename' && Object.hasOwn(item, field))
           ? (item[field] ?? '')
           : (access(fields, field.replace(/^fields\./, '')) ?? ''),
       )
@@ -378,6 +388,14 @@ export async function loadReferenceOptions(input: ReferenceInput) {
     isRecord(view.node) && typeof view.node.filename === 'string'
       ? view.node.filename
       : undefined
+  // A configured field keeps the shorthand even when an entry omits its value.
+  const deriveBasename =
+    (input.valueTemplate.includes('{basename}') ||
+      input.labelTemplate.includes('{basename}') ||
+      input.searchFields.includes('basename')) &&
+    !fieldDefinitions.some(
+      (field) => isRecord(field) && field.name === 'basename',
+    )
   // The default value is a path: resolve selected labels directly in their cached
   // parent directories instead of scanning the whole collection on every render.
   const selectedPaths = selected.size > 0 && input.valueTemplate === '{path}'
@@ -509,11 +527,18 @@ export async function loadReferenceOptions(input: ReferenceInput) {
         const date = /^\d{4}-\d{2}-\d{2}/.exec(entry.name)?.[0]
         if (date) fields.date = date
       }
-      const item = {
+      const item: Record<string, unknown> = {
         locale,
         name: entry.name,
         path: entry.path,
         primary: primary ? access(fields, primary) : undefined,
+      }
+      if (deriveBasename && !Object.hasOwn(fields, 'basename')) {
+        const path =
+          localization?.scheme === 'files'
+            ? canonicalEntryPath(schema, entry.path)
+            : entry.path
+        item.basename = entryBasename(path, root, node)
       }
       const option = {
         value: interpolate(input.valueTemplate, item, fields),

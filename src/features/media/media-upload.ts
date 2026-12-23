@@ -1,4 +1,6 @@
-import { browserTranslator } from '#/i18n/errors'
+import { createElement } from 'react'
+import { Button } from '#/components/ui/button'
+import { browserTranslator, localizeErrorMessage } from '#/i18n/errors'
 import { ApiAccountChangedError } from '#/client/api'
 import { userFacingError } from '#/lib/access-denial'
 import { toast, notifyError } from '#/lib/notifications'
@@ -355,12 +357,9 @@ export async function uploadMediaFiles({
   const failures: { description: string; cause: unknown }[] = []
 
   if (!values.length) return paths
-  const notification = isActive()
-    ? toast.loading(
-        `Uploading 1 of ${values.length} files…`,
-        ...(notificationId ? [{ id: notificationId }] : []),
-      )
-    : undefined
+  let notification: string | number | undefined = notificationId
+  let cancelled = false
+  const isCancelled = () => cancelled
   const checkAccount = () => {
     if (!isActive())
       throw new Error('Upload stopped because the signed-in account changed.')
@@ -401,10 +400,36 @@ export async function uploadMediaFiles({
       rename,
       resolveConflict,
       checkActive: checkAccount,
+      cancelled: isCancelled,
       loadDirectory: () => readMedia({ ...coordinates, path }),
       start(file, index) {
-        toast.loading(`Uploading ${index + 1} of ${values.length} files…`, {
+        const progress = `Uploading ${index + 1} of ${values.length} files…`
+        notification = toast.loading(progress, {
           id: notification,
+          action:
+            index + 1 < values.length
+              ? createElement(
+                  Button,
+                  {
+                    type: 'button',
+                    size: 'sm',
+                    variant: 'outline',
+                    className: 'ms-auto',
+                    onClick() {
+                      if (cancelled || !isActive()) return
+                      cancelled = true
+                      // Keep the current write visible until the provider acknowledges it.
+                      toast.loading(progress, {
+                        id: notification,
+                        action: undefined,
+                      })
+                      for (let i = index + 1; i < values.length; i++)
+                        onSkipped?.(i)
+                    },
+                  },
+                  localizeErrorMessage(browserTranslator(), 'Cancel'),
+                )
+              : undefined,
         })
         validateMediaUpload(file, extensions, maxsize)
       },
@@ -450,9 +475,15 @@ export async function uploadMediaFiles({
         paths,
         { cause: failures.length === 1 ? failures[0].cause : undefined },
       )
-    if (paths.length && isActive())
+    if (!paths.length && isCancelled() && isActive())
+      toast.message(`0 of ${values.length} files uploaded`, {
+        id: notification,
+      })
+    else if (paths.length && isActive())
       toast.success(
-        `${paths.length} ${paths.length === 1 ? 'file uploaded' : 'files uploaded'}`,
+        isCancelled()
+          ? `${paths.length} of ${values.length} files uploaded`
+          : `${paths.length} ${paths.length === 1 ? 'file uploaded' : 'files uploaded'}`,
         { id: notification },
       )
     else dismiss()

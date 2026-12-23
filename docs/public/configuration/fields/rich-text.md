@@ -117,9 +117,34 @@ options:
 | `drop`       | Remove the element and its content.                                                                                                                                  |
 | `attributes` | Extra attributes to keep on kept elements, such as `data-kind`. Classes, IDs and standard attributes are kept already.                                               |
 
-`drop` takes precedence over `strip`, and `strip` over `keep`. Rules apply when content is opened in the visual editor; switching to source and back doesn't change stored content. Scripts, event handlers, inline styles, iframes and form controls are always removed and can't be allowed.
+`drop` takes precedence over `strip`, and `strip` over `keep`. Rules apply when content is opened in the visual editor; switching to source and back doesn't change stored content. Scripts, event handlers, inline styles and form controls are always removed and can't be allowed.
 
 With `format: markdown`, ordinary content stays Markdown and kept elements are saved as HTML inside it.
+
+## Embeds
+
+By default, the visual editor shows a placeholder for existing iframes and preserves their source. To insert new embeds, allow specific providers or exact hostnames on the field.
+
+```yaml
+- name: body
+  type: rich-text
+  options:
+    html:
+      embeds:
+        providers: [youtube, vimeo, spotify, openstreetmap]
+        domains: [maps.example.org]
+```
+
+Paste a supported HTTPS link on an empty line and choose **Embed**. Dismiss the menu to keep the link. You can also type `/embed` and enter the link or a single iframe. Searching for an enabled provider such as `/youtube` finds the same command. Pasting an iframe on an empty line inserts a code block unless you choose **Embed**.
+
+- `providers` converts YouTube, Vimeo and Spotify links to player URLs. For OpenStreetMap, copy the iframe from **Share → HTML**. Only the official `https://www.openstreetmap.org/export/embed.html` endpoint gets a map preview with its own origin.
+- `domains` accepts direct embed URLs. Use exact hostnames without schemes, paths, ports or wildcards. Include each subdomain separately. Only add sites you trust.
+- Omit `embeds` or use `embeds: false` to disable insertion. Existing iframes remain in the file. Explicit `drop` and `strip` rules take precedence.
+- Allowed block embeds load automatically as they approach the viewport. Set `autoLoad: false` under `embeds` to wait until you click **Load preview** before contacting a provider or custom host. This setting only affects the editor. Inline and unapproved iframes show a placeholder.
+
+Custom frames run in a sandbox and some sites block embedding. Choose **Source** to inspect the actual iframe in your Markdown or HTML. The editor builds new frames from the approved URL, title and dimensions, discarding other pasted attributes. Your site must support raw HTML and permit the frame source.
+
+These settings control the visual editor. Review source edits and existing markup before publishing. Your site controls which HTML it renders.
 
 ## Good to know
 

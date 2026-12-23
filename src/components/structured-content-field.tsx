@@ -28,6 +28,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   memo,
   useMemo,
   useRef,
@@ -127,6 +128,7 @@ import { coreFieldRendererRegistry } from '#/features/editor/fields/core-field-r
 import {
   getListFieldOptions,
   getListItemSummary,
+  interpolateSummary,
 } from '#/features/editor/fields/structured-field-options'
 import { useReferenceOptions } from '#/features/editor/fields/use-reference-options'
 import {
@@ -235,6 +237,27 @@ function CodeRenderer({
         onChange={onChange}
       />
     </Suspense>,
+  )
+}
+
+function GroupTrigger({ summary }: { summary: string }) {
+  return (
+    <CollapsibleTrigger asChild>
+      <Button
+        className="min-w-0 flex-1 justify-start text-left text-sm aria-expanded:bg-transparent aria-expanded:hover:bg-muted dark:aria-expanded:hover:bg-muted/50"
+        size="sm"
+        variant="ghost"
+        type="button"
+      >
+        <HugeiconsIcon
+          aria-hidden="true"
+          icon={ChevronRight}
+          className="text-muted-foreground transition-transform group-data-[state=open]/button:rotate-90"
+          data-icon="inline-start"
+        />
+        <span className="truncate">{summary}</span>
+      </Button>
+    </CollapsibleTrigger>
   )
 }
 
@@ -724,24 +747,9 @@ function ListFieldControl({
                         >
                           <div className="flex min-h-10 items-center p-1">
                             {handle}
-                            <CollapsibleTrigger asChild>
-                              <Button
-                                className="min-w-0 flex-1 justify-start text-left text-sm aria-expanded:bg-transparent aria-expanded:hover:bg-muted dark:aria-expanded:hover:bg-muted/50"
-                                size="sm"
-                                variant="ghost"
-                                type="button"
-                              >
-                                <HugeiconsIcon
-                                  aria-hidden="true"
-                                  icon={ChevronRight}
-                                  className="text-muted-foreground transition-transform group-data-[state=open]/button:rotate-90"
-                                  data-icon="inline-start"
-                                />
-                                <span className="truncate">
-                                  {getListItemSummary(field, item, index)}
-                                </span>
-                              </Button>
-                            </CollapsibleTrigger>
+                            <GroupTrigger
+                              summary={getListItemSummary(field, item, index)}
+                            />
                             {selectedBlock ? (
                               <Badge
                                 variant="outline"
@@ -830,6 +838,44 @@ function ListFieldControl({
       ) : null}
     </div>,
     headerActions,
+  )
+}
+
+function CollapsibleObject({
+  path,
+  summary,
+  initiallyCollapsed,
+  children,
+}: {
+  path: string
+  summary: string
+  initiallyCollapsed: boolean
+  children: React.ReactNode
+}) {
+  const { issues } = useFieldIssues(path)
+  const [open, setOpen] = useState(!initiallyCollapsed)
+  // Reveal invalid descendants before the form moves focus to the first error.
+  useLayoutEffect(() => {
+    if (
+      issues.some(
+        (issue) => issue.path === path || issue.path.startsWith(path + '.'),
+      )
+    )
+      setOpen(true)
+  }, [issues, path])
+  return (
+    <Collapsible
+      className="rounded-xl border bg-card"
+      open={open}
+      onOpenChange={setOpen}
+    >
+      <div className="flex min-h-10 items-center p-1">
+        <GroupTrigger summary={summary} />
+      </div>
+      <MountedGroupContent open={open}>
+        <div className="border-t p-4">{children}</div>
+      </MountedGroupContent>
+    </Collapsible>
   )
 }
 
@@ -1193,6 +1239,17 @@ function ContentFieldControl({
 
   if (field.hidden === true) return null
 
+  const collapsible =
+    type === 'object' && !field.list && !embedded && Boolean(field.collapsible)
+  const collapseOptions = isContentField(field.collapsible)
+    ? field.collapsible
+    : {}
+  const objectSummary =
+    collapsible && typeof collapseOptions.summary === 'string'
+      ? interpolateSummary(collapseOptions.summary, value ?? {}).trim()
+      : ''
+  const headerLabel =
+    collapsible && !objectSummary && !localeBadge ? null : label
   const renderField = (
     fieldControl: React.ReactNode,
     headerActions?: React.ReactNode,
@@ -1208,15 +1265,15 @@ function ContentFieldControl({
       tabIndex={-1}
     >
       {(!hideMetadata &&
-        (label || required || (disabled && !inheritedReadonly))) ||
+        (headerLabel || required || (disabled && !inheritedReadonly))) ||
       headerActions ? (
         <div
           className="flex min-h-6 items-center justify-between gap-2"
           data-slot="field-header"
         >
           <div className="flex min-w-0 items-center gap-2">
-            {!hideMetadata && label ? (
-              <FieldLabel htmlFor={controlId}>{label}</FieldLabel>
+            {!hideMetadata && headerLabel ? (
+              <FieldLabel htmlFor={controlId}>{headerLabel}</FieldLabel>
             ) : null}
             {!hideMetadata ? localeBadge : null}
             {!hideMetadata && required ? (
@@ -1312,13 +1369,24 @@ function ContentFieldControl({
         path={path}
         schemaPath={resolvedSchemaPath}
         disabled={disabled && field.readonly !== true}
-        embedded={embedded}
+        embedded={embedded || collapsible}
         field={field}
         referenceContext={referenceContext}
         value={value}
         onChange={onChange}
       />
     )
+    if (collapsible) {
+      control = (
+        <CollapsibleObject
+          path={path}
+          summary={objectSummary || label || name}
+          initiallyCollapsed={collapseOptions.collapsed === true}
+        >
+          {control}
+        </CollapsibleObject>
+      )
+    }
   } else if (type === 'block') {
     control = (
       <BlockFieldControl

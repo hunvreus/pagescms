@@ -16,6 +16,8 @@ media:
 
 With this, uploading `photo.jpg` stores `public/uploads/photo.jpg` and saves `/uploads/photo.jpg` in the field. Your site must serve that path; Pages CMS doesn't configure it. See [Quick start](/docs/quick-start/#3-tell-it-where-media-goes) for help finding the values.
 
+During a batch upload, choose **Cancel** in the progress notification to skip the remaining files. The current upload can finish. Files already uploaded stay in the library.
+
 ## Shorthand
 
 A string sets `input`, and `output` becomes the same path with a leading `/`:

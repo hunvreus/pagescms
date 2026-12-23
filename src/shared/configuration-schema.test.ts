@@ -3,6 +3,29 @@ import { describe, expect, it } from 'vitest'
 import { ConfigurationSchema } from '#/shared/configuration-schema'
 
 describe('ConfigurationSchema', () => {
+  it('accepts collapse settings only on standalone objects or inside list settings', () => {
+    function valid(field: unknown) {
+      return ConfigurationSchema.safeParse({
+        content: [
+          { name: 'page', path: 'page.yml', type: 'file', fields: [field] },
+        ],
+      }).success
+    }
+    const object = {
+      name: 'seo',
+      type: 'object',
+      fields: [{ name: 'title', type: 'string' }],
+    }
+    const collapsible = { collapsed: true, summary: '{fields.title}' }
+    expect(valid({ ...object, collapsible })).toBe(true)
+    expect(valid({ ...object, collapsible: true })).toBe(true)
+    expect(valid({ ...object, collapsible: false })).toBe(true)
+    expect(valid({ ...object, collapsible: { collapsed: 'yes' } })).toBe(false)
+    expect(valid({ name: 'title', type: 'string', collapsible })).toBe(false)
+    expect(valid({ ...object, list: true, collapsible })).toBe(false)
+    expect(valid({ ...object, list: { collapsible } })).toBe(true)
+  })
+
   it.each([
     ['collection', true, true],
     ['collection', false, true],
@@ -701,6 +724,38 @@ it.each([
           type: 'file',
           path: 'page.json',
           fields: [{ name: 'date', type: 'date', options }],
+        },
+      ],
+    }).success,
+  ).toBe(valid)
+})
+
+it.each([
+  [
+    {
+      format: 'oklch',
+      alpha: true,
+      presets: ['#aa33ee', 'rgba(0, 255, 0, 0.5)', 'oklch(60% 0.2 120)'],
+    },
+    true,
+  ],
+  [{ format: 'rgb', presets: ['hsl(0 100% 50% / 0.5)'] }, false],
+  [{ format: 'cmyk' }, false],
+  [{ presets: ['#aabbCC'] }, true],
+  [{ alpha: true, presets: ['#aabbCC', '#01234500'] }, true],
+  [{ alpha: 'false' }, false],
+  [{ presets: ['#01234500'] }, false],
+  [{ presets: 'red' }, false],
+  [{ alpha: true, presets: ['#ABC'] }, false],
+])('validates color options %j', (options, valid) => {
+  expect(
+    ConfigurationSchema.safeParse({
+      content: [
+        {
+          name: 'theme',
+          type: 'file',
+          path: 'theme.yml',
+          fields: [{ name: 'accent', type: 'color', options }],
         },
       ],
     }).success,

@@ -10,6 +10,7 @@ export const colorPlugin: ClientPlugin = {
   id: 'color-fields',
   fields: {
     color: {
+      override: true,
       definition,
       editor: () => import('./color/editor'),
       view: () => import('./color/view'),

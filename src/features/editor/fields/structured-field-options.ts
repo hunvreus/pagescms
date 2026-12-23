@@ -16,9 +16,13 @@ function access(value: unknown, path: string): unknown {
   }, value)
 }
 
-function interpolate(template: string, fields: JsonValue, index: number) {
+export function interpolateSummary(
+  template: string,
+  fields: JsonValue,
+  index?: number,
+) {
   const data: JsonObject = {
-    index: String(index + 1),
+    ...(index === undefined ? {} : { index: String(index + 1) }),
     fields,
   }
 
@@ -62,5 +66,7 @@ export function getListItemSummary(
   index: number,
 ) {
   const { summary } = getListFieldOptions(field)
-  return summary ? interpolate(summary, value, index) : `Item #${index + 1}`
+  return summary
+    ? interpolateSummary(summary, value, index)
+    : `Item #${index + 1}`
 }

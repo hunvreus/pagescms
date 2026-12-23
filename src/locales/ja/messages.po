@@ -674,6 +674,10 @@ msgid "{value0} must be a number"
 msgstr "{value0} は数値でなければなりません"
 
 #: known-errors.ts
+msgid "{value0} must be a valid {value1} color"
+msgstr "{value0} は有効な {value1} 形式の色である必要があります"
+
+#: known-errors.ts
 msgid "{value0} must be an object"
 msgstr "{value0} はオブジェクトでなければなりません"
 
@@ -1165,6 +1169,7 @@ msgstr "キャッシュされたリポジトリ設定。"
 #: ../components/content-entry-editor.tsx
 #: ../components/repository-action-buttons.tsx
 #: ../components/structured-content-field.tsx
+#: ../components/ui/editor/embed-dialog.tsx
 #: ../features/account/delete-account.tsx
 #: ../features/account/profile-picture.tsx
 #: ../features/admin/actions-page.tsx
@@ -1288,6 +1293,10 @@ msgstr "競合しているすべてのフィールドについて、使用する
 msgid "Choose an image"
 msgstr "画像を選択"
 
+#: ../features/editor/fields/color-renderer.tsx
+msgid "Choose color for {label}"
+msgstr "{label} の色を選択"
+
 #: ../components/structured-content-field.tsx
 msgid "Choose files"
 msgstr "ファイルを選択"
@@ -1382,6 +1391,7 @@ msgstr "閉じる"
 msgid "Code"
 msgstr "コード"
 
+#: ../components/ui/editor/embed-paste.ts
 #: ../components/ui/editor/index.tsx
 #: ../components/ui/editor/slash-command/suggestion.tsx
 msgid "Code block"
@@ -1877,6 +1887,10 @@ msgstr "エントリーを読み込めませんでした。"
 msgid "Could not manage action run."
 msgstr "アクションの実行を管理できませんでした。"
 
+#: ../features/editor/fields/color-renderer.tsx
+msgid "Could not pick a color from the screen."
+msgstr "画面から色を取得できませんでした。"
+
 #: ../features/content/use-entry-actions.tsx
 msgid "Could not prepare the rename."
 msgstr "名前の変更を準備できませんでした。"
@@ -2245,6 +2259,10 @@ msgstr "接続を解除"
 msgid "Disconnect your GitHub account?"
 msgstr "GitHub アカウントとの連携を解除しますか？"
 
+#: ../features/editor/fields/color-renderer.tsx
+msgid "Display format for {label}"
+msgstr "{label} の表示形式"
+
 #: ../features/account/profile-loading.tsx
 #: ../features/account/profile-setup.tsx
 #: known-errors.ts
@@ -2392,6 +2410,17 @@ msgstr "メールプロバイダーを利用できません"
 #: known-errors.ts
 msgid "Email sign-in is temporarily unavailable. Try again."
 msgstr "メールでのサインインは一時的に利用できません。もう一度お試しください。"
+
+#: ../components/ui/editor/embed-dialog.tsx
+#: ../components/ui/editor/embed-paste.ts
+#: ../components/ui/editor/frame.ts
+#: ../components/ui/editor/slash-command/suggestion.tsx
+msgid "Embed"
+msgstr "埋め込む"
+
+#: ../components/ui/editor/embed-paste.ts
+msgid "Embed available. Press Down Arrow to choose."
+msgstr "埋め込みが可能です。下矢印キーで選択してください。"
 
 #: ../features/drafts/draft-field-preview.tsx
 msgid "Empty"
@@ -3516,6 +3545,7 @@ msgstr "ライト"
 msgid "Light, dark, or system. Applies only to this browser."
 msgstr "ライト、ダーク、またはシステム設定。このブラウザーにのみ適用されます。"
 
+#: ../components/ui/editor/embed-paste.ts
 #: ../components/ui/editor/index.tsx
 msgid "Link"
 msgstr "リンク"
@@ -3532,6 +3562,10 @@ msgstr "さらに読み込む"
 #: ../components/rich-text-field.tsx
 msgid "Load original image"
 msgstr "元の画像を読み込む"
+
+#: ../components/ui/editor/frame.ts
+msgid "Load preview"
+msgstr "プレビューを読み込む"
 
 #: ../components/ui/spinner.tsx
 msgid "Loading"
@@ -4275,6 +4309,10 @@ msgstr "個人"
 #~ msgid "Personal account"
 #~ msgstr "個人アカウント"
 
+#: ../features/editor/fields/color-renderer.tsx
+msgid "Pick color from screen"
+msgstr "画面から色を取得"
+
 #: ../features/account/account-copy.ts
 #: ../features/account/profile-loading.tsx
 #: ../features/account/profile-setup.tsx
@@ -4298,6 +4336,11 @@ msgstr "コマンドを使うには ''/'' を押します"
 #: ../components/ui/editor/index.tsx
 msgid "Press '/' for commands"
 msgstr "コマンドを使うには '/' を押します"
+
+#: ../components/ui/editor/frame.ts
+#: ../components/ui/editor/html-policy.ts
+msgid "Preview disabled"
+msgstr "プレビューは無効です"
 
 #. placeholder {0}: template.name
 #: ../features/dashboard/repository-template-preview.tsx
@@ -5772,9 +5815,17 @@ msgstr "サインインしているアカウントが変更されたため、ア
 msgid "Uploading…"
 msgstr "アップロード中…"
 
+#: ../components/ui/editor/embed-dialog.tsx
+msgid "URL or iframe"
+msgstr "URL または iframe"
+
 #: ../features/drafts/draft-merge-dialog.tsx
 msgid "Use all my changes"
 msgstr "自分の変更をすべて使用"
+
+#: ../components/ui/editor/embed-dialog.tsx
+msgid "Use an allowed HTTPS URL or iframe."
+msgstr "許可された HTTPS URL または iframe を使用してください。"
 
 #: ../features/drafts/draft-merge-dialog.tsx
 msgid "Use latest saved version"

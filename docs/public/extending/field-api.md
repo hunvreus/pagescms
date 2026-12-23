@@ -7,7 +7,7 @@ A custom field is registered under a type name in two places: its **definition**
 
 ```ts title="shared.ts"
 export default (() => ({
-  fields: { color: { definition } },
+  fields: { color: { definition, override: true } },
 })) satisfies SharedPluginModule
 ```
 
@@ -57,6 +57,8 @@ The optional view module's default export renders the value in collection lists.
 ## Overriding a built-in type
 
 To replace a built-in type, such as `date`, register under its name with `override: true`. Your definition then handles defaults, validation and read/write entirely; built-in conversions don't run first. List wrappers, `required` and list limits still apply.
+
+For compatibility with earlier versions of the custom field guide, existing `color` plugins without an `override` flag keep their own editor and validation. Use `override: true` for new registrations.
 
 ## Porting a version 2 field
 

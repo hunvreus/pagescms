@@ -67,6 +67,19 @@ describe('client plugin composition', () => {
     expect(editor).not.toHaveBeenCalled()
     expect(view).not.toHaveBeenCalled()
   })
+  it('respects an explicit opt-out from overriding the built-in color field', () => {
+    expect(() =>
+      definePagesCmsClientDeployment({
+        apiVersion,
+        plugins: [
+          {
+            id: 'theme',
+            fields: { color: { definition: {}, override: false } },
+          },
+        ],
+      }),
+    ).toThrow('override: true')
+  })
   it('requires an explicit override for a built-in field', () => {
     const field = { definition: { defaultValue: 'custom' } }
     expect(() =>

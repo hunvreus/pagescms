@@ -840,3 +840,56 @@ for (const view of ['List', 'Grid']) {
     await expect(overlay).toHaveCount(0)
   })
 }
+
+test('Cancel keeps confirmed uploads, finishes the active write and skips the rest', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/main/media/default')
+  await expect(page.getByText('hero.svg', { exact: true })).toBeVisible()
+  const attempts: string[] = []
+  let resume!: () => void
+  const hold = new Promise<void>((resolve) => {
+    resume = resolve
+  })
+  await page.route('**/api/media/uploads', async (route) => {
+    if (route.request().method() === 'POST') {
+      attempts.push(route.request().postDataJSON().filename)
+      if (attempts.length === 2) await hold
+    }
+    await route.continue()
+  })
+  const names = [
+    '01-exterior.svg',
+    '02-garden.svg',
+    '03-kitchen.svg',
+    '04-bedroom.svg',
+  ]
+  await page.locator('input[type="file"]').setInputFiles(
+    names.map((name) => ({
+      name,
+      mimeType: 'image/svg+xml',
+      buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'),
+    })),
+  )
+  const cancel = page.getByRole('button', { name: 'Cancel', exact: true })
+  try {
+    await expect.poll(() => attempts.length).toBe(2)
+    await expect(page.getByText('Uploading 2 of 4 files…')).toBeVisible()
+    await cancel.click()
+    await expect(cancel).toHaveCount(0)
+    await expect(page.getByRole('alertdialog')).toHaveCount(0)
+    await expect(page.getByText(names[2], { exact: true })).toHaveCount(0)
+  } finally {
+    resume()
+  }
+  await expect(
+    page.getByText('2 of 4 files uploaded', { exact: true }),
+  ).toBeVisible()
+  expect(attempts).toEqual(names.slice(0, 2))
+  await expect(cancel).toHaveCount(0)
+  for (const name of names.slice(0, 2))
+    await expect(page.getByText(name, { exact: true })).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Upload', exact: true }),
+  ).toBeEnabled()
+})

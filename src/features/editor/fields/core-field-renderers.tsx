@@ -1,3 +1,4 @@
+import { ColorRenderer } from './color-renderer'
 import { useLingui as useUiMessages } from '@lingui/react/macro'
 import { HugeiconsIcon } from '@hugeicons/react'
 import RefreshCw from '@hugeicons/core-free-icons/RefreshCwIcon'
@@ -362,6 +363,7 @@ function SelectRenderer({
 
 export const coreFieldRendererRegistry = createFieldRendererRegistry({
   boolean: BooleanRenderer,
+  color: ColorRenderer,
   date: DateRenderer,
   number: NumberRenderer,
   select: SelectRenderer,

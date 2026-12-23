@@ -20,6 +20,38 @@ function renderToStaticMarkup(element: ReactNode, client = new QueryClient()) {
 }
 
 describe('StructuredContentField', () => {
+  it.each([
+    undefined,
+    false,
+    true,
+    { collapsed: true, summary: '{fields.nested.title}' },
+  ])('only folds standalone objects when enabled (%j)', (collapsible) => {
+    const html = renderToStaticMarkup(
+      <TestI18n>
+        <StructuredContentField
+          field={{
+            name: 'meta',
+            label: 'SEO',
+            type: 'object',
+            ...(collapsible === undefined ? {} : { collapsible }),
+            fields: [{ name: 'note', label: 'Note', type: 'string' }],
+          }}
+          value={{ nested: { title: 'Studio' }, note: 'Draft' }}
+          onChange={() => undefined}
+        />
+      </TestI18n>,
+    )
+    expect(html.includes('data-slot="collapsible-trigger"')).toBe(
+      Boolean(collapsible),
+    )
+    expect(html.includes('Draft')).toBe(typeof collapsible !== 'object')
+    if (collapsible === true) {
+      expect(html).toContain('aria-expanded="true"')
+      expect(html.match(/SEO/g)).toHaveLength(1)
+    }
+    if (typeof collapsible === 'object') expect(html).toContain('Studio')
+  })
+
   it('keeps oversized field descriptions as plain text', () => {
     const html = renderToStaticMarkup(
       <TestI18n>

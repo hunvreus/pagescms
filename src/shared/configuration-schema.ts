@@ -1,3 +1,5 @@
+import { EmbedsSchema } from './embeds'
+import { isColorFormat, parseColor } from '#/shared/color'
 import { timezoneIssue } from '#/lib/date-field'
 import { isRecord } from '#/shared/json'
 import { filenamePathIssue, filenameTemplatePath } from '#/lib/content-filename'
@@ -32,6 +34,7 @@ const fieldTypes = new Set([
   'select',
   'string',
   'text',
+  'color',
   'uuid',
 ])
 
@@ -359,6 +362,20 @@ const MediaConfigObject = z
   })
   .strict()
 
+const CollapsibleSchema = z.union([
+  z.boolean(),
+  z.object(
+    {
+      collapsed: z.boolean().optional(),
+      summary: z.string().optional(),
+    },
+    {
+      message:
+        "'collapsible' must be either a boolean or an object with 'collapsed' and 'summary' properties.",
+    },
+  ),
+])
+
 // Schema for list attribute (used in both field and content entries)
 const ListSchema = z.union([
   z.boolean(),
@@ -373,21 +390,7 @@ const ListSchema = z.union([
           .number()
           .min(1, "'max' must be a positive integer (minimum 1).")
           .optional(),
-        collapsible: z
-          .union([
-            z.boolean(),
-            z.object(
-              {
-                collapsed: z.boolean().optional(),
-                summary: z.string().optional(),
-              },
-              {
-                message:
-                  "'collapsible' must be either a boolean or an object with 'collapsed' and 'summary' properties.",
-              },
-            ),
-          ])
-          .optional(),
+        collapsible: CollapsibleSchema.optional(),
       },
       {
         message:
@@ -521,6 +524,7 @@ const generateFieldObjectSchema = (
           )
           .optional(),
         list: ListSchema.optional(),
+        collapsible: CollapsibleSchema.optional(),
         hidden: z
           .boolean({
             message: "'hidden' must be a boolean.",
@@ -601,6 +605,7 @@ const generateFieldObjectSchema = (
               .optional(),
             html: z
               .object({
+                embeds: EmbedsSchema.optional(),
                 keep: z.array(z.string().min(1)).optional(),
                 strip: z.array(z.string().min(1)).optional(),
                 drop: z.array(z.string().min(1)).optional(),
@@ -651,12 +656,50 @@ const generateFieldObjectSchema = (
           }
         }
 
+        if (
+          data.type === 'color' &&
+          !customFieldDefinition('color') &&
+          isRecord(data.options)
+        ) {
+          const { alpha, presets, format } = data.options
+          if (format !== undefined && !isColorFormat(format))
+            ctx.addIssue({
+              code: 'custom',
+              path: ['options', 'format'],
+              message: "'format' must be hex, rgb, hsl, hsv, oklch or oklab.",
+            })
+          if (alpha !== undefined && typeof alpha !== 'boolean')
+            ctx.addIssue({
+              code: 'custom',
+              path: ['options', 'alpha'],
+              message: "'alpha' must be a boolean.",
+            })
+          if (
+            presets !== undefined &&
+            (!Array.isArray(presets) ||
+              !presets.every((color) => parseColor(color, alpha === true)))
+          )
+            ctx.addIssue({
+              code: 'custom',
+              path: ['options', 'presets'],
+              message:
+                "'presets' must be a list of valid colors for this field.",
+            })
+        }
+
         if (data.type === 'block' && data.blocks === undefined) {
           ctx.addIssue({
             code: 'custom',
             message: "Fields with type 'block' must have a 'blocks' attribute.",
             path: ['blocks'],
           })
+        }
+
+        if (
+          data.collapsible !== undefined &&
+          (data.list || (data.type !== 'object' && !data.component))
+        ) {
+          ctx.addIssue({ code: 'unrecognized_keys', keys: ['collapsible'] })
         }
 
         if (data.type === 'object' && data.fields === undefined) {

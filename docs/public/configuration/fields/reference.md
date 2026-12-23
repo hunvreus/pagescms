@@ -28,15 +28,15 @@ By default the entry's path is stored. Use `value` and `label` to store and disp
   options:
     collection: authors
     multiple: true
-    value: '{name}'
-    label: '{name} ({fields.role})'
+    value: '{basename}'
+    label: '{primary} ({fields.role})'
     search: name,role
 ```
 
 A saved value in YAML or Markdown front matter might look like:
 
 ```yaml
-authors: [Sam Lee, Ana Silva]
+authors: [sam-lee, ana-silva]
 ```
 
 ## Reference rows in one file
@@ -84,13 +84,20 @@ The picker checks the entire list for missing or duplicate keys before showing r
 
 ## Template tokens
 
-| Token              | Value                                                                              |
-| ------------------ | ---------------------------------------------------------------------------------- |
-| `{path}`           | The entry's file path                                                              |
-| `{name}`           | The entry or row name. For list labels and searches, defaults to the primary field |
-| `{primary}`        | The entry's [primary field](/docs/configuration/content/view/)                     |
-| `{fields.<field>}` | Any field, including nested ones such as `{fields.company.name}`                   |
-| `{<field>}`        | Shorthand for `{fields.<field>}` when no token above matches                       |
-| `{locale}`         | The language, for [localized](/docs/configuration/localization/) collections       |
+| Token              | Value                                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| `{path}`           | The entry's file path                                                                          |
+| `{name}`           | The entry or row name. For list labels and searches, defaults to the primary field             |
+| `{basename}`       | Collection filename without its extension, or the containing folder for a configured node file |
+| `{primary}`        | The entry's [primary field](/docs/configuration/content/view/)                                 |
+| `{fields.<field>}` | Any field, including nested ones such as `{fields.company.name}`                               |
+| `{<field>}`        | Shorthand for `{fields.<field>}` when no token above matches                                   |
+| `{locale}`         | The language, for [localized](/docs/configuration/localization/) collections                   |
+
+Use `value: '{basename}'` to store `audit` for `services/audit.md`, even if the title changes or the entry has `slug: performance-audit`. Both `{slug}` and `{fields.slug}` still read that field.
+
+For [page bundles](/docs/configuration/content/filename/#page-bundles-and-date-folders), set `view.node` on the target collection. With `view.node: _index.md`, `products/acme/_index.md` gives `acme`. The files localization scheme removes the configured locale first, so `team/jane-doe/_index.fr.md` gives `jane-doe`. A node at the collection root keeps its filename stem.
+
+Use `{path}` when different folders contain entries with the same basename. A field named `basename` takes precedence over the derived value. In a list file, `{basename}` always refers to a row field.
 
 Changing `value` later doesn't update entries that already store the old format.

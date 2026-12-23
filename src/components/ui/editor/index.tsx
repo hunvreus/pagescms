@@ -1,3 +1,6 @@
+import { frameClipboard } from './frame'
+import EmbedDialog from './embed-dialog'
+import { pasteEmbed } from './embed-paste'
 import {
   prepareTemplateHtml,
   serializeEditorMarkdown,
@@ -22,6 +25,7 @@ import {
   createMarkdownParser,
   selectClickedText,
   pasteKeptHtml,
+  importEditorHtml,
   sanitizeEditorHtml,
 } from './html-policy'
 import type { MarkdownHtmlPolicy } from './html-policy'
@@ -47,7 +51,7 @@ import TableHeader from '@tiptap/extension-table-header'
 import TableCell from '@tiptap/extension-table-cell'
 import { Markdown } from '@tiptap/markdown'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
-import { TextSelection } from '@tiptap/pm/state'
+import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import Bold from '@hugeicons/core-free-icons/BoldIcon'
 import Check from '@hugeicons/core-free-icons/CheckIcon'
 import ChevronDownIcon from '@hugeicons/core-free-icons/ChevronDownIcon'
@@ -112,6 +116,7 @@ const MARKDOWN_TABLE_DELIMITER_CELL_PATTERN = /^:?-{3,}:?$/
 const TABLE_CELL_NBSP_PATTERN = /^(?:&nbsp;|\u00A0)+$/i
 
 export type EditorProps = {
+  clipboard?: ReturnType<typeof frameClipboard>
   value?: string
   onChange?: (value: string) => void
   disabled?: boolean
@@ -339,6 +344,7 @@ function ConfiguredEditor({
   onPendingUploadsChange,
   bindImage,
   markdownHtml,
+  clipboard: fieldClipboard,
   preserve,
   snippets = [],
   className,
@@ -351,6 +357,13 @@ function ConfiguredEditor({
 
   const { t: _t, i18n: _i18n } = useUiMessages()
 
+  const [embedTarget, setEmbedTarget] = useState<ImagePickerContext | null>(
+    null,
+  )
+  const aliases = [
+    ...(markdownHtml?.embeds?.providers ?? []),
+    ...(markdownHtml?.embeds?.domains ?? []),
+  ]
   const [showLinkInput, setShowLinkInput] = useState(false)
   const [showTableActions, setShowTableActions] = useState(false)
   const [showAltInput, setShowAltInput] = useState(false)
@@ -390,10 +403,12 @@ function ConfiguredEditor({
   const [initialContent] = useState(() =>
     format === 'html'
       ? prepareTemplateHtml(value || '<p></p>', syntax, (raw) =>
-          sanitizeEditorHtml(raw, markdownHtml),
+          importEditorHtml(raw, markdownHtml),
         )
       : value,
   )
+  const [localClipboard] = useState(frameClipboard)
+  const clipboard = fieldClipboard ?? localClipboard
   const editor = useEditor({
     extensions: [
       TemplateListItem,
@@ -442,6 +457,7 @@ function ConfiguredEditor({
       }),
       Markdown.configure({ marked: markdownParser }),
       SlashCommands.configure({
+        embed: aliases.length ? { aliases, open: setEmbedTarget } : undefined,
         i18n: _i18n,
         getSnippets: () => snippetOptionsRef.current.snippets,
         onInsertSnippet: ({ editor: currentEditor, range }, snippet) => {
@@ -474,6 +490,7 @@ function ConfiguredEditor({
     content: initialContent,
     contentType: format,
     editorProps: {
+      handleDOMEvents: { copy: clipboard.copy, cut: clipboard.copy },
       handleClick: (view, _pos, event) => selectClickedText(view, event),
       transformPastedHTML: (html) =>
         prepareTemplateHtml(html, syntax, (raw) =>
@@ -489,6 +506,9 @@ function ConfiguredEditor({
         ...(editorId ? { id: editorId } : {}),
       },
       handlePaste: (_view, event, slice) => {
+        if (clipboard.paste(_view, event)) return true
+        if (editor && pasteEmbed(editor, event, markdownHtml, _i18n))
+          return true
         if (!event.clipboardData?.files.length && pasteKeptHtml(_view, slice))
           return true
         if (!enableImages || !enableImagePasteDrop) return false
@@ -611,7 +631,7 @@ function ConfiguredEditor({
       editor.commands.setContent(
         format === 'html'
           ? prepareTemplateHtml(value || '<p></p>', syntax, (raw) =>
-              sanitizeEditorHtml(raw, markdownHtml),
+              importEditorHtml(raw, markdownHtml),
             )
           : value,
         {
@@ -1185,11 +1205,18 @@ function ConfiguredEditor({
           const hasEditorFocus =
             view.hasFocus() || element.contains(document.activeElement)
           if (!hasEditorFocus) return false
+          const { selection } = bubbleEditor.state
+          if (
+            selection instanceof NodeSelection &&
+            (selection.node.type.name === 'frameBlock' ||
+              selection.node.type.name === 'frameInline')
+          )
+            return false
           return (
             showLinkInput ||
             showTableActions ||
             showAltInput ||
-            (!bubbleEditor.state.selection.empty && from !== to)
+            (!selection.empty && from !== to)
           )
         }}
       >
@@ -1379,6 +1406,13 @@ function ConfiguredEditor({
         </div>
       </BubbleMenu>
       <EditorContent editor={editor} />
+      {embedTarget && markdownHtml ? (
+        <EmbedDialog
+          target={embedTarget}
+          policy={markdownHtml}
+          close={() => setEmbedTarget(null)}
+        />
+      ) : null}
     </div>
   )
 }

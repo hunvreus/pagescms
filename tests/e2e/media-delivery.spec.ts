@@ -84,8 +84,12 @@ for (const view of ['grid', 'list'])
         '/github/pagescms/fixture/main/media/default?path=public%2Fimages%2Fpagination-test',
       )
       await page.setViewportSize({ width, height: 844 })
-      if (view === 'list')
+      if (view === 'list') {
         await page.getByRole('radio', { name: /list/i }).click()
+        await expect(
+          page.getByRole('row').filter({ hasText: 'image-001.svg' }),
+        ).toBeVisible()
+      }
       const pagination = page.getByRole('navigation', {
         name: 'Media pagination',
       })

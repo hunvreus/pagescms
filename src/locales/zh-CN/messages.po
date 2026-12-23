@@ -675,6 +675,10 @@ msgid "{value0} must be a number"
 msgstr "{value0} 必须是数字"
 
 #: known-errors.ts
+msgid "{value0} must be a valid {value1} color"
+msgstr "{value0} 必须是有效的 {value1} 颜色值"
+
+#: known-errors.ts
 msgid "{value0} must be an object"
 msgstr "{value0} 必须是一个对象"
 
@@ -1190,6 +1194,7 @@ msgstr "缓存仓库配置。"
 #: ../components/content-entry-editor.tsx
 #: ../components/repository-action-buttons.tsx
 #: ../components/structured-content-field.tsx
+#: ../components/ui/editor/embed-dialog.tsx
 #: ../features/account/delete-account.tsx
 #: ../features/account/profile-picture.tsx
 #: ../features/admin/actions-page.tsx
@@ -1317,6 +1322,10 @@ msgstr "为每个冲突字段选择一个版本。"
 msgid "Choose an image"
 msgstr "选择图像"
 
+#: ../features/editor/fields/color-renderer.tsx
+msgid "Choose color for {label}"
+msgstr "为 {label} 选择颜色"
+
 #: ../components/structured-content-field.tsx
 msgid "Choose files"
 msgstr "选择文件"
@@ -1419,6 +1428,7 @@ msgstr "关闭"
 msgid "Code"
 msgstr "代码"
 
+#: ../components/ui/editor/embed-paste.ts
 #: ../components/ui/editor/index.tsx
 #: ../components/ui/editor/slash-command/suggestion.tsx
 msgid "Code block"
@@ -1955,6 +1965,10 @@ msgstr "无法管理操作运行。"
 #~ msgid "Could not parse this file."
 #~ msgstr "无法解析此文件。"
 
+#: ../features/editor/fields/color-renderer.tsx
+msgid "Could not pick a color from the screen."
+msgstr "无法从屏幕取色。"
+
 #: ../features/content/use-entry-actions.tsx
 msgid "Could not prepare the rename."
 msgstr "无法准备重命名操作。"
@@ -2355,6 +2369,10 @@ msgstr "断开连接"
 msgid "Disconnect your GitHub account?"
 msgstr "断开与您的 GitHub 账户的连接？"
 
+#: ../features/editor/fields/color-renderer.tsx
+msgid "Display format for {label}"
+msgstr "{label} 的显示格式"
+
 #: ../features/account/profile-loading.tsx
 #: ../features/account/profile-setup.tsx
 #: known-errors.ts
@@ -2506,6 +2524,17 @@ msgstr "电子邮件提供商不可用"
 #: known-errors.ts
 msgid "Email sign-in is temporarily unavailable. Try again."
 msgstr "电子邮件登录暂时不可用。请重试。"
+
+#: ../components/ui/editor/embed-dialog.tsx
+#: ../components/ui/editor/embed-paste.ts
+#: ../components/ui/editor/frame.ts
+#: ../components/ui/editor/slash-command/suggestion.tsx
+msgid "Embed"
+msgstr "嵌入"
+
+#: ../components/ui/editor/embed-paste.ts
+msgid "Embed available. Press Down Arrow to choose."
+msgstr "可嵌入内容。按向下箭头键选择。"
 
 #: ../features/drafts/draft-field-preview.tsx
 msgid "Empty"
@@ -3658,6 +3687,7 @@ msgstr "浅色"
 msgid "Light, dark, or system. Applies only to this browser."
 msgstr "浅色、深色或跟随系统。仅适用于此浏览器。"
 
+#: ../components/ui/editor/embed-paste.ts
 #: ../components/ui/editor/index.tsx
 msgid "Link"
 msgstr "链接"
@@ -3674,6 +3704,10 @@ msgstr "加载更多"
 #: ../components/rich-text-field.tsx
 msgid "Load original image"
 msgstr "加载原图"
+
+#: ../components/ui/editor/frame.ts
+msgid "Load preview"
+msgstr "加载预览"
 
 #: ../components/ui/spinner.tsx
 msgid "Loading"
@@ -4433,6 +4467,10 @@ msgstr "个人"
 #~ msgid "Personal account"
 #~ msgstr "个人账户"
 
+#: ../features/editor/fields/color-renderer.tsx
+msgid "Pick color from screen"
+msgstr "从屏幕取色"
+
 #: ../features/account/account-copy.ts
 #: ../features/account/profile-loading.tsx
 #: ../features/account/profile-setup.tsx
@@ -4456,6 +4494,11 @@ msgstr "按 ''/'' 打开命令"
 #: ../components/ui/editor/index.tsx
 msgid "Press '/' for commands"
 msgstr "按 '/' 打开命令"
+
+#: ../components/ui/editor/frame.ts
+#: ../components/ui/editor/html-policy.ts
+msgid "Preview disabled"
+msgstr "预览已禁用"
 
 #. placeholder {0}: template.name
 #: ../features/dashboard/repository-template-preview.tsx
@@ -5995,9 +6038,17 @@ msgstr "由于登录账户发生更改，上传已停止。"
 msgid "Uploading…"
 msgstr "正在上传…"
 
+#: ../components/ui/editor/embed-dialog.tsx
+msgid "URL or iframe"
+msgstr "网址或 iframe"
+
 #: ../features/drafts/draft-merge-dialog.tsx
 msgid "Use all my changes"
 msgstr "使用我所有的更改"
+
+#: ../components/ui/editor/embed-dialog.tsx
+msgid "Use an allowed HTTPS URL or iframe."
+msgstr "请使用允许的 HTTPS 网址或 iframe。"
 
 #: ../features/drafts/draft-merge-dialog.tsx
 msgid "Use latest saved version"
