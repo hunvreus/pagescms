@@ -21,7 +21,7 @@ Written for you by the [setup helper](/docs/self-hosting/github-app/).
 
 | Variable                                           | Description                                                                   |
 | -------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `GITHUB_APP_NAME`                                  | The app's name on GitHub                                                      |
+| `GITHUB_APP_NAME`                                  | The app’s URL slug, such as `my-cms` for `github.com/apps/my-cms`             |
 | `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET` | Sign-in with GitHub                                                           |
 | `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`          | Repository access through installations                                       |
 | `GITHUB_APP_WEBHOOK_SECRET`                        | Verifies webhook deliveries                                                   |

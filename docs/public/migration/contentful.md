@@ -32,6 +32,8 @@ Do not overwrite files, commit, push or deploy.
 
 ## Verify both locales
 
+Before editing, compare the configured fields with the exported file. Objects using `i18n.scheme: fields` already preserve unconfigured keys. For other objects, add missing fields or enable [content merging](/docs/configuration/settings/#content-merging) to keep those keys. Check the first commit on a branch.
+
 Apply the reviewed [localization settings](/docs/configuration/localization/) on the branch. Edit one translated title and inspect the diff. Build both pages and check the fallback title, inline links, embeds and image descriptions.
 
 Before switching the rest of the site, compare the file-based build with the Contentful version for every locale. Keep the old environment available until the site builds without Contentful API calls.

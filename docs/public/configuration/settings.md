@@ -29,9 +29,9 @@ settings:
 ## Content merging
 
 > [!CAUTION]
-> By default, saving a structured file writes exactly what the form contains. Keys in the file that aren't described by your fields are removed. That's fine when your fields describe the whole file, and destructive when they don't.
+> By default, saving a structured file removes keys the form doesn’t describe. Files using [field-based localization](/docs/configuration/localization/#languages-in-one-file) (`i18n.scheme: fields`) already preserve unconfigured object keys, even when merging is off.
 
-If you only configure some of a file's keys, turn merging on:
+To keep unconfigured keys in other existing objects, enable `settings.content.merge`. This setting applies to all collections and files in `.pages.yml`. If you already have a `settings` section, add `merge: true` under its `content` key.
 
 ```yaml
 settings:
@@ -39,7 +39,7 @@ settings:
     merge: true
 ```
 
-With merging on, Pages CMS updates the fields you configured and leaves everything else as it was. Clearing a configured field still removes its value.
+Merging preserves unconfigured keys in existing objects. Clearing a configured field still removes its value. Arrays are replaced as a whole, so include every key you need in each item. Merging does not apply to files whose top level is a list.
 
 ## Commit messages
 
@@ -63,7 +63,7 @@ Tokens:
 | `{owner}`, `{repo}`, `{branch}`                            | The repository and branch                |
 | `{userName}`, `{userEmail}`                                | The editor, when known                   |
 
-`commit` can also be set on a [collection or file](/docs/configuration/content/#keys) or a [media library](/docs/configuration/media/#keys) to override these settings for that content:
+`commit` can also be set on a [collection or file](/docs/configuration/content/#keys) or a [media library](/docs/configuration/media/#keys) to override the author and message templates. Only collections and files can override `allowCustomMessage`:
 
 ```yaml
 media:

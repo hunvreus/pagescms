@@ -9,7 +9,9 @@ Use the example below when the blog reads `content/posts/*.mdx` and parses YAML 
 
 ## Configure the collection
 
-[Connect the repository](/docs/quick-start/#1-open-your-repository) and add this to `.pages.yml` at its root. If you already have a configuration, add the collection under `content` and check the media paths.
+[Connect the repository](/docs/quick-start/#1-open-your-repository) and add the example to `.pages.yml` at the repository root. If you already have a configuration, add the collection under `content` and check the media paths.
+
+Before editing an existing file, compare its front matter with `fields`. If you need to keep keys outside the form, enable [content merging](/docs/configuration/settings/#content-merging).
 
 ```yaml title=".pages.yml"
 media:

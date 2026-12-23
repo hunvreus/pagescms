@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
+import { normalizeConfiguration } from '#/shared/configuration'
+import { validateConfigurationSource } from '#/shared/configuration-source'
 import * as registry from '#/fields/registry'
 import { saveStructuredEntry } from './entry-editor'
 import type { Database } from '#/server/db/client'
@@ -105,6 +108,44 @@ describe('structured persistence parity', () => {
       nested: { value: ['repository:value:custom'] },
     })
   })
+  it.each([
+    {
+      guide: 'integrations/docusaurus',
+      name: 'guides',
+      path: 'docs/guides/intro.md',
+      source:
+        '---\nid: current-id\nslug: /stable\ntitle: Old\n---\nKeep this text.',
+      content: { title: 'New', body: 'Keep this text.' },
+      preserved: ['id: current-id', 'slug: /stable', 'Keep this text.'],
+    },
+    {
+      guide: 'migration/sveltia',
+      name: 'site-home',
+      path: 'data/home.yml',
+      source: 'title: Old\nsubtitle: Keep-me\n',
+      content: { title: 'New' },
+      preserved: ['subtitle: Keep-me'],
+    },
+  ])(
+    'preserves existing metadata on the first save with the $guide example',
+    async ({ guide, name, path, source, content, preserved }) => {
+      const markdown = readFileSync(`docs/public/${guide}.md`, 'utf8')
+      const example = markdown
+        .split('```yaml title=".pages.yml"\n')[1]
+        ?.split('\n```')[0]
+      expect(example).toBeTruthy()
+      const parsed = validateConfigurationSource(example)
+      expect(parsed.diagnostics).toEqual([])
+      mocks.getConfiguration.mockResolvedValue({
+        object: normalizeConfiguration(parsed.configuration),
+      })
+      mocks.getFile.mockResolvedValue({ sha: input.sha, content: btoa(source) })
+      await saveStructuredEntry({ ...input, name, path, content })
+      const saved = atob(mocks.putFile.mock.calls[0][0].content)
+      expect(saved).toContain('title: New')
+      for (const value of preserved) expect(saved).toContain(value)
+    },
+  )
   it('writes configured date formats and removes unmanaged keys by default', async () => {
     mocks.getConfiguration.mockResolvedValue({
       object: { content: [schema], settings: {} },

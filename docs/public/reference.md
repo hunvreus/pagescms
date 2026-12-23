@@ -29,7 +29,7 @@ content:
 
 `media` accepts a repository path string, an object `{input, output}`, or a list of named objects `{name, label?, icon?, input, output, ...}`. `input` is the repository folder; `output` is the prefix saved in content. For `public/uploads/photo.png` with input `public/uploads` and output `/uploads`, save `/uploads/photo.png`. CMS private previews are never stored in content. A string uses that path as input and `/<path>` as output. Field `options.media` selects a named media entry; `false` disables browsing/uploading there. Do not invent hosted `storage` connections.
 
-## Content
+## Collections and files
 
 `content` is a list of entries:
 
@@ -50,7 +50,7 @@ Collections can set `view.fields`, `view.primary`, sorting and layout; preserve 
 
 ## Fields
 
-`fields` is a list of `{name, type, label?, description?, required?, hidden?, readonly?, default?, list?, options?, fields?, localized?}`. Fields are optional unless `required: true`. Do not infer required flags, hidden fields or editorial defaults from sample values alone. A field may instead reference `{name, component: componentName, ...overrides}`.
+`fields` is a list of `{name, type, label?, description?, required?, hidden?, readonly?, default?, list?, collapsible?, options?, fields?, localized?}`. Fields are optional unless `required: true`. Do not infer required flags, hidden fields or editorial defaults from sample values alone. A field may instead reference `{name, component: componentName, ...overrides}`.
 
 Field `description` supports inline Markdown for bold, italics, code, and absolute HTTPS links.
 
@@ -58,7 +58,7 @@ Built-in types: `string`, `color`, `text`, `number`, `boolean`, `date`, `image`,
 
 - On `rich-text` fields, `options.html.embeds` accepts `false` (default) or an object with optional `providers` (list of `youtube`, `vimeo`, `spotify`, `openstreetmap`), `domains` (exact HTTPS hostnames) and `autoLoad` (boolean, defaults to true for allowed block previews). Omitted providers and domains are disabled. Existing iframes are preserved unless explicitly dropped or stripped.
 - On `rich-text` fields, set `options.preserve: [hugo-shortcodes]` for Hugo shortcode tags. For simple Liquid output expressions and control tags, use `{ start: "{{", end: "}}" }` and `{ start: "{%", end: "%}" }`. Markdown fields preserve GitHub alert markers automatically.
-- `string`: short string; `text`: multiline string; `rich-text`: Markdown string. `code` edits source with `options.format` and preserves its string value.
+- `string`: short string; `text`: multiline string; `rich-text`: Markdown by default or HTML with `options.format: html`. `code` edits source with `options.format` and preserves its string value.
 - `color` stores a string in `options.format` (`hex` by default, or `rgb`, `hsl`, `hsv`, `oklch`, `oklab`). `options.alpha: true` enables opacity. `options.presets` accepts a list of color strings in any supported format. Quote hex strings in YAML. Switching the editor display format leaves the stored value unchanged.
 - `number` and `boolean` preserve numeric and boolean values.
 - `date` stores a calendar day by default. For a shared clock, use `options: {time: true, timezone: Europe/Paris}` with an IANA timezone or `UTC`. The default zoned format includes the offset. A custom zoned format must include the date, hours, minutes and offset (for example, `XXX`). Preserve existing timestamps when editing other fields.
@@ -66,7 +66,7 @@ Built-in types: `string`, `color`, `text`, `number`, `boolean`, `date`, `image`,
 - `object` has nested `fields`. For a single object, `collapsible: true` enables folding and `collapsible: {collapsed: true, summary: "{fields.title}"}` starts closed. For lists, use `list.collapsible`.
 - `list: true` makes independently editable arrays of values/objects. `list` can also configure list behavior with `{min?, max?, collapsible?, ...}`; use the detailed field docs for advanced options.
 - `select`: `options: {values: [one, two]}` or labeled values `[{value: one, label: One}]`. Multiple selection uses `options.multiple: true`.
-- `reference` uses `options.collection` to name a collection or a JSON or YAML file configured with `list: true`. Collections store `{path}` by default. File rows share a path, so set `value` to a unique, stable row key. For example, use `options: {collection: topics, value: '{id}', label: '{category}', search: category}` for rows with an ID and category.
+- `reference` uses `options.collection` to name a collection or a JSON or YAML file configured with `list: true`. Collections store `{path}` by default. Use `{basename}` for the filename without its extension or the folder of a configured node file. `{primary}` reads the primary field and `{fields.slug}` reads a field named `slug`. File rows share a path, so set `value` to a unique, stable row key. For example, use `options: {collection: topics, value: '{id}', label: '{category}', search: category}` for rows with an ID and category.
 - `block` chooses named object variants defined inline with `fields` or reused through `component`; do not guess component identities without a schema.
 
 `components` maps reusable names to field definitions. References use `component`, not `type`. Field `pattern` can constrain a string; field-specific options belong inside `options`. Consult the full field docs instead of inventing options.
@@ -83,7 +83,7 @@ Inside one file: `scheme: fields`. `localized: true` on a field stores `{en: val
 
 `actions` describes explicitly configured GitHub workflows, with `name`, `label`, `workflow` and optional `icon`, `scope`, `ref`, `confirm`, `fields`, `cancelable`. These are executable operations: automated generation must not invent them.
 
-`settings` controls editor behavior, including cache/config management visibility and commit settings. By default a structured save rewrites the file from the configured fields only; `settings.content.merge: true` keeps keys the fields do not describe. Preserve explicitly supplied settings when importing configuration; do not invent identity or commit behavior. Collaborators, hosted roles, billing and cloud credentials are managed in the application, not root YAML properties.
+`settings` controls editor behavior, including cache/config management visibility and commit settings. By default, a structured save removes unconfigured keys. Objects using `i18n.scheme: fields` already preserve them. To keep them in other existing objects, set `settings.content.merge: true`. This applies to all collections and files in the configuration. Arrays are replaced as a whole. Top-level list files do not merge. Preserve explicitly supplied settings when importing configuration; do not invent identity or commit behavior. Collaborators, hosted roles, billing and cloud credentials are managed in the application, not root YAML properties.
 
 ## Validation and generation
 

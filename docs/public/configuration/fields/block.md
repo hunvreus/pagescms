@@ -44,7 +44,14 @@ If your site expects a different key, such as `type`, set `blockKey`:
   type: block
   list: true
   blockKey: type
-  blocks: …
+  blocks:
+    - name: hero
+      fields:
+        - { name: heading, type: string }
+        - { name: image, type: image }
+    - name: text
+      fields:
+        - { name: body, type: rich-text }
 ```
 
 ## Keys

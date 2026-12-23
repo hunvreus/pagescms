@@ -3,7 +3,7 @@ title: Create a custom field
 description: Build, register and use a new field type in a self-hosted Pages CMS instance.
 ---
 
-When the built-in [field types](/docs/configuration/fields/) don't fit, add your own with a plugin. This example replaces the built-in [color field](/docs/configuration/fields/color/) with a native browser picker that stores six-digit hex colors.
+When the built-in [field types](/docs/configuration/fields/) don't fit, add your own with a plugin. This example replaces the built-in [color field](/docs/configuration/fields/color/) with a native browser picker that stores six-digit hex colors. The override applies to every `color` field in the app. Check existing values first. This example rejects other formats and colors with opacity.
 
 Custom fields are part of your deployment, so they need a self-hosted instance with a `pagescms.config.ts`.
 

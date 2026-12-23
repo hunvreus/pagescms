@@ -18,7 +18,7 @@ Find the production branch, base directory, build command and publish directory 
 
 ## Review the cover
 
-1. Create a branch in the repository linked to Netlify. [Open it in Pages CMS](/docs/quick-start/), replace a cover image and save.
+1. Create a branch in the repository linked to Netlify. [Open it in Pages CMS](/docs/quick-start/), replace an image in the post and save. Use a cover if your configuration defines one, or insert the image in the body.
 2. Open a GitHub pull request into the production branch. With Deploy Previews enabled, follow the Netlify check to the preview. Check the image on both the post and the index.
 3. To revise the cover, save on the same branch. Wait for the preview to finish building the new commit before refreshing.
 4. Merge when ready. Check the production deploy in Netlify and open the live post.

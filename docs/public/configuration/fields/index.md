@@ -116,7 +116,7 @@ Use an object to set limits and collapse long lists:
 | `list` key              | Description                                                                                                               |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `min`, `max`            | Minimum and maximum number of items.                                                                                      |
-| `collapsible`           | For `object` and `block` lists: `true`, or `{ collapsed, summary }`.                                                      |
+| `collapsible`           | Enabled by default for `object` and `block` lists. Set `false` to disable or use `{ collapsed, summary }`.                |
 | `collapsible.collapsed` | `true` to start with items collapsed.                                                                                     |
 | `collapsible.summary`   | Text shown on a collapsed item. Use `{index}` for its position (from 1) and `{field}` or `{fields.field}` for its values. |
 
