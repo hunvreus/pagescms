@@ -48,6 +48,25 @@ for (const target of ['node', 'cloudflare', 'netlify', 'vercel']) {
       manifest.scripts['migrate:2x'],
       'pagescms-collaborators migrate-2x',
     )
+    for (const file of ['Dockerfile', 'compose.yaml', '.dockerignore']) {
+      assert.equal(
+        await stat(join(path, file)).then(
+          () => true,
+          () => false,
+        ),
+        target === 'node',
+      )
+    }
+    if (target === 'node') {
+      const dockerfile = await readFile(join(path, 'Dockerfile'), 'utf8')
+      assert.match(dockerfile, /USER node/)
+      assert.match(dockerfile, /npm run migrate && exec .*pagescms start/)
+      const compose = await readFile(join(path, 'compose.yaml'), 'utf8')
+      assert.match(compose, /127\.0\.0\.1:3000:3000/)
+      assert.match(compose, /cms-data:\/data/)
+      assert.match(compose, /DATABASE_URL: file:\/data\/pagescms.db/)
+      assert.match(await readFile(join(path, '.dockerignore'), 'utf8'), /^\*\n/)
+    }
     if (target === 'cloudflare') {
       const config = JSON.parse(
         await readFile(join(path, 'wrangler.jsonc'), 'utf8'),

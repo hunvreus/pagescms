@@ -6,6 +6,7 @@
 
 - Insert rows above or below a list item and duplicate an item from its actions menu ([#397](https://github.com/hunvreus/pagescms/issues/397), [discussion #434](https://github.com/hunvreus/pagescms/discussions/434)).
 - Set `view.checkChildren: true` to hide expand arrows on empty folders and node pages in tree views ([#474](https://github.com/hunvreus/pagescms/issues/474)).
+- Include a Dockerfile and Docker Compose setup with persistent SQLite storage in new Node.js projects ([discussion #450](https://github.com/hunvreus/pagescms/discussions/450)).
 
 ## 3.6.0 - 2026-12-21
 
