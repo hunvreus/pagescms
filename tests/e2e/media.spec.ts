@@ -52,6 +52,7 @@ test('a failed media list load keeps the table and retries', async ({
 test('a failed image picker load centers the error and retries', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(
     '/github/pagescms/fixture/main/collection/posts/entry/content/posts/hello.md',
   )
@@ -68,6 +69,15 @@ test('a failed image picker load centers the error and retries', async ({
   await page.route('**/api/media?**', (route) => route.abort('failed'))
   await page.getByRole('button', { name: 'Image', exact: true }).click()
   const picker = page.getByRole('dialog', { name: 'Choose an image' })
+  await expect(picker).toBeVisible()
+  // The dialog hides background controls from accessibility queries even when still visible.
+  await expect(
+    page.getByRole('button', {
+      name: 'Image',
+      exact: true,
+      includeHidden: true,
+    }),
+  ).toBeHidden()
   const error = picker.getByRole('alert')
   await expect(
     error.getByText('Could not load media', { exact: true }),
@@ -79,6 +89,9 @@ test('a failed image picker load centers the error and retries', async ({
   await expect(
     picker.getByRole('button', { name: /hero.svg/ }).first(),
   ).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(picker).toBeHidden()
+  await expect(editor.locator('p').first()).toHaveText('/Image')
 })
 
 test('keeps media page chrome stable and restores cached folders immediately', async ({

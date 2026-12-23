@@ -21,6 +21,7 @@ import ListOrdered from '@hugeicons/core-free-icons/ListOrderedIcon'
 import Pilcrow from '@hugeicons/core-free-icons/PilcrowIcon'
 import Quote from '@hugeicons/core-free-icons/QuoteIcon'
 import Table from '@hugeicons/core-free-icons/TableIcon'
+import { exitSuggestion } from '@tiptap/suggestion'
 import type { SuggestionOptions as TiptapSuggestionOptions } from '@tiptap/suggestion'
 
 export type ImagePickerUrlResult = {
@@ -94,6 +95,7 @@ const requestImageAndInsert = async ({
 }: RequestImageAndInsertArgs): Promise<void> => {
   let result: ImagePickerResult | null = null
   if (onRequestImage) {
+    exitSuggestion(editor.view)
     result = await onRequestImage({ editor, range })
   } else if (imageSlashFallback === 'prompt-url') {
     const src = window
