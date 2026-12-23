@@ -840,6 +840,11 @@ msgstr "Ações para {0}"
 msgid "Actions for {title}"
 msgstr "Ações para {title}"
 
+#. placeholder {0}: index + 1
+#: ../components/structured-content-field.tsx
+msgid "Actions for item {0}"
+msgstr "Ações do item {0}"
+
 #. placeholder {0}: run.id
 #: ../features/admin/actions-page.tsx
 msgid "Actions for run {0}"
@@ -2428,6 +2433,7 @@ msgid "Drop files into “{folder}”"
 msgstr "Solte os arquivos em “{folder}”"
 
 #: ../components/file-editor-menu.tsx
+#: ../components/structured-content-field.tsx
 #: ../features/collections/collection-table.tsx
 msgid "Duplicate"
 msgstr "Duplicar"
@@ -3157,6 +3163,14 @@ msgstr "Importar…"
 #: ../features/admin/action-run-status.tsx
 msgid "In progress"
 msgstr "Em andamento"
+
+#: ../components/structured-content-field.tsx
+msgid "Insert above"
+msgstr "Inserir acima"
+
+#: ../components/structured-content-field.tsx
+msgid "Insert below"
+msgstr "Inserir abaixo"
 
 #: ../features/dashboard/repository-dashboard.tsx
 msgid "Install GitHub App"
@@ -4662,8 +4676,8 @@ msgstr "Remover item"
 
 #. placeholder {0}: index + 1
 #: ../components/structured-content-field.tsx
-msgid "Remove item {0}"
-msgstr "Remover item {0}"
+#~ msgid "Remove item {0}"
+#~ msgstr "Remover item {0}"
 
 #: ../components/ui/editor/index.tsx
 msgid "Remove link"
@@ -4863,8 +4877,8 @@ msgstr "Redefinir bloco"
 
 #. placeholder {0}: index + 1
 #: ../components/structured-content-field.tsx
-msgid "Reset block in item {0}"
-msgstr "Redefinir bloco no item {0}"
+#~ msgid "Reset block in item {0}"
+#~ msgstr "Redefinir bloco no item {0}"
 
 #: ../features/dashboard/repository-selector.tsx
 msgid "Reset search"
@@ -5766,8 +5780,8 @@ msgid "This removes the item and all of its nested fields."
 msgstr "Isso remove o item e todos os seus campos aninhados."
 
 #: ../components/structured-content-field.tsx
-msgid "This removes the item from the list."
-msgstr "Isso remove o item da lista."
+#~ msgid "This removes the item from the list."
+#~ msgstr "Isso remove o item da lista."
 
 #: ../features/repository/repository-unavailable-error.tsx
 msgid "This repository may not exist, or you may not have access to it."

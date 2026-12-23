@@ -90,6 +90,10 @@ A saved value in YAML or Markdown front matter might look like:
 tags: [news, launch]
 ```
 
+**Add item** appends a row. Open a row’s **⋯** menu to **Insert above**, **Insert below** or **Duplicate**. A duplicate appears immediately below the original and gets new IDs for populated UUID fields. Editing the copy leaves the original unchanged.
+
+**Reset block** clears the selected block and its fields but keeps the row so you can choose another block. **Remove item** deletes the row. Both actions ask for confirmation.
+
 Use an object to set limits and collapse long lists:
 
 ```yaml

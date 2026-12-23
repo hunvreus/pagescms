@@ -440,3 +440,21 @@ test('dark collection loading keeps a complete table frame', async ({
     page.getByRole('link', { name: 'Edit', exact: true }).first(),
   ).toBeVisible()
 })
+
+test('checked trees keep leaf links but only expand nodes with visible children', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/main/collection/checked-tree')
+  await expect(
+    page.getByRole('link', { name: 'Leaf', exact: true }),
+  ).toBeVisible()
+  const expand = page.getByRole('button', {
+    name: 'Expand index.json',
+    exact: true,
+  })
+  await expect(expand).toHaveCount(1)
+  await expand.click()
+  await expect(
+    page.getByRole('link', { name: 'Article', exact: true }),
+  ).toBeVisible()
+})
