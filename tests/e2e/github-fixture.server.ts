@@ -335,6 +335,7 @@ content:
         type: number
         list:
           min: 1
+          max: 4
       - name: sections
         label: Sections
         type: object

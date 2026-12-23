@@ -839,6 +839,11 @@ msgstr "{0}のアクション"
 msgid "Actions for {title}"
 msgstr "{title} の操作"
 
+#. placeholder {0}: index + 1
+#: ../components/structured-content-field.tsx
+msgid "Actions for item {0}"
+msgstr "項目 {0} の操作"
+
 #. placeholder {0}: run.id
 #: ../features/admin/actions-page.tsx
 msgid "Actions for run {0}"
@@ -2314,6 +2319,7 @@ msgid "Drop files into “{folder}”"
 msgstr "「{folder}」にファイルをドロップ"
 
 #: ../components/file-editor-menu.tsx
+#: ../components/structured-content-field.tsx
 #: ../features/collections/collection-table.tsx
 msgid "Duplicate"
 msgstr "複製"
@@ -3019,6 +3025,14 @@ msgstr "インポート…"
 #: ../features/admin/action-run-status.tsx
 msgid "In progress"
 msgstr "進行中"
+
+#: ../components/structured-content-field.tsx
+msgid "Insert above"
+msgstr "上に挿入"
+
+#: ../components/structured-content-field.tsx
+msgid "Insert below"
+msgstr "下に挿入"
 
 #: ../features/dashboard/repository-dashboard.tsx
 msgid "Install GitHub App"
@@ -4500,8 +4514,8 @@ msgstr "項目を削除"
 
 #. placeholder {0}: index + 1
 #: ../components/structured-content-field.tsx
-msgid "Remove item {0}"
-msgstr "項目 {0} を削除"
+#~ msgid "Remove item {0}"
+#~ msgstr "項目 {0} を削除"
 
 #: ../components/ui/editor/index.tsx
 msgid "Remove link"
@@ -4694,8 +4708,8 @@ msgstr "ブロックをリセット"
 
 #. placeholder {0}: index + 1
 #: ../components/structured-content-field.tsx
-msgid "Reset block in item {0}"
-msgstr "項目 {0} のブロックをリセット"
+#~ msgid "Reset block in item {0}"
+#~ msgstr "項目 {0} のブロックをリセット"
 
 #: ../features/dashboard/repository-selector.tsx
 msgid "Reset search"
@@ -5543,8 +5557,8 @@ msgid "This removes the item and all of its nested fields."
 msgstr "この項目と、その中のすべてのネストされたフィールドを削除します。"
 
 #: ../components/structured-content-field.tsx
-msgid "This removes the item from the list."
-msgstr "リストから項目を削除します。"
+#~ msgid "This removes the item from the list."
+#~ msgstr "リストから項目を削除します。"
 
 #: ../features/repository/repository-unavailable-error.tsx
 msgid "This repository may not exist, or you may not have access to it."
