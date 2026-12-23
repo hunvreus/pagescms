@@ -313,7 +313,7 @@ export function CollectionTable({
           const entry = row.original
           const isPrimary = column.path === model.primary
           const isTreeControl = model.layout === 'tree' && index === 0
-          const expandable = entry.type === 'dir' || entry.isNode
+          const expandable = row.getCanExpand()
           const content =
             entry.type === 'dir' ? (
               <span className="flex min-w-0 items-center gap-2 font-medium">
@@ -595,6 +595,7 @@ export function CollectionTable({
       getSubRows: (entry) => displayChildren.get(entry.path),
       getRowCanExpand: (row) =>
         model.layout === 'tree' &&
+        row.original.hasChildren !== false &&
         (row.original.type === 'dir' || row.original.isNode),
       getColumnCanGlobalFilter: (column) => column.id === '_search',
       globalFilterFn: 'includesString',

@@ -88,6 +88,13 @@ export interface RepositoryApi {
     includeContent?: boolean,
     allowTruncated?: boolean,
   ) => Promise<RepositoryDirectoryEntry[]>
+  /** Names and types only. An absent path means the directory could not be checked. */
+  getDirectoryMetadata?: (
+    owner: string,
+    repo: string,
+    revision: string,
+    paths: string[],
+  ) => Promise<Map<string, { name: string; type: 'dir' | 'file' }[]>>
   getDirectory: (
     owner: string,
     repo: string,
