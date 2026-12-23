@@ -18,6 +18,7 @@
   "files": [
     "cli.mjs",
     "create.mjs",
+    "docker",
     "README.md"
   ],
   "engines": {

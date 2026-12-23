@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Include a Dockerfile and Docker Compose setup with persistent SQLite storage in new Node.js projects ([discussion #450](https://github.com/hunvreus/pagescms/discussions/450)).
+
 ## 3.6.0 - 2026-12-21
 
 ### Added
