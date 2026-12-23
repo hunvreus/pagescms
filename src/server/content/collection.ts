@@ -1,7 +1,10 @@
 import { collectionPresentation } from '#/shared/collection-presentation'
 import { isRecord, toJsonValue } from '#/shared/json'
 import { configurationStoreFor } from '#/server/cache/configuration-access'
-import { canonicalEntryPath } from '#/lib/i18n'
+import {
+  visibleCollectionEntries,
+  checkCollectionChildren,
+} from './collection-children'
 import { projectLocale } from '#/lib/i18n-values'
 import { localizedDirectory } from './localized-directory'
 import {
@@ -32,7 +35,7 @@ import type { Database } from '#/server/db/client'
 import type { RepositoryUser } from '../repository/repositories'
 import type { RepositoryAccessService } from '#/server/access/repository'
 
-type CollectionEntry =
+type CollectionEntry = { hasChildren?: boolean } & (
   | {
       type: 'dir'
       name: string
@@ -49,7 +52,7 @@ type CollectionEntry =
       locale?: string
       fields: JsonValue
     }
-
+)
 function contentFormat(value: unknown): ContentFormat | undefined {
   return typeof value === 'string' && contentFormats.has(value as ContentFormat)
     ? (value as ContentFormat)
@@ -144,56 +147,12 @@ export async function loadCollection({
     schema,
     selectedLocale,
   )
-  let entries = directoryResult.entries.map((entry) => {
-    const canonical =
-      entry.type === 'file' && localization?.scheme === 'files'
-        ? canonicalEntryPath(schema, entry.path)
-        : entry.path
-    const separator = canonical.lastIndexOf('/')
-    const parentPath = separator === -1 ? '' : canonical.slice(0, separator)
-    return {
-      ...entry,
-      parentPath,
-      canonicalName: canonical.slice(canonical.lastIndexOf('/') + 1),
-      isNode:
-        entry.type === 'file' &&
-        canonical.slice(canonical.lastIndexOf('/') + 1) === nodeFilename &&
-        parentPath !== directory,
-    }
-  })
-  if (nodeFilename) {
-    entries = entries.filter(
-      (entry) =>
-        entry.isNode ||
-        entry.parentPath === schema.path ||
-        entry.canonicalName !== nodeFilename,
-    )
-    const nodeParents = new Set(
-      entries.filter((entry) => entry.isNode).map((entry) => entry.parentPath),
-    )
-    const hideDirs = node?.hideDirs
-    if (hideDirs === 'all') {
-      entries = entries.filter((entry) => entry.type !== 'dir')
-    } else if (hideDirs === 'nodes') {
-      entries = entries.filter(
-        (entry) => entry.type !== 'dir' || !nodeParents.has(entry.path),
-      )
-    } else if (hideDirs === 'others') {
-      entries = entries.filter(
-        (entry) => entry.type !== 'dir' || nodeParents.has(entry.path),
-      )
-    }
-  }
-  const extension =
-    typeof schema.extension === 'string' && schema.extension
-      ? `.${schema.extension}`
-      : ''
-  const excluded = new Set(
-    Array.isArray(schema.exclude)
-      ? schema.exclude.filter(
-          (value): value is string => typeof value === 'string',
-        )
-      : [],
+  const entries = visibleCollectionEntries(
+    directoryResult.entries,
+    schema,
+    directory,
+    nodeFilename,
+    node?.hideDirs,
   )
   const format = contentFormat(schema.format)
   const fieldDefinitions = Array.isArray(schema.fields) ? schema.fields : []
@@ -209,21 +168,15 @@ export async function loadCollection({
   const contents: CollectionEntry[] = []
 
   for (const entry of entries) {
-    if (entry.name === '.gitkeep') continue
-    if (excluded.has(entry.name) || excluded.has(entry.canonicalName)) continue
     if (entry.type === 'dir') {
-      if (schema.subfolders !== false) {
-        contents.push({
-          type: 'dir',
-          name: entry.name,
-          path: entry.path,
-          parentPath: entry.parentPath,
-        })
-      }
+      contents.push({
+        type: 'dir',
+        name: entry.name,
+        path: entry.path,
+        parentPath: entry.parentPath,
+      })
       continue
     }
-    if (extension && !entry.path.endsWith(extension)) continue
-
     let fields: JsonValue = { name: entry.name }
     if (format && fieldDefinitions.length && entry.content !== null) {
       try {
@@ -271,6 +224,36 @@ export async function loadCollection({
       ...(localization?.scheme === 'files' ? { locale: selectedLocale } : {}),
       fields,
     })
+  }
+
+  if (
+    view.layout === 'tree' &&
+    view.checkChildren === true &&
+    directoryResult.revision
+  ) {
+    const paths = new Set<string>()
+    for (const item of contents) {
+      if (item.type === 'dir') paths.add(item.path)
+      else if (item.isNode) paths.add(item.parentPath)
+    }
+    const checked = await checkCollectionChildren(
+      api,
+      owner,
+      repo,
+      directoryResult.revision,
+      schema,
+      [...paths],
+      nodeFilename,
+      node?.hideDirs,
+      selectedLocale,
+    )
+    for (const item of contents) {
+      if (item.type === 'file' && !item.isNode) continue
+      const found = checked.get(
+        item.type === 'dir' ? item.path : item.parentPath,
+      )
+      if (found !== undefined) item.hasChildren = found
+    }
   }
 
   return {

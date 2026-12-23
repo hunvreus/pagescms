@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Set `view.checkChildren: true` to hide expand arrows on empty folders and node pages in tree views ([#474](https://github.com/hunvreus/pagescms/issues/474)).
+
 ## 3.6.0 - 2026-12-21
 
 ### Added

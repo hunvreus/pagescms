@@ -43,10 +43,17 @@ For content organized as nested folders, such as documentation, `layout: tree` s
 ```yaml
 view:
   layout: tree
+  checkChildren: true
   node:
     filename: index.md
     hideDirs: nodes
 ```
+
+Set `view.checkChildren: true` to hide the expand arrow on folders and node pages with no visible children. The check ignores the node file itself, `.gitkeep`, excluded files and files outside the collection’s extension or language. Try opening a folder with only `index.md`. The page stays editable without an arrow.
+
+The default is `false`. With the check enabled, Pages CMS makes additional GitHub requests for directory metadata in batches of up to 50 paths. Nested folders may need another batch to check for node files. If a check fails, the arrow stays available. Leave the option off for large trees if opening a collection is slow.
+
+Under `node`:
 
 - `filename`: the file that represents its folder, such as `index.md` or `_index.md`. `node: index.md` is shorthand.
 - `hideDirs`: hide folders that have a node file (`nodes`), that don't (`others`), or `all`.

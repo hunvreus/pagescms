@@ -776,6 +776,7 @@ const ContentLeafSchema = z
               message: "'layout' must be either 'tree' or 'list'.",
             })
             .optional(),
+          checkChildren: z.boolean().optional(),
           foldersFirst: z
             .boolean({
               message: "'foldersFirst' must be a boolean.",
