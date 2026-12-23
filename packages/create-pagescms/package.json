@@ -1,6 +1,6 @@
 {
   "name": "create-pagescms",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "description": "Create a self-hosted Pages CMS project",
   "type": "module",
   "license": "MIT",
