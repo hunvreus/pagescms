@@ -84,7 +84,21 @@ const config = defineConfig(({ command, mode, isSsrBuild }) => {
       manifest: true,
       ...(isSsrBuild
         ? { rollupOptions: { output: { entryFileNames: 'server.js' } } }
-        : {}),
+        : {
+            // Load the editor engine alongside the field and cache it across UI changes.
+            rolldownOptions: {
+              output: {
+                codeSplitting: {
+                  groups: [
+                    {
+                      name: 'prosemirror',
+                      test: /[\\/]node_modules[\\/]prosemirror-[^/\\]+[\\/]/,
+                    },
+                  ],
+                },
+              },
+            },
+          }),
     },
     cacheDir:
       process.env.PAGESCMS_E2E === 'true'

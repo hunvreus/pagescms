@@ -125,6 +125,8 @@ export function definePagesCmsClientDeployment(input: {
         throw new DeploymentConfigurationError(`Duplicate field ${name}`)
       if (
         (BUILTIN_FIELD_TYPES as readonly string[]).includes(name) &&
+        // Earlier custom field guides registered color before it became built in.
+        !(name === 'color' && field.override === undefined) &&
         field.override !== true
       )
         throw new DeploymentConfigurationError(

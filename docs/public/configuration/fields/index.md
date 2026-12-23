@@ -23,6 +23,7 @@ fields:
 | [`text`](/docs/configuration/fields/text/)           | Plain multi-line text: summaries, notes        | String                       |
 | [`rich-text`](/docs/configuration/fields/rich-text/) | Formatted content                              | Markdown or HTML string      |
 | [`code`](/docs/configuration/fields/code/)           | Code and snippets, with syntax highlighting    | String                       |
+| [`color`](/docs/configuration/fields/color/)         | Colors with optional opacity and presets       | String                       |
 | [`number`](/docs/configuration/fields/number/)       | Prices, weights, ordering                      | Number                       |
 | [`boolean`](/docs/configuration/fields/boolean/)     | On/off flags                                   | `true` or `false`            |
 | [`date`](/docs/configuration/fields/date/)           | Dates and times                                | Formatted string             |

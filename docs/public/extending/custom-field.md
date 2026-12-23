@@ -3,7 +3,7 @@ title: Create a custom field
 description: Build, register and use a new field type in a self-hosted Pages CMS instance.
 ---
 
-When the built-in [field types](/docs/configuration/fields/) don't fit, add your own with a plugin. This guide builds a `color` field that stores a hex color such as `#ff6600`.
+When the built-in [field types](/docs/configuration/fields/) don't fit, add your own with a plugin. This example replaces the built-in [color field](/docs/configuration/fields/color/) with a native browser picker that stores six-digit hex colors.
 
 Custom fields are part of your deployment, so they need a self-hosted instance with a `pagescms.config.ts`.
 
@@ -53,7 +53,7 @@ import type { SharedPluginModule } from 'pagescms'
 import * as definition from './definition'
 
 export default (() => ({
-  fields: { color: { definition } },
+  fields: { color: { definition, override: true } },
 })) satisfies SharedPluginModule
 ```
 

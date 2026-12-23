@@ -27,7 +27,7 @@ function setup(names: string[], existing: string[], replace = true) {
       version: 'saved',
     })),
   }
-  return { options, run: () => uploadInOrder(files, options) }
+  return { files, options, run: () => uploadInOrder(files, options) }
 }
 
 it('resolves one file at a time and keeps previous successes on Stop', async () => {
@@ -127,4 +127,60 @@ it('offers no recreate or replace action when the file became a folder', async (
   expect(prompt.canReplace).toBe(false)
   expect(prompt.missing).toBeFalsy()
   expect(options.write.mock.calls[1][1].filename).toBe('a-1.png')
+})
+
+it('does not retry a conflict or start the next file after cancellation', async () => {
+  const { files, options } = setup(['a.png', 'b.png'], [])
+  let cancelled = false
+  options.write.mockImplementationOnce(async () => {
+    cancelled = true
+    throw new MediaUploadConflict('a.png', 'changed')
+  })
+  await uploadInOrder(files, { ...options, cancelled: () => cancelled })
+  expect(options.write).toHaveBeenCalledOnce()
+  expect(options.resolveConflict).not.toHaveBeenCalled()
+  expect(options.failed).toHaveBeenCalledExactlyOnceWith(
+    files[0],
+    0,
+    expect.any(MediaUploadConflict),
+  )
+})
+
+it('skips the current file once when cancelled while choosing a conflict action', async () => {
+  const { files, options } = setup(['a.png', 'b.png'], ['a.png'])
+  const skipped = vi.fn()
+  let cancelled = false
+  options.resolveConflict.mockImplementationOnce(async () => {
+    cancelled = true
+    return { action: 'keep' }
+  })
+  await uploadInOrder(files, {
+    ...options,
+    cancelled: () => cancelled,
+    skipped,
+  })
+  expect(skipped).toHaveBeenCalledExactlyOnceWith(0)
+  expect(options.failed).not.toHaveBeenCalled()
+  expect(options.write).not.toHaveBeenCalled()
+  expect(options.start).toHaveBeenCalledOnce()
+})
+
+it('settles a conflict when cancelled during the directory read', async () => {
+  const { files, options } = setup(['a.png', 'a.png', 'b.png'], [])
+  let cancelled = false
+  const skipped = vi.fn()
+  options.loadDirectory.mockImplementationOnce(async () => {
+    cancelled = true
+    return options.directory
+  })
+  await uploadInOrder(files, {
+    ...options,
+    directory: undefined,
+    cancelled: () => cancelled,
+    skipped,
+  })
+  expect(skipped).toHaveBeenCalledExactlyOnceWith(1)
+  expect(options.uploaded).toHaveBeenCalledOnce()
+  expect(options.resolveConflict).not.toHaveBeenCalled()
+  expect(options.write).toHaveBeenCalledOnce()
 })

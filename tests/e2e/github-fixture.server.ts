@@ -117,6 +117,19 @@ content:
               - name: body
                 label: Body
                 type: rich-text
+  - name: seo
+    type: file
+    path: content/seo.json
+    fields:
+      - name: meta
+        label: SEO
+        type: object
+        collapsible:
+          collapsed: true
+          summary: '{fields.title}'
+        fields:
+          - {name: title, label: Page title, type: string, required: true}
+          - {name: description, label: Meta description, type: text}
   - name: editable-names
     type: collection
     path: content/editable-names
@@ -160,6 +173,20 @@ content:
             attributes: [data-variant]
             strip: [div.legacy]
             drop: [.discard]
+  - name: embeds
+    label: Embeds
+    type: file
+    path: content/embeds.json
+    fields:
+      - name: body
+        label: Body
+        type: rich-text
+        options:
+          html:
+            embeds:
+              providers: [youtube, vimeo, spotify, openstreetmap]
+              domains: [maps.example.org]
+            drop: [.discard]
   - name: html-editor
     label: HTML editor
     type: file
@@ -176,6 +203,9 @@ content:
               source: |
                 <div class="alert"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg><h2>Heads up!</h2><section>You can add components and dependencies to your app.</section><footer><a href="/enable" class="btn" data-variant="outline">Enable</a></footer></div>
           html:
+            embeds:
+              providers: [openstreetmap]
+              autoLoad: false
             keep: [figure, dl, div.callout, details, summary, div.alert, div.alert section, div.alert footer]
             attributes: [data-variant]
             strip: [div.legacy]
@@ -252,6 +282,18 @@ content:
         options:
           multiple: true
           rename: safe
+  - name: post-picker
+    type: file
+    path: content/post-picker.json
+    fields:
+      - name: post
+        label: Featured post
+        type: reference
+        options:
+          collection: posts
+          value: '{basename}'
+          label: '{primary}'
+          search: basename
   - name: topic-list
     label: Topic list
     type: file
@@ -260,6 +302,32 @@ content:
     fields:
       - {name: category, type: string}
       - {name: id, type: string}
+  - name: palette
+    label: Palette
+    type: file
+    path: content/palette.json
+    fields:
+      - name: brand
+        label: Brand color
+        type: color
+        options:
+          format: oklch
+          alpha: true
+          presets: ["#F47D42", "rgb(0 0 255 / 50%)", "#8352DC"]
+      - {name: text, label: Text color, type: color, options: {format: hsl}}
+  - name: theme
+    label: Theme
+    type: file
+    path: content/theme.json
+    fields:
+      - {name: primary, label: Primary color, type: color, required: true}
+      - name: accent
+        label: Accent color
+        type: color
+        options:
+          alpha: true
+          presets: ["#F47D42", "#E84775", "#8352DC", "#2563EB", "#156082", "#10B981", "#F6BE38"]
+      - {name: background, label: Background, type: color, readonly: true}
   - name: topic-picker
     label: Topic picker
     type: file
@@ -604,12 +672,30 @@ const initialFiles = new Map([
     },
   ],
   [
+    'content/embeds.json',
+    {
+      content: JSON.stringify({
+        body: '## Weekend plans\n\n<iframe src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ" title="Big Buck Bunny" width="560" height="315" allowfullscreen></iframe>\n\n<iframe src="https://www.openstreetmap.org/export/embed.html?bbox=2.27,48.84,2.38,48.89" title="Paris" width="560" height="315"></iframe>\n\n<iframe src="https://example.org/legacy" title="Legacy widget"></iframe>\n\nAdd your own embed below.',
+      }),
+      sha: 'embed-sha-1',
+    },
+  ],
+  [
     'content/html-editor.json',
     {
       content: JSON.stringify({
         body: '<div class="callout"><h2>HTML title</h2><p>Description</p></div>',
       }),
       sha: 'html-editor-sha-1',
+    },
+  ],
+  [
+    'content/seo.json',
+    {
+      content: JSON.stringify({
+        meta: { title: 'About us', description: 'Our studio' },
+      }),
+      sha: 'seo-sha',
     },
   ],
   [
@@ -675,6 +761,31 @@ const initialFiles = new Map([
         { id: 't-2', category: 'Fluffy' },
       ]),
       sha: 'topic-list-1',
+    },
+  ],
+  [
+    'content/post-picker.json',
+    { content: JSON.stringify({ post: 'hello' }), sha: 'post-picker-1' },
+  ],
+  [
+    'content/palette.json',
+    {
+      content: JSON.stringify({
+        brand: 'oklch(60% 0.15 210 / 50%)',
+        text: 'hsl(0 0% 10%)',
+      }),
+      sha: 'palette-1',
+    },
+  ],
+  [
+    'content/theme.json',
+    {
+      content: JSON.stringify({
+        primary: '#156082',
+        accent: '#8352DC',
+        background: '#FCFAF6',
+      }),
+      sha: 'theme-1',
     },
   ],
   [

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Added
+
+- Enable embeds per rich-text field for YouTube, Vimeo, Spotify, OpenStreetMap and custom HTTPS hosts. Paste a link or type `/embed`. Set `autoLoad: false` to require a click before loading previews (#274).
+- Cancel the remaining files in a batch from the upload notification ([#487](https://github.com/hunvreus/pagescms/issues/487)).
+- Use `{basename}` in collection references to store the filename stem or bundle folder ([#508](https://github.com/hunvreus/pagescms/issues/508)).
+- Collapse a single object field with an optional summary. Invalid fields open automatically ([#256](https://github.com/hunvreus/pagescms/issues/256)).
+- Pick a color or enter HEX, RGB, HSL, HSV, OKLCH or OKLAB values with the new `color` field. Enable opacity and preset swatches per field ([#445](https://github.com/hunvreus/pagescms/issues/445)).
+
+### Fixed
+
+- Preserve existing iframes during unrelated visual edits to Markdown and HTML (#482).
+
 ## 3.7.0 - 2026-12-23
 
 ### Added

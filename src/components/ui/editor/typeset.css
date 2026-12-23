@@ -14,6 +14,13 @@
     --typeset-size: var(--text-sm, 0.875rem);
   }
 
+  .tiptap.typeset-editor
+    [data-editor-frame]:not(.ProseMirror-selectednode)
+    > iframe {
+    pointer-events: none;
+  }
+
+  .tiptap.typeset-editor [data-editor-frame].ProseMirror-selectednode,
   .tiptap.typeset-editor img.ProseMirror-selectednode {
     box-shadow: 0 0 0 1px var(--color-primary, currentColor);
   }

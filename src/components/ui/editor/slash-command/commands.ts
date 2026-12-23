@@ -3,6 +3,7 @@ import { Extension } from '@tiptap/core'
 import Suggestion from '@tiptap/suggestion'
 import createSuggestion from './suggestion'
 import type {
+  EmbedCommand,
   EditorSnippet,
   ImagePickerFileResult,
   ImagePickerHandler,
@@ -11,6 +12,7 @@ import type {
 } from './suggestion'
 
 type SlashCommandsOptions = {
+  embed?: EmbedCommand
   i18n?: I18n
   getSnippets: () => readonly EditorSnippet[]
   onInsertSnippet:
@@ -42,6 +44,7 @@ const SlashCommands = Extension.create<SlashCommandsOptions>({
   addProseMirrorPlugins() {
     const suggestion = createSuggestion({
       i18n: this.options.i18n,
+      embed: this.options.embed,
       getSnippets: this.options.getSnippets,
       onInsertSnippet: this.options.onInsertSnippet,
       onRequestImage: this.options.onRequestImage,

@@ -773,6 +773,14 @@ export const errors: readonly ErrorTranslation[] = [
     values: ['value0'],
   },
   {
+    source: '{value0} must be a valid {value1} color',
+    message: msg({ message: '{value0} must be a valid {value1} color' }),
+    pattern: new RegExp(
+      '^([\\s\\S]*?) must be a valid (hex|rgb|hsl|hsv|oklch|oklab) color$',
+    ),
+    values: ['value0', 'value1'],
+  },
+  {
     source: '{value0} must be an object',
     message: msg({ message: '{value0} must be an object' }),
     pattern: new RegExp('^([\\s\\S]*?) must be an object$'),

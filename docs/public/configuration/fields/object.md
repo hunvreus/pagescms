@@ -48,11 +48,36 @@ links:
 
 Long lists can collapse each item behind a summary; see [Lists](/docs/configuration/fields/#lists).
 
+## Collapsible objects
+
+Set `collapsible: true` to let editors collapse a single object. It starts open. To start closed and show a summary, use the expanded form.
+
+```yaml
+- name: seo
+  label: SEO
+  type: object
+  collapsible:
+    collapsed: true
+    summary: '{fields.title}'
+  fields:
+    - name: title
+      label: Page title
+      type: string
+    - name: description
+      label: Meta description
+      type: text
+```
+
+The summary updates as you edit. Both `{title}` and `{fields.title}` read the nested title. If the summary is empty or omitted, the toggle shows the object label or field name. A validation error inside the object opens it automatically.
+
+Collapsing a field leaves its saved structure unchanged. For a list of objects, configure [`list.collapsible`](/docs/configuration/fields/#lists) instead.
+
 ## Keys
 
-| Key      | Description                      |
-| -------- | -------------------------------- |
-| `fields` | **Required.** The nested fields. |
+| Key           | Description                                                                  |
+| ------------- | ---------------------------------------------------------------------------- |
+| `fields`      | **Required.** The nested fields.                                             |
+| `collapsible` | Optional for a single object. Accepts a boolean or `{ collapsed, summary }`. |
 
 ## Required and read-only
 

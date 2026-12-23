@@ -1,3 +1,4 @@
+import { serializeFrames } from './frame'
 import { serializeTemplateHtml } from './preserve'
 import type { templateSyntax } from './preserve'
 import { DOMSerializer } from '@tiptap/pm/model'
@@ -25,5 +26,7 @@ export function serializeEditorHtml(
       { document: inert },
     ),
   )
-  return syntax ? serializeTemplateHtml(container, syntax) : container.innerHTML
+  return serializeFrames(container, () =>
+    syntax ? serializeTemplateHtml(container, syntax) : container.innerHTML,
+  )
 }

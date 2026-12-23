@@ -63,6 +63,7 @@
       "items": [
         "configuration/fields/index",
         "configuration/fields/string",
+        "configuration/fields/color",
         "configuration/fields/text",
         "configuration/fields/rich-text",
         "configuration/fields/code",

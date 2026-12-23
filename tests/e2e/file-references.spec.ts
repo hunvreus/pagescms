@@ -113,3 +113,24 @@ test('searching the same list reuses the authorized file', async ({ page }) => {
   expect(initial).toBeGreaterThan(0)
   expect(searched).toBe(initial)
 })
+
+test('a collection reference saves the basename and reloads the primary label', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/main/file/post-picker')
+  const post = page.getByRole('combobox', { name: 'Featured post' })
+  await expect(post).toHaveValue('Hello world')
+  await post.fill('unchanged')
+  await page
+    .getByRole('option', { name: 'Unchanged rich text', exact: true })
+    .click()
+  const saving = page.waitForRequest(
+    (r) =>
+      r.url().endsWith('/api/entries/structured') && r.method() === 'PATCH',
+  )
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  expect((await saving).postDataJSON().content).toEqual({ post: 'unchanged' })
+  await expect(page.getByText('File saved', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(post).toHaveValue('Unchanged rich text')
+})

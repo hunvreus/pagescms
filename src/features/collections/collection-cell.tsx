@@ -1,3 +1,5 @@
+import { ColorSwatch } from '#/components/color-swatch'
+import { parseColor, formatColor } from '#/shared/color'
 import { useLingui as useUiMessages } from '@lingui/react/macro'
 import { HugeiconsIcon } from '@hugeicons/react'
 import Calendar from '@hugeicons/core-free-icons/Calendar01Icon'
@@ -217,6 +219,17 @@ export function CollectionCell({
   }
 
   if (value === undefined || value === null || value === '') return null
+
+  if (column.type === 'color') {
+    const color = parseColor(firstValue(value), true)
+    if (color)
+      return (
+        <span className="flex items-center gap-1.5">
+          <ColorSwatch color={formatColor(color, 'hex')} />
+          <span className="truncate">{textValue(value)}</span>
+        </span>
+      )
+  }
 
   if (column.type === 'boolean') {
     const item = firstValue(value)

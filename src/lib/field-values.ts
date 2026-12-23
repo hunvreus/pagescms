@@ -1,3 +1,4 @@
+import { isColorFormat, parseColor } from '#/shared/color'
 import { isRecord } from '#/shared/json'
 import type { JsonObject, JsonValue } from '#/shared/json'
 import { selectOptions } from './select-options'
@@ -61,6 +62,7 @@ function validateScalar(field: Field, value: JsonValue, path: string) {
       'boolean',
       'object',
       'block',
+      'color',
       'uuid',
       'date',
       'select',
@@ -72,6 +74,12 @@ function validateScalar(field: Field, value: JsonValue, path: string) {
     ].includes(String(field.type))
   )
     return `${path} uses an unregistered field type: ${String(field.type ?? field.component)}`
+  if (field.type === 'color') {
+    const settings = isRecord(field.options) ? field.options : {}
+    const format = isColorFormat(settings.format) ? settings.format : 'hex'
+    if (!parseColor(value, settings.alpha === true, format))
+      return `${path} must be a valid ${format} color`
+  }
   if (field.type === 'number') {
     if (typeof value !== 'number' || !Number.isFinite(value)) {
       return `${path} must be a number`

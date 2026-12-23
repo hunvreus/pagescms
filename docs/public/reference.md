@@ -54,14 +54,17 @@ Collections can set `view.fields`, `view.primary`, sorting and layout; preserve 
 
 Field `description` supports inline Markdown for bold, italics, code, and absolute HTTPS links.
 
-Built-in types: `string`, `text`, `number`, `boolean`, `date`, `image`, `file`, `rich-text`, `code`, `object`, `block`, `select`, `reference`, `uuid`. Preserve the union of observed fields across representative samples; omission in one file does not imply the field is unused.
+Built-in types: `string`, `color`, `text`, `number`, `boolean`, `date`, `image`, `file`, `rich-text`, `code`, `object`, `block`, `select`, `reference`, `uuid`. Preserve the union of observed fields across representative samples; omission in one file does not imply the field is unused.
 
+- On `rich-text` fields, `options.html.embeds` accepts `false` (default) or an object with optional `providers` (list of `youtube`, `vimeo`, `spotify`, `openstreetmap`), `domains` (exact HTTPS hostnames) and `autoLoad` (boolean, defaults to true for allowed block previews). Omitted providers and domains are disabled. Existing iframes are preserved unless explicitly dropped or stripped.
 - On `rich-text` fields, set `options.preserve: [hugo-shortcodes]` for Hugo shortcode tags. For simple Liquid output expressions and control tags, use `{ start: "{{", end: "}}" }` and `{ start: "{%", end: "%}" }`. Markdown fields preserve GitHub alert markers automatically.
 - `string`: short string; `text`: multiline string; `rich-text`: Markdown string. `code` edits source with `options.format` and preserves its string value.
+- `color` stores a string in `options.format` (`hex` by default, or `rgb`, `hsl`, `hsv`, `oklch`, `oklab`). `options.alpha: true` enables opacity. `options.presets` accepts a list of color strings in any supported format. Quote hex strings in YAML. Switching the editor display format leaves the stored value unchanged.
 - `number` and `boolean` preserve numeric and boolean values.
 - `date` stores a calendar day by default. For a shared clock, use `options: {time: true, timezone: Europe/Paris}` with an IANA timezone or `UTC`. The default zoned format includes the offset. A custom zoned format must include the date, hours, minutes and offset (for example, `XXX`). Preserve existing timestamps when editing other fields.
 - `image` and `file` save paths/URLs, not preview URLs.
-- `object` has nested `fields`; `list: true` makes independently editable arrays of values/objects. `list` can also configure list behavior with `{min?, max?, collapsible?, ...}`; use the detailed field docs for advanced options.
+- `object` has nested `fields`. For a single object, `collapsible: true` enables folding and `collapsible: {collapsed: true, summary: "{fields.title}"}` starts closed. For lists, use `list.collapsible`.
+- `list: true` makes independently editable arrays of values/objects. `list` can also configure list behavior with `{min?, max?, collapsible?, ...}`; use the detailed field docs for advanced options.
 - `select`: `options: {values: [one, two]}` or labeled values `[{value: one, label: One}]`. Multiple selection uses `options.multiple: true`.
 - `reference` uses `options.collection` to name a collection or a JSON or YAML file configured with `list: true`. Collections store `{path}` by default. File rows share a path, so set `value` to a unique, stable row key. For example, use `options: {collection: topics, value: '{id}', label: '{category}', search: category}` for rows with an ID and category.
 - `block` chooses named object variants defined inline with `fields` or reused through `component`; do not guess component identities without a schema.

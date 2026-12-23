@@ -700,6 +700,10 @@ msgid "{value0} must be a number"
 msgstr "{value0} doit être un nombre"
 
 #: known-errors.ts
+msgid "{value0} must be a valid {value1} color"
+msgstr "{value0} doit être une couleur valide au format {value1}"
+
+#: known-errors.ts
 msgid "{value0} must be an object"
 msgstr "{value0} doit être un objet"
 
@@ -1232,6 +1236,7 @@ msgstr "Configurations de dépôt en cache."
 #: ../components/content-entry-editor.tsx
 #: ../components/repository-action-buttons.tsx
 #: ../components/structured-content-field.tsx
+#: ../components/ui/editor/embed-dialog.tsx
 #: ../features/account/delete-account.tsx
 #: ../features/account/profile-picture.tsx
 #: ../features/admin/actions-page.tsx
@@ -1367,6 +1372,10 @@ msgstr "Choisissez une version pour chaque champ en conflit."
 msgid "Choose an image"
 msgstr "Choisir une image"
 
+#: ../features/editor/fields/color-renderer.tsx
+msgid "Choose color for {label}"
+msgstr "Choisir la couleur de {label}"
+
 #: ../components/structured-content-field.tsx
 msgid "Choose files"
 msgstr "Choisir des fichiers"
@@ -1469,6 +1478,7 @@ msgstr "Fermer"
 msgid "Code"
 msgstr "Code"
 
+#: ../components/ui/editor/embed-paste.ts
 #: ../components/ui/editor/index.tsx
 #: ../components/ui/editor/slash-command/suggestion.tsx
 msgid "Code block"
@@ -2033,6 +2043,10 @@ msgstr "Impossible de gérer l’exécution de l’action."
 #~ msgid "Could not parse this file."
 #~ msgstr "Impossible d’analyser ce fichier."
 
+#: ../features/editor/fields/color-renderer.tsx
+msgid "Could not pick a color from the screen."
+msgstr "Impossible de prélever une couleur à l’écran."
+
 #: ../features/content/use-entry-actions.tsx
 msgid "Could not prepare the rename."
 msgstr "Impossible de préparer le changement de nom."
@@ -2441,6 +2455,10 @@ msgstr "Déconnecter"
 msgid "Disconnect your GitHub account?"
 msgstr "Déconnecter votre compte GitHub ?"
 
+#: ../features/editor/fields/color-renderer.tsx
+msgid "Display format for {label}"
+msgstr "Format d’affichage de {label}"
+
 #: ../features/account/profile-loading.tsx
 #: ../features/account/profile-setup.tsx
 #: known-errors.ts
@@ -2592,6 +2610,17 @@ msgstr "Le fournisseur d’e-mail n’est pas disponible"
 #: known-errors.ts
 msgid "Email sign-in is temporarily unavailable. Try again."
 msgstr "La connexion par e-mail est temporairement indisponible. Réessayez."
+
+#: ../components/ui/editor/embed-dialog.tsx
+#: ../components/ui/editor/embed-paste.ts
+#: ../components/ui/editor/frame.ts
+#: ../components/ui/editor/slash-command/suggestion.tsx
+msgid "Embed"
+msgstr "Intégrer"
+
+#: ../components/ui/editor/embed-paste.ts
+msgid "Embed available. Press Down Arrow to choose."
+msgstr "Intégration disponible. Appuyez sur la flèche bas pour choisir."
 
 #: ../features/drafts/draft-field-preview.tsx
 msgid "Empty"
@@ -3761,6 +3790,7 @@ msgstr "Clair"
 msgid "Light, dark, or system. Applies only to this browser."
 msgstr "Clair, sombre ou système. S’applique uniquement à ce navigateur."
 
+#: ../components/ui/editor/embed-paste.ts
 #: ../components/ui/editor/index.tsx
 msgid "Link"
 msgstr "Lien"
@@ -3777,6 +3807,10 @@ msgstr "Charger plus"
 #: ../components/rich-text-field.tsx
 msgid "Load original image"
 msgstr "Charger l’image originale"
+
+#: ../components/ui/editor/frame.ts
+msgid "Load preview"
+msgstr "Charger l’aperçu"
 
 #: ../components/ui/spinner.tsx
 msgid "Loading"
@@ -4562,6 +4596,10 @@ msgstr "Personnel"
 #~ msgid "Personal account"
 #~ msgstr "Compte personnel"
 
+#: ../features/editor/fields/color-renderer.tsx
+msgid "Pick color from screen"
+msgstr "Prélever une couleur à l’écran"
+
 #: ../features/account/account-copy.ts
 #: ../features/account/profile-loading.tsx
 #: ../features/account/profile-setup.tsx
@@ -4585,6 +4623,11 @@ msgstr "Appuyez sur ''/'' pour les commandes"
 #: ../components/ui/editor/index.tsx
 msgid "Press '/' for commands"
 msgstr "Appuyez sur '/' pour les commandes"
+
+#: ../components/ui/editor/frame.ts
+#: ../components/ui/editor/html-policy.ts
+msgid "Preview disabled"
+msgstr "Aperçu désactivé"
 
 #. placeholder {0}: template.name
 #: ../features/dashboard/repository-template-preview.tsx
@@ -6193,9 +6236,17 @@ msgstr "Importation interrompue, car le compte connecté a changé."
 msgid "Uploading…"
 msgstr "Importation…"
 
+#: ../components/ui/editor/embed-dialog.tsx
+msgid "URL or iframe"
+msgstr "URL ou iframe"
+
 #: ../features/drafts/draft-merge-dialog.tsx
 msgid "Use all my changes"
 msgstr "Utiliser toutes mes modifications"
+
+#: ../components/ui/editor/embed-dialog.tsx
+msgid "Use an allowed HTTPS URL or iframe."
+msgstr "Utilisez une URL HTTPS ou une iframe autorisée."
 
 #: ../features/drafts/draft-merge-dialog.tsx
 msgid "Use latest saved version"

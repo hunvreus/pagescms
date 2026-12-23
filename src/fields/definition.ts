@@ -29,6 +29,7 @@ export const BUILTIN_FIELD_TYPES = [
   'boolean',
   'object',
   'block',
+  'color',
   'uuid',
   'date',
   'select',

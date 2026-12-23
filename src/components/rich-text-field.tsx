@@ -1,3 +1,4 @@
+import { EmbedsSchema } from '#/shared/embeds'
 import { useUploadConflictDialog } from '#/features/media/upload-conflict-dialog'
 import { useLingui as useUiMessages } from '@lingui/react/macro'
 import { bindMediaImage } from '#/features/media/media-delivery'
@@ -7,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Textarea } from '#/components/ui/textarea'
 import { templateSyntax } from '#/components/ui/editor/preserve'
+import { frameClipboard } from '#/components/ui/editor/frame'
 import { Editor } from '#/components/ui/editor'
 import {
   richTextValueForEditor,
@@ -57,6 +59,8 @@ function htmlPolicy(
         (entry): entry is string => typeof entry === 'string',
       )
   }
+  const embeds = EmbedsSchema.safeParse(value.embeds)
+  if (embeds.success && embeds.data) policy.embeds = embeds.data
   return policy
 }
 
@@ -153,6 +157,7 @@ export default function RichTextField({
       ? { content: referenceContext.name, path: schemaPath }
       : undefined
   const canUseImages = !media || Boolean(pickerExtensions?.length)
+  const [clipboard] = useState(frameClipboard)
   const [pickerOpen, setPickerOpen] = useState(false)
   const pickerResolver = useRef<
     ((result: ImagePickerResult | null) => void) | null
@@ -242,6 +247,7 @@ export default function RichTextField({
       <div className="min-h-32 space-y-2">
         {mode === 'editor' ? (
           <Editor
+            clipboard={clipboard}
             bindImage={(image, imageSource) => {
               if (!mediaContext) return undefined
               const prefix = mediaAssetUrl({ ...mediaContext, path: '' })

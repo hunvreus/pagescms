@@ -323,3 +323,54 @@ it('copies the active block and renews only UUID fields, including nested lists'
   if (copy && typeof copy === 'object' && !Array.isArray(copy))
     expect(copy.extra).not.toBe(item.extra)
 })
+
+describe('hex colors', () => {
+  const field = { name: 'accent', type: 'color' }
+  it('keeps optional colors empty and requires valid hex values when provided', () => {
+    expect(validateStructuredContent([field], {})).toEqual([])
+    expect(
+      validateStructuredContent([{ ...field, required: true }], {}),
+    ).toEqual(['accent is required'])
+    expect(validateStructuredContent([field], { accent: '#Ae12f0' })).toEqual(
+      [],
+    )
+    for (const accent of [
+      '#abc',
+      '#12345600',
+      '123456',
+      'white',
+      '#XYZ123',
+      123456,
+    ]) {
+      expect(validateStructuredContent([field], { accent })).toEqual([
+        'accent must be a valid hex color',
+      ])
+    }
+  })
+  it('permits opaque and transparent colors together in a list with alpha enabled', () => {
+    const colors = [{ ...field, list: true, options: { alpha: true } }]
+    expect(
+      validateStructuredContent(colors, { accent: ['#FFFFFF', '#fe123400'] }),
+    ).toEqual([])
+    expect(
+      validateStructuredContent(colors, { accent: ['#FFFFFF', '#1234567'] }),
+    ).toHaveLength(1)
+  })
+})
+
+it('validates the configured storage format independently from presets', () => {
+  const fields = [
+    {
+      type: 'color',
+      name: 'ink',
+      options: { format: 'hsl', presets: ['#000000'] },
+    },
+  ]
+  expect(validateStructuredContent(fields, { ink: '#000000' })).toEqual([
+    'ink must be a valid hsl color',
+  ])
+  expect(validateStructuredContent(fields, { ink: 'hsl(0 0% 0%)' })).toEqual([])
+  expect(
+    validateStructuredContent(fields, { ink: 'hsl(0 0% 0% / 50%)' }),
+  ).toHaveLength(1)
+})

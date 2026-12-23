@@ -20,7 +20,13 @@ const mediaFunctions = vi.hoisted(() => ({
 vi.mock('#/client/api/media', () => mediaFunctions)
 
 const notifications = vi.hoisted(() => ({
-  loading: vi.fn(() => 'batch'),
+  loading: vi.fn(
+    (
+      _title: string,
+      _options: { action?: { props: { onClick: () => void } } },
+    ) => 'batch',
+  ),
+  message: vi.fn(),
   success: vi.fn(),
   error: vi.fn(),
   dismiss: vi.fn(),
@@ -801,4 +807,30 @@ describe('multipart part retries', () => {
       expect(mediaFunctions.confirmMediaUpload).not.toHaveBeenCalled()
     },
   )
+})
+
+it('settles every file without a success toast when cancelled during the first conflict', async () => {
+  const onSkipped = vi.fn()
+  await expect(
+    uploadMediaFiles({
+      coordinates,
+      path: 'images',
+      files: [new File(['photo'], 'photo.jpg'), new File(['next'], 'next.jpg')],
+      directory: {
+        entries: [{ name: 'photo.jpg', type: 'file', sha: 'v1' }],
+        media: { capabilities: { replace: true } },
+      },
+      onSkipped,
+      resolveConflict: async () => {
+        notifications.loading.mock.calls[0][1].action?.props.onClick()
+        return { action: 'keep' }
+      },
+    }),
+  ).resolves.toEqual([])
+  expect(onSkipped.mock.calls).toEqual([[1], [0]])
+  expect(mediaFunctions.initiateMediaUpload).not.toHaveBeenCalled()
+  expect(notifications.success).not.toHaveBeenCalled()
+  expect(notifications.message).toHaveBeenCalledWith('0 of 2 files uploaded', {
+    id: 'batch',
+  })
 })

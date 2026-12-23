@@ -140,3 +140,38 @@ test('an empty image waits for the picker before loading the media library', asy
   await select.click()
   expect((await listing).ok()).toBe(true)
 })
+
+test('cancelling a batch on mobile preserves existing selections and the in-flight file', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/github/pagescms/fixture/main/file/field-parity')
+  const file = (name: string) => ({
+    name,
+    mimeType: 'text/plain',
+    buffer: Buffer.from('hello'),
+  })
+  let receive!: (route: Route) => void
+  const held = new Promise<Route>((resolve) => {
+    receive = resolve
+  })
+  await page.route('**/api/media/uploads', (route) => receive(route), {
+    times: 1,
+  })
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles([file('start.txt'), file('later.txt')])
+  const current = await held
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await current.continue()
+  await expect(
+    page.getByText('1 of 2 files uploaded', { exact: true }),
+  ).toBeVisible()
+  for (const name of ['parity-a', 'start'])
+    await expect(
+      page.getByRole('button', {
+        name: 'Remove public/images/' + name + '.txt',
+      }),
+    ).toBeVisible()
+  await expect(page.getByText('later.txt')).toHaveCount(0)
+})

@@ -40,6 +40,7 @@ export async function uploadInOrder<
     loadDirectory: () => Promise<UploadDirectory>
     resolveConflict?: (prompt: ConflictPrompt) => Promise<ConflictChoice>
     checkActive: () => void
+    cancelled?: () => boolean
     skipped?: (index: number) => void
     failed: (file: File, index: number, cause: unknown) => void
     start: (file: File, index: number) => void
@@ -70,6 +71,13 @@ export async function uploadInOrder<
   let apply: Action | undefined
   async function uploadFile(file: File, index: number) {
     options.start(file, index)
+    // The toast already settled queued files. Only skip this file if it
+    // hasn't started writing. Once dispatched, report its actual result.
+    function cancelledBeforeWrite() {
+      if (!options.cancelled?.()) return false
+      options.skipped?.(index)
+      return true
+    }
     let target: UploadTarget = targets[index]
     let base = await nameFor(target)
     let name = base
@@ -78,9 +86,11 @@ export async function uploadInOrder<
     let missing = false
     for (;;) {
       options.checkActive()
+      if (cancelledBeforeWrite()) return 'stop' as const
       if (occupied.has(name)) {
         if (!directory && options.resolveConflict) {
           directory = await options.loadDirectory()
+          if (cancelledBeforeWrite()) return 'stop' as const
           addDirectory(directory)
         }
         const version = occupied.get(name)
@@ -108,6 +118,7 @@ export async function uploadInOrder<
             seen.add(candidate)
           }
           options.checkActive()
+          if (cancelledBeforeWrite()) return 'stop' as const
           const choice = await options.resolveConflict({
             filename: name,
             canReplace,
@@ -116,6 +127,7 @@ export async function uploadInOrder<
             ...(missing ? { missing: true } : {}),
           })
           options.checkActive()
+          if (cancelledBeforeWrite()) return 'stop' as const
           action = choice.action
           if (choice.all && moreConflicts) apply = action
         }
@@ -153,13 +165,18 @@ export async function uploadInOrder<
           }
         }
       }
+      if (cancelledBeforeWrite()) return 'stop' as const
       try {
         const result = await options.write(file, target)
         occupied.set(result.path.split('/').at(-1)!, result.version)
         options.uploaded(result, file, index)
         break
       } catch (error) {
-        if (!(error instanceof MediaUploadConflict) || !options.resolveConflict)
+        if (
+          !(error instanceof MediaUploadConflict) ||
+          !options.resolveConflict ||
+          options.cancelled?.()
+        )
           throw error
         name = error.path.split('/').at(-1)!
         if (!suffix) base = name
@@ -172,6 +189,7 @@ export async function uploadInOrder<
 
   for (const [index, file] of files.entries()) {
     options.checkActive()
+    if (options.cancelled?.()) return
     try {
       if ((await uploadFile(file, index)) === 'stop') return
     } catch (error) {

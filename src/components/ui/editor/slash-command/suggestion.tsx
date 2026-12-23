@@ -1,9 +1,11 @@
+import { exitSuggestion } from '@tiptap/suggestion'
 import type { I18n } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 import { ReactRenderer } from '@tiptap/react'
 import type { Editor } from '@tiptap/core'
 import tippy from 'tippy.js'
 import type { Instance as TippyInstance } from 'tippy.js'
+import { canInsertFrame } from '../frame'
 import CommandsList from './commands-list'
 import type {
   CommandsListHandle,
@@ -11,17 +13,17 @@ import type {
   SlashItem,
 } from './commands-list'
 import Code from '@hugeicons/core-free-icons/CodeIcon'
-import FileText from '@hugeicons/core-free-icons/FileTextIcon'
+import CopyLink from '@hugeicons/core-free-icons/CopyLinkIcon'
 import Heading1 from '@hugeicons/core-free-icons/Heading01Icon'
 import Heading2 from '@hugeicons/core-free-icons/Heading02Icon'
 import Heading3 from '@hugeicons/core-free-icons/Heading03Icon'
 import Image from '@hugeicons/core-free-icons/Image01Icon'
+import InsertCenterImage from '@hugeicons/core-free-icons/InsertCenterImageIcon'
 import List from '@hugeicons/core-free-icons/ListIcon'
 import ListOrdered from '@hugeicons/core-free-icons/ListOrderedIcon'
 import Pilcrow from '@hugeicons/core-free-icons/PilcrowIcon'
 import Quote from '@hugeicons/core-free-icons/QuoteIcon'
 import Table from '@hugeicons/core-free-icons/TableIcon'
-import { exitSuggestion } from '@tiptap/suggestion'
 import type { SuggestionOptions as TiptapSuggestionOptions } from '@tiptap/suggestion'
 
 export type ImagePickerUrlResult = {
@@ -57,7 +59,12 @@ export type EditorSnippet = {
   format?: 'html' | 'markdown'
 }
 
+export type EmbedCommand = {
+  aliases: string[]
+  open: (target: ImagePickerContext) => void
+}
 type SuggestionOptions = {
+  embed?: EmbedCommand
   i18n?: I18n
   getSnippets?: () => readonly EditorSnippet[]
   onInsertSnippet?:
@@ -233,7 +240,7 @@ const createSuggestion = (
     const snippets: SlashItem[] = (options.getSnippets?.() ?? []).map(
       (snippet) => ({
         title: snippet.label,
-        icon: FileText,
+        icon: InsertCenterImage,
         command: (context) => options.onInsertSnippet?.(context, snippet),
       }),
     )
@@ -242,10 +249,27 @@ const createSuggestion = (
       .filter(
         (item) => options.enableImages !== false || item.title !== 'Image',
       )
-    return [...commands, ...(!isInTableCell ? snippets : [])].filter((item) =>
-      (item.label && options.i18n ? options.i18n._(item.label) : item.title)
-        .toLowerCase()
-        .includes(query.toLowerCase()),
+    const embed = options.embed
+    if (embed && canInsertFrame(editor))
+      commands.push({
+        title: 'Embed',
+        label: msg({ message: 'Embed' }),
+        icon: CopyLink,
+        command: (context) => {
+          exitSuggestion(context.editor.view)
+          embed.open(context)
+        },
+      })
+    return [...commands, ...(!isInTableCell ? snippets : [])].filter(
+      (item) =>
+        (item.title === 'Embed' &&
+          embed &&
+          [...embed.aliases, 'embed'].some((alias) =>
+            alias.toLowerCase().includes(query.toLowerCase()),
+          )) ||
+        (item.label && options.i18n ? options.i18n._(item.label) : item.title)
+          .toLowerCase()
+          .includes(query.toLowerCase()),
     )
   },
 
