@@ -874,6 +874,11 @@ msgstr "Actions for {0}"
 msgid "Actions for {title}"
 msgstr "Actions for {title}"
 
+#. placeholder {0}: index + 1
+#: ../components/structured-content-field.tsx
+msgid "Actions for item {0}"
+msgstr "Actions for item {0}"
+
 #. placeholder {0}: run.id
 #: ../features/admin/actions-page.tsx
 msgid "Actions for run {0}"
@@ -2514,6 +2519,7 @@ msgid "Drop files into “{folder}”"
 msgstr "Drop files into “{folder}”"
 
 #: ../components/file-editor-menu.tsx
+#: ../components/structured-content-field.tsx
 #: ../features/collections/collection-table.tsx
 msgid "Duplicate"
 msgstr "Duplicate"
@@ -3256,6 +3262,14 @@ msgstr "Import…"
 #: ../features/admin/action-run-status.tsx
 msgid "In progress"
 msgstr "In progress"
+
+#: ../components/structured-content-field.tsx
+msgid "Insert above"
+msgstr "Insert above"
+
+#: ../components/structured-content-field.tsx
+msgid "Insert below"
+msgstr "Insert below"
 
 #: ../features/dashboard/repository-dashboard.tsx
 msgid "Install GitHub App"
@@ -4795,8 +4809,8 @@ msgstr "Remove item"
 
 #. placeholder {0}: index + 1
 #: ../components/structured-content-field.tsx
-msgid "Remove item {0}"
-msgstr "Remove item {0}"
+#~ msgid "Remove item {0}"
+#~ msgstr "Remove item {0}"
 
 #: ../components/ui/editor/index.tsx
 msgid "Remove link"
@@ -5009,8 +5023,8 @@ msgstr "Reset block"
 
 #. placeholder {0}: index + 1
 #: ../components/structured-content-field.tsx
-msgid "Reset block in item {0}"
-msgstr "Reset block in item {0}"
+#~ msgid "Reset block in item {0}"
+#~ msgstr "Reset block in item {0}"
 
 #: ../features/dashboard/repository-selector.tsx
 msgid "Reset search"
@@ -5940,8 +5954,8 @@ msgid "This removes the item and all of its nested fields."
 msgstr "This removes the item and all of its nested fields."
 
 #: ../components/structured-content-field.tsx
-msgid "This removes the item from the list."
-msgstr "This removes the item from the list."
+#~ msgid "This removes the item from the list."
+#~ msgstr "This removes the item from the list."
 
 #: ../features/repository/repository-unavailable-error.tsx
 msgid "This repository may not exist, or you may not have access to it."

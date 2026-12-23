@@ -54,26 +54,14 @@ test('group headers avoid duplicate metadata and retain fields after opening', a
   await expect(editor).toContainText('Hello')
   await expect(layout.getByText('Required', { exact: true })).toHaveCount(0)
   await expect(layout.getByText('Widget', { exact: true })).toHaveCount(1)
-  const clearBlock = layout.getByRole('button', {
-    name: 'Reset block in item 1',
-    exact: true,
-  })
-  await clearBlock.hover()
-  await expect(
-    page.getByRole('tooltip', { name: 'Reset block', exact: true }),
-  ).toBeVisible()
-  await clearBlock.click()
+  const menu = layout.getByRole('button', { name: 'Actions for item 1' })
+  await menu.click()
+  await page.getByRole('menuitem', { name: 'Reset block' }).click()
   await expect(page.getByRole('alertdialog')).toContainText('Reset this block?')
   await page.getByRole('button', { name: 'Cancel', exact: true }).click()
-  const remove = layout.getByRole('button', {
-    name: 'Remove item 1',
-    exact: true,
-  })
-  await remove.hover()
-  await expect(
-    page.getByRole('tooltip', { name: 'Remove item', exact: true }),
-  ).toBeVisible()
-  await remove.click()
+  await expect(menu).toBeFocused()
+  await menu.click()
+  await page.getByRole('menuitem', { name: 'Remove item' }).click()
   await expect(page.getByRole('alertdialog')).toBeVisible()
   await page.getByRole('button', { name: 'Cancel', exact: true }).click()
   await editor.evaluate((node) =>
@@ -90,22 +78,20 @@ test('reset clears block fields while remove deletes the list item', async ({
 }) => {
   await page.goto('/github/pagescms/fixture/main/file/groups')
   await page.waitForLoadState('networkidle')
-  const reset = page.getByRole('button', {
-    name: 'Reset block in item 1',
-    exact: true,
-  })
-  const remove = page.getByRole('button', {
-    name: 'Remove item 1',
-    exact: true,
-  })
+  const menu = page.getByRole('button', { name: 'Actions for item 1' })
+  const reset = page.getByRole('menuitem', { name: 'Reset block' })
+  const remove = page.getByRole('menuitem', { name: 'Remove item' })
+  await menu.click()
   const save = page.getByRole('button', { name: 'Save', exact: true })
   await reset.click()
   await page
     .getByRole('alertdialog')
     .getByRole('button', { name: 'Reset', exact: true })
     .click()
+  await menu.click()
   await expect(reset).toHaveCount(0)
   await expect(remove).toBeVisible()
+  await page.keyboard.press('Escape')
   await page
     .locator('[data-slot="collapsible"]')
     .nth(1)
@@ -132,15 +118,16 @@ test('reset clears block fields while remove deletes the list item', async ({
   await page.reload()
   await page.waitForLoadState('networkidle')
   await expect(
-    page.getByRole('button', { name: 'Remove item 2', exact: true }),
+    page.getByRole('button', { name: 'Actions for item 2', exact: true }),
   ).toBeVisible()
+  await menu.click()
   await remove.click()
   await page
     .getByRole('alertdialog')
     .getByRole('button', { name: 'Remove', exact: true })
     .click()
   await expect(
-    page.getByRole('button', { name: 'Remove item 2', exact: true }),
+    page.getByRole('button', { name: 'Actions for item 2', exact: true }),
   ).toHaveCount(0)
   await save.click()
   await expect(save).toBeDisabled()
@@ -148,7 +135,7 @@ test('reset clears block fields while remove deletes the list item', async ({
   await page.reload()
   await page.waitForLoadState('networkidle')
   await expect(
-    page.getByRole('button', { name: 'Remove item 2', exact: true }),
+    page.getByRole('button', { name: 'Actions for item 2', exact: true }),
   ).toHaveCount(0)
   await page
     .locator('[data-slot="collapsible"]')
@@ -156,4 +143,64 @@ test('reset clears block fields while remove deletes the list item', async ({
     .getByRole('button', { name: 'Item #1', exact: true })
     .click()
   await expect(body).toHaveText('Second retained')
+})
+
+test('duplicates a block independently and preserves the original on save', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/main/file/groups')
+  const layout = page.locator('[data-field-path="layout"]')
+  await expect(
+    page
+      .locator('[data-field-path="authors"]')
+      .getByRole('button', { name: /Actions for item/ }),
+  ).toHaveCount(0)
+  await layout
+    .getByRole('button', { name: 'Actions for item 1' })
+    .press('Enter')
+  await page.getByRole('menuitem', { name: 'Duplicate' }).press('Enter')
+  const headings = page.getByRole('textbox', { name: 'Block heading' })
+  await expect(headings).toHaveValue('First block')
+  await headings.fill('Copy')
+  await layout.getByRole('button', { name: 'Item #1', exact: true }).click()
+  await expect(headings.first()).toHaveValue('First block')
+  const save = page.getByRole('button', { name: 'Save', exact: true })
+  await save.click()
+  await expect(save).toHaveAttribute('aria-busy', 'false')
+  await expect(save).toBeDisabled()
+  await page.reload()
+  await layout.getByRole('button', { name: 'Expand all' }).click()
+  await expect(headings.first()).toHaveValue('First block')
+  await expect(headings.last()).toHaveValue('Copy')
+})
+
+test('inserts above and below scalar rows and respects list limits on mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/github/pagescms/fixture/main/file/regression-controls')
+  const list = page.locator('[data-field-path="numbers"]')
+  const inputs = list.locator('input')
+  await expect(inputs).toHaveCount(2)
+  const menu = list.getByRole('button', {
+    name: 'Actions for item 1',
+    exact: true,
+  })
+  const original = await inputs.first().inputValue()
+  await menu.click()
+  await page.getByRole('menuitem', { name: 'Insert above' }).click()
+  await expect(inputs).toHaveCount(3)
+  await expect(inputs.nth(1)).toHaveValue(original)
+  await inputs.first().fill('90')
+  await menu.click()
+  await page.getByRole('menuitem', { name: 'Insert below' }).click()
+  await expect(inputs).toHaveCount(4)
+  await expect(inputs.first()).toHaveValue('90')
+  await expect(inputs.nth(2)).toHaveValue(original)
+  await menu.click()
+  for (const name of ['Insert above', 'Insert below', 'Duplicate'])
+    await expect(page.getByRole('menuitem', { name })).toBeDisabled()
+  await expect(
+    page.getByRole('menuitem', { name: 'Remove item' }),
+  ).toBeEnabled()
 })

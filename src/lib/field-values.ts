@@ -336,14 +336,32 @@ export function structuredListIssues(
   return errors
 }
 
-function normalizedDefault(field: Field, value: JsonValue): JsonValue {
+export function duplicateListItem(field: JsonObject, item: JsonValue) {
+  return copyFieldValue({ ...field, list: false }, item, 'duplicate')
+}
+
+function copyFieldValue(
+  field: Field,
+  value: JsonValue,
+  mode: 'default' | 'duplicate',
+): JsonValue {
+  if (mode === 'duplicate' && field.localized && isRecord(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([locale, child]) => [
+        locale,
+        copyFieldValue({ ...field, localized: false }, child, mode),
+      ]),
+    )
+  }
   if (field.list && Array.isArray(value))
     return value.map((item) =>
-      normalizedDefault({ ...field, list: false }, item),
+      copyFieldValue({ ...field, list: false }, item, mode),
     )
   if (customFieldDefinition(String(field.type ?? field.component)))
     return structuredClone(value)
-  if (field.type === 'date')
+  if (mode === 'duplicate' && field.type === 'uuid' && value)
+    return crypto.randomUUID()
+  if (mode === 'default' && field.type === 'date')
     return transformDateValue(value, field, 'read') as JsonValue
   if (!isRecord(value)) return structuredClone(value)
   let fields = field.fields
@@ -361,7 +379,7 @@ function normalizedDefault(field: Field, value: JsonValue): JsonValue {
       typeof child.name === 'string' &&
       child.name in result
     )
-      result[child.name] = normalizedDefault(child, result[child.name])
+      result[child.name] = copyFieldValue(child, result[child.name], mode)
   }
   return result
 }
@@ -386,7 +404,7 @@ export function initializeStructuredContent(
         ? candidate.list.default
         : candidate.default
     if (value !== undefined)
-      value = normalizedDefault(candidate, value as JsonValue)
+      value = copyFieldValue(candidate, value as JsonValue, 'default')
     if (value === undefined) {
       const custom = customFieldDefinition(
         String(candidate.type ?? candidate.component),

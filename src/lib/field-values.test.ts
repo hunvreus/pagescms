@@ -1,3 +1,4 @@
+import type { JsonObject } from '#/shared/json'
 import {
   validateStructuredContent,
   validateStructuredList,
@@ -5,6 +6,7 @@ import {
 import { describe, expect, it } from 'vitest'
 
 import {
+  duplicateListItem,
   initializeStructuredContent,
   sanitizeStructuredContent,
 } from './field-values'
@@ -289,4 +291,35 @@ describe('structured field values', () => {
       sections: [{ _block: 'copy', enabled: false }, { title: 'Kept' }],
     })
   })
+})
+
+it('copies the active block and renews only UUID fields, including nested lists', () => {
+  const field: JsonObject = {
+    type: 'block',
+    blockKey: 'kind',
+    list: true,
+    blocks: [
+      {
+        name: 'card',
+        fields: [
+          { name: 'ids', type: 'uuid', list: true },
+          { name: 'title', type: 'string' },
+        ],
+      },
+    ],
+  }
+  const item = {
+    kind: 'card',
+    ids: ['original', ''],
+    title: 'Leave me',
+    extra: { flag: true },
+  }
+  const copy = duplicateListItem(field, item)
+  expect(copy).toEqual({
+    ...item,
+    ids: [expect.stringMatching(/^[a-f0-9-]{36}$/), ''],
+  })
+  expect(item.ids[0]).toBe('original')
+  if (copy && typeof copy === 'object' && !Array.isArray(copy))
+    expect(copy.extra).not.toBe(item.extra)
 })

@@ -522,6 +522,69 @@ export function createGitHubApi(
     return { revision: commit, entries: result }
   }
 
+  async function* readObjects(
+    owner: string,
+    repo: string,
+    revision: string,
+    paths: string[],
+    kind: 'Blob' | 'Tree',
+    fields: string,
+  ): AsyncGenerator<[string, unknown]> {
+    const uniquePaths = [...new Set(paths)]
+
+    for (let offset = 0; offset < uniquePaths.length; offset += 50) {
+      const chunk = uniquePaths.slice(offset, offset + 50)
+      if (binding && !binding.nodeId)
+        throw new Error('GitHub repository node ID is unavailable')
+      const variables: Record<string, string> = binding
+        ? { nodeId: binding.nodeId! }
+        : { owner, repo }
+      chunk.forEach((path, index) => {
+        variables[`exp${index}`] = `${revision}:${path}`
+      })
+      const response = await fetcher(`${GITHUB_API_URL}/graphql`, {
+        method: 'POST',
+        headers: {
+          accept: 'application/vnd.github+json',
+          authorization: `Bearer ${token}`,
+          'content-type': 'application/json',
+          'user-agent': 'pagescms',
+        },
+        body: JSON.stringify({
+          query: `query ${kind === 'Tree' ? 'PagesCmsDirectoryMetadata' : 'PagesCmsChangedFiles'}(${binding ? '$nodeId: ID!' : '$owner: String!, $repo: String!'}, ${chunk.map((_, i) => `$exp${i}: String!`).join(', ')}) {
+              ${binding ? 'repository: node(id: $nodeId) { ... on Repository {' : 'repository(owner: $owner, name: $repo) {'}
+                ${chunk.map((_, i) => `file${i}: object(expression: $exp${i}) { ... on ${kind} { ${fields} } }`).join('\n')}
+              ${binding ? '} }' : '}'}
+            }`,
+          variables,
+        }),
+      })
+      const payload = requiredRecord(
+        await response.json().catch(() => ({})),
+        'GraphQL response',
+      )
+      if (
+        !response.ok ||
+        (Array.isArray(payload.errors) && payload.errors.length)
+      ) {
+        const first = Array.isArray(payload.errors) ? payload.errors[0] : null
+        throw new GitHubApiError(
+          isRecord(first) && typeof first.message === 'string'
+            ? first.message
+            : 'Could not retrieve changed files',
+          response.ok ? 400 : response.status,
+        )
+      }
+      const repository = requiredRecord(
+        requiredRecord(payload.data, 'GraphQL data').repository,
+        'GraphQL repository',
+      )
+      for (const [index, path] of chunk.entries()) {
+        yield [path, repository[`file${index}`]]
+      }
+    }
+  }
+
   const api = {
     source: DEFAULT_REPOSITORY_SOURCE,
     async listInstallations(): Promise<GitHubInstallation[]> {
@@ -804,78 +867,66 @@ export function createGitHubApi(
       includeContent = true,
       allowTruncated = false,
     ): Promise<GitHubDirectoryEntry[]> {
-      const uniquePaths = [...new Set(paths)]
       const entries: GitHubDirectoryEntry[] = []
-      for (let offset = 0; offset < uniquePaths.length; offset += 50) {
-        const chunk = uniquePaths.slice(offset, offset + 50)
-        if (binding && !binding.nodeId)
-          throw new Error('GitHub repository node ID is unavailable')
-        const variables: Record<string, string> = binding
-          ? { nodeId: binding.nodeId! }
-          : { owner, repo }
-        chunk.forEach((path, index) => {
-          variables[`exp${index}`] = `${revision}:${path}`
+      const fields = `oid byteSize ${includeContent ? 'text isTruncated' : ''}`
+      for await (const [path, blob] of readObjects(
+        owner,
+        repo,
+        revision,
+        paths,
+        'Blob',
+        fields,
+      )) {
+        // Missing/non-blob paths require directory reconciliation; never invent a deletion.
+        if (blob === null || (isRecord(blob) && !blob.oid)) continue
+        const file = requiredRecord(blob, 'GraphQL blob')
+        entries.push({
+          type: 'file',
+          name: path.slice(path.lastIndexOf('/') + 1),
+          path,
+          sha: requiredString(file.oid, 'blob sha'),
+          size: typeof file.byteSize === 'number' ? file.byteSize : null,
+          content: !includeContent
+            ? null
+            : allowTruncated
+              ? typeof file.text === 'string'
+                ? file.text
+                : null
+              : await blobText(owner, repo, file),
+          downloadUrl: null,
         })
-        const response = await fetcher(`${GITHUB_API_URL}/graphql`, {
-          method: 'POST',
-          headers: {
-            accept: 'application/vnd.github+json',
-            authorization: `Bearer ${token}`,
-            'content-type': 'application/json',
-            'user-agent': 'pagescms',
-          },
-          body: JSON.stringify({
-            query: `query PagesCmsChangedFiles(${binding ? '$nodeId: ID!' : '$owner: String!, $repo: String!'}, ${chunk.map((_, i) => `$exp${i}: String!`).join(', ')}) {
-              ${binding ? 'repository: node(id: $nodeId) { ... on Repository {' : 'repository(owner: $owner, name: $repo) {'}
-                ${chunk.map((_, i) => `file${i}: object(expression: $exp${i}) { ... on Blob { oid byteSize ${includeContent ? 'text isTruncated' : ''} } }`).join('\n')}
-              ${binding ? '} }' : '}'}
-            }`,
-            variables,
-          }),
-        })
-        const payload = requiredRecord(
-          await response.json().catch(() => ({})),
-          'GraphQL response',
-        )
-        if (
-          !response.ok ||
-          (Array.isArray(payload.errors) && payload.errors.length)
-        ) {
-          const first = Array.isArray(payload.errors) ? payload.errors[0] : null
-          throw new GitHubApiError(
-            isRecord(first) && typeof first.message === 'string'
-              ? first.message
-              : 'Could not retrieve changed files',
-            response.ok ? 400 : response.status,
-          )
-        }
-        const repository = requiredRecord(
-          requiredRecord(payload.data, 'GraphQL data').repository,
-          'GraphQL repository',
-        )
-        for (const [index, path] of chunk.entries()) {
-          const blob = repository[`file${index}`]
-          // Missing/non-blob paths require directory reconciliation; never invent a deletion.
-          if (blob === null || (isRecord(blob) && !blob.oid)) continue
-          const file = requiredRecord(blob, 'GraphQL blob')
-          entries.push({
-            type: 'file',
-            name: path.slice(path.lastIndexOf('/') + 1),
-            path,
-            sha: requiredString(file.oid, 'blob sha'),
-            size: typeof file.byteSize === 'number' ? file.byteSize : null,
-            content: !includeContent
-              ? null
-              : allowTruncated
-                ? typeof file.text === 'string'
-                  ? file.text
-                  : null
-                : await blobText(owner, repo, file),
-            downloadUrl: null,
-          })
-        }
       }
       return entries
+    },
+
+    async getDirectoryMetadata(
+      owner: string,
+      repo: string,
+      revision: string,
+      paths: string[],
+    ) {
+      const result = new Map<string, { name: string; type: 'dir' | 'file' }[]>()
+      for await (const [path, tree] of readObjects(
+        owner,
+        repo,
+        revision,
+        paths,
+        'Tree',
+        'entries { name type }',
+      )) {
+        if (!isRecord(tree) || !Array.isArray(tree.entries)) continue
+        result.set(
+          path,
+          tree.entries.map((value) => {
+            const entry = requiredRecord(value, 'tree entry')
+            return {
+              name: requiredString(entry.name, 'entry name'),
+              type: entry.type === 'blob' ? 'file' : 'dir',
+            }
+          }),
+        )
+      }
+      return result
     },
 
     async getDirectory(
