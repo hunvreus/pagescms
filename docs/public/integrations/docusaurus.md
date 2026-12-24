@@ -7,9 +7,14 @@ This example edits one folder in the current docs. Replace `docs/guides` with yo
 
 ## Configure the collection
 
-[Connect the repository](/docs/quick-start/#1-open-your-repository) and add this to `.pages.yml` at its root. If you already have a configuration, add the collection under `content` and check the media paths.
+[Connect the repository](/docs/quick-start/#1-open-your-repository) and add the example to `.pages.yml` at the repository root. If you already have a configuration, add the collection under `content` and check the media paths.
+
+This example leaves `id` and `slug` out of the form. It enables [content merging](/docs/configuration/settings/#content-merging) to keep those keys when you edit a title. This setting applies across the configuration. If you already have a `settings` section, add `merge: true` under its `content` key. Omit it if the form covers all the metadata you need.
 
 ```yaml title=".pages.yml"
+settings:
+  content:
+    merge: true
 media:
   input: static/img/uploads
   output: /img/uploads

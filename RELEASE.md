@@ -8,6 +8,12 @@ The [release workflow](.github/workflows/release.yml) publishes both npm package
 2. Open a separate release PR. Finalize the changelog, update both package manifests and the version in `packages/create-pagescms/create.mjs`, then run `pnpm reference:build`. Review and commit the generated changes.
 3. After merge, wait for successful CI on the exact `main` commit you intend to tag.
 
+## Review release notes
+
+Follow the 3.6.0 entry in `CHANGELOG.md`. Below the dated version heading, write a short title and group concise bullets under **What’s new**, **What’s changed** and **What’s fixed**. Omit empty sections. Include **How to upgrade** with any migration or configuration steps.
+
+Preview with `node scripts/release-notes.mjs X.Y.Z`. The first line becomes the GitHub title. The remaining lines become the release body and Discord announcement. The comparison link is automatic.
+
 ## Publish and verify
 
 Push the approved tag in `X.Y.Z` format on that commit. The workflow reuses the tested artifacts from that commit's CI run when available. Otherwise it runs CI and packs both packages again.

@@ -32,7 +32,7 @@ npx skills add hunvreus/pagescms --skill pages-cms
 Ask your agent to set up Pages CMS for the posts and images in your site. Review the paths and fields before committing. You can also paste this prompt directly into Claude Code, Cursor or Codex.
 
 ```text
-Read https://pagescms.org/docs/reference.md. Then inspect this repository, find where its content and media live, and write a .pages.yml at the root so editors can manage them in Pages CMS. Use only the fields and options documented there and keep existing files where they are. When you are done, ask me to review and commit .pages.yml, then open an existing entry in Pages CMS to check the configuration.
+Read https://pagescms.org/docs/reference.md. Then inspect this repository, find where its content and media live, and write a .pages.yml at the root so editors can manage them in Pages CMS. Use only the fields and options documented there and keep existing files where they are. Check whether any keys would be lost on save. If so, explain the configuration-wide effect of settings.content.merge before enabling it. Objects using i18n.scheme: fields already preserve unconfigured keys. Flag any existing settings that conflict with this. When you are done, ask me to review and commit .pages.yml, then open an existing entry in Pages CMS to check the configuration.
 ```
 
 After committing the configuration, continue to [step 4](#4-save-and-edit).
@@ -92,7 +92,9 @@ Save the configuration in Pages CMS.
 
 ## 4. Save and edit
 
-Open a collection in Pages CMS, such as **Posts** in the example above. Check that an existing entry shows the right values, then edit it and choose **Save**. The change is committed to the branch, and your site rebuilds as it does for any other push.
+The example covers every key in the sample post. Before editing your own files, check for extra keys. Saving removes unconfigured keys by default, except in objects using `i18n.scheme: fields`. Add any missing fields or review the [content merging options](/docs/configuration/settings/#content-merging) before saving.
+
+On a test branch, open a collection in Pages CMS, such as **Posts** in the example above. Check that an existing entry shows the right values, then edit it and choose **Save**. Inspect the commit on GitHub and confirm that only the intended values changed. Your site rebuilds as it does for any other push.
 
 ## Next
 

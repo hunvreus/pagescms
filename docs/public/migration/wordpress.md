@@ -37,6 +37,8 @@ command. Leave existing files intact. Do not commit, push or deploy.
 
 ## Check the result
 
+Before editing, compare the configured fields with the exported file. Objects using `i18n.scheme: fields` already preserve unconfigured keys. For other objects, add missing fields or enable [content merging](/docs/configuration/settings/#content-merging) to keep those keys. Check the first commit on a branch.
+
 Build locally. Compare the post with the screenshot, including the cover, captions and links. Apply the reviewed [configuration](/docs/configuration/) on your test branch. Edit the title in Pages CMS, save and check that the body and URL stay intact.
 
 Before moving the rest, decide how to handle pages, custom post types and comments. Keep a list of old URLs and test redirects for every path that changes. Keep the WordPress site available until the replacement passes those checks.

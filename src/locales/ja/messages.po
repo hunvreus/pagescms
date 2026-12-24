@@ -2247,6 +2247,14 @@ msgstr "下書きを破棄"
 msgid "Discard local draft?"
 msgstr "ローカルの下書きを破棄しますか？"
 
+#: ../features/drafts/draft-save-button.tsx
+msgid "Discard previous draft"
+msgstr "以前の下書きを破棄"
+
+#: ../features/drafts/draft-discard-dialog.tsx
+msgid "Discard previous draft?"
+msgstr "以前の下書きを破棄しますか？"
+
 #: ../features/drafts/draft-discard-dialog.tsx
 msgid "Discard your unsaved changes from this browser. This cannot be undone. Saved content in your project will not change."
 msgstr "このブラウザーに保存されている未保存の変更を破棄します。この操作は元に戻せません。プロジェクト内の保存済みコンテンツは変更されません。"
@@ -2308,6 +2316,10 @@ msgstr "ダウンロード"
 #: ../features/drafts/saved-draft-menu.tsx
 msgid "Download draft"
 msgstr "下書きをダウンロード"
+
+#: ../features/drafts/draft-save-button.tsx
+msgid "Download previous draft"
+msgstr "以前の下書きをダウンロード"
 
 #: ../features/drafts/draft-save-button.tsx
 msgid "Draft"
@@ -5285,6 +5297,10 @@ msgstr "ブランチが変更されました。名前の変更をもう一度確
 msgid "The cached configuration is fetched again when needed after clearing."
 msgstr "キャッシュされた設定は、削除後に必要に応じて再取得されます。"
 
+#: ../features/drafts/draft-save-button.tsx
+msgid "The configuration changed. Your previous draft couldn’t be restored. You can keep editing."
+msgstr "設定が変更されたため、以前の下書きを復元できませんでした。編集は続けられます。"
+
 #: ../features/settings/user-settings.tsx
 msgid "The connected GitHub account was not found."
 msgstr "接続された GitHub アカウントが見つかりませんでした。"
@@ -5582,6 +5598,10 @@ msgstr "このページはこのプロジェクトに存在しません。削除
 #: ../features/content/unavailable-entry.tsx
 #~ msgid "This page may have been moved or deleted. You still have a draft in this browser."
 #~ msgstr "このページは移動または削除された可能性があります。このブラウザーには下書きが残っています。"
+
+#: ../features/drafts/draft-discard-dialog.tsx
+msgid "This permanently removes the previous draft from this browser. Your current edits won’t change."
+msgstr "以前の下書きはこのブラウザーから完全に削除されます。現在の編集内容は保持されます。"
 
 #: known-errors.ts
 msgid "This picture could not be read."

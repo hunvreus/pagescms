@@ -3,7 +3,7 @@ title: File formats
 description: How Pages CMS reads and writes Markdown, YAML, JSON, TOML and source files.
 ---
 
-Pages CMS picks a format from the file extension, so you rarely need to set one. Set `format` on a collection or file only to override the guess.
+For a single file, Pages CMS infers the format from the extension in `path`. For a collection, it uses the filename template, which defaults to a `.md` extension. It doesn’t scan the folder to determine the format. For a collection of JSON files, set `format: json` or use a `filename` ending in `.json`.
 
 ## Inferred formats
 

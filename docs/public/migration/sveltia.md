@@ -9,7 +9,7 @@ Start with the GitHub branch that contains your site. If Sveltia uses another Gi
 
 1. Create a test branch. Find the YAML file your Sveltia admin page loads, often `admin/config.yml` under the site’s public directory. Use the source file containing `collections` or `singletons`.
 2. Open that branch as a project manager in Pages CMS. In **Configuration**, copy any unsaved changes somewhere safe, then choose **Import…** in the setup panel or the **⋮** menu.
-3. Upload the YAML file or paste its contents and choose **Import**. The result replaces the editor draft. Review it before choosing **Save**, which commits `.pages.yml`.
+3. Upload the YAML file or paste its contents and choose **Import**. The result replaces the editor draft. If existing files contain keys you need to keep outside the form, enable [content merging](/docs/configuration/settings/#content-merging) in the draft. Review it before choosing **Save**, which commits `.pages.yml`.
 
 ## Convert a file collection
 
@@ -27,7 +27,12 @@ collections:
 
 Pages CMS gives the file its own entry. The group and file names become `site-home`. The title stays optional.
 
-```yaml
+Suppose `data/home.yml` also contains a `subtitle` that editors should leave untouched. The imported form only includes `title`. The example below adds [content merging](/docs/configuration/settings/#content-merging) to preserve `subtitle` on save. This setting applies across the configuration. If the draft already has a `settings` section, add `merge: true` under its `content` key. Omit it if `title` is the only key.
+
+```yaml title=".pages.yml"
+settings:
+  content:
+    merge: true
 content:
   - name: site-home
     label: home

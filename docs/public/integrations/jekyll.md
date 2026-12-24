@@ -7,7 +7,9 @@ Jekyll reads `_posts` and derives the date from each filename. This example crea
 
 ## Configure the collection
 
-[Connect the repository](/docs/quick-start/#1-open-your-repository) and add this to `.pages.yml` at its root. If you already have a configuration, add the collection under `content` and check the media paths.
+[Connect the repository](/docs/quick-start/#1-open-your-repository) and add the example to `.pages.yml` at the repository root. If you already have a configuration, add the collection under `content` and check the media paths.
+
+If existing posts have additional keys such as `date` or `permalink`, add them to `fields` or enable [content merging](/docs/configuration/settings/#content-merging) before editing.
 
 ```yaml title=".pages.yml"
 media:

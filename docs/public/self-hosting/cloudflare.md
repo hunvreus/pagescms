@@ -38,10 +38,11 @@ Leave the other generated settings as they are.
 ```bash
 npm run setup:github-app -- --base-url cms.example.com --output terminal
 npx wrangler secret put BETTER_AUTH_SECRET
+npx wrangler secret put CRYPTO_KEY
 npx wrangler secret put GITHUB_APP_PRIVATE_KEY
 ```
 
-Generate `BETTER_AUTH_SECRET` with `openssl rand -base64 32`, then add each GitHub App credential the same way. See [Environment variables](/docs/self-hosting/environment-variables/). Never put secrets in `wrangler.jsonc`.
+Enter the values from setup when prompted. Add the remaining GitHub App credentials the same way. When upgrading, keep your existing `BETTER_AUTH_SECRET` and `CRYPTO_KEY`. See [Environment variables](/docs/self-hosting/environment-variables/). Never put secrets in `wrangler.jsonc`.
 
 To enable the instance-wide Admin page, add `ADMIN_EMAILS` as a Worker variable or secret containing your verified sign-in email. Separate multiple addresses with commas. If it is unset, no one is an instance administrator.
 

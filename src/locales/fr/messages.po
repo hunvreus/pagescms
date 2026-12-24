@@ -2443,6 +2443,14 @@ msgstr "Abandonner le brouillon"
 msgid "Discard local draft?"
 msgstr "Abandonner le brouillon local ?"
 
+#: ../features/drafts/draft-save-button.tsx
+msgid "Discard previous draft"
+msgstr "Supprimer le brouillon précédent"
+
+#: ../features/drafts/draft-discard-dialog.tsx
+msgid "Discard previous draft?"
+msgstr "Supprimer le brouillon précédent ?"
+
 #: ../features/drafts/draft-discard-dialog.tsx
 msgid "Discard your unsaved changes from this browser. This cannot be undone. Saved content in your project will not change."
 msgstr "Abandonnez les modifications non enregistrées de ce navigateur. Cette action est irréversible. Le contenu enregistré dans votre projet ne sera pas modifié."
@@ -2508,6 +2516,10 @@ msgstr "Télécharger"
 #: ../features/drafts/saved-draft-menu.tsx
 msgid "Download draft"
 msgstr "Télécharger le brouillon"
+
+#: ../features/drafts/draft-save-button.tsx
+msgid "Download previous draft"
+msgstr "Télécharger le brouillon précédent"
 
 #: ../features/drafts/draft-save-button.tsx
 msgid "Draft"
@@ -5658,6 +5670,10 @@ msgstr "La branche a changé. Vérifiez et confirmez à nouveau le renommage."
 msgid "The cached configuration is fetched again when needed after clearing."
 msgstr "La configuration en cache sera récupérée à nouveau au besoin après sa suppression."
 
+#: ../features/drafts/draft-save-button.tsx
+msgid "The configuration changed. Your previous draft couldn’t be restored. You can keep editing."
+msgstr "La configuration a changé. Impossible de restaurer le brouillon précédent. Vous pouvez continuer à modifier le contenu."
+
 #: ../features/settings/user-settings.tsx
 msgid "The connected GitHub account was not found."
 msgstr "Le compte GitHub connecté est introuvable."
@@ -5979,6 +5995,10 @@ msgstr "Cette page n’existe pas dans ce projet. Elle a peut-être été suppri
 #: ../features/content/unavailable-entry.tsx
 #~ msgid "This page may have been moved or deleted. You still have a draft in this browser."
 #~ msgstr "Cette page a peut-être été déplacée ou supprimée. Vous avez encore un brouillon dans ce navigateur."
+
+#: ../features/drafts/draft-discard-dialog.tsx
+msgid "This permanently removes the previous draft from this browser. Your current edits won’t change."
+msgstr "Le brouillon précédent sera définitivement supprimé de ce navigateur. Vos modifications actuelles seront conservées."
 
 #: known-errors.ts
 msgid "This picture could not be read."

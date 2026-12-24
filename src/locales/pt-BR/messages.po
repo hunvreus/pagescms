@@ -2357,6 +2357,14 @@ msgstr "Descartar rascunho"
 msgid "Discard local draft?"
 msgstr "Descartar o rascunho local?"
 
+#: ../features/drafts/draft-save-button.tsx
+msgid "Discard previous draft"
+msgstr "Descartar rascunho anterior"
+
+#: ../features/drafts/draft-discard-dialog.tsx
+msgid "Discard previous draft?"
+msgstr "Descartar o rascunho anterior?"
+
 #: ../features/drafts/draft-discard-dialog.tsx
 msgid "Discard your unsaved changes from this browser. This cannot be undone. Saved content in your project will not change."
 msgstr "Descarte as alterações não salvas deste navegador. Isto não pode ser desfeito. O conteúdo salvo em seu projeto não será alterado."
@@ -2422,6 +2430,10 @@ msgstr "Baixar"
 #: ../features/drafts/saved-draft-menu.tsx
 msgid "Download draft"
 msgstr "Baixar rascunho"
+
+#: ../features/drafts/draft-save-button.tsx
+msgid "Download previous draft"
+msgstr "Baixar rascunho anterior"
 
 #: ../features/drafts/draft-save-button.tsx
 msgid "Draft"
@@ -5496,6 +5508,10 @@ msgstr "O branch mudou. Revise e confirme a renomeação novamente."
 msgid "The cached configuration is fetched again when needed after clearing."
 msgstr "A configuração em cache será obtida novamente quando necessário após a limpeza."
 
+#: ../features/drafts/draft-save-button.tsx
+msgid "The configuration changed. Your previous draft couldn’t be restored. You can keep editing."
+msgstr "A configuração mudou. Não foi possível restaurar o rascunho anterior. Você pode continuar editando."
+
 #: ../features/settings/user-settings.tsx
 msgid "The connected GitHub account was not found."
 msgstr "A conta GitHub conectada não foi encontrada."
@@ -5805,6 +5821,10 @@ msgstr "Esta página não existe neste projeto. Ela pode ter sido removida ou re
 #: ../features/content/unavailable-entry.tsx
 #~ msgid "This page may have been moved or deleted. You still have a draft in this browser."
 #~ msgstr "Esta página pode ter sido movida ou excluída. Você ainda tem um rascunho neste navegador."
+
+#: ../features/drafts/draft-discard-dialog.tsx
+msgid "This permanently removes the previous draft from this browser. Your current edits won’t change."
+msgstr "O rascunho anterior será removido permanentemente deste navegador. Suas alterações atuais serão mantidas."
 
 #: known-errors.ts
 msgid "This picture could not be read."

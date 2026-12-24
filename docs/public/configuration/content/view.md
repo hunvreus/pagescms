@@ -32,6 +32,7 @@ description: Choose the columns, sorting, search and layout of a collection list
 | `default.search` | Initial search query.                                                                                                                                                                                                 |
 | `foldersFirst`   | `true` to list folders before entries.                                                                                                                                                                                |
 | `layout`         | `list` (default) or `tree`.                                                                                                                                                                                           |
+| `checkChildren`  | Set to `true` to check for visible children before showing an expand arrow in tree view. Defaults to `false`.                                                                                                         |
 | `node`           | Tree layout settings; see below.                                                                                                                                                                                      |
 
 If you include `name` in `view.fields`, it shows the entry’s `name` field if you define one. Otherwise it shows the filename.

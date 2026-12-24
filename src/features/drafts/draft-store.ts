@@ -88,6 +88,8 @@ export interface ContentDraft<T = unknown> {
   baseSha: string | null
   base: { value: T }
   value: T
+  // Stored atomically with the active edit under the same revision check.
+  previous?: ContentDraft
   pendingSave?: { value: T; baseSha: string | null }
   summary?: EntrySummary
 }
@@ -198,6 +200,7 @@ export async function discardDraft(
   key: string,
   revision: number,
   updatedAt?: number,
+  keepPrevious = false,
 ): Promise<void> {
   const db = await openDatabase()
   return new Promise((resolve, reject) => {
@@ -217,12 +220,28 @@ export async function discardDraft(
         transaction.abort()
         return
       }
+      // Overview discards only the snapshot the user selected.
+      if (keepPrevious && existing?.previous) {
+        const summary = existing.summary && {
+          ...existing.summary,
+          title: existing.previous.summary?.title ?? existing.summary.title,
+          updatedAt: existing.previous.summary?.updatedAt ?? Date.now(),
+        }
+        store.put({
+          ...existing.previous,
+          key,
+          revision: revision + 1,
+          summary,
+        })
+        if (summary) transaction.objectStore('summaries').put(summary)
+        return
+      }
       store.delete(key)
       transaction.objectStore('summaries').delete(key)
     }
     transaction.oncomplete = () => {
       publishDraftChange([key])
-      draftReadCache.set(key, undefined)
+      if (!keepPrevious) draftReadCache.set(key, undefined)
       resolve()
     }
     transaction.onabort = transaction.onerror = () =>

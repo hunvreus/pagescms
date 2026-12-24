@@ -32,6 +32,8 @@ Do not overwrite files, commit, push or deploy.
 
 ## Compare the two pages
 
+Before editing, compare the configured fields with the exported file. Objects using `i18n.scheme: fields` already preserve unconfigured keys. For other objects, add missing fields or enable [content merging](/docs/configuration/settings/#content-merging) to keep those keys. Check the first commit on a branch.
+
 Build the sample from local files. Compare headings, annotations, links, image framing and the author byline with the Sanity version. If Markdown loses a custom block, keep its structured data and add a renderer before converting more posts.
 
 Apply the reviewed [configuration](/docs/configuration/) on the branch and edit the author in Pages CMS. Check the byline on each page that references the author. Keep the dataset and existing query available until the file-based build works independently.

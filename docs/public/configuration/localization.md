@@ -105,6 +105,8 @@ For example, `data/home.json` could contain:
 }
 ```
 
+With `scheme: fields`, saving an existing object preserves unconfigured keys even when [content merging](/docs/configuration/settings/#content-merging) is off. Arrays are still replaced as a whole.
+
 Fields marked `localized: true` hold one value per language; unmarked fields are shared. Where you put `localized` decides the shape:
 
 | `localized: true` on     | Stored as                                      |

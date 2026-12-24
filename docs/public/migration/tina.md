@@ -9,7 +9,9 @@ If your TinaCMS content already lives in GitHub, leave the files in place. Start
 
 On a test branch, open `tina/config.ts` or the schema it imports. Check the collection’s `path`, `format` and any `match` rules against actual files. A collection of `.mdx` posts with YAML front matter and a rich-text field marked `isBody` might look like this in `.pages.yml`.
 
-```yaml
+If your files contain additional metadata, add fields for it or enable [content merging](/docs/configuration/settings/#content-merging) before editing.
+
+```yaml title=".pages.yml"
 content:
   - name: posts
     type: collection

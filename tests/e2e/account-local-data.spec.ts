@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import type { Page } from '@playwright/test'
 import { createClient } from '@libsql/client'
 import { createLibSqlDatabase } from '#/server/db/client'
@@ -191,30 +192,70 @@ test('a browser returning after the session cache expires removes only the prove
   ).not.toBeNull()
 })
 
-test('shows an incompatible draft error and lets the user discard it', async ({
+test('keeps the editor usable while an incompatible draft awaits recovery', async ({
   page,
 }) => {
   await seedLocalData(page, 'content/posts/hello.md')
   await page.goto(
     '/github/pagescms/fixture/main/collection/posts/entry/content/posts/hello.md',
   )
-  await expect(page.getByRole('alert')).toContainText(
-    'The content configuration changed',
-  )
+  const title = page.getByRole('textbox', { name: 'Title', exact: true })
+  const recovery = page.getByRole('dialog', {
+    name: 'Local draft',
+    exact: true,
+  })
+  await expect(recovery).toContainText('The configuration changed')
+  await expect(title).toHaveValue('Hello world')
+  await title.fill('New edit')
   await expect(
-    page.getByRole('textbox', { name: 'Title', exact: true }),
-  ).toHaveCount(0)
+    page.getByRole('button', { name: 'Save', exact: true }),
+  ).toBeEnabled()
+  await expect(recovery).toBeHidden()
   await page
-    .getByRole('dialog', { name: 'Local draft', exact: true })
-    .getByRole('button', { name: 'Discard draft', exact: true })
+    .getByRole('button', { name: 'Local draft: needs attention' })
     .click()
+  await recovery.getByRole('button', { name: 'Discard previous draft' }).click()
   await page
     .getByRole('alertdialog')
     .getByRole('button', { name: 'Discard draft', exact: true })
     .click()
+  await expect(title).toHaveValue('New edit')
   await expect(
-    page.getByRole('textbox', { name: 'Title', exact: true }),
-  ).toHaveValue('Hello world')
+    page.getByRole('button', { name: 'Local draft: needs attention' }),
+  ).toHaveCount(0)
+  await page.reload()
+  await expect(title).toHaveValue('New edit')
+})
+
+test('saving a new edit leaves the incompatible draft available after reload', async ({
+  page,
+}) => {
+  await seedLocalData(page, 'content/posts/hello.md')
+  await page.goto(
+    '/github/pagescms/fixture/main/collection/posts/entry/content/posts/hello.md',
+  )
+  const title = page.getByRole('textbox', { name: 'Title', exact: true })
+  const recovery = page.getByRole('dialog', {
+    name: 'Local draft',
+    exact: true,
+  })
+  await expect(recovery).toContainText('The configuration changed')
+  await title.fill('Updated with new settings')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByText('File saved', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(title).toHaveValue('Updated with new settings')
+  await expect(
+    recovery.getByRole('button', { name: 'Download previous draft' }),
+  ).toBeEnabled()
+  const download = page.waitForEvent('download')
+  await recovery
+    .getByRole('button', { name: 'Download previous draft' })
+    .click()
+  const file = await download
+  expect(JSON.parse(await readFile(await file.path(), 'utf8')).value).toEqual({
+    title: 'playwright-user',
+  })
 })
 
 test('deletion signs out an already open editor tab and prevents drafts being recreated', async ({

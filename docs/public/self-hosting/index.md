@@ -12,7 +12,7 @@ npm create pagescms@latest -- my-cms
 cd my-cms
 ```
 
-Pick a deployment target when prompted: Node.js, Cloudflare Workers, or the experimental Vercel and Netlify adapters. The creator offers to install dependencies, register a GitHub App and set up the local database. Any step you skip is covered below.
+Pick a deployment target when prompted: Node.js, Cloudflare Workers, or the experimental Vercel and Netlify adapters. The creator offers to install dependencies, register a GitHub App and set up the local database. If you skip dependency installation, run `npm install` in the project directory before continuing.
 
 ## 2. Register a GitHub App
 

@@ -87,30 +87,30 @@ for (const width of [320, 390, 1280]) {
       name: 'Local draft',
       exact: true,
     })
-    await expect(recovery).toContainText('The content configuration changed')
+    await expect(recovery).toContainText('The configuration changed')
     const box = await recovery.boundingBox()
     expect(box!.x).toBeGreaterThanOrEqual(15.5)
     expect(box!.x + box!.width).toBeLessThanOrEqual(width - 15.5)
     const download = page.waitForEvent('download')
     await recovery
-      .getByRole('button', { name: 'Download draft', exact: true })
+      .getByRole('button', { name: 'Download previous draft', exact: true })
       .click()
     const path = await (await download).path()
     const backup = JSON.parse(await readFile(path, 'utf8'))
     expect(backup.schema).toBe(original.schema)
     expect(backup.value).toEqual(original.value)
     await recovery
-      .getByRole('button', { name: 'Discard draft', exact: true })
+      .getByRole('button', { name: 'Discard previous draft', exact: true })
       .click()
     const confirmation = page.getByRole('alertdialog', {
-      name: 'Discard local draft?',
+      name: 'Discard previous draft?',
     })
     await confirmation
       .getByRole('button', { name: 'Cancel', exact: true })
       .click()
     await expect(recovery).toBeVisible()
     await recovery
-      .getByRole('button', { name: 'Discard draft', exact: true })
+      .getByRole('button', { name: 'Discard previous draft', exact: true })
       .click()
     await confirmation
       .getByRole('button', { name: 'Discard draft', exact: true })
