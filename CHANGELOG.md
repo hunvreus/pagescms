@@ -38,17 +38,33 @@
 
 ## 3.6.0 - 2026-12-21
 
-### Added
+Image previews, draft recovery and GitHub access fixes
 
-- Self-hosters can use `IMAGE_RESIZE_URL` and `IMAGE_COVER_URL` to serve smaller GitHub images in lists, the media library, image fields and rich text.
+### What’s new
 
-### Fixed
+- Added optional image optimization for GitHub images in lists, media grids, image fields and rich text
+- Added a **Load original image** option when a preview fails
+- Added **Check access** and **Download draft** when a save is blocked by repository permissions
 
-- Keep the GitHub connection placeholder valid while account settings load.
-- Exclude test helpers and generated translation catalogs from the npm package.
-- Keep unsaved entry changes available for download when repository access is lost. Check access again without reloading the editor.
-- Check the current GitHub repository address when managing collaborators. A missing installation now explains how to check GitHub App access.
-- Connecting GitHub from Account or a site template keeps you signed in to your current Pages CMS account. [#394](https://github.com/hunvreus/pagescms/issues/394)
+### What’s changed
+
+- Kept unsaved edits and conflict reviews open when GitHub access changes
+- Stopped removing repositories from Recently visited on temporary GitHub failures
+- Improved error messages for missing GitHub App access, expired credentials and rate limits
+- Added batch permission checks and image preview presets for plugins
+
+### What’s fixed
+
+- Fixed an account switch when linking GitHub from Settings or a site template ([#394](https://github.com/hunvreus/pagescms/issues/394))
+- Fixed collaborator access checks after renaming or transferring a repository
+- Fixed the GitHub loading placeholder in Settings
+- Removed test helpers and generated translation catalogs from the npm package
+
+### How to upgrade
+
+Update `pagescms` to `3.6.0` and redeploy. No database migration is needed from 3.5.0.
+
+[Image previews](https://github.com/hunvreus/pagescms/blob/3.6.0/docs/public/self-hosting/environment-variables.md#image-previews) are optional and disabled by default.
 
 ## 3.5.0 - 2026-12-19
 
