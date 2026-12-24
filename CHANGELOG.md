@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Keep editing after a configuration change prevents a local draft from loading. Download or discard the previous draft from the Draft button.
+
 ## 3.8.0 - 2026-12-23
 
 ### Added

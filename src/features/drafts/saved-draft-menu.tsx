@@ -100,6 +100,7 @@ export function SavedDraftMenu({
             draftKey,
             confirmation.revision,
             confirmation.updatedAt,
+            true,
           )
         }}
       />

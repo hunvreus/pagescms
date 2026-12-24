@@ -10,6 +10,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { formatDistanceToNow } from '#/i18n/dates'
 import { Button } from '#/components/ui/button'
 import { userFacingError } from '#/lib/access-denial'
+import { downloadDraft } from './draft-session'
 import type { DraftState } from './draft-session'
 import { DraftDiscardDialog } from './draft-discard-dialog'
 import { relativeAge } from './relative-age'
@@ -24,8 +25,9 @@ import {
 
 export type DraftControls = Pick<
   DraftState<unknown>,
-  'dirty' | 'ready' | 'savedAt' | 'error' | 'attentionRevision'
+  'previous' | 'dirty' | 'ready' | 'savedAt' | 'error' | 'attentionRevision'
 > & {
+  discardPrevious?: () => Promise<void>
   discard: () => Promise<void>
   download: () => void
 }
@@ -48,14 +50,17 @@ function DraftDetails({
   const isOpen = useRef(false)
   const [open, setOpen] = useState(false)
   isOpen.current = open
-  const [confirmDiscard, setConfirmDiscard] = useState(false)
+  const [confirmDiscard, setConfirmDiscard] = useState<
+    'current' | 'previous' | null
+  >(null)
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30_000)
     return () => clearInterval(timer)
   }, [])
-  const failed = Boolean(draft.error)
-  // A blocked restore has a known incompatible draft even if it has no timestamp.
+  const previous = draft.previous
+  const failed = Boolean(draft.error || previous)
+  const showCurrent = !previous || draft.dirty || Boolean(draft.error)
   const canDownload =
     draft.dirty || draft.savedAt !== null || (failed && !draft.ready)
   useEffect(() => {
@@ -117,23 +122,58 @@ function DraftDetails({
             <PopoverTitle id={titleId}>
               <UiTrans>Local draft</UiTrans>
             </PopoverTitle>
-            <PopoverDescription>
-              {draft.savedAt !== null ? (
-                <>
-                  <UiTrans>Last saved in this browser</UiTrans>{' '}
-                  {formatDistanceToNow(
-                    draft.savedAt,
-                    { addSuffix: true },
-                    dateI18n.locale,
-                  )}
-                  .{' '}
-                </>
-              ) : null}
-              <UiTrans>
-                These changes haven’t been saved to your project.
-              </UiTrans>
-            </PopoverDescription>
-            {failed ? (
+            {previous ? (
+              <>
+                <PopoverDescription className="text-destructive">
+                  <UiTrans>
+                    The configuration changed. Your previous draft couldn’t be
+                    restored. You can keep editing.
+                  </UiTrans>
+                </PopoverDescription>
+                <div className="flex items-center justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    aria-label={_t({ message: 'Discard previous draft' })}
+                    disabled={disabled || busy}
+                    onClick={() => setConfirmDiscard('previous')}
+                  >
+                    <UiTrans>Discard</UiTrans>
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    aria-label={_t({ message: 'Download previous draft' })}
+                    onClick={() => downloadDraft(previous)}
+                  >
+                    <UiTrans>Download</UiTrans>
+                  </Button>
+                </div>
+              </>
+            ) : null}
+            {showCurrent ? (
+              <PopoverDescription
+                className={previous ? 'mt-2 border-t pt-3' : undefined}
+              >
+                {draft.savedAt !== null ? (
+                  <>
+                    <UiTrans>Last saved in this browser</UiTrans>{' '}
+                    {formatDistanceToNow(
+                      draft.savedAt,
+                      { addSuffix: true },
+                      dateI18n.locale,
+                    )}
+                    .{' '}
+                  </>
+                ) : null}
+                <UiTrans>
+                  These changes haven’t been saved to your project.
+                </UiTrans>
+              </PopoverDescription>
+            ) : null}
+            {draft.error ? (
               <p className="mt-1 text-destructive">
                 {userFacingError(
                   draft.error,
@@ -146,28 +186,30 @@ function DraftDetails({
               </p>
             ) : null}
           </PopoverHeader>
-          <div className="flex items-center justify-end gap-2">
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              aria-label={_t({ message: 'Discard draft' })}
-              disabled={disabled || busy}
-              onClick={() => setConfirmDiscard(true)}
-            >
-              <UiTrans>Discard</UiTrans>
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              aria-label={_t({ message: 'Download draft' })}
-              disabled={!canDownload}
-              onClick={draft.download}
-            >
-              <UiTrans>Download</UiTrans>
-            </Button>
-          </div>
+          {showCurrent ? (
+            <div className="flex items-center justify-end gap-2">
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                aria-label={_t({ message: 'Discard draft' })}
+                disabled={disabled || busy}
+                onClick={() => setConfirmDiscard('current')}
+              >
+                <UiTrans>Discard</UiTrans>
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-label={_t({ message: 'Download draft' })}
+                disabled={!canDownload}
+                onClick={draft.download}
+              >
+                <UiTrans>Download</UiTrans>
+              </Button>
+            </div>
+          ) : null}
         </PopoverContent>
       </Popover>
       {failed ? (
@@ -178,10 +220,14 @@ function DraftDetails({
         </span>
       ) : null}
       <DraftDiscardDialog
-        open={confirmDiscard}
-        onOpenChange={setConfirmDiscard}
+        open={confirmDiscard !== null}
+        previous={confirmDiscard === 'previous'}
+        onOpenChange={(next) => {
+          if (!next) setConfirmDiscard(null)
+        }}
         onDiscard={async () => {
-          await draft.discard()
+          if (confirmDiscard === 'previous') await draft.discardPrevious?.()
+          else await draft.discard()
           setOpen(false)
         }}
       />
@@ -198,7 +244,8 @@ export function DraftBadge({
   busy?: boolean
   disabled?: boolean
 }) {
-  return (draft.dirty && draft.savedAt !== null) || Boolean(draft.error) ? (
+  return (draft.dirty && draft.savedAt !== null) ||
+    Boolean(draft.error || draft.previous) ? (
     <DraftDetails draft={draft} busy={busy} disabled={disabled} />
   ) : null
 }

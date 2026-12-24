@@ -137,6 +137,7 @@ export function useContentDraft<T>({
   return {
     ...state,
     session,
+    discardPrevious: session?.discardPrevious,
     setValue: session?.setValue ?? (() => {}),
     saved: (value: T) => session?.saved(value) ?? Promise.resolve(),
     flush: () => session?.flush() ?? Promise.resolve(),

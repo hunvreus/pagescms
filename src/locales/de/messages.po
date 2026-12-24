@@ -2247,6 +2247,14 @@ msgstr "Entwurf verwerfen"
 msgid "Discard local draft?"
 msgstr "Lokalen Entwurf verwerfen?"
 
+#: ../features/drafts/draft-save-button.tsx
+msgid "Discard previous draft"
+msgstr "Vorherigen Entwurf verwerfen"
+
+#: ../features/drafts/draft-discard-dialog.tsx
+msgid "Discard previous draft?"
+msgstr "Vorherigen Entwurf verwerfen?"
+
 #: ../features/drafts/draft-discard-dialog.tsx
 msgid "Discard your unsaved changes from this browser. This cannot be undone. Saved content in your project will not change."
 msgstr "Verwirft Ihre nicht gespeicherten Änderungen in diesem Browser. Dies kann nicht rückgängig gemacht werden. Gespeicherte Inhalte in Ihrem Projekt bleiben unverändert."
@@ -2308,6 +2316,10 @@ msgstr "Herunterladen"
 #: ../features/drafts/saved-draft-menu.tsx
 msgid "Download draft"
 msgstr "Entwurf herunterladen"
+
+#: ../features/drafts/draft-save-button.tsx
+msgid "Download previous draft"
+msgstr "Vorherigen Entwurf herunterladen"
 
 #: ../features/drafts/draft-save-button.tsx
 msgid "Draft"
@@ -5285,6 +5297,10 @@ msgstr "Der Branch wurde geändert. Prüfen und bestätigen Sie die Umbenennung 
 msgid "The cached configuration is fetched again when needed after clearing."
 msgstr "Die zwischengespeicherte Konfiguration wird nach dem Leeren bei Bedarf erneut abgerufen."
 
+#: ../features/drafts/draft-save-button.tsx
+msgid "The configuration changed. Your previous draft couldn’t be restored. You can keep editing."
+msgstr "Die Konfiguration hat sich geändert. Der vorherige Entwurf konnte nicht wiederhergestellt werden. Du kannst weiterarbeiten."
+
 #: ../features/settings/user-settings.tsx
 msgid "The connected GitHub account was not found."
 msgstr "Das verbundene GitHub-Konto wurde nicht gefunden."
@@ -5582,6 +5598,10 @@ msgstr "Diese Seite existiert in diesem Projekt nicht. Sie wurde möglicherweise
 #: ../features/content/unavailable-entry.tsx
 #~ msgid "This page may have been moved or deleted. You still have a draft in this browser."
 #~ msgstr "Diese Seite wurde möglicherweise verschoben oder gelöscht. In diesem Browser gibt es noch einen Entwurf."
+
+#: ../features/drafts/draft-discard-dialog.tsx
+msgid "This permanently removes the previous draft from this browser. Your current edits won’t change."
+msgstr "Der vorherige Entwurf wird dauerhaft aus diesem Browser entfernt. Deine aktuellen Änderungen bleiben erhalten."
 
 #: known-errors.ts
 msgid "This picture could not be read."

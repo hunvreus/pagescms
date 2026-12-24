@@ -789,6 +789,7 @@ for (const width of [390, 1280]) {
 test('an incompatible draft without a timestamp can be downloaded', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(entry)
   await page.waitForLoadState('networkidle')
   await field(page, 'Title').fill('Temporary edit')
@@ -828,12 +829,14 @@ test('an incompatible draft without a timestamp can be downloaded', async ({
   })
   await expect(recovery).toBeVisible()
   const downloaded = page.waitForEvent('download')
-  await recovery.getByRole('button', { name: 'Download draft' }).click()
+  await recovery
+    .getByRole('button', { name: 'Download previous draft' })
+    .click()
   expect(await readFile(await (await downloaded).path(), 'utf8')).toContain(
     'incompatible schema',
   )
   await expect(
-    recovery.getByRole('button', { name: 'Download draft' }),
+    recovery.getByRole('button', { name: 'Download previous draft' }),
   ).toBeEnabled()
 })
 

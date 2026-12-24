@@ -27,6 +27,7 @@ export interface DraftState<T> {
   dirty: boolean
   pending: number
   error: unknown
+  previous?: ContentDraft
   attentionRevision: number
   status: string
   savedAt: number | null
@@ -41,7 +42,6 @@ export class DraftSession<T> {
   private revision = 0
   private persisted?: string
   private attempt?: ContentDraft<T>['pendingSave']
-  private incompatible?: ContentDraft<T>
   private confirmedSha: string | null
   private owners = 0
   private timer?: ReturnType<typeof setTimeout>
@@ -161,18 +161,14 @@ export class DraftSession<T> {
         draft.schema !== this.schema ||
         draftValueKind(draft.value) !== draftValueKind(this.state.baseline)
       ) {
-        this.incompatible = draft
-        this.set({
-          value: draft.value,
-          error: new Error(
-            'The content configuration changed. Your local draft is retained; restore the previous configuration before reopening it.',
-          ),
-          status: 'Local draft unavailable — keep this tab open',
-        })
+        // Keep the original record untouched until there is a new edit.
+        this.persisted = undefined
+        this.set({ ready: true, previous: draft, savedAt: null, status: '' })
         return
       }
       this.attempt = draft.pendingSave
       this.set({
+        previous: draft.previous,
         value: draft.value,
         baseSha: draft.baseSha,
         base: draft.base,
@@ -207,14 +203,42 @@ export class DraftSession<T> {
       void this.flush().catch(() => {})
     }, 350)
   }
-  private async persist() {
+  // After saving or discarding the active edit, keep the previous draft
+  // accessible under the same entry key, including after a rename.
+  private async clearActive(previous?: ContentDraft) {
+    if (previous) {
+      if (this.persisted || previous !== this.state.previous) {
+        this.revision = await writeDraft(
+          {
+            ...previous,
+            key: this.key,
+            summary: {
+              ...this.summary,
+              title: previous.summary?.title ?? this.summary.title,
+              updatedAt: previous.summary?.updatedAt ?? Date.now(),
+            },
+          },
+          this.revision,
+        )
+      }
+    } else if (this.revision || this.state.error) {
+      await discardDraft(this.key, this.revision)
+      this.revision = 0
+    }
+    this.persisted = undefined
+  }
+  discardPrevious = async () => {
+    await this.enqueue(async () => {
+      if (!this.state.previous || this.detached) return
+      await this.persist({ previous: this.state.previous.previous })
+    })
+  }
+  private async persist({ previous } = { previous: this.state.previous }) {
     if (this.detached || (!this.state.ready && this.state.error)) return
     if (!this.state.dirty && !this.attempt) {
       if (this.state.error && !this.revision) return
-      if (this.revision) await discardDraft(this.key, this.revision)
-      this.revision = 0
-      this.persisted = undefined
-      this.set({ status: '', error: null, savedAt: null })
+      await this.clearActive(previous)
+      this.set({ previous, status: '', error: null, savedAt: null })
       return
     }
     const fingerprint = JSON.stringify([
@@ -224,7 +248,11 @@ export class DraftSession<T> {
       this.state.value,
       this.attempt,
     ])
-    if (fingerprint === this.persisted && !this.state.error) {
+    if (
+      previous === this.state.previous &&
+      fingerprint === this.persisted &&
+      !this.state.error
+    ) {
       this.set({ status: 'Saved on this device' })
       return
     }
@@ -239,11 +267,13 @@ export class DraftSession<T> {
         title: this.title(this.state.value),
         updatedAt: Date.now(),
       },
+      ...(previous ? { previous } : {}),
       ...(this.attempt ? { pendingSave: this.attempt } : {}),
     }
     this.revision = await writeDraft(snapshot, this.revision)
     this.persisted = fingerprint
     this.set({
+      previous,
       status: 'Saved on this device',
       error: null,
       savedAt: snapshot.summary.updatedAt,
@@ -316,11 +346,8 @@ export class DraftSession<T> {
   async discard() {
     clearTimeout(this.timer)
     await this.enqueue(async () => {
-      await discardDraft(this.key, this.revision)
-      this.revision = 0
-      this.persisted = undefined
+      await this.clearActive(this.state.previous)
       this.attempt = undefined
-      this.incompatible = undefined
       this.set({
         value: this.state.baseline,
         baseSha: this.confirmedSha,
@@ -354,15 +381,13 @@ export class DraftSession<T> {
     this.report(error)
   }
   download = () =>
-    downloadDraft(
-      this.incompatible ?? {
-        key: this.key,
-        schema: this.schema,
-        baseSha: this.state.baseSha,
-        base: this.state.base,
-        value: this.state.value,
-      },
-    )
+    downloadDraft({
+      key: this.key,
+      schema: this.schema,
+      baseSha: this.state.baseSha,
+      base: this.state.base,
+      value: this.state.value,
+    })
 }
 
 export function downloadDraft(draft: unknown) {

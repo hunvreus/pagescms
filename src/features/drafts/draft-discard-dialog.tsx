@@ -15,11 +15,13 @@ import {
 } from '#/components/ui/alert-dialog'
 
 export function DraftDiscardDialog({
+  previous,
   open,
   onOpenChange,
   onDiscard,
   onCloseAutoFocus,
 }: {
+  previous?: boolean
   open: boolean
   onOpenChange: (open: boolean) => void
   onDiscard: () => Promise<void>
@@ -57,13 +59,24 @@ export function DraftDiscardDialog({
       <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            <UiTrans>Discard local draft?</UiTrans>
+            {previous ? (
+              <UiTrans>Discard previous draft?</UiTrans>
+            ) : (
+              <UiTrans>Discard local draft?</UiTrans>
+            )}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            <UiTrans>
-              Discard your unsaved changes from this browser. This cannot be
-              undone. Saved content in your project will not change.
-            </UiTrans>
+            {previous ? (
+              <UiTrans>
+                This permanently removes the previous draft from this browser.
+                Your current edits won’t change.
+              </UiTrans>
+            ) : (
+              <UiTrans>
+                Discard your unsaved changes from this browser. This cannot be
+                undone. Saved content in your project will not change.
+              </UiTrans>
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

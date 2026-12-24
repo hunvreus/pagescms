@@ -180,7 +180,7 @@ describe('draft session acknowledgement', () => {
     })
   })
 
-  it('still blocks a cached draft when the schema is incompatible', () => {
+  it('opens saved content immediately for an incompatible cached draft', () => {
     draftReadCache.set('entry', {
       key: 'entry',
       revision: 3,
@@ -190,9 +190,10 @@ describe('draft session acknowledgement', () => {
       value: 'Unsaved',
     })
     expect(create().getSnapshot()).toMatchObject({
-      ready: false,
-      value: 'Unsaved',
-      error: expect.any(Error),
+      ready: true,
+      value: 'Original',
+      previous: { value: 'Unsaved' },
+      error: null,
     })
   })
   it('reports the actual local save time across reloads without advancing it on unchanged flushes', async () => {
@@ -539,17 +540,17 @@ describe('draft session acknowledgement', () => {
     const changed = session({ title: 'Remote object' })
     await changed.load()
     expect(changed.getSnapshot()).toMatchObject({
-      ready: false,
-      value: [{ title: 'Keep my changes' }],
-      error: expect.any(Error),
+      ready: true,
+      value: { title: 'Remote object' },
+      previous: { value: [{ title: 'Keep my changes' }] },
+      error: null,
     })
-    await expect(changed.flush()).rejects.toThrow(
-      'The content configuration changed.',
-    )
+    await changed.flush()
     expect(store.drafts.get('entry')?.value).toEqual([
       { title: 'Keep my changes' },
     ])
-    await changed.discard()
+    await changed.discardPrevious()
+    expect(store.drafts.size).toBe(0)
     expect(changed.getSnapshot()).toMatchObject({
       ready: true,
       value: { title: 'Remote object' },
@@ -557,23 +558,59 @@ describe('draft session acknowledgement', () => {
     })
   })
 
-  it('retains incompatible configuration and allows explicit discard recovery', async () => {
+  it('keeps the incompatible draft through autosave, reload and a successful save', async () => {
     const first = create()
     await first.load()
-    first.setValue('Dirty')
+    first.setValue('Old edit')
     await first.flush()
-    const changed = create('Original', 'original-sha', vi.fn(), 'new-schema')
+    const reopen = () => create('Remote', 'remote-sha', vi.fn(), 'new-schema')
+    const changed = reopen()
     await changed.load()
     expect(changed.getSnapshot()).toMatchObject({
-      ready: false,
-      value: 'Dirty',
-    })
-    expect(changed.getSnapshot().error).toBeInstanceOf(Error)
-    await changed.discard()
-    expect(changed.getSnapshot()).toMatchObject({
       ready: true,
-      value: 'Original',
+      value: 'Remote',
       dirty: false,
+      error: null,
+      previous: { value: 'Old edit' },
     })
+    changed.setValue('New edit')
+    await changed.flush()
+    const restored = reopen()
+    await restored.load()
+    expect(restored.getSnapshot()).toMatchObject({
+      value: 'New edit',
+      previous: { value: 'Old edit' },
+    })
+    await restored.beginSave('New edit')
+    await restored.acknowledge('New edit', 'New edit', 'new-sha')
+    const saved = create('New edit', 'new-sha', vi.fn(), 'new-schema')
+    await saved.load()
+    expect(saved.getSnapshot()).toMatchObject({
+      value: 'New edit',
+      dirty: false,
+      previous: { value: 'Old edit' },
+    })
+    saved.setValue('Latest')
+    await saved.discardPrevious()
+    expect(saved.getSnapshot().previous).toBeUndefined()
+    expect(store.drafts.get('entry')?.previous).toBeUndefined()
+    expect(store.drafts.get('entry')?.value).toBe('Latest')
+  })
+
+  it('keeps each previous draft through repeated configuration changes', async () => {
+    for (const schema of ['one', 'two', 'three']) {
+      const session = create('Remote', 'sha', vi.fn(), schema)
+      await session.load()
+      session.setValue(schema)
+      await session.flush()
+      if (schema === 'three') {
+        await session.discard()
+        expect(store.drafts.get('entry')?.value).toBe('two')
+        await session.discardPrevious()
+        expect(store.drafts.get('entry')?.value).toBe('one')
+        await session.discardPrevious()
+        expect(store.drafts.size).toBe(0)
+      }
+    }
   })
 })

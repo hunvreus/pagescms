@@ -2357,6 +2357,14 @@ msgstr "丢弃草稿"
 msgid "Discard local draft?"
 msgstr "丢弃本地草稿？"
 
+#: ../features/drafts/draft-save-button.tsx
+msgid "Discard previous draft"
+msgstr "丢弃之前的草稿"
+
+#: ../features/drafts/draft-discard-dialog.tsx
+msgid "Discard previous draft?"
+msgstr "丢弃之前的草稿？"
+
 #: ../features/drafts/draft-discard-dialog.tsx
 msgid "Discard your unsaved changes from this browser. This cannot be undone. Saved content in your project will not change."
 msgstr "丢弃此浏览器中未保存的更改。此操作无法撤销。项目中已保存的内容不会改变。"
@@ -2422,6 +2430,10 @@ msgstr "下载"
 #: ../features/drafts/saved-draft-menu.tsx
 msgid "Download draft"
 msgstr "下载草稿"
+
+#: ../features/drafts/draft-save-button.tsx
+msgid "Download previous draft"
+msgstr "下载之前的草稿"
 
 #: ../features/drafts/draft-save-button.tsx
 msgid "Draft"
@@ -5496,6 +5508,10 @@ msgstr "分支已更改。请再次检查并确认重命名。"
 msgid "The cached configuration is fetched again when needed after clearing."
 msgstr "清除缓存后，需要时将重新获取配置。"
 
+#: ../features/drafts/draft-save-button.tsx
+msgid "The configuration changed. Your previous draft couldn’t be restored. You can keep editing."
+msgstr "配置已更改，无法恢复之前的草稿。你可以继续编辑。"
+
 #: ../features/settings/user-settings.tsx
 msgid "The connected GitHub account was not found."
 msgstr "未找到连接的 GitHub 账户。"
@@ -5805,6 +5821,10 @@ msgstr "该页面在该项目中不存在。它可能已被删除或重命名。
 #: ../features/content/unavailable-entry.tsx
 #~ msgid "This page may have been moved or deleted. You still have a draft in this browser."
 #~ msgstr "此页面可能已移动或删除。此浏览器中仍有一份草稿。"
+
+#: ../features/drafts/draft-discard-dialog.tsx
+msgid "This permanently removes the previous draft from this browser. Your current edits won’t change."
+msgstr "此操作将从此浏览器中永久删除之前的草稿。当前的编辑内容不受影响。"
 
 #: known-errors.ts
 msgid "This picture could not be read."
