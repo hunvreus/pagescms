@@ -2,13 +2,21 @@
 
 ## Unreleased
 
-### Fixed
+## 3.8.1 - 2026-12-24
 
-- Keep editing after a configuration change prevents a local draft from loading. Download or discard the previous draft from the Draft button.
+Keep editing after a configuration change
 
-### Documentation
+### What’s changed
 
-- Explain when to enable content merging and show how to preserve unconfigured metadata in the Docusaurus and Sveltia examples. Clarify collection formats, field options and Docker startup migrations.
+- The setup and migration guides explain when to use `merge: true` to preserve existing metadata and how Docker handles migrations.
+
+### What’s fixed
+
+- Changing field settings, such as enabling embeds, could block editing if you had a local draft. The editor now opens the saved entry. Use **Draft** to download or discard the previous draft, even after saving new edits.
+
+### How to upgrade
+
+If you use [Pages CMS Hosted](https://app.pagescms.org), no action is needed. If you self-host, update `pagescms` to `3.8.1`, rebuild and redeploy. No database migration is required from 3.8.0.
 
 ## 3.8.0 - 2026-12-23
 
