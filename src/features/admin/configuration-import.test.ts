@@ -6,17 +6,21 @@ import { importConfiguration } from './configuration-import'
 
 describe('Decap and Sveltia configuration import', () => {
   it.each(['decap', 'sveltia'])(
-    'produces the documented configuration for %s',
+    'matches the documented %s configuration after the guide’s setup steps',
     (cms) => {
       const guide = readFileSync(
         new URL(`../../../docs/public/migration/${cms}.md`, import.meta.url),
         'utf8',
       )
       const [source, expected] = Array.from(
-        guide.matchAll(/```yaml\n([\s\S]*?)```/g),
+        guide.matchAll(/```yaml(?: title="\.pages\.yml")?\n([\s\S]*?)```/g),
         (match) => match[1],
       )
-      expect(load(importConfiguration(source))).toEqual(load(expected))
+      const draft = importConfiguration(source)
+      // Only the Sveltia guide adds a setting to preserve an unlisted subtitle.
+      const settings =
+        cms === 'sveltia' ? '\nsettings:\n  content:\n    merge: true\n' : ''
+      expect(load(draft + settings)).toEqual(load(expected))
     },
   )
   it('imports file collections without copying backend details', () => {

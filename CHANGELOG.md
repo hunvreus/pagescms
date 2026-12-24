@@ -6,6 +6,10 @@
 
 - Keep editing after a configuration change prevents a local draft from loading. Download or discard the previous draft from the Draft button.
 
+### Documentation
+
+- Explain when to enable content merging and show how to preserve unconfigured metadata in the Docusaurus and Sveltia examples. Clarify collection formats, field options and Docker startup migrations.
+
 ## 3.8.0 - 2026-12-23
 
 ### Added

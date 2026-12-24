@@ -115,9 +115,10 @@ options:
 | `keep`       | Keep the element and make its content editable. Supports `div`, `section`, `article`, `aside`, `header`, `footer`, `details`, `summary` and definition lists (`dl`). |
 | `strip`      | Remove the element but keep its text.                                                                                                                                |
 | `drop`       | Remove the element and its content.                                                                                                                                  |
+| `embeds`     | Enable [embeds](#embeds) from selected providers and domains. Defaults to `false`.                                                                                   |
 | `attributes` | Extra attributes to keep on kept elements, such as `data-kind`. Classes, IDs and standard attributes are kept already.                                               |
 
-`drop` takes precedence over `strip`, and `strip` over `keep`. Rules apply when content is opened in the visual editor; switching to source and back doesn't change stored content. Scripts, event handlers, inline styles and form controls are always removed and can't be allowed.
+`drop` takes precedence over `strip`, and `strip` over `keep`. Rules apply when content is opened in the visual editor; switching to source and back doesn't change stored content. The visual editor removes scripts, event handlers, inline styles and form controls from editable HTML. Existing iframes can retain their original attributes in the file, including inline styles, even when the preview omits them. Inspect the saved HTML in **Source**. [New embeds](#embeds) are built from approved attributes.
 
 With `format: markdown`, ordinary content stays Markdown and kept elements are saved as HTML inside it.
 

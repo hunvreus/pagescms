@@ -74,10 +74,10 @@ Collapsing a field leaves its saved structure unchanged. For a list of objects, 
 
 ## Keys
 
-| Key           | Description                                                                  |
-| ------------- | ---------------------------------------------------------------------------- |
-| `fields`      | **Required.** The nested fields.                                             |
-| `collapsible` | Optional for a single object. Accepts a boolean or `{ collapsed, summary }`. |
+| Key           | Description                                                                                                                                                     |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fields`      | **Required.** The nested fields.                                                                                                                                |
+| `collapsible` | Off by default for a single object. Use `true` or `{ collapsed, summary }`. Object lists allow folding by default. Set `list.collapsible: false` to disable it. |
 
 ## Required and read-only
 

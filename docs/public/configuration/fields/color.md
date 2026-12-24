@@ -25,9 +25,9 @@ In this example, select **HEX** and choose the blue preset. The field displays `
 
 ## Options
 
-- `format` sets the saved format and the initial display. It defaults to `hex`. Choose a format that matches your existing values. Changing the configuration does not migrate files.
+- `format` sets the saved format and the initial display. It defaults to `hex`. Choose a format that matches your existing values. Changing the configuration does not convert existing values. A value in another format can prevent saving until you convert it.
 - `alpha` defaults to `false`. Set it to `true` to show the opacity slider and accept colors with opacity.
-- `presets` adds suggested swatches. Mix any of the supported formats. Editors can still choose other colors.
+- `presets` adds suggested swatches. Mix any of the supported formats. Presets with opacity require `alpha: true`. Editors can still choose other colors.
 
 ## Saved values
 
@@ -44,4 +44,4 @@ The field stores a string. These examples show red at 50% opacity, rounded to th
 
 Opaque colors omit the opacity component. HEX uses six digits, plus two optional digits from `00` (transparent) to `FF` (opaque). Quote hex values in YAML because an unquoted `#` starts a comment.
 
-Use HSV only if your site can process `hsv()` strings. CSS has no `hsv()` function. The swatch and visual picker use sRGB, so colors outside that range can look different. To keep a wide-gamut color, enter the OKLCH or OKLAB value directly.
+Use HSV only if your site can process `hsv()` strings. CSS has no `hsv()` function. The swatch and visual picker use sRGB, so colors outside that range can look different. To keep a wide-gamut color, set `format` to `oklch` or `oklab` and enter the value directly. Saving in HEX, RGB, HSL or HSV limits the color to sRGB.
