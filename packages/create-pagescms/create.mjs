@@ -2,7 +2,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, resolve } from 'node:path'
 import { randomBytes } from 'node:crypto'
 
-export const VERSION = '3.8.0'
+export const VERSION = '3.8.1'
 
 export async function createProject(directory, target) {
   if (!['node', 'cloudflare', 'netlify', 'vercel'].includes(target))
