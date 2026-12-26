@@ -232,6 +232,44 @@ test('Shift-click toggles a range in grid and list without changing other files'
   await expect(page.getByText('1 selected')).toBeVisible()
 })
 
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`grid selection stands out against the ${colorScheme} picker`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme })
+    await page.goto(
+      '/github/pagescms/fixture/main/collection/posts/entry/content/posts/hello.md',
+    )
+    await page
+      .locator('[data-field-path="image"]')
+      .getByRole('button', { name: 'Select', exact: true })
+      .click()
+    const dialog = page.getByRole('dialog')
+    const tile = dialog.locator('[data-media-path$="/hero.svg"]')
+    await tile.getByRole('checkbox').click()
+    await expect(tile.getByRole('checkbox')).toBeChecked()
+    await page.mouse.move(0, 0)
+    // Sample the same strip beside the thumbnail with and without selection.
+    // The checkbox alone can be green even when the tile matches the dialog.
+    const { x, y, height } = (await tile.boundingBox())!
+    const strip = () =>
+      page.screenshot({
+        clip: {
+          x: Math.round(x) - 4,
+          y: Math.round(y + height / 2),
+          width: 2,
+          height: 4,
+        },
+        animations: 'disabled',
+      })
+    const highlighted = await strip()
+    await tile.getByRole('checkbox').click()
+    await expect(tile.getByRole('checkbox')).not.toBeChecked()
+    await page.mouse.move(0, 0)
+    expect((await strip()).equals(highlighted)).toBe(false)
+  })
+}
+
 test('Shift-click selects a range in the embedded file picker', async ({
   page,
 }) => {

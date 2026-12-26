@@ -284,7 +284,7 @@ export const MediaGridEntry = memo(function GridEntry({
         className={cn(
           'relative rounded-md',
           selected &&
-            'before:pointer-events-none before:absolute before:-inset-1.5 before:rounded-xl before:bg-muted',
+            'before:pointer-events-none before:absolute before:-inset-1.5 before:rounded-xl before:bg-foreground/10 dark:before:bg-foreground/15',
         )}
       >
         {entry.type === 'dir' ? (
@@ -357,7 +357,12 @@ export const MediaGridEntry = memo(function GridEntry({
                 <span className="block truncate text-sm font-medium">
                   {entry.name}
                 </span>
-                <span className="block truncate text-xs text-muted-foreground">
+                <span
+                  className={cn(
+                    'block truncate text-xs',
+                    selected ? 'text-foreground/75' : 'text-muted-foreground',
+                  )}
+                >
                   {pending ?? formatMediaSize(entry.size)}
                 </span>
               </button>
