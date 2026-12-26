@@ -22,7 +22,8 @@ export function MediaMoveDialog({
   entry,
   label,
   rootPath,
-  moving,
+  position,
+  count,
   onClose,
   onCloseAutoFocus,
   onMove,
@@ -31,11 +32,13 @@ export function MediaMoveDialog({
   entry: MediaEntry
   label: string
   rootPath: string
-  moving: boolean
+  position: number
+  count: number
   onClose: () => void
   onCloseAutoFocus: (event: Event) => void
   onMove: (destination: string) => void
 }) {
+  const moving = position > 0
   const source = mediaParent(entry.path)
   const [path, setPath] = useState<string | null>(source)
   const query = useQuery({
@@ -57,10 +60,18 @@ export function MediaMoveDialog({
       <DialogContent onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>
-            <Trans>Move {filename}</Trans>
+            {count > 1 ? (
+              <Trans>Move {count} files</Trans>
+            ) : (
+              <Trans>Move {filename}</Trans>
+            )}
           </DialogTitle>
           <DialogDescription>
-            <Trans>Choose a folder for this file.</Trans>
+            {count > 1 ? (
+              <Trans>Choose a destination folder.</Trans>
+            ) : (
+              <Trans>Choose a folder for this file.</Trans>
+            )}
           </DialogDescription>
         </DialogHeader>
         <div inert={moving}>
@@ -88,6 +99,11 @@ export function MediaMoveDialog({
             onClick={() => path !== null && onMove(path)}
           >
             <Trans>Move</Trans>
+            {moving && count > 1 && (
+              <span aria-live="polite">
+                {position}/{count}
+              </span>
+            )}
             {moving && <Spinner aria-hidden="true" data-icon="inline-end" />}
           </Button>
         </DialogFooter>

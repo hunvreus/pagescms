@@ -11,7 +11,7 @@ import { RepositoryPageHeader } from '#/components/repository-page-header'
 import type { MediaView } from './media-model'
 
 export const mediaGridClassName =
-  'grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),12rem))] justify-center gap-x-4 gap-y-6 sm:gap-x-6 md:gap-x-8 md:gap-y-8'
+  'grid grid-cols-2 p-1.5 sm:grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),12rem))] justify-center gap-x-4 gap-y-6 sm:gap-x-6 md:gap-x-8 md:gap-y-8'
 
 export function MediaPageSkeleton() {
   return (

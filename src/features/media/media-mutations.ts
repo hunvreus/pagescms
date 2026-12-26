@@ -32,6 +32,7 @@ import type { MediaDirectoryData, MediaEntry } from './media-model'
 
 export interface MediaJob<T = unknown> {
   id: string
+  notificationId?: string
   account?: string
   coordinates: MediaCoordinates
   kind: 'upload' | 'folder' | 'rename' | 'move' | 'delete'
@@ -222,6 +223,10 @@ export function isCopyConflict(
   )
 }
 
+function notificationId(job: Pick<MediaJob, 'id' | 'kind' | 'notificationId'>) {
+  return job.notificationId ?? (job.kind === 'move' ? job.id : undefined)
+}
+
 export function useMediaMutation<T>() {
   const { t: _t } = useUiMessages()
 
@@ -249,10 +254,7 @@ export function useMediaMutation<T>() {
                 'The media operation completed, but its local view could not be updated.',
             }),
             {
-              id:
-                job.kind === 'upload' || job.kind === 'move'
-                  ? job.id
-                  : undefined,
+              id: job.kind === 'upload' ? job.id : notificationId(job),
             },
           )
       }
@@ -265,7 +267,9 @@ export function useMediaMutation<T>() {
             move: _t({ message: 'File moved' }),
             delete: _t({ message: 'File deleted' }),
           }[job.kind],
-          { id: job.kind === 'move' ? job.id : undefined },
+          {
+            id: notificationId(job),
+          },
         )
     },
     onError: (error, job) => {
@@ -283,7 +287,7 @@ export function useMediaMutation<T>() {
       if (!isCopyConflict(error, job)) return
 
       notifyError(error, MEDIA_COPY_CONFLICT, {
-        id: job.kind === 'move' ? job.id : undefined,
+        id: notificationId(job),
         account: job.account,
         title: _t({ message: 'Original file changed' }),
         description: _t({
@@ -334,13 +338,15 @@ export function useMediaMutation<T>() {
         }
         if (job.kind === 'move' && job.entry) {
           const filename = job.entry.name
-          toast.loading(_t({ message: `Moving ${filename}…` }), { id: job.id })
+          toast.loading(_t({ message: `Moving ${filename}…` }), {
+            id: notificationId(job),
+          })
         }
         return mutation.mutateAsync({ ...job, account })
       },
       _t({ message: 'Could not complete the media operation.' }),
       {
-        id: job.kind === 'move' ? job.id : undefined,
+        id: notificationId(job),
         active: account ? accountIsActive(client, account) : () => true,
         handled: (error) =>
           error instanceof MediaUploadError || isCopyConflict(error, job),

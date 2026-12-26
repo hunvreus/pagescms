@@ -453,8 +453,13 @@ msgstr "{0, plural, one {Não foi possível ler # arquivo. Alguns campos podem e
 msgid "{0} must become a node entry before it can contain children."
 msgstr "{0} deve se tornar uma entrada de nó antes de poder conter filhos."
 
-#. placeholder {0}: draftSelected.length
-#: ../features/media/media-picker-dialog.tsx
+#. placeholder {0}: selection.length
+#: ../features/media/media-browser.tsx
+msgid "{0} of {selectionLimit} selected"
+msgstr "{0} de {selectionLimit} selecionados"
+
+#. placeholder {0}: selection.length
+#: ../features/media/media-browser.tsx
 msgid "{0} selected"
 msgstr "{0} selecionado"
 
@@ -1286,6 +1291,10 @@ msgid "Choose a Decap CMS or Sveltia CMS file or paste its YAML. Review the draf
 msgstr "Escolha um arquivo do Decap CMS ou do Sveltia CMS ou cole o conteúdo YAML. Revise o rascunho antes de salvar."
 
 #: ../features/media/media-move-dialog.tsx
+msgid "Choose a destination folder."
+msgstr "Escolha uma pasta de destino."
+
+#: ../features/media/media-move-dialog.tsx
 msgid "Choose a folder for this file."
 msgstr "Escolha uma pasta para este arquivo."
 
@@ -1322,6 +1331,10 @@ msgstr "Escolha uma versão para cada campo conflitante."
 msgid "Choose an image"
 msgstr "Escolha uma imagem"
 
+#: ../features/media/use-media-capacity.ts
+msgid "Choose at most {remaining} files."
+msgstr "Selecione no máximo {remaining} arquivos."
+
 #: ../features/editor/fields/color-renderer.tsx
 msgid "Choose color for {label}"
 msgstr "Escolher a cor de {label}"
@@ -1349,6 +1362,10 @@ msgstr "Escolha uma lista completa."
 #: known-errors.ts
 msgid "Choose one picture at a time."
 msgstr "Escolha uma imagem de cada vez."
+
+#: ../features/media/use-media-capacity.ts
+msgid "Choose only one file."
+msgstr "Selecione apenas um arquivo."
 
 #: ../features/account/language-field.tsx
 msgid "Choose the language used by the app. Content languages stay unchanged."
@@ -1415,6 +1432,7 @@ msgid "Clear search"
 msgstr "Limpar pesquisa"
 
 #: ../components/ui/combobox.tsx
+#: ../features/media/media-browser.tsx
 msgid "Clear selection"
 msgstr "Limpar seleção"
 
@@ -2291,6 +2309,11 @@ msgstr "Data"
 msgid "Delete"
 msgstr "Excluir"
 
+#. placeholder {0}: deleteFiles.length
+#: ../features/media/media-browser.tsx
+msgid "Delete {0} files?"
+msgstr "Excluir {0} arquivos?"
+
 #. placeholder {0}: deleteEntry?.name
 #: ../features/media/media-browser.tsx
 msgid "Delete {0}?"
@@ -2314,6 +2337,10 @@ msgstr "Excluir sua conta?"
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "deleted"
 #~ msgstr "excluído"
+
+#: ../features/media/media-browser.tsx
+msgid "Deleting these files can break links in your content."
+msgstr "Excluir estes arquivos pode quebrar links no seu conteúdo."
 
 #: known-errors.ts
 msgid "Deleting this content is disabled"
@@ -4054,6 +4081,10 @@ msgid "Move"
 msgstr "Mover"
 
 #: ../features/media/media-move-dialog.tsx
+msgid "Move {count} files"
+msgstr "Mover {count} arquivos"
+
+#: ../features/media/media-move-dialog.tsx
 msgid "Move {filename}"
 msgstr "Mover {filename}"
 
@@ -4065,6 +4096,7 @@ msgstr "Mover e continuar"
 msgid "Move this entry first?"
 msgstr "Mover esta entrada primeiro?"
 
+#: ../features/media/media-browser.tsx
 #: ../features/media/media-entry.tsx
 msgid "Move to…"
 msgstr "Mover para…"
@@ -4235,8 +4267,8 @@ msgid "No matching sign-in rules."
 msgstr "Nenhuma regra de login encontrada."
 
 #: ../features/media/media-picker-dialog.tsx
-msgid "No media selected"
-msgstr "Nenhuma mídia selecionada"
+#~ msgid "No media selected"
+#~ msgstr "Nenhuma mídia selecionada"
 
 #: ../features/media/media-browser.tsx
 msgid "No media yet"
@@ -4827,6 +4859,7 @@ msgstr "Renomeando…"
 msgid "Reorder item"
 msgstr "Reordenar item"
 
+#: ../components/structured-content-field.tsx
 #: ../features/media/upload-conflict-dialog.tsx
 msgid "Replace"
 msgstr "Substituir"
@@ -4836,6 +4869,10 @@ msgstr "Substituir"
 #: ../features/editor/field-locale-menu.tsx
 msgid "Replace {label} in {0} with its value from {1}. This includes unsaved changes to this field. Changes stay in your draft until you save."
 msgstr "Substitua {label} em {0} pelo valor de {1}. Isso inclui alterações não salvas neste campo. As alterações permanecem no seu rascunho até você salvá-las."
+
+#: ../components/structured-content-field.tsx
+msgid "Replace {path}"
+msgstr "Substituir {path}"
 
 #: ../features/editor/locale-context.tsx
 msgid "Replace existing translations"
@@ -5188,12 +5225,20 @@ msgstr "Selecionar"
 msgid "Select existing media or upload new files."
 msgstr "Selecione a mídia existente ou carregue novos arquivos."
 
+#: ../features/media/media-browser.tsx
+msgid "Select page"
+msgstr "Selecionar página"
+
 #: ../components/option-combobox.tsx
 #: ../components/repository-action-buttons.tsx
 #: ../features/admin/actions-page.tsx
 #: known-errors.ts
 msgid "Select…"
 msgstr "Selecionar…"
+
+#: ../features/media/media-browser.tsx
+msgid "Selection"
+msgstr "Seleção"
 
 #: ../features/admin/collaborators-page.tsx
 msgid "Send invitations"
@@ -5778,6 +5823,10 @@ msgstr "Esta entrada deve se tornar um nó antes de poder conter filhos."
 msgid "This feature is not available for this account."
 msgstr "Este recurso não está disponível para esta conta."
 
+#: ../features/media/use-media-capacity.ts
+msgid "This field is full. Replace or remove a file first."
+msgstr "Este campo está cheio. Primeiro substitua ou remova um arquivo."
+
 #: known-errors.ts
 msgid "This file already has an operation in progress."
 msgstr "Este arquivo já possui uma operação em andamento."
@@ -5789,6 +5838,10 @@ msgstr "Este arquivo não existe e sua criação está desabilitada"
 #: known-errors.ts
 msgid "This file extension is not allowed"
 msgstr "Esta extensão de arquivo não é permitida"
+
+#: ../components/structured-content-field.tsx
+msgid "This file is already selected."
+msgstr "Este arquivo já está selecionado."
 
 #: ../features/media/media-entry.tsx
 msgid "This file is too large to rename or move."

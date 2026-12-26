@@ -5,6 +5,10 @@ description: Pick or upload images from a media library.
 
 Picks or uploads an image from a [media library](/docs/configuration/media/) and stores its public path.
 
+Choose **Replace** on an image to select or upload a replacement. Dropping one file onto a single-image field replaces its current value.
+
+With `multiple` enabled, dropping files anywhere in the field adds them to the list. If the batch exceeds the remaining space, nothing uploads. When the list is full, **Select** and **Upload** stay disabled until you remove an item. You can still replace individual items.
+
 Add this field under `fields` in `.pages.yml`:
 
 ```yaml

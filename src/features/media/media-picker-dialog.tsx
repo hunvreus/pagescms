@@ -3,7 +3,7 @@ import {
   Trans as UiTrans,
 } from '@lingui/react/macro'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import {
   Dialog,
@@ -16,6 +16,7 @@ import {
 import { RepositoryHeaderNavigation } from '#/components/repository-page-header'
 import { Button } from '#/components/ui/button'
 
+import { addMediaPaths, updateMediaPaths } from './media-selection'
 import { MediaBrowser } from './media-browser'
 
 import type { MediaCoordinates } from './media-browser'
@@ -32,6 +33,7 @@ export function MediaPickerDialog({
   selected = [],
   selectionLimit = 1,
   title,
+  onFileChanged,
   onOpenChange,
   onSelect,
   onSelectMany,
@@ -46,34 +48,33 @@ export function MediaPickerDialog({
   selected?: string[]
   selectionLimit?: number
   title: string
+  onFileChanged?: (previous: string, next?: string) => void
   onOpenChange: (open: boolean) => void
   onSelect: (path: string) => void
   onSelectMany?: (paths: string[]) => void
 }) {
-  const { t: _t } = useUiMessages()
-
   const [path, setPath] = useState(initialPath)
   const [draftSelected, setDraftSelected] = useState<string[]>([])
-  const selectedKey = selected.join('\0')
+  const wasOpen = useRef(false)
 
   useEffect(() => {
-    if (!open) return
+    const opening = open && !wasOpen.current
+    wasOpen.current = open
+    if (!opening) return
     setPath(initialPath)
-    setDraftSelected(selectedKey ? selectedKey.split('\0') : [])
-  }, [initialPath, open, selectedKey])
+    setDraftSelected(selected)
+  }, [initialPath, open, selected])
 
   function toggleSelection(selectedPath: string) {
     setDraftSelected((current) => {
       if (current.includes(selectedPath))
         return current.filter((value) => value !== selectedPath)
-      return [...current, selectedPath].slice(-selectionLimit)
+      return addMediaPaths(current, [selectedPath], selectionLimit)
     })
   }
 
   function includeUploaded(paths: string[]) {
-    setDraftSelected((current) =>
-      [...new Set([...current, ...paths])].slice(-selectionLimit),
-    )
+    setDraftSelected((current) => addMediaPaths(current, paths, selectionLimit))
   }
 
   function submit() {
@@ -107,19 +108,23 @@ export function MediaPickerDialog({
             selectionLimit={selectionLimit}
             variant="embedded"
             onPathChange={setPath}
+            onFileChanged={(previous, next) => {
+              // Library writes persist even if the user cancels the picker.
+              onFileChanged?.(previous, next)
+              setDraftSelected((current) =>
+                updateMediaPaths(current, previous, next),
+              )
+            }}
+            onClearSelection={(paths) =>
+              setDraftSelected((current) =>
+                paths ? current.filter((filePath) => !paths.has(filePath)) : [],
+              )
+            }
             onSelect={toggleSelection}
             onSelectMany={includeUploaded}
           />
         </RepositoryHeaderNavigation.Provider>
-        <DialogFooter className="items-center">
-          <span
-            aria-live="polite"
-            className="mr-auto text-sm text-muted-foreground"
-          >
-            {draftSelected.length
-              ? _t({ message: `${draftSelected.length} selected` })
-              : _t({ message: 'No media selected' })}
-          </span>
+        <DialogFooter className="flex-row items-center justify-end">
           <Button disabled={!draftSelected.length} onClick={submit}>
             <UiTrans>Select</UiTrans>
           </Button>

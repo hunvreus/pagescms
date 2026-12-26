@@ -28,7 +28,7 @@ test('named selects, formatted dates, file reordering and safe uploads persist',
   )
   await page.keyboard.press('ArrowDown')
   await expect(page.getByRole('status')).toContainText(
-    'moved over droppable area 1:public/images/parity-b.txt',
+    'moved over droppable area 0:public/images/parity-b.txt',
   )
   await page.keyboard.press('Space')
   const fileRows = handles.locator('..')

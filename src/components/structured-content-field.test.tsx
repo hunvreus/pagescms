@@ -114,6 +114,13 @@ describe('StructuredContentField', () => {
     ])
   })
 
+  it('keeps media identities stable when other paths move past duplicates', () => {
+    const ids = (paths: string[]) =>
+      keyedMediaValues(paths).map((item) => item.id)
+    const [a, b, repeated] = ids(['a', 'b', 'a'])
+    expect(ids(['b', 'a', 'a'])).toEqual([b, a, repeated])
+  })
+
   it('renders configured select placeholders and date step', () => {
     const select = renderToStaticMarkup(
       <TestI18n>
@@ -211,6 +218,44 @@ describe('StructuredContentField', () => {
     expect(html).not.toContain('src="github.com"')
     expect(html).not.toContain('View assets/photo.svg on GitHub')
   })
+
+  it.each(['image', 'file'])(
+    'only offers replacement for editable %s items at capacity',
+    (type) => {
+      for (const readonly of [true, false]) {
+        const html = renderToStaticMarkup(
+          <TestI18n>
+            <StructuredContentField
+              field={{
+                name: 'media',
+                type,
+                readonly,
+                options: { multiple: { max: 1 } },
+              }}
+              value={['assets/a.png']}
+              referenceContext={{
+                owner: 'pagescms',
+                repo: 'Test',
+                branch: 'main',
+                media: [
+                  {
+                    name: 'files',
+                    label: 'Files',
+                    input: 'assets',
+                    output: '/assets',
+                    extensions: [],
+                  },
+                ],
+              }}
+              onChange={() => undefined}
+            />
+          </TestI18n>,
+        )
+        expect(html.includes('Replace assets/a.png')).toBe(!readonly)
+        expect(html.includes('type="file"')).toBe(!readonly)
+      }
+    },
+  )
 
   it('provides sortable file handles and reports unknown field types', () => {
     const html = renderToStaticMarkup(
