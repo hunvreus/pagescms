@@ -382,3 +382,32 @@ test('picker rejects an oversized drop before writing and accepts the remaining 
   ).toBeDisabled()
   expect(requests).toHaveLength(1)
 })
+
+test('a late drop upload cannot overwrite a newer image choice', async ({
+  page,
+}) => {
+  await page.goto(
+    '/github/pagescms/fixture/main/collection/languages/entry/content/languages/hello.json',
+  )
+  const replace = page.getByRole('button', { name: /Replace .*hero\.svg/ })
+  const picker = page.getByRole('dialog', { name: 'Choose images' })
+  let receive!: (route: Route) => void
+  const held = new Promise<Route>((resolve) => {
+    receive = resolve
+  })
+  await page.route('**/api/media/uploads', (route) => receive(route), {
+    times: 1,
+  })
+  await dropFiles(replace, ['slow.svg'])
+  const request = await held
+  await replace.click()
+  await picker.getByRole('checkbox', { name: 'cover.svg' }).click()
+  await picker.getByRole('button', { name: 'Select', exact: true }).click()
+  const cover = page.getByRole('button', { name: /Replace .*cover\.svg/ })
+  await expect(cover).toBeVisible()
+  const committed = page.waitForResponse('**/api/media/files')
+  await request.continue()
+  expect((await committed).ok()).toBe(true)
+  await expect(page.getByText('1 file uploaded', { exact: true })).toBeVisible()
+  await expect(cover).toBeVisible()
+})

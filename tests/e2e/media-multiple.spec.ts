@@ -161,7 +161,12 @@ test('cancelling a slow deletion skips queued files', async ({ page }) => {
     await gate
     await route.continue()
   })
-  await dialog.getByRole('button', { name: 'Delete' }).click()
+  const confirm = dialog.getByRole('button', { name: 'Delete' })
+  await confirm.evaluate((button: HTMLButtonElement) => {
+    button.click()
+    button.click()
+  })
+  await expect(confirm).toBeDisabled()
   await expect.poll(() => writes).toBe(1)
   await dialog.getByRole('button', { name: 'Cancel' }).click()
   await expect(
@@ -362,6 +367,11 @@ test('a dragged batch locks search and keeps unfinished moves selected on failur
     await page.mouse.up()
     await expect.poll(() => moves).toBe(1)
     await expect(search).toBeDisabled()
+    // Keyboard activation avoids the drag sensor's brief pointer click suppression.
+    await folder
+      .getByRole('button', { name: 'Library', exact: true })
+      .press('Enter')
+    await expect(page).toHaveURL(/media\/default$/)
   } finally {
     release()
   }
@@ -390,4 +400,66 @@ test('a failed individual deletion can be retried from the same dialog', async (
   await confirm.click()
   await expect(dialog).toHaveCount(0)
   await expect(page.getByRole('checkbox', { name: 'hero.svg' })).toHaveCount(0)
+})
+
+async function renameFile(page: Page, name: string, next: string) {
+  await page.getByRole('button', { name: 'Actions for ' + name }).click()
+  await page.getByRole('menuitem', { name: 'Rename' }).click()
+  const rename = page.getByRole('dialog', { name: 'Rename file' })
+  await rename.getByRole('textbox').fill(next)
+  await rename.getByRole('button', { name: 'Rename' }).click()
+  await expect(rename).toHaveCount(0)
+}
+
+test('reusing a renamed path does not select a different file', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/main/media/default')
+  const check = (name: string) =>
+    page.getByRole('checkbox', { name, exact: true })
+  await check('parity-a.txt').click()
+  await renameFile(page, 'parity-a.txt', 'original.txt')
+  await expect(check('original.txt')).toBeChecked()
+  await renameFile(page, 'parity-b.txt', 'parity-a.txt')
+  await expect(check('parity-a.txt')).toBeVisible()
+  await expect(check('parity-a.txt')).not.toBeChecked()
+  await expect(check('original.txt')).toBeChecked()
+})
+
+test('cancelling a picker keeps confirmed file operations but discards draft choices', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/main/file/field-parity')
+  const field = page.locator('[data-field-path="files"]')
+  const select = field.getByRole('button', { name: 'Select', exact: true })
+  await select.click()
+  const dialog = page.getByRole('dialog', { name: 'Choose files' })
+  await selectionAction(page, 'Clear selection')
+  await dialog.getByRole('checkbox', { name: 'parity-a.txt' }).click()
+  await dialog.getByRole('checkbox', { name: 'parity-b.txt' }).click()
+  await dialog.getByRole('button', { name: 'Select', exact: true }).click()
+  await select.click()
+  await dialog.getByRole('checkbox', { name: 'parity-b.txt' }).click()
+  await renameFile(page, 'parity-a.txt', 'changed.txt')
+  await expect(
+    dialog.getByRole('checkbox', { name: 'parity-b.txt' }),
+  ).not.toBeChecked()
+  await page.keyboard.press('Escape')
+  await expect(field.getByText('changed.txt', { exact: true })).toBeVisible()
+  await expect(field.getByText('parity-b.txt', { exact: true })).toBeVisible()
+  await field
+    .getByRole('button', { name: 'Replace public/images/changed.txt' })
+    .click()
+  await dialog.getByRole('button', { name: 'Actions for changed.txt' }).click()
+  await page.getByRole('menuitem', { name: 'Delete' }).click()
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: 'Delete' })
+    .click()
+  await expect(
+    dialog.getByRole('checkbox', { name: 'changed.txt' }),
+  ).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(field.getByText('changed.txt', { exact: true })).toHaveCount(0)
+  await expect(field.getByText('parity-b.txt', { exact: true })).toBeVisible()
 })

@@ -110,7 +110,7 @@ import { findMediaSchema } from '#/shared/configuration-content'
 import { MediaBreadcrumb } from './media-breadcrumb'
 import { MediaBrowserSkeleton, mediaGridClassName } from './media-skeleton'
 import { useMediaCapacity } from './use-media-capacity'
-import { mediaRange } from './media-selection'
+import { mediaRange, updateMediaPaths } from './media-selection'
 import { MediaMoveDialog } from './media-move-dialog'
 import { MediaDragOverlay } from './media-drag-overlay'
 import { ButtonGroup } from '#/components/ui/button-group'
@@ -442,9 +442,12 @@ export function MediaBrowser({
   )
   const [position, setPosition] = useState(0)
   const processing = position > 0
-  const batch = useRef<AbortController | null>(null)
+  const batch = useRef<{
+    controller: AbortController
+    multiple: boolean
+  } | null>(null)
   function closeAction() {
-    batch.current?.abort()
+    batch.current?.controller.abort()
     setDeleteFiles([])
     setMoveFiles([])
   }
@@ -535,6 +538,7 @@ export function MediaBrowser({
 
   const navigate = useCallback(
     (next: string) => {
+      if (batch.current?.multiple) return
       setSearch('')
       setFolderOpen(false)
       setRenameEntry(null)
@@ -724,6 +728,13 @@ export function MediaBrowser({
           )
           refreshMedia(queryClient, coordinates, [directoryPath])
           onFileChanged?.(entry.path, result.path)
+          if (sameView(origin)) {
+            if (rangeAnchor.current === entry.path)
+              rangeAnchor.current = result.path
+            setMarked((paths) =>
+              updateMediaPaths(paths, entry.path, result.path),
+            )
+          }
           if (sameView(origin) && dialogFilePath.current === entry.path) {
             dialogFilePath.current = result.path
             setRenameEntry(null)
@@ -739,7 +750,7 @@ export function MediaBrowser({
     }
   }
   async function changeFiles(files: MediaEntry[], destination?: string) {
-    if (processing || !files.length || folderPending) return
+    if (batch.current || !files.length || folderPending) return
     if (
       destination === undefined
         ? !canDelete
@@ -757,7 +768,7 @@ export function MediaBrowser({
     const notificationId = files.length > 1 ? crypto.randomUUID() : undefined
     const controller = new AbortController()
     let retryInDialog = false
-    batch.current = controller
+    batch.current = { controller, multiple: files.length > 1 }
     try {
       // Serialize branch writes. A failed write leaves that file and the rest selected.
       for (const [index, entry] of files.entries()) {

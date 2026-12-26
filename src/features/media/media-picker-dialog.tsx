@@ -3,7 +3,7 @@ import {
   Trans as UiTrans,
 } from '@lingui/react/macro'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import {
   Dialog,
@@ -16,7 +16,7 @@ import {
 import { RepositoryHeaderNavigation } from '#/components/repository-page-header'
 import { Button } from '#/components/ui/button'
 
-import { addMediaPaths } from './media-selection'
+import { addMediaPaths, updateMediaPaths } from './media-selection'
 import { MediaBrowser } from './media-browser'
 
 import type { MediaCoordinates } from './media-browser'
@@ -33,6 +33,7 @@ export function MediaPickerDialog({
   selected = [],
   selectionLimit = 1,
   title,
+  onFileChanged,
   onOpenChange,
   onSelect,
   onSelectMany,
@@ -47,19 +48,22 @@ export function MediaPickerDialog({
   selected?: string[]
   selectionLimit?: number
   title: string
+  onFileChanged?: (previous: string, next?: string) => void
   onOpenChange: (open: boolean) => void
   onSelect: (path: string) => void
   onSelectMany?: (paths: string[]) => void
 }) {
   const [path, setPath] = useState(initialPath)
   const [draftSelected, setDraftSelected] = useState<string[]>([])
-  const selectedKey = selected.join('\0')
+  const wasOpen = useRef(false)
 
   useEffect(() => {
-    if (!open) return
+    const opening = open && !wasOpen.current
+    wasOpen.current = open
+    if (!opening) return
     setPath(initialPath)
-    setDraftSelected(selectedKey ? selectedKey.split('\0') : [])
-  }, [initialPath, open, selectedKey])
+    setDraftSelected(selected)
+  }, [initialPath, open, selected])
 
   function toggleSelection(selectedPath: string) {
     setDraftSelected((current) => {
@@ -104,13 +108,13 @@ export function MediaPickerDialog({
             selectionLimit={selectionLimit}
             variant="embedded"
             onPathChange={setPath}
-            onFileChanged={(previous, next) =>
+            onFileChanged={(previous, next) => {
+              // Library writes persist even if the user cancels the picker.
+              onFileChanged?.(previous, next)
               setDraftSelected((current) =>
-                next
-                  ? current.map((item) => (item === previous ? next : item))
-                  : current.filter((item) => item !== previous),
+                updateMediaPaths(current, previous, next),
               )
-            }
+            }}
             onClearSelection={(paths) =>
               setDraftSelected((current) =>
                 paths ? current.filter((filePath) => !paths.has(filePath)) : [],

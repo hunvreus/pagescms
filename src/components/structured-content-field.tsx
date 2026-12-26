@@ -116,6 +116,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '#/components/ui/tooltip'
+import { updateMediaPaths } from '#/features/media/media-selection'
 import { MediaPickerDialog } from '#/features/media/media-picker-dialog'
 import {
   MediaUploadError,
@@ -1694,8 +1695,32 @@ function MediaFieldControl({
   )
   const current = useRef({ selected, onChange })
   current.current = { selected, onChange }
-  const [picker, setPicker] = useState<'add' | number | null>(null)
-  const replacing = typeof picker === 'number'
+  const [picker, setPicker] = useState<
+    'add' | { index: number; insert?: boolean } | null
+  >(null)
+  const replacing = picker !== null && picker !== 'add'
+  const edits = useRef(0)
+  function fileChanged(previous: string, next?: string) {
+    if (!mounted.current) return
+    const latest = current.current
+    if (!latest.selected.includes(previous)) return
+    edits.current++
+    if (!next) {
+      setPicker((target) => {
+        if (!target || target === 'add') return target
+        // Deleting the replacement target leaves a gap, not a new target.
+        const index = latest.selected
+          .slice(0, target.index)
+          .filter((path) => path !== previous).length
+        return {
+          index,
+          insert: target.insert || latest.selected[target.index] === previous,
+        }
+      })
+    }
+    const paths = updateMediaPaths(latest.selected, previous, next)
+    latest.onChange(multiple ? paths : paths[0])
+  }
   const full = selected.length >= max
   const uploadInput = useRef<HTMLInputElement>(null)
   const hasCapacity = useMediaCapacity(multiple ? max - selected.length : 1)
@@ -1735,16 +1760,22 @@ function MediaFieldControl({
   function select(paths: string[]) {
     const path = paths[0]
     if (!path) return
+    edits.current++
     if (!multiple) return onChange(path)
     if (!replacing) return onChange(paths)
     if (
       settings.unique === true &&
-      selected.some((item, index) => index !== picker && item === path)
+      selected.some(
+        (item, index) =>
+          (picker.insert || index !== picker.index) && item === path,
+      )
     ) {
       notifyError(null, _t({ message: 'This file is already selected.' }))
       return
     }
-    onChange(selected.map((item, index) => (index === picker ? path : item)))
+    const updated = [...selected]
+    updated.splice(picker.index, picker.insert ? 0 : 1, path)
+    onChange(updated)
   }
 
   async function upload(files: FileList | null) {
@@ -1762,6 +1793,23 @@ function MediaFieldControl({
     const isActive = () =>
       queryClient.getQueryData(authenticationQueryOptions().queryKey)?.user
         ?.id === account
+    const revision = edits.current
+    function applyUploaded(paths: string[]) {
+      if (!paths.length || !mounted.current || !isActive()) return
+      const latest = current.current
+      if (!multiple) {
+        // A later user choice takes precedence over a slow upload.
+        if (revision === edits.current) latest.onChange(paths[0])
+        return
+      }
+      const combined = [...latest.selected, ...paths]
+      latest.onChange(
+        (settings.unique === true ? [...new Set(combined)] : combined).slice(
+          0,
+          max,
+        ),
+      )
+    }
     uploadLock.current = true
     setUploading(true)
     try {
@@ -1782,27 +1830,9 @@ function MediaFieldControl({
         rename: parseUploadRename(settings.rename),
         path: configuredStartPath,
       })
-      if (!uploaded.length || !mounted.current || !isActive()) return
-      if (multiple)
-        current.current.onChange(
-          (settings.unique === true
-            ? [...new Set([...current.current.selected, ...uploaded])]
-            : [...current.current.selected, ...uploaded]
-          ).slice(0, max),
-        )
-      else if (uploaded[0]) current.current.onChange(uploaded[0])
+      applyUploaded(uploaded)
     } catch (cause) {
-      if (!mounted.current || !isActive()) return
-      if (cause instanceof MediaUploadError && cause.paths.length) {
-        if (multiple)
-          current.current.onChange(
-            (settings.unique === true
-              ? [...new Set([...current.current.selected, ...cause.paths])]
-              : [...current.current.selected, ...cause.paths]
-            ).slice(0, max),
-          )
-        else current.current.onChange(cause.paths[0])
-      }
+      if (cause instanceof MediaUploadError) applyUploaded(cause.paths)
     } finally {
       uploadLock.current = false
       setUploading(false)
@@ -1857,11 +1887,12 @@ function MediaFieldControl({
                     mediaName={mediaName}
                     path={item.path}
                     readonly={disabled}
-                    onReplace={() => setPicker(item.index)}
+                    onReplace={() => setPicker({ index: item.index })}
                     onRemove={() => {
                       const next = selected.filter(
                         (_selectedPath, index) => index !== item.index,
                       )
+                      edits.current++
                       onChange(multiple ? next : undefined)
                     }}
                   />
@@ -1939,7 +1970,7 @@ function MediaFieldControl({
                             <ReplaceMediaButton
                               path={item.path}
                               size="icon-sm"
-                              onClick={() => setPicker(item.index)}
+                              onClick={() => setPicker({ index: item.index })}
                             />
                             <Tooltip>
                               <TooltipTrigger asChild>
@@ -1956,6 +1987,7 @@ function MediaFieldControl({
                                       (_selectedPath, index) =>
                                         index !== item.index,
                                     )
+                                    edits.current++
                                     onChange(multiple ? next : undefined)
                                   }}
                                 >
@@ -1990,7 +2022,7 @@ function MediaFieldControl({
             size="sm"
             type="button"
             variant="outline"
-            disabled={full}
+            disabled={full || (multiple && uploading)}
             onClick={() => setPicker('add')}
           >
             <HugeiconsIcon
@@ -2050,7 +2082,10 @@ function MediaFieldControl({
         field={fieldTarget}
         initialPath={configuredStartPath}
         open={picker !== null}
-        selected={replacing ? selected.slice(picker, picker + 1) : selected}
+        selected={
+          replacing ? selected.slice(picker.index, picker.index + 1) : selected
+        }
+        onFileChanged={fileChanged}
         selectionLimit={replacing ? 1 : max}
         title={
           image

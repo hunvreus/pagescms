@@ -1,3 +1,13 @@
+export function updateMediaPaths(
+  paths: string[],
+  previous: string,
+  next?: string,
+) {
+  return next
+    ? paths.map((path) => (path === previous ? next : path))
+    : paths.filter((path) => path !== previous)
+}
+
 // Existing values may repeat when a field allows duplicates.
 export function addMediaPaths(
   current: string[],
