@@ -481,8 +481,8 @@ export function MediaBrowser({
       ? Math.max(0, selectionLimit - selected.length)
       : Infinity
   const hasCapacity = useMediaCapacity(single ? 1 : capacity)
-  const acceptsFileDrop =
-    capacity > 0 && canUpload && !uploading && !folderPending
+  const uploadEnabled =
+    capacity > 0 && canUpload && !uploading && !folderPending && !processing
   const blockedMove = chosen.some(tooLargeToMove)
   const pageFiles = pageEntries.filter(
     (entry) =>
@@ -583,7 +583,13 @@ export function MediaBrowser({
     return mounted.current && currentView.current === origin
   }
   async function upload(files: FileList | File[]) {
-    if (!canUpload || uploading || !files.length || !hasCapacity(files.length))
+    // The batch lock is synchronous, before React disables the controls.
+    if (
+      batch.current ||
+      !uploadEnabled ||
+      !files.length ||
+      !hasCapacity(files.length)
+    )
       return
     const values = Array.from(files)
     const origin = currentView.current
@@ -607,7 +613,7 @@ export function MediaBrowser({
         run: () =>
           uploadMediaFiles({
             resolveConflict: conflict.resolveConflict,
-            directory: !folderPending ? data : undefined,
+            directory: data,
             notificationId: id,
             coordinates: repositoryRequest(coordinates),
             extensions,
@@ -1045,7 +1051,7 @@ export function MediaBrowser({
               aria-label={_t({ message: 'Upload' })}
               className="max-md:size-8 max-md:p-0 max-md:has-data-[icon=inline-start]:pl-0 max-md:has-data-[icon=inline-end]:pr-0"
               aria-busy={uploading}
-              disabled={folderPending || !canUpload || uploading || !capacity}
+              disabled={!uploadEnabled}
               onClick={() => uploadInputRef.current?.click()}
             >
               <HugeiconsIcon
@@ -1064,7 +1070,7 @@ export function MediaBrowser({
             <input
               multiple={!selecting || selectionLimit > 1}
               className="sr-only"
-              disabled={folderPending || !canUpload || uploading || !capacity}
+              disabled={!uploadEnabled}
               ref={uploadInputRef}
               type="file"
               accept={extensions?.map((value) => `.${value}`).join(',')}
@@ -1344,7 +1350,7 @@ export function MediaBrowser({
         <section
           className="relative flex min-h-0 flex-1 flex-col"
           onDragEnter={(event) => {
-            if (acceptsFileDrop && event.dataTransfer.types.includes('Files')) {
+            if (uploadEnabled && event.dataTransfer.types.includes('Files')) {
               event.preventDefault()
               fileDragDepth.current++
               setDraggingFiles(true)
@@ -1364,7 +1370,7 @@ export function MediaBrowser({
             setDraggingFiles(false)
             if (!event.dataTransfer.types.includes('Files')) return
             event.preventDefault()
-            if (acceptsFileDrop) void upload(event.dataTransfer.files)
+            if (uploadEnabled) void upload(event.dataTransfer.files)
           }}
         >
           {variant === 'embedded' && !centerEmptyGrid ? (
@@ -1377,7 +1383,7 @@ export function MediaBrowser({
           ) : (
             mediaResults
           )}
-          {draggingFiles && acceptsFileDrop ? (
+          {draggingFiles && uploadEnabled ? (
             <div className="pointer-events-none absolute inset-0 z-10">
               <div
                 className={cn(

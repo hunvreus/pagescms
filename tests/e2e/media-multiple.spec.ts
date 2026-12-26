@@ -64,6 +64,9 @@ test('moves selected files together and retries only unfinished deletions', asyn
   await move.getByRole('treeitem', { name: 'Library' }).click()
   await move.getByRole('button', { name: 'Move', exact: true }).click()
   await expect(move).toBeHidden()
+  await expect(
+    page.getByRole('button', { name: 'Upload', exact: true }),
+  ).toBeEnabled()
   await button('Library').click()
   await page.getByLabel('Search media…').fill('parity-')
   await expect(
@@ -172,7 +175,10 @@ test('cancelling a slow deletion skips queued files', async ({ page }) => {
   await expect(
     page.getByRole('checkbox', { name: 'parity-b.txt' }),
   ).toBeDisabled()
+  const upload = page.getByRole('button', { name: 'Upload', exact: true })
+  await expect(upload).toBeDisabled()
   release()
+  await expect(upload).toBeEnabled()
   await expect(page.getByText('File deleted', { exact: true })).toBeVisible()
   await expect(page.getByText('1 selected')).toBeVisible()
   await expect(page.getByText('parity-b.txt', { exact: true })).toBeVisible()
@@ -328,7 +334,7 @@ test('picker follows renamed selections and removes deleted files', async ({
   ).toBeDisabled()
 })
 
-test('a dragged batch locks search and keeps unfinished moves selected on failure', async ({
+test('a dragged batch locks uploads and search and keeps unfinished moves selected on failure', async ({
   page,
 }) => {
   await page.goto('/github/pagescms/fixture/main/media/default')
@@ -349,6 +355,12 @@ test('a dragged batch locks search and keeps unfinished moves selected on failur
     return route.abort()
   })
   const search = page.getByLabel('Search media…')
+  const upload = page.getByRole('button', { name: 'Upload', exact: true })
+  const input = page.locator('input[type="file"]').first()
+  let uploads = 0
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/media/uploads') uploads++
+  })
   try {
     const file = page.locator('[data-media-path="public/images/parity-a.txt"]')
     const folder = page.locator('[data-media-path="public/images/Library"]')
@@ -367,6 +379,16 @@ test('a dragged batch locks search and keeps unfinished moves selected on failur
     await page.mouse.up()
     await expect.poll(() => moves).toBe(1)
     await expect(search).toBeDisabled()
+    await expect(upload).toBeDisabled()
+    await expect(input).toBeDisabled()
+    const dataTransfer = await page.evaluateHandle(() => {
+      const data = new DataTransfer()
+      data.items.add(new File(['test'], 'during-move.txt'))
+      return data
+    })
+    await folder.dispatchEvent('dragenter', { dataTransfer })
+    await expect(page.locator('[data-media-upload-overlay]')).toHaveCount(0)
+    await folder.dispatchEvent('drop', { dataTransfer })
     // Keyboard activation avoids the drag sensor's brief pointer click suppression.
     await folder
       .getByRole('button', { name: 'Library', exact: true })
@@ -377,6 +399,9 @@ test('a dragged batch locks search and keeps unfinished moves selected on failur
   }
   await expect.poll(() => moves).toBe(2)
   await expect(search).toBeEnabled()
+  await expect(upload).toBeEnabled()
+  await expect(input).toBeEnabled()
+  expect(uploads).toBe(0)
   await expect(check('parity-b.txt')).toBeChecked()
   await expect(page.getByText('1 selected')).toBeVisible()
 })
