@@ -453,8 +453,13 @@ msgstr "{0, plural, other {无法读取 # 个文件。部分字段可能缺失�
 msgid "{0} must become a node entry before it can contain children."
 msgstr "{0} 必须先成为节点条目才能包含子条目。"
 
-#. placeholder {0}: draftSelected.length
-#: ../features/media/media-picker-dialog.tsx
+#. placeholder {0}: selection.length
+#: ../features/media/media-browser.tsx
+msgid "{0} of {selectionLimit} selected"
+msgstr "已选择 {0} 项，共可选 {selectionLimit} 项"
+
+#. placeholder {0}: selection.length
+#: ../features/media/media-browser.tsx
 msgid "{0} selected"
 msgstr "已选择 {0} 项"
 
@@ -1286,6 +1291,10 @@ msgid "Choose a Decap CMS or Sveltia CMS file or paste its YAML. Review the draf
 msgstr "选择 Decap CMS 或 Sveltia CMS 文件，或粘贴其 YAML 内容。保存前请检查草稿。"
 
 #: ../features/media/media-move-dialog.tsx
+msgid "Choose a destination folder."
+msgstr "请选择目标文件夹。"
+
+#: ../features/media/media-move-dialog.tsx
 msgid "Choose a folder for this file."
 msgstr "为此文件选择一个文件夹。"
 
@@ -1415,6 +1424,7 @@ msgid "Clear search"
 msgstr "清除搜索"
 
 #: ../components/ui/combobox.tsx
+#: ../features/media/media-browser.tsx
 msgid "Clear selection"
 msgstr "清除选择"
 
@@ -2291,6 +2301,11 @@ msgstr "日期"
 msgid "Delete"
 msgstr "删除"
 
+#. placeholder {0}: deleteFiles.length
+#: ../features/media/media-browser.tsx
+msgid "Delete {0} files?"
+msgstr "删除 {0} 个文件？"
+
 #. placeholder {0}: deleteEntry?.name
 #: ../features/media/media-browser.tsx
 msgid "Delete {0}?"
@@ -2314,6 +2329,10 @@ msgstr "删除您的账户？"
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "deleted"
 #~ msgstr "已删除"
+
+#: ../features/media/media-browser.tsx
+msgid "Deleting these files can break links in your content."
+msgstr "删除这些文件可能会导致内容中的链接失效。"
 
 #: known-errors.ts
 msgid "Deleting this content is disabled"
@@ -4054,6 +4073,10 @@ msgid "Move"
 msgstr "移动"
 
 #: ../features/media/media-move-dialog.tsx
+msgid "Move {count} files"
+msgstr "移动 {count} 个文件"
+
+#: ../features/media/media-move-dialog.tsx
 msgid "Move {filename}"
 msgstr "移动 {filename}"
 
@@ -4065,6 +4088,7 @@ msgstr "移动并继续"
 msgid "Move this entry first?"
 msgstr "先移动此条目？"
 
+#: ../features/media/media-browser.tsx
 #: ../features/media/media-entry.tsx
 msgid "Move to…"
 msgstr "移动到…"
@@ -4235,8 +4259,8 @@ msgid "No matching sign-in rules."
 msgstr "没有匹配的登录规则。"
 
 #: ../features/media/media-picker-dialog.tsx
-msgid "No media selected"
-msgstr "未选择媒体"
+#~ msgid "No media selected"
+#~ msgstr "未选择媒体"
 
 #: ../features/media/media-browser.tsx
 msgid "No media yet"
@@ -5188,12 +5212,20 @@ msgstr "选择"
 msgid "Select existing media or upload new files."
 msgstr "选择现有媒体或上传新文件。"
 
+#: ../features/media/media-browser.tsx
+msgid "Select page"
+msgstr "全选当前页"
+
 #: ../components/option-combobox.tsx
 #: ../components/repository-action-buttons.tsx
 #: ../features/admin/actions-page.tsx
 #: known-errors.ts
 msgid "Select…"
 msgstr "选择…"
+
+#: ../features/media/media-browser.tsx
+msgid "Selection"
+msgstr "选择"
 
 #: ../features/admin/collaborators-page.tsx
 msgid "Send invitations"

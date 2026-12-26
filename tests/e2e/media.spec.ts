@@ -639,8 +639,16 @@ test('uses the same media browser inside the rich-text image picker', async ({
     .first()
     .click()
   await expect(picker).toBeVisible()
-  await expect(picker.getByRole('button', { name: 'Select' })).toBeEnabled()
-  await picker.getByRole('button', { name: 'Select' }).click()
+  await expect(
+    picker.getByRole('checkbox', { name: 'hero.svg', exact: true }),
+  ).toBeChecked()
+  await expect(
+    header.getByRole('checkbox', { name: 'Select page' }),
+  ).toHaveCount(0)
+  await expect(header.getByText('1 selected', { exact: true })).toBeVisible()
+  const confirm = picker.getByRole('button', { name: 'Select', exact: true })
+  await expect(confirm).toBeEnabled()
+  await confirm.click()
   await expect(picker).toHaveCount(0)
   await expect(body.locator('img')).toHaveCount(1)
 })

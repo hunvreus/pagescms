@@ -452,8 +452,13 @@ msgstr "{0, plural, other {# 件のファイルを読み込めませんでした
 msgid "{0} must become a node entry before it can contain children."
 msgstr "{0} に子を含めるには、先にノードエントリーにする必要があります。"
 
-#. placeholder {0}: draftSelected.length
-#: ../features/media/media-picker-dialog.tsx
+#. placeholder {0}: selection.length
+#: ../features/media/media-browser.tsx
+msgid "{0} of {selectionLimit} selected"
+msgstr "{selectionLimit} 件中 {0} 件を選択中"
+
+#. placeholder {0}: selection.length
+#: ../features/media/media-browser.tsx
 msgid "{0} selected"
 msgstr "{0} 件を選択中"
 
@@ -1257,6 +1262,10 @@ msgid "Choose a Decap CMS or Sveltia CMS file or paste its YAML. Review the draf
 msgstr "Decap CMS または Sveltia CMS のファイルを選択するか、YAML を貼り付けてください。保存する前に下書きを確認してください。"
 
 #: ../features/media/media-move-dialog.tsx
+msgid "Choose a destination folder."
+msgstr "移動先のフォルダーを選択してください。"
+
+#: ../features/media/media-move-dialog.tsx
 msgid "Choose a folder for this file."
 msgstr "このファイルの移動先フォルダーを選んでください。"
 
@@ -1378,6 +1387,7 @@ msgid "Clear search"
 msgstr "検索をクリア"
 
 #: ../components/ui/combobox.tsx
+#: ../features/media/media-browser.tsx
 msgid "Clear selection"
 msgstr "選択を解除"
 
@@ -2181,6 +2191,11 @@ msgstr "日付"
 msgid "Delete"
 msgstr "削除"
 
+#. placeholder {0}: deleteFiles.length
+#: ../features/media/media-browser.tsx
+msgid "Delete {0} files?"
+msgstr "{0} 件のファイルを削除しますか？"
+
 #. placeholder {0}: deleteEntry?.name
 #: ../features/media/media-browser.tsx
 msgid "Delete {0}?"
@@ -2204,6 +2219,10 @@ msgstr "アカウントを削除しますか？"
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "deleted"
 #~ msgstr "削除"
+
+#: ../features/media/media-browser.tsx
+msgid "Deleting these files can break links in your content."
+msgstr "これらのファイルを削除すると、コンテンツ内のリンクが切れることがあります。"
 
 #: known-errors.ts
 msgid "Deleting this content is disabled"
@@ -3912,6 +3931,10 @@ msgid "Move"
 msgstr "移動"
 
 #: ../features/media/media-move-dialog.tsx
+msgid "Move {count} files"
+msgstr "{count} 件のファイルを移動"
+
+#: ../features/media/media-move-dialog.tsx
 msgid "Move {filename}"
 msgstr "{filename} を移動"
 
@@ -3923,6 +3946,7 @@ msgstr "移動して続行"
 msgid "Move this entry first?"
 msgstr "先にこのエントリーを移動しますか？"
 
+#: ../features/media/media-browser.tsx
 #: ../features/media/media-entry.tsx
 msgid "Move to…"
 msgstr "移動先を選択…"
@@ -4085,8 +4109,8 @@ msgid "No matching sign-in rules."
 msgstr "一致するサインインルールはありません。"
 
 #: ../features/media/media-picker-dialog.tsx
-msgid "No media selected"
-msgstr "メディアが選択されていません"
+#~ msgid "No media selected"
+#~ msgstr "メディアが選択されていません"
 
 #: ../features/media/media-browser.tsx
 msgid "No media yet"
@@ -5005,12 +5029,20 @@ msgstr "選択"
 msgid "Select existing media or upload new files."
 msgstr "既存のメディアを選択するか、新しいファイルをアップロードします。"
 
+#: ../features/media/media-browser.tsx
+msgid "Select page"
+msgstr "ページ内をすべて選択"
+
 #: ../components/option-combobox.tsx
 #: ../components/repository-action-buttons.tsx
 #: ../features/admin/actions-page.tsx
 #: known-errors.ts
 msgid "Select…"
 msgstr "選択…"
+
+#: ../features/media/media-browser.tsx
+msgid "Selection"
+msgstr "選択"
 
 #: ../features/admin/collaborators-page.tsx
 msgid "Send invitations"

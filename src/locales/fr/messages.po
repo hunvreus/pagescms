@@ -478,8 +478,13 @@ msgstr "{0, plural, one {Impossible de lire # fichier. Certains champs peuvent m
 msgid "{0} must become a node entry before it can contain children."
 msgstr "{0} doit devenir une entrée de type nœud avant de pouvoir contenir des éléments enfants."
 
-#. placeholder {0}: draftSelected.length
-#: ../features/media/media-picker-dialog.tsx
+#. placeholder {0}: selection.length
+#: ../features/media/media-browser.tsx
+msgid "{0} of {selectionLimit} selected"
+msgstr "{0} sur {selectionLimit} sélectionnés"
+
+#. placeholder {0}: selection.length
+#: ../features/media/media-browser.tsx
 msgid "{0} selected"
 msgstr "{0} sélectionné(s)"
 
@@ -1332,6 +1337,10 @@ msgid "Choose a Decap CMS or Sveltia CMS file or paste its YAML. Review the draf
 msgstr "Sélectionnez un fichier Decap CMS ou Sveltia CMS ou collez son contenu YAML. Vérifiez le brouillon avant de l’enregistrer."
 
 #: ../features/media/media-move-dialog.tsx
+msgid "Choose a destination folder."
+msgstr "Choisissez un dossier de destination."
+
+#: ../features/media/media-move-dialog.tsx
 msgid "Choose a folder for this file."
 msgstr "Choisissez un dossier pour ce fichier."
 
@@ -1465,6 +1474,7 @@ msgid "Clear search"
 msgstr "Effacer la recherche"
 
 #: ../components/ui/combobox.tsx
+#: ../features/media/media-browser.tsx
 msgid "Clear selection"
 msgstr "Effacer la sélection"
 
@@ -2377,6 +2387,11 @@ msgstr "Supprimer"
 #~ msgid "Delete "
 #~ msgstr "Supprimer "
 
+#. placeholder {0}: deleteFiles.length
+#: ../features/media/media-browser.tsx
+msgid "Delete {0} files?"
+msgstr "Supprimer {0} fichiers ?"
+
 #. placeholder {0}: deleteEntry?.name
 #: ../features/media/media-browser.tsx
 msgid "Delete {0}?"
@@ -2400,6 +2415,10 @@ msgstr "Supprimer votre compte ?"
 #: ../features/activity/activity-feed-item.tsx
 #~ msgid "deleted"
 #~ msgstr "a supprimé"
+
+#: ../features/media/media-browser.tsx
+msgid "Deleting these files can break links in your content."
+msgstr "La suppression de ces fichiers peut rompre des liens dans votre contenu."
 
 #: known-errors.ts
 msgid "Deleting this content is disabled"
@@ -4175,6 +4194,10 @@ msgid "Move"
 msgstr "Déplacer"
 
 #: ../features/media/media-move-dialog.tsx
+msgid "Move {count} files"
+msgstr "Déplacer {count} fichiers"
+
+#: ../features/media/media-move-dialog.tsx
 msgid "Move {filename}"
 msgstr "Déplacer {filename}"
 
@@ -4186,6 +4209,7 @@ msgstr "Déplacer et continuer"
 msgid "Move this entry first?"
 msgstr "Déplacer d’abord cette entrée ?"
 
+#: ../features/media/media-browser.tsx
 #: ../features/media/media-entry.tsx
 msgid "Move to…"
 msgstr "Déplacer vers…"
@@ -4356,8 +4380,8 @@ msgid "No matching sign-in rules."
 msgstr "Aucune règle de connexion correspondante."
 
 #: ../features/media/media-picker-dialog.tsx
-msgid "No media selected"
-msgstr "Aucun média sélectionné"
+#~ msgid "No media selected"
+#~ msgstr "Aucun média sélectionné"
 
 #: ../features/media/media-browser.tsx
 msgid "No media yet"
@@ -5338,12 +5362,20 @@ msgstr "Sélectionner"
 msgid "Select existing media or upload new files."
 msgstr "Sélectionnez des médias existants ou envoyez de nouveaux fichiers."
 
+#: ../features/media/media-browser.tsx
+msgid "Select page"
+msgstr "Sélectionner la page"
+
 #: ../components/option-combobox.tsx
 #: ../components/repository-action-buttons.tsx
 #: ../features/admin/actions-page.tsx
 #: known-errors.ts
 msgid "Select…"
 msgstr "Sélectionner…"
+
+#: ../features/media/media-browser.tsx
+msgid "Selection"
+msgstr "Sélection"
 
 #: ../features/admin/collaborators-page.tsx
 msgid "Send invitations"

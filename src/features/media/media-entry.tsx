@@ -6,13 +6,13 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useDraggable, useDroppable } from '@dnd-kit/core'
 import ArrowUpRight from '@hugeicons/core-free-icons/ArrowUpRight01Icon'
-import Check from '@hugeicons/core-free-icons/CheckIcon'
 import EllipsisVertical from '@hugeicons/core-free-icons/EllipsisVerticalIcon'
 import File from '@hugeicons/core-free-icons/File02Icon'
 import Folder from '@hugeicons/core-free-icons/Folder02Icon'
 
 import { MediaThumbnail } from '#/components/media-thumbnail'
 import { useRepositoryGitHubLink } from '#/hooks/use-repository-github-link'
+import { Checkbox } from '#/components/ui/checkbox'
 import { Button } from '#/components/ui/button'
 import {
   DropdownMenu,
@@ -36,13 +36,15 @@ export interface MediaEntryProps {
   /** Pending operation label; pending entries cannot be opened, selected or changed. */
   pending?: string
   selected: boolean
+  selectable?: boolean
   canMove: boolean
+  dragBlocked?: boolean
   tooLargeToMove?: boolean
   canRename: boolean
   canDelete: boolean
   source?: string
   onNavigate: (path: string) => void
-  onSelect?: (path: string) => void
+  onSelect?: (path: string, shiftKey: boolean) => void
   onMove: (entry: MediaEntry) => void
   onRename: (entry: MediaEntry) => void
   onDelete: (entry: MediaEntry) => void
@@ -221,12 +223,34 @@ function EntryActions({
   )
 }
 
-export const MediaGridEntry = memo(function MediaGridEntry({
+export const mediaCheckboxClassName =
+  'cursor-pointer border-muted-foreground/50 after:-inset-2 [--primary:var(--color-emerald-600)] [--primary-foreground:white]'
+
+function FileCheckbox({
+  entry,
+  selected,
+  onSelect,
+}: Pick<MediaEntryProps, 'entry' | 'selected' | 'onSelect'>) {
+  return (
+    <Checkbox
+      aria-label={entry.name}
+      checked={selected}
+      disabled={!onSelect}
+      onPointerDown={(event) => event.stopPropagation()}
+      onClick={(event) => onSelect?.(entry.path, event.shiftKey)}
+      className={mediaCheckboxClassName}
+    />
+  )
+}
+
+export const MediaGridEntry = memo(function GridEntry({
   coordinates,
   provider,
   entry,
   pending,
   selected,
+  selectable,
+  dragBlocked,
   canMove,
   canRename,
   tooLargeToMove,
@@ -238,7 +262,10 @@ export const MediaGridEntry = memo(function MediaGridEntry({
   onRename,
   onDelete,
 }: MediaEntryProps) {
-  const dnd = useMediaDnd(entry, canMove && !pending && !tooLargeToMove)
+  const dnd = useMediaDnd(
+    entry,
+    canMove && !dragBlocked && !pending && !tooLargeToMove,
+  )
   const select = pending ? undefined : onSelect
   return (
     <div
@@ -256,7 +283,8 @@ export const MediaGridEntry = memo(function MediaGridEntry({
       <div
         className={cn(
           'relative rounded-md',
-          selected && 'ring-2 ring-ring ring-offset-2 ring-offset-background',
+          selected &&
+            'before:pointer-events-none before:absolute before:-inset-1.5 before:rounded-xl before:bg-muted',
         )}
       >
         {entry.type === 'dir' ? (
@@ -296,20 +324,35 @@ export const MediaGridEntry = memo(function MediaGridEntry({
                 aria-label={entry.name}
                 aria-disabled={!select}
                 aria-pressed={selected}
-                className="absolute inset-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className={cn(
+                  'absolute inset-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+                  select && 'cursor-pointer',
+                )}
                 tabIndex={select ? undefined : -1}
                 type="button"
-                onClick={() => select?.(entry.path)}
+                onClick={(event) => select?.(entry.path, event.shiftKey)}
               />
             </div>
-            <div className="flex min-w-0 items-start gap-1 pt-2">
+            <div className="relative flex min-w-0 items-center gap-2 pt-2">
+              {selectable && (
+                <span className="flex h-5 shrink-0 items-center self-start">
+                  <FileCheckbox
+                    entry={entry}
+                    selected={selected}
+                    onSelect={select}
+                  />
+                </span>
+              )}
               <button
                 aria-disabled={!select}
                 aria-pressed={selected}
-                className="min-w-0 flex-1 text-left outline-none"
+                className={cn(
+                  'min-w-0 flex-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  select && 'cursor-pointer',
+                )}
                 tabIndex={select ? undefined : -1}
                 type="button"
-                onClick={() => select?.(entry.path)}
+                onClick={(event) => select?.(entry.path, event.shiftKey)}
               >
                 <span className="block truncate text-sm font-medium">
                   {entry.name}
@@ -335,26 +378,19 @@ export const MediaGridEntry = memo(function MediaGridEntry({
             </div>
           </>
         )}
-        {entry.type === 'file' && selected ? (
-          <span className="absolute top-2 left-2 rounded-full bg-primary p-0.5 text-primary-foreground">
-            <HugeiconsIcon
-              aria-hidden="true"
-              icon={Check}
-              className="size-3 stroke-3"
-            />
-          </span>
-        ) : null}
       </div>
     </div>
   )
 })
 
-export const MediaTableRow = memo(function MediaTableRow({
+export const MediaTableRow = memo(function TableRowEntry({
   coordinates,
   provider,
   entry,
   pending,
   selected,
+  selectable,
+  dragBlocked,
   canMove,
   canRename,
   tooLargeToMove,
@@ -366,7 +402,10 @@ export const MediaTableRow = memo(function MediaTableRow({
   onRename,
   onDelete,
 }: MediaEntryProps) {
-  const dnd = useMediaDnd(entry, canMove && !pending && !tooLargeToMove)
+  const dnd = useMediaDnd(
+    entry,
+    canMove && !dragBlocked && !pending && !tooLargeToMove,
+  )
   return (
     <TableRow
       data-media-path={entry.path}
@@ -381,6 +420,17 @@ export const MediaTableRow = memo(function MediaTableRow({
       )}
       {...dnd.listeners}
     >
+      {selectable && (
+        <TableCell className="py-0">
+          {entry.type === 'file' && (
+            <FileCheckbox
+              entry={entry}
+              selected={selected}
+              onSelect={pending ? undefined : onSelect}
+            />
+          )}
+        </TableCell>
+      )}
       <TableCell className="py-0">
         <div
           data-media-drag-label
@@ -393,33 +443,46 @@ export const MediaTableRow = memo(function MediaTableRow({
             source={source}
           />
           <button
-            disabled={Boolean(pending)}
+            disabled={Boolean(pending) || (entry.type === 'file' && !onSelect)}
             aria-pressed={entry.type === 'file' ? selected : undefined}
             className={cn(
               'flex min-w-0 items-center gap-3 text-left after:absolute after:inset-0',
               entry.type === 'dir'
                 ? 'cursor-pointer'
-                : canMove && !tooLargeToMove
+                : dnd.canDrag
                   ? 'cursor-grab active:cursor-grabbing'
                   : onSelect && 'cursor-pointer',
             )}
             type="button"
-            onClick={() =>
+            onClick={(event) =>
               entry.type === 'dir'
                 ? onNavigate(entry.path)
-                : onSelect?.(entry.path)
+                : onSelect?.(entry.path, event.shiftKey)
             }
           >
-            <span className="truncate font-medium">{entry.name}</span>
+            <span className="min-w-0">
+              <span className="block truncate font-medium">{entry.name}</span>
+              {entry.type === 'file' && (
+                <span
+                  aria-hidden="true"
+                  data-media-file-size
+                  className="block text-xs text-muted-foreground @min-[26rem]/media-list:hidden"
+                >
+                  {formatMediaSize(entry.size)}
+                </span>
+              )}
+            </span>
             {pending ? (
               <span className="text-xs text-muted-foreground">{pending}</span>
             ) : null}
           </button>
         </div>
       </TableCell>
-      <TableCell>{formatMediaSize(entry.size)}</TableCell>
+      <TableCell className="hidden @min-[26rem]/media-list:table-cell">
+        {formatMediaSize(entry.size)}
+      </TableCell>
       <TableCell className="py-0 text-right">
-        <div className="flex justify-end">
+        <div className="flex h-11 items-center justify-end">
           {!pending ? (
             <EntryActions
               provider={provider}

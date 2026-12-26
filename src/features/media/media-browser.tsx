@@ -39,6 +39,14 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
+import ChevronDown from '@hugeicons/core-free-icons/ArrowDown01Icon'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '#/components/ui/dropdown-menu'
 import ArrowUp from '@hugeicons/core-free-icons/ArrowUp02Icon'
 import FolderPlus from '@hugeicons/core-free-icons/FolderPlusIcon'
 import Grid2X2 from '@hugeicons/core-free-icons/Grid2x2Icon'
@@ -101,9 +109,16 @@ import { findMediaSchema } from '#/shared/configuration-content'
 
 import { MediaBreadcrumb } from './media-breadcrumb'
 import { MediaBrowserSkeleton, mediaGridClassName } from './media-skeleton'
+import { mediaRange } from './media-selection'
 import { MediaMoveDialog } from './media-move-dialog'
 import { MediaDragOverlay } from './media-drag-overlay'
-import { MediaGridEntry, MediaTableRow } from './media-entry'
+import { ButtonGroup } from '#/components/ui/button-group'
+import { Checkbox } from '#/components/ui/checkbox'
+import {
+  MediaGridEntry,
+  MediaTableRow,
+  mediaCheckboxClassName,
+} from './media-entry'
 import { mediaEntries, parentMediaPath } from './media-model'
 import { MediaUploadError, uploadMediaFiles } from './media-upload'
 
@@ -129,6 +144,8 @@ export interface MediaBrowserProps {
   maxsize?: number
   field?: MediaFieldTarget
   onSelect?: (path: string) => void
+  onClearSelection?: (paths?: ReadonlySet<string>) => void
+  onFileChanged?: (previous: string, next?: string) => void
   onSelectMany?: (paths: string[]) => void
   selectionLimit?: number
   selected?: string[]
@@ -231,7 +248,9 @@ export function MediaBrowser({
   maxsize,
   field,
   onSelect,
+  onFileChanged,
   onSelectMany,
+  onClearSelection,
   selected = [],
   selectionLimit = 1,
   manage = true,
@@ -276,10 +295,10 @@ export function MediaBrowser({
   const [folderName, setFolderName] = useState('')
   const [renameEntry, setRenameEntry] = useState<MediaEntry | null>(null)
   const [renameValue, setRenameValue] = useState('')
-  const [deleteEntry, setDeleteEntry] = useState<MediaEntry | null>(null)
+  const [deleteFiles, setDeleteFiles] = useState<MediaEntry[]>([])
   const [draggingFiles, setDraggingFiles] = useState(false)
   const fileDragDepth = useRef(0)
-  const [moveEntry, setMoveEntry] = useState<MediaEntry | null>(null)
+  const [moveFiles, setMoveFiles] = useState<MediaEntry[]>([])
   const uploadInputRef = useRef<HTMLInputElement>(null)
   const sensors = useSensors(useSensor(PointerSensor, pointerSensorOptions))
   const data = query.data
@@ -323,6 +342,8 @@ export function MediaBrowser({
       ? libraryLabel
       : directoryPath.split('/').at(-1) || libraryLabel
   currentView.current = JSON.stringify([
+    coordinates.source,
+    coordinates.repoId,
     coordinates.owner.toLowerCase(),
     coordinates.repo.toLowerCase(),
     coordinates.branch,
@@ -404,12 +425,10 @@ export function MediaBrowser({
     setPagination({ scope: pageScope, page: next })
     resultsRef.current?.scrollIntoView({ block: 'start' })
   }
-  const selectedPaths = new Set(selected)
   const selecting = Boolean(onSelect || onSelectMany)
   const canCreateDirectory =
     manage && Boolean(data?.media.capabilities.createDirectory)
   const canUpload = manage && Boolean(data?.media.capabilities.upload)
-  const acceptsFileDrop = canUpload && !uploading && !folderPending
   const canMove =
     manage && Boolean(data?.media.capabilities.move) && !folderPending
   const canRename = manage && Boolean(data?.media.capabilities.rename)
@@ -420,17 +439,105 @@ export function MediaBrowser({
   const renaming = pendingJobs.some(
     (job) => job.entry?.path === renameEntry?.path && job.kind === 'rename',
   )
-  const deleting = pendingJobs.some(
-    (job) => job.entry?.path === deleteEntry?.path && job.kind === 'delete',
+  const [position, setPosition] = useState(0)
+  const processing = position > 0
+  const batch = useRef<AbortController | null>(null)
+  function closeAction() {
+    batch.current?.abort()
+    setDeleteFiles([])
+    setMoveFiles([])
+  }
+  const [marked, setMarked] = useState<string[]>([])
+  const scope = JSON.stringify([currentView.current, search])
+  useEffect(() => {
+    setMarked([])
+  }, [scope])
+  const rangeAnchor = useRef<string | null>(null)
+  useEffect(() => {
+    rangeAnchor.current = null
+  }, [scope, page])
+  const markedPaths = new Set(marked)
+  const chosen =
+    selecting || !marked.length
+      ? []
+      : visible.filter(
+          (entry) =>
+            markedPaths.has(entry.path) &&
+            entry.type === 'file' &&
+            entry.sha &&
+            !pending.has(entry.path),
+        )
+  const selectedPaths = new Set(
+    selecting ? selected : chosen.map((entry) => entry.path),
   )
+  const selectable = selecting || canMove || canDelete
+  const single = selecting && selectionLimit === 1
+  const capacity =
+    selecting && !single
+      ? Math.max(0, selectionLimit - selected.length)
+      : Infinity
+  const acceptsFileDrop =
+    capacity > 0 && canUpload && !uploading && !folderPending
+  const blockedMove = chosen.some(tooLargeToMove)
+  const pageFiles = pageEntries.filter(
+    (entry) =>
+      entry.type === 'file' &&
+      (selecting || entry.sha) &&
+      !pending.has(entry.path),
+  )
+  const unselected = pageFiles.filter((file) => !selectedPaths.has(file.path))
+  const pageChecked =
+    pageFiles.length === unselected.length
+      ? false
+      : unselected.length === 0
+        ? true
+        : 'indeterminate'
+  function addFiles(paths: string[]) {
+    if (selecting) onSelectMany?.(paths)
+    else setMarked((current) => [...current, ...paths])
+  }
+  function removeFiles(paths: Set<string>) {
+    if (selecting) onClearSelection?.(paths)
+    else
+      setMarked((current) => current.filter((filePath) => !paths.has(filePath)))
+  }
+  function togglePage() {
+    rangeAnchor.current = null
+    if (pageChecked === true || !capacity) {
+      removeFiles(new Set(pageFiles.map((file) => file.path)))
+    } else {
+      addFiles(unselected.slice(0, capacity).map((file) => file.path))
+    }
+  }
+  function toggleFile(filePath: string, shiftKey: boolean) {
+    if (single) return onSelect?.(filePath)
+    const paths = pageFiles.map((file) => file.path)
+    const start =
+      shiftKey && rangeAnchor.current !== null
+        ? paths.indexOf(rangeAnchor.current)
+        : -1
+    const end = paths.indexOf(filePath)
+    if (end < 0) return
+    const range = mediaRange(paths, start, end, selectedPaths, capacity)
+    if (selectedPaths.has(filePath)) {
+      rangeAnchor.current = filePath
+      removeFiles(new Set(range))
+    } else {
+      rangeAnchor.current = (start > end ? range[0] : range.at(-1)) ?? null
+      addFiles(range)
+    }
+  }
+  const deleteEntry = deleteFiles.at(0)
+  const moveEntry = moveFiles.at(0)
+  const deleting = processing && !!deleteEntry
 
   const navigate = useCallback(
     (next: string) => {
       setSearch('')
       setFolderOpen(false)
       setRenameEntry(null)
-      setDeleteEntry(null)
-      setMoveEntry(null)
+      setDeleteFiles([])
+      setMoveFiles([])
       if (onPathChange) onPathChange(next)
       else setLocalPath(next)
     },
@@ -445,12 +552,12 @@ export function MediaBrowser({
 
   const openMove = useCallback((entry: MediaEntry) => {
     dialogFilePath.current = entry.path
-    setMoveEntry(entry)
+    setMoveFiles([entry])
   }, [])
 
   const openDelete = useCallback((entry: MediaEntry) => {
     dialogFilePath.current = entry.path
-    setDeleteEntry(entry)
+    setDeleteFiles([entry])
   }, [])
 
   function restoreFileFocus(event: Event) {
@@ -472,7 +579,7 @@ export function MediaBrowser({
   async function upload(files: FileList | File[]) {
     const values = Array.from(files).slice(
       0,
-      selecting && Number.isFinite(selectionLimit) ? selectionLimit : undefined,
+      selecting ? Math.min(selectionLimit, capacity) : undefined,
     )
     if (!canUpload || uploading || !values.length) return
     const origin = currentView.current
@@ -616,6 +723,7 @@ export function MediaBrowser({
             confirmedMediaEntry(result, entry),
           )
           refreshMedia(queryClient, coordinates, [directoryPath])
+          onFileChanged?.(entry.path, result.path)
           if (sameView(origin) && dialogFilePath.current === entry.path) {
             dialogFilePath.current = result.path
             setRenameEntry(null)
@@ -630,91 +738,112 @@ export function MediaBrowser({
         setRenameEntry((current) => (current === entry ? null : current))
     }
   }
-  async function remove() {
-    const entry = deleteEntry
-    if (!canDelete || !entry?.sha || deleting) return
-    const origin = currentView.current
-    try {
-      await removalMutation.run({
-        id: crypto.randomUUID(),
-        coordinates,
-        kind: 'delete',
-        directory: directoryPath,
-        entry,
-        paths: [entry.path],
-        run: () =>
-          removeMedia({
-            ...repositoryRequest(coordinates),
-            path: entry.path,
-            sha: entry.sha!,
-          }),
-        confirmed: (_result, active) => {
-          if (!active()) return
-          patchMedia(queryClient, coordinates, [entry.path])
-          refreshMedia(queryClient, coordinates, [directoryPath])
-          if (sameView(origin)) setDeleteEntry(null)
-        },
-      })
-    } catch (cause) {
-      // The media action boundary reports this failure.
-    }
-  }
-  async function move(entry: MediaEntry, destination: string) {
-    const sourceDirectory = mediaParent(entry.path)
+  async function changeFiles(files: MediaEntry[], destination?: string) {
+    if (processing || !files.length || folderPending) return
     if (
-      !canMove ||
-      tooLargeToMove(entry) ||
-      !entry.sha ||
-      entry.type !== 'file' ||
-      destination === sourceDirectory ||
-      pending.has(entry.path) ||
-      pending.has(destination)
+      destination === undefined
+        ? !canDelete
+        : !canMove ||
+          destination === directoryPath ||
+          pending.has(destination) ||
+          files.some(tooLargeToMove)
     )
       return
-    const newPath = [destination, entry.name].filter(Boolean).join('/')
     const origin = currentView.current
+    const account = queryClient.getQueryData(
+      authenticationQueryOptions().queryKey,
+    )?.user?.id
+    const active = accountIsActive(queryClient, account)
+    const notificationId = files.length > 1 ? crypto.randomUUID() : undefined
+    const controller = new AbortController()
+    batch.current = controller
     try {
-      await moveMutation.run({
-        id: crypto.randomUUID(),
-        coordinates,
-        kind: 'move',
-        directory: sourceDirectory,
-        entry,
-        destination: newPath,
-        paths: [entry.path, newPath],
-        run: () =>
-          moveMedia({
-            ...repositoryRequest(coordinates),
-            path: entry.path,
-            sha: entry.sha!,
-            destination,
-          }),
-        confirmed: (result, active) => {
-          if (!active()) return
-          patchMedia(
-            queryClient,
-            coordinates,
-            [entry.path],
-            confirmedMediaEntry(result, entry),
+      // Serialize branch writes. A failed write leaves that file and the rest selected.
+      for (const [index, entry] of files.entries()) {
+        if (
+          controller.signal.aborted ||
+          !sameView(origin) ||
+          !active() ||
+          !entry.sha ||
+          entry.type !== 'file' ||
+          pending.has(entry.path)
+        )
+          break
+        setPosition(index + 1)
+        const request = {
+          ...repositoryRequest(coordinates),
+          path: entry.path,
+          sha: entry.sha,
+        }
+        const job = {
+          id: crypto.randomUUID(),
+          notificationId,
+          coordinates,
+          directory: directoryPath,
+          entry,
+        }
+        if (destination === undefined) {
+          await removalMutation.run({
+            ...job,
+            kind: 'delete',
+            paths: [entry.path],
+            run: () => removeMedia(request),
+            confirmed: (_, isActive) => {
+              if (!isActive()) return
+              patchMedia(queryClient, coordinates, [entry.path])
+              onFileChanged?.(entry.path)
+            },
+          })
+        } else {
+          const newPath = [destination, entry.name].filter(Boolean).join('/')
+          await moveMutation.run({
+            ...job,
+            kind: 'move',
+            destination: newPath,
+            paths: [entry.path, newPath],
+            run: () => moveMedia({ ...request, destination }),
+            confirmed: (result, isActive) => {
+              if (!isActive()) return
+              onFileChanged?.(entry.path, result.path)
+              patchMedia(
+                queryClient,
+                coordinates,
+                [entry.path],
+                confirmedMediaEntry(result, entry),
+              )
+            },
+          })
+        }
+        if (sameView(origin) && active())
+          setMarked((current) =>
+            current.filter((value) => value !== entry.path),
           )
-          refreshMedia(queryClient, coordinates, [sourceDirectory, destination])
-          if (sameView(origin))
-            setMoveEntry((current) => (current === entry ? null : current))
-        },
-      })
-    } catch (cause) {
-      if (
-        isCopyConflict(cause, { kind: 'move', destination: newPath }) &&
-        sameView(origin)
-      )
-        setMoveEntry((current) => (current === entry ? null : current))
+      }
+    } catch {
+      // The media mutation reports the failure.
+    } finally {
+      batch.current = null
+      setPosition(0)
+      if (active())
+        refreshMedia(
+          queryClient,
+          coordinates,
+          destination === undefined
+            ? [directoryPath]
+            : [directoryPath, destination],
+        )
+      if (sameView(origin) && !controller.signal.aborted) closeAction()
     }
   }
 
   function dropFile({ active, over }: DragEndEvent) {
     const entry = active.data.current?.entry as MediaEntry | undefined
     const destination = over?.data.current?.destination
-    if (entry && typeof destination === 'string') void move(entry, destination)
+    if (entry && typeof destination === 'string')
+      void changeFiles(
+        !selecting && selectedPaths.has(entry.path) ? chosen : [entry],
+        destination,
+      )
   }
 
   function tooLargeToMove(entry: MediaEntry) {
@@ -734,12 +863,20 @@ export function MediaBrowser({
       entry,
       pending: pending.get(entry.path),
       selected: selectedPaths.has(entry.path),
+      selectable,
       tooLargeToMove: tooLargeToMove(entry),
-      canMove,
-      canRename,
-      canDelete,
+      canMove: canMove && !processing,
+      dragBlocked: blockedMove && selectedPaths.has(entry.path),
+      canRename: canRename && !processing,
+      canDelete: canDelete && !processing,
       onNavigate: navigate,
-      onSelect,
+      onSelect:
+        !processing &&
+        selectable &&
+        (selecting || entry.sha) &&
+        (capacity || selectedPaths.has(entry.path))
+          ? toggleFile
+          : undefined,
       onRename: openRename,
       onMove: openMove,
       onDelete: openDelete,
@@ -748,6 +885,7 @@ export function MediaBrowser({
 
   const searchControl = (
     <SearchInput
+      groupClassName="flex-1 @min-[48rem]/header:w-64 @min-[48rem]/header:flex-none"
       aria-label={_t({ message: 'Search media…' })}
       disabled={folderPending}
       placeholder={_t({ message: 'Search media…' })}
@@ -762,6 +900,113 @@ export function MediaBrowser({
       onChange={setView}
     />
   )
+  const selection = selecting ? selected : chosen
+  const limited = selecting && !single && Number.isFinite(selectionLimit)
+  const selectionLabel = _t({ message: 'Selection' })
+  const selectionBusy = processing || folderPending || query.isPlaceholderData
+  const pageLabel = _t({ message: 'Select page' })
+  const selectionCount = selection.length > 0 && (
+    <span aria-live="polite" className="tabular-nums">
+      <span className="hidden sm:inline">
+        {limited
+          ? _t({
+              message: `${selection.length} of ${selectionLimit} selected`,
+            })
+          : _t({ message: `${selection.length} selected` })}
+      </span>
+      <span className="sm:hidden">
+        {limited ? `${selection.length} / ${selectionLimit}` : selection.length}
+      </span>
+    </span>
+  )
+  const selectionControls =
+    selectable &&
+    ((!single && pageFiles.length > 0) || selection.length > 0) ? (
+      <ButtonGroup aria-label={selectionLabel} className="shrink-0">
+        {!single && (
+          <Button
+            asChild
+            variant="outline"
+            className={cn(
+              'cursor-pointer px-2 has-disabled:cursor-not-allowed has-disabled:opacity-50',
+              !selection.length && 'size-8 p-0',
+            )}
+          >
+            <label htmlFor={`${fieldPrefix}-select-page`} title={pageLabel}>
+              <Checkbox
+                id={`${fieldPrefix}-select-page`}
+                className={mediaCheckboxClassName}
+                aria-label={pageLabel}
+                checked={pageChecked}
+                disabled={
+                  selectionBusy ||
+                  !pageFiles.length ||
+                  (!capacity && !pageChecked)
+                }
+                onCheckedChange={togglePage}
+              />
+              {selectionCount}
+            </label>
+          </Button>
+        )}
+        {selection.length > 0 && (
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                size={single ? 'default' : 'icon'}
+                variant="outline"
+                disabled={selectionBusy}
+                aria-label={selectionLabel}
+                title={selectionLabel}
+              >
+                {single && selectionCount}
+                <HugeiconsIcon
+                  aria-hidden="true"
+                  icon={ChevronDown}
+                  className="size-3.5"
+                />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="w-max min-w-40 max-w-[calc(100vw-2rem)]"
+            >
+              <DropdownMenuItem
+                onSelect={() => {
+                  rangeAnchor.current = null
+                  if (selecting) onClearSelection?.()
+                  else setMarked([])
+                }}
+              >
+                <UiTrans>Clear selection</UiTrans>
+              </DropdownMenuItem>
+              {chosen.length > 0 && (
+                <>
+                  <DropdownMenuSeparator />
+                  {canMove && (
+                    <DropdownMenuItem
+                      disabled={blockedMove}
+                      onSelect={() => setMoveFiles(chosen)}
+                    >
+                      <UiTrans>Move to…</UiTrans>
+                    </DropdownMenuItem>
+                  )}
+                  {canDelete && (
+                    <DropdownMenuItem
+                      variant="destructive"
+                      onSelect={() => setDeleteFiles(chosen)}
+                    >
+                      <UiTrans>Delete</UiTrans>
+                    </DropdownMenuItem>
+                  )}
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </ButtonGroup>
+    ) : null
   const showPendingManageControls = manage && !data
   const manageControls =
     canCreateDirectory || canUpload || showPendingManageControls ? (
@@ -783,7 +1028,7 @@ export function MediaBrowser({
               aria-label={_t({ message: 'Upload' })}
               className="max-md:size-8 max-md:p-0 max-md:has-data-[icon=inline-start]:pl-0 max-md:has-data-[icon=inline-end]:pr-0"
               aria-busy={uploading}
-              disabled={folderPending || !canUpload || uploading}
+              disabled={folderPending || !canUpload || uploading || !capacity}
               onClick={() => uploadInputRef.current?.click()}
             >
               <HugeiconsIcon
@@ -800,9 +1045,9 @@ export function MediaBrowser({
               ) : null}
             </Button>
             <input
-              multiple
+              multiple={!selecting || selectionLimit > 1}
               className="sr-only"
-              disabled={folderPending || !canUpload || uploading}
+              disabled={folderPending || !canUpload || uploading || !capacity}
               ref={uploadInputRef}
               type="file"
               accept={extensions?.map((value) => `.${value}`).join(',')}
@@ -833,23 +1078,27 @@ export function MediaBrowser({
     />
   ) : null
   const tableResults = (
-    <Table containerClassName="rounded-xl border bg-card">
+    <Table
+      className="table-fixed"
+      containerClassName="@container/media-list rounded-xl border bg-card"
+    >
       <TableHeader>
         <TableRow className="hover:bg-transparent">
+          {selectable && <TableHead className="w-8" />}
           <TableHead>
             <UiTrans>Name</UiTrans>
           </TableHead>
-          <TableHead>
+          <TableHead className="hidden w-32 @min-[26rem]/media-list:table-cell">
             <UiTrans>Size</UiTrans>
           </TableHead>
-          <TableHead />
+          <TableHead className="w-16" />
         </TableRow>
       </TableHeader>
       <TableBody>
         {!visible.length && !query.error ? (
           <TableRow className="hover:bg-transparent">
             <TableCell
-              colSpan={3}
+              colSpan={selectable ? 4 : 3}
               className="text-center text-muted-foreground"
             >
               {search
@@ -863,7 +1112,7 @@ export function MediaBrowser({
         ))}
         {query.error ? (
           <TableErrorRow
-            colSpan={3}
+            colSpan={selectable ? 4 : 3}
             message={
               data
                 ? _t({
@@ -1030,13 +1279,18 @@ export function MediaBrowser({
       <div className={cn('flex min-h-0 min-w-0 flex-1 flex-col', className)}>
         <RepositoryPageHeader
           className={cn(
-            'shrink-0',
+            'shrink-0 md:gap-2 [&_[data-slot=repository-header-actions]]:gap-2',
             variant === 'embedded' &&
               'mb-2 min-h-0 border-0 bg-transparent p-0 md:min-h-0 md:p-0',
           )}
           refreshing={query.isFetching}
           configuredActions={repositoryActionControls}
-          toolbar={searchControl}
+          toolbar={
+            <>
+              {selectionControls}
+              {searchControl}
+            </>
+          }
           actions={
             <>
               {viewControls}
@@ -1144,10 +1398,11 @@ export function MediaBrowser({
               ? _t({ message: 'Media' })
               : (data?.media.label ?? coordinates.name)
           }
-          moving={pending.has(moveEntry.path)}
-          onClose={() => setMoveEntry(null)}
+          count={moveFiles.length}
+          onClose={closeAction}
+          position={position}
           onCloseAutoFocus={restoreFileFocus}
-          onMove={(destination) => void move(moveEntry, destination)}
+          onMove={(destination) => void changeFiles(moveFiles, destination)}
         />
       )}
 
@@ -1239,18 +1494,28 @@ export function MediaBrowser({
       <AlertDialog
         open={!!deleteEntry}
         onOpenChange={(open) => {
-          if (!open) setDeleteEntry(null)
+          if (!open) closeAction()
         }}
       >
         <AlertDialogContent onCloseAutoFocus={restoreFileFocus}>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              <UiTrans>Delete {deleteEntry?.name}?</UiTrans>
+              {deleteFiles.length > 1 ? (
+                <UiTrans>Delete {deleteFiles.length} files?</UiTrans>
+              ) : (
+                <UiTrans>Delete {deleteEntry?.name}?</UiTrans>
+              )}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              <UiTrans>
-                Deleting this file can break links to it in your content.
-              </UiTrans>
+              {deleteFiles.length > 1 ? (
+                <UiTrans>
+                  Deleting these files can break links in your content.
+                </UiTrans>
+              ) : (
+                <UiTrans>
+                  Deleting this file can break links to it in your content.
+                </UiTrans>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1263,10 +1528,15 @@ export function MediaBrowser({
               disabled={deleting}
               onClick={(event) => {
                 event.preventDefault()
-                void remove()
+                void changeFiles(deleteFiles)
               }}
             >
               <UiTrans>Delete</UiTrans>
+              {deleting && deleteFiles.length > 1 && (
+                <span aria-live="polite">
+                  {position}/{deleteFiles.length}
+                </span>
+              )}
               {deleting ? (
                 <Spinner aria-hidden="true" data-icon="inline-end" />
               ) : null}

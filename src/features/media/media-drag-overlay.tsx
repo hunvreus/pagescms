@@ -16,6 +16,8 @@ function DragPreview({
     const label = source.querySelector<HTMLElement>('[data-media-drag-label]')
     const copy = (label ?? source).cloneNode(true) as HTMLElement
     copy.removeAttribute('data-media-path')
+    // The drag layer is outside the table's responsive container.
+    if (label) copy.querySelector('[data-media-file-size]')?.remove()
     for (const node of copy.querySelectorAll('[id]')) node.removeAttribute('id')
     preview.replaceChildren(copy)
     if (label && activator instanceof PointerEvent) {
