@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Replace a single image or file directly, even in a full list. Drop files to append to a list. If the batch exceeds the remaining slots, nothing uploads.
+- Reordering images keeps their thumbnails loaded.
 - Select several files to move or delete together in the media library. Shift-click to select a range in the library or a multi-file picker. Multi-file pickers can select a page at a time and preserve earlier choices when a field reaches its limit.
 
 ## 3.8.1 - 2026-12-24

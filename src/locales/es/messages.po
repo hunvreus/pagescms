@@ -1331,6 +1331,10 @@ msgstr "Elija una versión para cada campo en conflicto."
 msgid "Choose an image"
 msgstr "Elija una imagen"
 
+#: ../features/media/use-media-capacity.ts
+msgid "Choose at most {remaining} files."
+msgstr "Selecciona como máximo {remaining} archivos."
+
 #: ../features/editor/fields/color-renderer.tsx
 msgid "Choose color for {label}"
 msgstr "Elegir el color de {label}"
@@ -1358,6 +1362,10 @@ msgstr "Elija una lista completa."
 #: known-errors.ts
 msgid "Choose one picture at a time."
 msgstr "Elija una imagen cada vez."
+
+#: ../features/media/use-media-capacity.ts
+msgid "Choose only one file."
+msgstr "Selecciona un solo archivo."
 
 #: ../features/account/language-field.tsx
 msgid "Choose the language used by the app. Content languages stay unchanged."
@@ -4851,6 +4859,7 @@ msgstr "Cambiando el nombre…"
 msgid "Reorder item"
 msgstr "Reordenar elemento"
 
+#: ../components/structured-content-field.tsx
 #: ../features/media/upload-conflict-dialog.tsx
 msgid "Replace"
 msgstr "Reemplazar"
@@ -4860,6 +4869,10 @@ msgstr "Reemplazar"
 #: ../features/editor/field-locale-menu.tsx
 msgid "Replace {label} in {0} with its value from {1}. This includes unsaved changes to this field. Changes stay in your draft until you save."
 msgstr "Reemplace {label} en {0} con su valor de {1}. Esto incluye cambios no guardados en este campo. Los cambios permanecen en su borrador hasta que los guarde."
+
+#: ../components/structured-content-field.tsx
+msgid "Replace {path}"
+msgstr "Reemplazar {path}"
 
 #: ../features/editor/locale-context.tsx
 msgid "Replace existing translations"
@@ -5810,6 +5823,10 @@ msgstr "Esta entrada debe convertirse en un nodo antes de poder contener element
 msgid "This feature is not available for this account."
 msgstr "Esta característica no está disponible para esta cuenta."
 
+#: ../features/media/use-media-capacity.ts
+msgid "This field is full. Replace or remove a file first."
+msgstr "Este campo está lleno. Primero reemplaza o quita un archivo."
+
 #: known-errors.ts
 msgid "This file already has an operation in progress."
 msgstr "Este archivo ya tiene una operación en curso."
@@ -5821,6 +5838,10 @@ msgstr "Este archivo no existe y su creación está deshabilitada."
 #: known-errors.ts
 msgid "This file extension is not allowed"
 msgstr "Esta extensión de archivo no está permitida"
+
+#: ../components/structured-content-field.tsx
+msgid "This file is already selected."
+msgstr "Este archivo ya está seleccionado."
 
 #: ../features/media/media-entry.tsx
 msgid "This file is too large to rename or move."

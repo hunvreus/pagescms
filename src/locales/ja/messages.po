@@ -1302,6 +1302,10 @@ msgstr "競合しているすべてのフィールドについて、使用する
 msgid "Choose an image"
 msgstr "画像を選択"
 
+#: ../features/media/use-media-capacity.ts
+msgid "Choose at most {remaining} files."
+msgstr "ファイルは{remaining}件まで選択できます。"
+
 #: ../features/editor/fields/color-renderer.tsx
 msgid "Choose color for {label}"
 msgstr "{label} の色を選択"
@@ -1329,6 +1333,10 @@ msgstr "完全なリストを 1 つ選択してください。"
 #: known-errors.ts
 msgid "Choose one picture at a time."
 msgstr "画像は一度に 1 枚ずつ選択してください。"
+
+#: ../features/media/use-media-capacity.ts
+msgid "Choose only one file."
+msgstr "ファイルを1件だけ選択してください。"
 
 #: ../features/account/language-field.tsx
 msgid "Choose the language used by the app. Content languages stay unchanged."
@@ -4685,6 +4693,7 @@ msgstr "名前を変更中…"
 msgid "Reorder item"
 msgstr "項目を並べ替え"
 
+#: ../components/structured-content-field.tsx
 #: ../features/media/upload-conflict-dialog.tsx
 msgid "Replace"
 msgstr "置き換える"
@@ -4694,6 +4703,10 @@ msgstr "置き換える"
 #: ../features/editor/field-locale-menu.tsx
 msgid "Replace {label} in {0} with its value from {1}. This includes unsaved changes to this field. Changes stay in your draft until you save."
 msgstr "{0} の {label} を {1} の値で置き換えます。このフィールドの未保存の変更も対象です。保存するまでは下書きにのみ反映されます。"
+
+#: ../components/structured-content-field.tsx
+msgid "Replace {path}"
+msgstr "{path} を置き換える"
 
 #: ../features/editor/locale-context.tsx
 msgid "Replace existing translations"
@@ -5587,6 +5600,10 @@ msgstr "このエントリーに子を含めるには、先にノードにする
 msgid "This feature is not available for this account."
 msgstr "この機能はこのアカウントではご利用いただけません。"
 
+#: ../features/media/use-media-capacity.ts
+msgid "This field is full. Replace or remove a file first."
+msgstr "このフィールドは上限に達しています。先にファイルを置き換えるか、取り除いてください。"
+
 #: known-errors.ts
 msgid "This file already has an operation in progress."
 msgstr "このファイルではすでに操作が進行中です。"
@@ -5598,6 +5615,10 @@ msgstr "このファイルは存在せず、作成も無効になっています
 #: known-errors.ts
 msgid "This file extension is not allowed"
 msgstr "このファイルの拡張子は許可されていません"
+
+#: ../components/structured-content-field.tsx
+msgid "This file is already selected."
+msgstr "このファイルはすでに選択されています。"
 
 #: ../features/media/media-entry.tsx
 msgid "This file is too large to rename or move."

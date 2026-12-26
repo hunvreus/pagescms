@@ -1331,6 +1331,10 @@ msgstr "为每个冲突字段选择一个版本。"
 msgid "Choose an image"
 msgstr "选择图像"
 
+#: ../features/media/use-media-capacity.ts
+msgid "Choose at most {remaining} files."
+msgstr "最多选择 {remaining} 个文件。"
+
 #: ../features/editor/fields/color-renderer.tsx
 msgid "Choose color for {label}"
 msgstr "为 {label} 选择颜色"
@@ -1358,6 +1362,10 @@ msgstr "选择一个完整的列表。"
 #: known-errors.ts
 msgid "Choose one picture at a time."
 msgstr "一次只能选择一张图片。"
+
+#: ../features/media/use-media-capacity.ts
+msgid "Choose only one file."
+msgstr "只能选择一个文件。"
 
 #: ../features/account/language-field.tsx
 msgid "Choose the language used by the app. Content languages stay unchanged."
@@ -4851,6 +4859,7 @@ msgstr "正在重命名…"
 msgid "Reorder item"
 msgstr "重新排序项"
 
+#: ../components/structured-content-field.tsx
 #: ../features/media/upload-conflict-dialog.tsx
 msgid "Replace"
 msgstr "替换"
@@ -4860,6 +4869,10 @@ msgstr "替换"
 #: ../features/editor/field-locale-menu.tsx
 msgid "Replace {label} in {0} with its value from {1}. This includes unsaved changes to this field. Changes stay in your draft until you save."
 msgstr "将 {0} 中的 {label} 替换为 {1} 中的值。这包括对此字段的未保存更改。更改会保留在草稿中，直到您保存为止。"
+
+#: ../components/structured-content-field.tsx
+msgid "Replace {path}"
+msgstr "替换 {path}"
 
 #: ../features/editor/locale-context.tsx
 msgid "Replace existing translations"
@@ -5810,6 +5823,10 @@ msgstr "该条目必须先成为节点才能包含子条目。"
 msgid "This feature is not available for this account."
 msgstr "此功能不适用于该账户。"
 
+#: ../features/media/use-media-capacity.ts
+msgid "This field is full. Replace or remove a file first."
+msgstr "此字段已满。请先替换或移除一个文件。"
+
 #: known-errors.ts
 msgid "This file already has an operation in progress."
 msgstr "该文件已有一个正在进行的操作。"
@@ -5821,6 +5838,10 @@ msgstr "该文件不存在，且已禁止创建"
 #: known-errors.ts
 msgid "This file extension is not allowed"
 msgstr "不允许使用此文件扩展名"
+
+#: ../components/structured-content-field.tsx
+msgid "This file is already selected."
+msgstr "此文件已选中。"
 
 #: ../features/media/media-entry.tsx
 msgid "This file is too large to rename or move."

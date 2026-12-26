@@ -109,6 +109,7 @@ import { findMediaSchema } from '#/shared/configuration-content'
 
 import { MediaBreadcrumb } from './media-breadcrumb'
 import { MediaBrowserSkeleton, mediaGridClassName } from './media-skeleton'
+import { useMediaCapacity } from './use-media-capacity'
 import { mediaRange } from './media-selection'
 import { MediaMoveDialog } from './media-move-dialog'
 import { MediaDragOverlay } from './media-drag-overlay'
@@ -476,6 +477,7 @@ export function MediaBrowser({
     selecting && !single
       ? Math.max(0, selectionLimit - selected.length)
       : Infinity
+  const hasCapacity = useMediaCapacity(single ? 1 : capacity)
   const acceptsFileDrop =
     capacity > 0 && canUpload && !uploading && !folderPending
   const blockedMove = chosen.some(tooLargeToMove)
@@ -577,11 +579,9 @@ export function MediaBrowser({
     return mounted.current && currentView.current === origin
   }
   async function upload(files: FileList | File[]) {
-    const values = Array.from(files).slice(
-      0,
-      selecting ? Math.min(selectionLimit, capacity) : undefined,
-    )
-    if (!canUpload || uploading || !values.length) return
+    if (!canUpload || uploading || !files.length || !hasCapacity(files.length))
+      return
+    const values = Array.from(files)
     const origin = currentView.current
     const account = queryClient.getQueryData(
       authenticationQueryOptions().queryKey,
@@ -756,6 +756,7 @@ export function MediaBrowser({
     const active = accountIsActive(queryClient, account)
     const notificationId = files.length > 1 ? crypto.randomUUID() : undefined
     const controller = new AbortController()
+    let retryInDialog = false
     batch.current = controller
     try {
       // Serialize branch writes. A failed write leaves that file and the rest selected.
@@ -819,8 +820,12 @@ export function MediaBrowser({
             current.filter((value) => value !== entry.path),
           )
       }
-    } catch {
-      // The media mutation reports the failure.
+    } catch (cause) {
+      // Keep single-file dialogs open on retryable failures. Bulk retries use
+      // the remaining selection, never the original snapshot of the batch.
+      retryInDialog =
+        files.length === 1 &&
+        !isCopyConflict(cause, { kind: 'move', destination })
     } finally {
       batch.current = null
       setPosition(0)
@@ -832,7 +837,8 @@ export function MediaBrowser({
             ? [directoryPath]
             : [directoryPath, destination],
         )
-      if (sameView(origin) && !controller.signal.aborted) closeAction()
+      if (!retryInDialog && sameView(origin) && !controller.signal.aborted)
+        closeAction()
     }
   }
 
@@ -887,7 +893,7 @@ export function MediaBrowser({
     <SearchInput
       groupClassName="flex-1 @min-[48rem]/header:w-64 @min-[48rem]/header:flex-none"
       aria-label={_t({ message: 'Search media…' })}
-      disabled={folderPending}
+      disabled={folderPending || processing}
       placeholder={_t({ message: 'Search media…' })}
       value={search}
       onChange={(event) => setSearch(event.target.value)}

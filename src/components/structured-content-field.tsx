@@ -1,3 +1,6 @@
+import Pen from '@hugeicons/core-free-icons/Pen01Icon'
+import { notifyError } from '#/lib/notifications'
+import { useMediaCapacity } from '#/features/media/use-media-capacity'
 import { userFacingError } from '#/lib/access-denial'
 import { useUploadConflictDialog } from '#/features/media/upload-conflict-dialog'
 import { deferredComponent } from '#/lib/deferred-component'
@@ -1478,11 +1481,46 @@ function mediaValues(value: JsonValue | undefined, multiple: boolean) {
 }
 
 export function keyedMediaValues(values: readonly string[]) {
-  return values.map((path, index) => ({
-    id: `${index}:${path}`,
-    index,
-    path,
-  }))
+  const occurrences = new Map<string, number>()
+  return values.map((path, index) => {
+    const occurrence = occurrences.get(path) ?? 0
+    occurrences.set(path, occurrence + 1)
+    return { id: `${occurrence}:${path}`, index, path }
+  })
+}
+
+function ReplaceMediaButton({
+  path,
+  onClick,
+  size,
+}: {
+  path: string
+  onClick: () => void
+  size: 'icon-xs' | 'icon-sm'
+}) {
+  const { t: _t } = useUiMessages()
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          aria-label={_t({ message: `Replace ${path}` })}
+          size={size}
+          type="button"
+          variant="ghost"
+          onClick={onClick}
+        >
+          <HugeiconsIcon
+            aria-hidden="true"
+            icon={Pen}
+            className="text-muted-foreground"
+          />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>
+        <UiTrans>Replace</UiTrans>
+      </TooltipContent>
+    </Tooltip>
+  )
 }
 
 function ImageFieldThumbnail({
@@ -1493,6 +1531,7 @@ function ImageFieldThumbnail({
   mediaName,
   path,
   readonly,
+  onReplace,
   onRemove,
 }: {
   context: ReferenceContext
@@ -1502,6 +1541,7 @@ function ImageFieldThumbnail({
   mediaName: string
   path: string
   readonly: boolean
+  onReplace: () => void
   onRemove: () => void
 }) {
   const { t: _t, i18n: previewI18n } = useUiMessages()
@@ -1546,6 +1586,11 @@ function ImageFieldThumbnail({
           ) : null}
           {!readonly ? (
             <TooltipProvider>
+              <ReplaceMediaButton
+                path={path}
+                size="icon-xs"
+                onClick={onReplace}
+              />
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -1571,7 +1616,16 @@ function ImageFieldThumbnail({
         </div>
       ),
     }),
-    [context, mediaName, path, canViewGitHub, readonly, onRemove, previewI18n],
+    [
+      context,
+      mediaName,
+      path,
+      canViewGitHub,
+      readonly,
+      onReplace,
+      onRemove,
+      previewI18n,
+    ],
   )
   return (
     <div
@@ -1640,7 +1694,11 @@ function MediaFieldControl({
   )
   const current = useRef({ selected, onChange })
   current.current = { selected, onChange }
-  const [open, setOpen] = useState(false)
+  const [picker, setPicker] = useState<'add' | number | null>(null)
+  const replacing = typeof picker === 'number'
+  const full = selected.length >= max
+  const uploadInput = useRef<HTMLInputElement>(null)
+  const hasCapacity = useMediaCapacity(multiple ? max - selected.length : 1)
   const [uploading, setUploading] = useState(false)
   const uploadLock = useRef(false)
   const dndId = useId()
@@ -1674,20 +1732,29 @@ function MediaFieldControl({
       ? { content: context.name, path: schemaPath }
       : undefined
   const selectedItems = keyedMediaValues(selected)
-  function select(pathValue: string) {
-    if (!multiple) {
-      onChange(pathValue)
-      setOpen(false)
+  function select(paths: string[]) {
+    const path = paths[0]
+    if (!path) return
+    if (!multiple) return onChange(path)
+    if (!replacing) return onChange(paths)
+    if (
+      settings.unique === true &&
+      selected.some((item, index) => index !== picker && item === path)
+    ) {
+      notifyError(null, _t({ message: 'This file is already selected.' }))
       return
     }
-    const next = selected.includes(pathValue)
-      ? selected.filter((item) => item !== pathValue)
-      : [...selected, pathValue].slice(-max)
-    onChange(next)
+    onChange(selected.map((item, index) => (index === picker ? path : item)))
   }
 
   async function upload(files: FileList | null) {
-    if (disabled || uploadLock.current || !files?.length) return
+    if (
+      disabled ||
+      uploadLock.current ||
+      !files?.length ||
+      !hasCapacity(files.length)
+    )
+      return
     const account = queryClient.getQueryData(
       authenticationQueryOptions().queryKey,
     )?.user?.id
@@ -1713,7 +1780,6 @@ function MediaFieldControl({
         field: fieldTarget,
         files,
         rename: parseUploadRename(settings.rename),
-        limit: multiple ? Math.max(0, max - selected.length) : 1,
         path: configuredStartPath,
       })
       if (!uploaded.length || !mounted.current || !isActive()) return
@@ -1749,12 +1815,13 @@ function MediaFieldControl({
         disabled ? 'flex flex-col gap-2 opacity-50' : 'flex flex-col gap-2'
       }
       onDragOver={(event) => {
-        if (!disabled && selected.length < max) event.preventDefault()
+        if (event.dataTransfer.types.includes('Files')) event.preventDefault()
       }}
       onDrop={(event) => {
-        if (disabled || selected.length >= max) return
+        if (!event.dataTransfer.files.length) return
         event.preventDefault()
-        void upload(event.dataTransfer.files)
+        // Drops in the portaled picker bubble to this field.
+        if (picker === null) void upload(event.dataTransfer.files)
       }}
     >
       {conflict.dialog}
@@ -1790,6 +1857,7 @@ function MediaFieldControl({
                     mediaName={mediaName}
                     path={item.path}
                     readonly={disabled}
+                    onReplace={() => setPicker(item.index)}
                     onRemove={() => {
                       const next = selected.filter(
                         (_selectedPath, index) => index !== item.index,
@@ -1868,6 +1936,11 @@ function MediaFieldControl({
                         )}
                         {!disabled ? (
                           <TooltipProvider>
+                            <ReplaceMediaButton
+                              path={item.path}
+                              size="icon-sm"
+                              onClick={() => setPicker(item.index)}
+                            />
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <Button
@@ -1911,13 +1984,14 @@ function MediaFieldControl({
           <UiTrans>No file selected.</UiTrans>
         </p>
       )}
-      {!disabled && selected.length < max ? (
+      {!disabled && (multiple || !full) ? (
         <div className="flex gap-2">
           <Button
             size="sm"
             type="button"
             variant="outline"
-            onClick={() => setOpen(true)}
+            disabled={full}
+            onClick={() => setPicker('add')}
           >
             <HugeiconsIcon
               aria-hidden="true"
@@ -1926,36 +2000,42 @@ function MediaFieldControl({
             />{' '}
             <UiTrans>Select</UiTrans>
           </Button>
-          <Button size="sm" aria-busy={uploading} asChild variant="outline">
-            <label>
-              <HugeiconsIcon
-                aria-hidden="true"
-                icon={Upload}
-                data-icon="inline-start"
-              />
-              <UiTrans>Upload</UiTrans>
-              {uploading ? (
-                <Spinner aria-hidden="true" data-icon="inline-end" />
-              ) : null}
-              <input
-                accept={
-                  allowedExtensions?.length
-                    ? allowedExtensions
-                        .map((extension) => `.${extension}`)
-                        .join(',')
-                    : undefined
-                }
-                className="sr-only"
-                disabled={uploading}
-                multiple={multiple}
-                type="file"
-                onChange={(event) => {
-                  void upload(event.target.files)
-                  event.target.value = ''
-                }}
-              />
-            </label>
+          <Button
+            size="sm"
+            type="button"
+            aria-busy={uploading}
+            disabled={full || uploading}
+            variant="outline"
+            onClick={() => uploadInput.current?.click()}
+          >
+            <HugeiconsIcon
+              aria-hidden="true"
+              icon={Upload}
+              data-icon="inline-start"
+            />
+            <UiTrans>Upload</UiTrans>
+            {uploading ? (
+              <Spinner aria-hidden="true" data-icon="inline-end" />
+            ) : null}
           </Button>
+          <input
+            ref={uploadInput}
+            hidden
+            accept={
+              allowedExtensions?.length
+                ? allowedExtensions
+                    .map((extension) => `.${extension}`)
+                    .join(',')
+                : undefined
+            }
+            disabled={full || uploading}
+            multiple={multiple}
+            type="file"
+            onChange={(event) => {
+              void upload(event.target.files)
+              event.target.value = ''
+            }}
+          />
         </div>
       ) : null}
       <MediaPickerDialog
@@ -1969,24 +2049,19 @@ function MediaFieldControl({
         maxsize={allowedMaxSize}
         field={fieldTarget}
         initialPath={configuredStartPath}
-        open={open}
-        selected={selected}
-        selectionLimit={max}
+        open={picker !== null}
+        selected={replacing ? selected.slice(picker, picker + 1) : selected}
+        selectionLimit={replacing ? 1 : max}
         title={
           image
             ? _t({ message: 'Choose images' })
             : _t({ message: 'Choose files' })
         }
-        onOpenChange={setOpen}
-        onSelect={select}
-        onSelectMany={(paths) => {
-          if (!multiple) {
-            if (paths[0]) onChange(paths[0])
-            setOpen(false)
-            return
-          }
-          onChange(paths.slice(0, max))
+        onOpenChange={(open) => {
+          if (!open) setPicker(null)
         }}
+        onSelect={(path) => select([path])}
+        onSelectMany={select}
       />
     </div>
   )

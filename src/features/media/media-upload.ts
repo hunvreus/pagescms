@@ -320,7 +320,6 @@ export async function uploadMediaFiles({
   maxsize,
   field,
   files,
-  limit,
   path,
   rename,
   directory,
@@ -337,7 +336,6 @@ export async function uploadMediaFiles({
   maxsize?: number
   field?: MediaFieldTarget
   files: FileList | File[]
-  limit?: number
   path: string
   rename?: UploadRename
   queryClient?: QueryClient
@@ -352,7 +350,7 @@ export async function uploadMediaFiles({
     index: number,
   ) => void
 }) {
-  const values = Array.from(files).slice(0, limit)
+  const values = Array.from(files)
   const paths: string[] = []
   const failures: { description: string; cause: unknown }[] = []
 

@@ -322,3 +322,72 @@ test('picker follows renamed selections and removes deleted files', async ({
       .getByRole('button', { name: 'Select', exact: true }),
   ).toBeDisabled()
 })
+
+test('a dragged batch locks search and keeps unfinished moves selected on failure', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/main/media/default')
+  const check = (name: string) =>
+    page.getByRole('checkbox', { name, exact: true })
+  await check('parity-a.txt').click()
+  await check('parity-b.txt').click()
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  let moves = 0
+  await page.route('**/api/media/files/path', async (route) => {
+    if (++moves === 1) {
+      await gate
+      return route.continue()
+    }
+    return route.abort()
+  })
+  const search = page.getByLabel('Search media…')
+  try {
+    const file = page.locator('[data-media-path="public/images/parity-a.txt"]')
+    const folder = page.locator('[data-media-path="public/images/Library"]')
+    const box = (await file.boundingBox())!
+    const dest = (await folder.boundingBox())!
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 3
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + 16, y)
+    await expect(page.locator('[data-media-drag-overlay]')).toBeVisible()
+    await page.mouse.move(dest.x + dest.width / 2, dest.y + dest.height / 2, {
+      steps: 8,
+    })
+    await expect(folder).toHaveAttribute('data-drop-active', 'true')
+    await page.mouse.up()
+    await expect.poll(() => moves).toBe(1)
+    await expect(search).toBeDisabled()
+  } finally {
+    release()
+  }
+  await expect.poll(() => moves).toBe(2)
+  await expect(search).toBeEnabled()
+  await expect(check('parity-b.txt')).toBeChecked()
+  await expect(page.getByText('1 selected')).toBeVisible()
+})
+
+test('a failed individual deletion can be retried from the same dialog', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/main/media/default')
+  await page.getByRole('button', { name: 'Actions for hero.svg' }).click()
+  await page.getByRole('menuitem', { name: 'Delete' }).click()
+  const dialog = page.getByRole('alertdialog')
+  const confirm = dialog.getByRole('button', { name: 'Delete' })
+  await page.route('**/api/media/files', (route) => route.abort(), { times: 1 })
+  await Promise.all([
+    page.waitForEvent('requestfailed', {
+      predicate: (r) => r.method() === 'DELETE',
+    }),
+    confirm.click(),
+  ])
+  await expect(confirm).toBeEnabled()
+  await confirm.click()
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByRole('checkbox', { name: 'hero.svg' })).toHaveCount(0)
+})
