@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Select several files to move or delete together in the media library. Shift-click to select a range in the library or a multi-file picker. Multi-file pickers can select a page at a time and preserve earlier choices when a field reaches its limit.
+
 ## 3.8.1 - 2026-12-24
 
 Keep editing after a configuration change

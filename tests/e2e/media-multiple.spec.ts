@@ -1,0 +1,324 @@
+import { expect, test } from './test'
+import type { Page } from '@playwright/test'
+
+async function selectionAction(page: Page, name: string) {
+  const toolbar = page
+    .locator('[data-slot="repository-header-toolbar"]:visible')
+    .filter({
+      has: page.getByRole('button', { name: 'Selection', exact: true }),
+    })
+  const trigger = toolbar.getByRole('button', {
+    name: 'Selection',
+    exact: true,
+  })
+  await expect(trigger).toBeVisible()
+  await trigger.click({ trial: true })
+  const selection = (await trigger.boundingBox())!
+  const search = (await toolbar
+    .locator('[data-slot="input-group"]')
+    .boundingBox())!
+  expect(selection.x + selection.width).toBeLessThanOrEqual(search.x)
+  expect(selection.y).toBeCloseTo(search.y, 0)
+  const view = (await page
+    .getByRole('radiogroup', { name: 'Media view' })
+    .boundingBox())!
+  if (Math.abs(view.y - search.y) < 1) {
+    expect(view.x - search.x - search.width).toBeCloseTo(
+      search.x - selection.x - selection.width,
+      0,
+    )
+  }
+  await trigger.click()
+  await expect(page.getByRole('menuitem').first()).toHaveText('Clear selection')
+  if (await page.getByRole('dialog').isVisible())
+    await expect(page.getByRole('menuitem')).toHaveCount(1)
+  await page.getByRole('menuitem', { name, exact: true }).click()
+  await expect(page.getByRole('menu')).toBeHidden()
+}
+
+test('moves selected files together and retries only unfinished deletions', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/main/media/default')
+  const button = (name: string) =>
+    page
+      .getByRole('region', { name: 'Media', exact: true })
+      .getByRole('button', { name, exact: true })
+  const file = (name: string) =>
+    page.getByRole('checkbox', { name, exact: true })
+  const header = page.getByRole('checkbox', { name: 'Select page' })
+  await expect(header).not.toBeChecked()
+  await expect(
+    page.getByRole('button', { name: 'Selection', exact: true }),
+  ).toHaveCount(0)
+  await file('parity-a.txt').click()
+  await expect(header).toHaveAttribute('aria-checked', 'mixed')
+  await expect(file('parity-a.txt')).toBeChecked()
+  await page.getByRole('radio', { name: 'List view' }).click()
+  await expect(file('parity-a.txt')).toBeChecked()
+  await file('parity-b.txt').click()
+  await expect(file('parity-b.txt')).toBeChecked()
+  await expect(page.getByText('2 selected')).toBeVisible()
+  await selectionAction(page, 'Move to…')
+  const move = page.getByRole('dialog', { name: 'Move 2 files' })
+  await move.getByRole('treeitem', { name: 'Library' }).click()
+  await move.getByRole('button', { name: 'Move', exact: true }).click()
+  await expect(move).toBeHidden()
+  await button('Library').click()
+  await page.getByLabel('Search media…').fill('parity-')
+  await expect(
+    page.getByRole('columnheader').getByRole('checkbox'),
+  ).toHaveCount(0)
+  await expect(header).not.toBeChecked()
+  await header.click()
+  await expect(header).toBeChecked()
+  await expect(file('parity-a.txt')).toBeChecked()
+  await expect(file('parity-b.txt')).toBeChecked()
+  await header.click()
+  await expect(file('parity-a.txt')).not.toBeChecked()
+  await file('parity-a.txt').click()
+  await expect(header).toHaveAttribute('aria-checked', 'mixed')
+  await header.click()
+  await expect(header).toBeChecked()
+  await selectionAction(page, 'Delete')
+  const dialog = page.getByRole('alertdialog')
+  await expect(dialog).toHaveAccessibleName('Delete 2 files?')
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(button('parity-a.txt')).toBeVisible()
+  let deletes = 0
+  await page.route('**/api/media/**', (route) => {
+    if (route.request().method() === 'DELETE' && ++deletes === 2)
+      return route.abort()
+    return route.continue()
+  })
+  await selectionAction(page, 'Delete')
+  await dialog.getByRole('button', { name: 'Delete' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByText('1 selected')).toBeVisible()
+  await expect(button('parity-a.txt')).toHaveCount(0)
+  await selectionAction(page, 'Delete')
+  await dialog.getByRole('button', { name: 'Delete' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(button('parity-b.txt')).toHaveCount(0)
+  expect(deletes).toBe(3)
+})
+
+test('selects filtered files on mobile without changing the field until confirmed', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/github/pagescms/fixture/main/file/field-parity')
+  const field = page.locator('[data-field-path="files"]')
+  await field.getByRole('button', { name: 'Select', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Choose files' })
+  await selectionAction(page, 'Clear selection')
+  await dialog.getByLabel('Search media…').fill('parity-')
+  await expect(
+    dialog.getByRole('button', { name: 'Selection', exact: true }),
+  ).toHaveCount(0)
+  await dialog.getByRole('checkbox', { name: 'Select page' }).click()
+  await expect(
+    dialog.getByRole('group', { name: 'Selection', exact: true }),
+  ).toContainText('2 selected')
+  await dialog.getByRole('radio', { name: 'List view' }).click()
+  const table = dialog.locator('[data-slot="table-container"]')
+  await expect(table).toBeVisible()
+  expect(await table.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  )
+  const header = dialog.getByRole('checkbox', { name: 'Select page' })
+  await expect(header).toBeChecked()
+  const checkbox = dialog.getByRole('checkbox', { name: 'parity-b.txt' })
+  await expect(checkbox).toBeChecked()
+  await checkbox.click()
+  await expect(checkbox).not.toBeChecked()
+  await expect(header).toHaveAttribute('aria-checked', 'mixed')
+  await expect(field.getByText('parity-b.txt', { exact: true })).toHaveCount(1)
+  await dialog.getByRole('button', { name: 'Select', exact: true }).click()
+  await expect(
+    field.getByRole('button', { name: 'Remove public/images/parity-b.txt' }),
+  ).toHaveCount(0)
+  await expect(
+    field.getByRole('button', { name: 'Remove public/images/parity-a.txt' }),
+  ).toBeVisible()
+})
+
+test('cancelling a slow deletion skips queued files', async ({ page }) => {
+  await page.goto('/github/pagescms/fixture/main/media/default')
+  await page.getByLabel('Search media…').fill('parity-')
+  await page.getByRole('checkbox', { name: 'Select page' }).click()
+  await selectionAction(page, 'Delete')
+  const dialog = page.getByRole('alertdialog')
+  await expect(dialog).toHaveAccessibleName('Delete 2 files?')
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  let writes = 0
+  await page.route('**/api/media/files', async (route) => {
+    writes++
+    await gate
+    await route.continue()
+  })
+  await dialog.getByRole('button', { name: 'Delete' }).click()
+  await expect.poll(() => writes).toBe(1)
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(
+    page.getByRole('checkbox', { name: 'parity-b.txt' }),
+  ).toBeDisabled()
+  release()
+  await expect(page.getByText('File deleted', { exact: true })).toBeVisible()
+  await expect(page.getByText('1 selected')).toBeVisible()
+  await expect(page.getByText('parity-b.txt', { exact: true })).toBeVisible()
+  expect(writes).toBe(1)
+})
+
+test('single-image fields use the library selector and replace the previous choice', async ({
+  page,
+}) => {
+  await page.goto(
+    '/github/pagescms/fixture/main/collection/posts/entry/content/posts/hello.md',
+  )
+  const field = page.locator('[data-field-path="image"]')
+  await field.getByRole('button', { name: 'Select', exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  const toggle = dialog.getByRole('checkbox', { name: 'Select page' })
+  const first = dialog.getByRole('checkbox', { name: 'hero.svg' })
+  const second = dialog.getByRole('checkbox', { name: 'cover.svg' })
+  await expect(toggle).toHaveCount(0)
+  await first.click()
+  await expect(toggle).toHaveCount(0)
+  await expect(dialog.getByText('1 selected', { exact: true })).toBeVisible()
+  await dialog.getByRole('radio', { name: 'List view' }).click()
+  await second.click({ modifiers: ['Shift'] })
+  await expect(first).not.toBeChecked()
+  await expect(second).toBeChecked()
+  await selectionAction(page, 'Clear selection')
+  await expect(toggle).toHaveCount(0)
+  await expect(
+    dialog.getByRole('button', { name: 'Select', exact: true }),
+  ).toBeDisabled()
+})
+
+test('Shift-click toggles a range in grid and list without changing other files', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/main/media/default')
+  const files = page.locator('[data-media-path]').getByRole('checkbox')
+  const shift = { modifiers: ['Shift' as const] }
+  await files.nth(0).click()
+  await files.nth(1).click()
+  await files.nth(3).click(shift)
+  await expect(files.nth(2)).toBeChecked()
+  await expect(page.getByText('4 selected')).toBeVisible()
+  await page.getByRole('radio', { name: 'List view' }).click()
+  await files.nth(1).click(shift)
+  await expect(files.nth(0)).toBeChecked()
+  await expect(page.getByText('1 selected')).toBeVisible()
+  await selectionAction(page, 'Clear selection')
+  await files.nth(3).click(shift)
+  await expect(page.getByText('1 selected')).toBeVisible()
+})
+
+test('Shift-click selects a range in the embedded file picker', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/main/file/field-parity')
+  await page
+    .locator('[data-field-path="files"]')
+    .getByRole('button', { name: 'Select', exact: true })
+    .click()
+  await selectionAction(page, 'Clear selection')
+  const files = page
+    .getByRole('dialog')
+    .locator('[data-media-path]')
+    .getByRole('checkbox')
+  await files.nth(0).click()
+  await files.nth(2).click({ modifiers: ['Shift'] })
+  await expect(files.nth(1)).toBeChecked()
+  await expect(files.nth(2)).toBeChecked()
+})
+
+test('a move limit blocks the group but leaves smaller files movable individually', async ({
+  page,
+}) => {
+  await page.route('**/api/media?**', async (route) => {
+    const response = await route.fetch()
+    const body = await response.json()
+    body.media.capabilities.maxMoveBytes = 5000000000
+    body.entries.find(
+      (entry: { name: string }) => entry.name === 'hero.svg',
+    ).size = 5000000001
+    await route.fulfill({ response, json: body })
+  })
+  await page.goto('/github/pagescms/fixture/main/media/default')
+  await page.getByRole('checkbox', { name: 'Select page' }).click()
+  await page.getByRole('button', { name: 'Selection', exact: true }).click()
+  const move = page.getByRole('menuitem', { name: 'Move to…' })
+  await expect(move).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await expect(move).toHaveCount(0)
+  await page.getByRole('button', { name: 'Actions for cover.svg' }).click()
+  await expect(move).toBeEnabled()
+  await move.click()
+  await expect(page.getByRole('dialog')).toContainText('cover.svg')
+})
+
+test('upload-only storage hides library actions but supports picker selections', async ({
+  page,
+}) => {
+  await page.route('**/api/media?**', async (route) => {
+    const response = await route.fetch()
+    const body = await response.json()
+    Object.assign(body.media.capabilities, {
+      move: false,
+      rename: false,
+      remove: false,
+    })
+    await route.fulfill({ response, json: body })
+  })
+  await page.goto('/github/pagescms/fixture/main/media/default')
+  await expect(page.getByText('hero.svg', { exact: true })).toBeVisible()
+  await expect(page.getByRole('checkbox')).toHaveCount(0)
+  await page.goto('/github/pagescms/fixture/main/file/field-parity')
+  await page
+    .locator('[data-field-path="files"]')
+    .getByRole('button', { name: 'Select', exact: true })
+    .click()
+  await selectionAction(page, 'Clear selection')
+  const picker = page.getByRole('dialog')
+  await picker.getByRole('checkbox', { name: 'Select page' }).click()
+  await expect(picker.getByRole('checkbox', { name: 'hero.svg' })).toBeChecked()
+})
+
+test('picker follows renamed selections and removes deleted files', async ({
+  page,
+}) => {
+  await page.goto('/github/pagescms/fixture/main/file/field-parity')
+  await page
+    .locator('[data-field-path="files"]')
+    .getByRole('button', { name: 'Select', exact: true })
+    .click()
+  await selectionAction(page, 'Clear selection')
+  await page.getByRole('checkbox', { name: 'parity-a.txt' }).click()
+  await page.getByRole('button', { name: 'Actions for parity-a.txt' }).click()
+  await page.getByRole('menuitem', { name: 'Rename' }).click()
+  const rename = page.getByRole('dialog', { name: 'Rename file' })
+  await rename.getByRole('textbox').fill('changed.txt')
+  await rename.getByRole('button', { name: 'Rename' }).click()
+  await expect(
+    page.getByRole('checkbox', { name: 'changed.txt' }),
+  ).toBeChecked()
+  await page.getByRole('button', { name: 'Actions for changed.txt' }).click()
+  await page.getByRole('menuitem', { name: 'Delete' }).click()
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: 'Delete' })
+    .click()
+  await expect(
+    page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Select', exact: true }),
+  ).toBeDisabled()
+})

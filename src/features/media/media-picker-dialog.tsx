@@ -16,6 +16,7 @@ import {
 import { RepositoryHeaderNavigation } from '#/components/repository-page-header'
 import { Button } from '#/components/ui/button'
 
+import { addMediaPaths } from './media-selection'
 import { MediaBrowser } from './media-browser'
 
 import type { MediaCoordinates } from './media-browser'
@@ -50,8 +51,6 @@ export function MediaPickerDialog({
   onSelect: (path: string) => void
   onSelectMany?: (paths: string[]) => void
 }) {
-  const { t: _t } = useUiMessages()
-
   const [path, setPath] = useState(initialPath)
   const [draftSelected, setDraftSelected] = useState<string[]>([])
   const selectedKey = selected.join('\0')
@@ -66,14 +65,12 @@ export function MediaPickerDialog({
     setDraftSelected((current) => {
       if (current.includes(selectedPath))
         return current.filter((value) => value !== selectedPath)
-      return [...current, selectedPath].slice(-selectionLimit)
+      return addMediaPaths(current, [selectedPath], selectionLimit)
     })
   }
 
   function includeUploaded(paths: string[]) {
-    setDraftSelected((current) =>
-      [...new Set([...current, ...paths])].slice(-selectionLimit),
-    )
+    setDraftSelected((current) => addMediaPaths(current, paths, selectionLimit))
   }
 
   function submit() {
@@ -107,19 +104,23 @@ export function MediaPickerDialog({
             selectionLimit={selectionLimit}
             variant="embedded"
             onPathChange={setPath}
+            onFileChanged={(previous, next) =>
+              setDraftSelected((current) =>
+                next
+                  ? current.map((item) => (item === previous ? next : item))
+                  : current.filter((item) => item !== previous),
+              )
+            }
+            onClearSelection={(paths) =>
+              setDraftSelected((current) =>
+                paths ? current.filter((filePath) => !paths.has(filePath)) : [],
+              )
+            }
             onSelect={toggleSelection}
             onSelectMany={includeUploaded}
           />
         </RepositoryHeaderNavigation.Provider>
-        <DialogFooter className="items-center">
-          <span
-            aria-live="polite"
-            className="mr-auto text-sm text-muted-foreground"
-          >
-            {draftSelected.length
-              ? _t({ message: `${draftSelected.length} selected` })
-              : _t({ message: 'No media selected' })}
-          </span>
+        <DialogFooter className="flex-row items-center justify-end">
           <Button disabled={!draftSelected.length} onClick={submit}>
             <UiTrans>Select</UiTrans>
           </Button>
