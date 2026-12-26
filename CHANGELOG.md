@@ -1,11 +1,27 @@
 # Changelog
 
-## Unreleased
+## 3.9.0 - 2026-12-26
 
-- Keep selections attached to renamed files, prevent overlapping bulk actions and keep newer image choices when an earlier upload finishes.
-- Replace a single image or file directly, even in a full list. Drop files to append to a list. If the batch exceeds the remaining slots, nothing uploads.
-- Reordering images keeps their thumbnails loaded.
-- Select several files to move or delete together in the media library. Shift-click to select a range in the library or a multi-file picker. Multi-file pickers can select a page at a time and preserve earlier choices when a field reaches its limit.
+Move files in bulk and replace images in place
+
+### What’s new
+
+- Select several files in the media library to move or delete them together. Shift-click to select a range, or use the toolbar checkbox to select the current page.
+- Choose **Replace** to swap an image or file without changing its position, even when the list is full. You can also drop a file onto a single-image or single-file field.
+
+### What’s changed
+
+- Grid and list views share the same selection controls in the library and media pickers. If a batch stops partway through, unfinished files stay selected for retry.
+- Dropping files onto a list appends them. If the batch exceeds the remaining slots, Pages CMS checks the limit before uploading anything.
+
+### What’s fixed
+
+- Reordering images keeps their thumbnails loaded. A slow upload can no longer overwrite a newer choice in a single-image field.
+- Renaming a selected file keeps the selection on that file, even if another file takes its original name.
+
+### How to upgrade
+
+If you use [Pages CMS Hosted](https://app.pagescms.org), no action is needed. If you self-host, update `pagescms` to `3.9.0`, rebuild and redeploy. No database migration is required from 3.8.1.
 
 ## 3.8.1 - 2026-12-24
 
