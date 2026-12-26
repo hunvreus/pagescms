@@ -129,6 +129,9 @@ test('failed delete restores only its item after an unrelated upload succeeds', 
   const route = await held
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(page.getByText('hero.svg', { exact: true })).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: 'Upload', exact: true }),
+  ).toBeEnabled()
   await page.locator('input[type="file"]').setInputFiles({
     name: 'other.svg',
     mimeType: 'image/svg+xml',

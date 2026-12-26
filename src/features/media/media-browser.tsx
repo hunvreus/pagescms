@@ -440,8 +440,12 @@ export function MediaBrowser({
   const renaming = pendingJobs.some(
     (job) => job.entry?.path === renameEntry?.path && job.kind === 'rename',
   )
-  const [position, setPosition] = useState(0)
-  const processing = position > 0
+  const [progress, setProgress] = useState<{
+    position: number
+    multiple: boolean
+  } | null>(null)
+  const position = progress?.position ?? 0
+  const processing = progress !== null
   const batch = useRef<{
     controller: AbortController
     multiple: boolean
@@ -482,7 +486,11 @@ export function MediaBrowser({
       : Infinity
   const hasCapacity = useMediaCapacity(single ? 1 : capacity)
   const uploadEnabled =
-    capacity > 0 && canUpload && !uploading && !folderPending && !processing
+    capacity > 0 &&
+    canUpload &&
+    !uploading &&
+    !folderPending &&
+    !progress?.multiple
   const blockedMove = chosen.some(tooLargeToMove)
   const pageFiles = pageEntries.filter(
     (entry) =>
@@ -585,7 +593,7 @@ export function MediaBrowser({
   async function upload(files: FileList | File[]) {
     // The batch lock is synchronous, before React disables the controls.
     if (
-      batch.current ||
+      batch.current?.multiple ||
       !uploadEnabled ||
       !files.length ||
       !hasCapacity(files.length)
@@ -774,7 +782,8 @@ export function MediaBrowser({
     const notificationId = files.length > 1 ? crypto.randomUUID() : undefined
     const controller = new AbortController()
     let retryInDialog = false
-    batch.current = { controller, multiple: files.length > 1 }
+    const multiple = files.length > 1
+    batch.current = { controller, multiple }
     try {
       // Serialize branch writes. A failed write leaves that file and the rest selected.
       for (const [index, entry] of files.entries()) {
@@ -787,7 +796,7 @@ export function MediaBrowser({
           pending.has(entry.path)
         )
           break
-        setPosition(index + 1)
+        setProgress({ position: index + 1, multiple })
         const request = {
           ...repositoryRequest(coordinates),
           path: entry.path,
@@ -845,7 +854,7 @@ export function MediaBrowser({
         !isCopyConflict(cause, { kind: 'move', destination })
     } finally {
       batch.current = null
-      setPosition(0)
+      setProgress(null)
       if (active())
         refreshMedia(
           queryClient,
