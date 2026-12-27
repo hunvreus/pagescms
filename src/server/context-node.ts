@@ -78,3 +78,6 @@ export function createRequestServicesAccessorForRequest(
 export function getPluginHandlers() {
   return getDeploymentServices(process.env).pluginHandlers
 }
+
+// The Node HTTP adapter serves the app shell directly.
+export const staticAssets: Pick<Fetcher, 'fetch'> | undefined = undefined

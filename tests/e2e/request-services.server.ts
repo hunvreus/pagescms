@@ -150,3 +150,6 @@ export function getPluginHandlers(): readonly PluginHandler[] {
 export function getPublicBaseUrl() {
   return process.env.BETTER_AUTH_URL!
 }
+
+// The Node HTTP adapter serves the app shell directly.
+export const staticAssets: Pick<Fetcher, 'fetch'> | undefined = undefined

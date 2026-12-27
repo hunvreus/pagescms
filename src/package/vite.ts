@@ -349,7 +349,7 @@ export async function pagescms(
               assets: {
                 ...config.assets,
                 binding: 'ASSETS',
-                not_found_handling: 'single-page-application',
+                not_found_handling: 'none',
                 run_worker_first:
                   config.assets?.run_worker_first === true
                     ? true
