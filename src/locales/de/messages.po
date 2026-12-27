@@ -3279,6 +3279,10 @@ msgstr "Ungültiger Dateiname"
 msgid "Invalid folder creation"
 msgstr "Ungültige Anfrage zum Erstellen des Ordners"
 
+#: ../features/editor/fields/field-message.ts
+msgid "Invalid format"
+msgstr "Ungültiges Format"
+
 #: known-errors.ts
 msgid "Invalid GitHub installation id"
 msgstr "Ungültige GitHub-Installations-ID"
@@ -3490,6 +3494,10 @@ msgstr "Laden Sie eine oder mehrere Personen ein, dieses Repository zu bearbeite
 #: ../components/ui/editor/index.tsx
 msgid "Italic"
 msgstr "Kursiv"
+
+#: ../features/editor/fields/field-message.ts
+msgid "Item {number}"
+msgstr "Eintrag {number}"
 
 #: known-errors.ts
 msgid "Item {value0} is empty; enter a value or remove this item"
@@ -4783,6 +4791,7 @@ msgid "Requested"
 msgstr "Angefordert"
 
 #: ../components/structured-content-field.tsx
+#: ../features/editor/fields/field-message.ts
 msgid "Required"
 msgstr "Erforderlich"
 
@@ -5599,6 +5608,10 @@ msgstr "Dieser Eintrag muss zu einem Knoten werden, bevor er untergeordnete Eint
 #: known-errors.ts
 msgid "This feature is not available for this account."
 msgstr "Diese Funktion ist für dieses Konto nicht verfügbar."
+
+#: ../features/editor/fields/field-message.ts
+msgid "This field"
+msgstr "Dieses Feld"
 
 #: ../features/media/use-media-capacity.ts
 msgid "This field is full. Replace or remove a file first."

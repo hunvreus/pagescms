@@ -3417,6 +3417,10 @@ msgstr "文件名无效"
 msgid "Invalid folder creation"
 msgstr "无效的文件夹创建请求"
 
+#: ../features/editor/fields/field-message.ts
+msgid "Invalid format"
+msgstr "格式无效"
+
 #: known-errors.ts
 msgid "Invalid GitHub installation id"
 msgstr "GitHub 安装 ID 无效"
@@ -3628,6 +3632,10 @@ msgstr "邀请一个或多个人编辑此仓库。"
 #: ../components/ui/editor/index.tsx
 msgid "Italic"
 msgstr "斜体"
+
+#: ../features/editor/fields/field-message.ts
+msgid "Item {number}"
+msgstr "第 {number} 项"
 
 #: known-errors.ts
 msgid "Item {value0} is empty; enter a value or remove this item"
@@ -4952,6 +4960,7 @@ msgid "Requested"
 msgstr "已请求"
 
 #: ../components/structured-content-field.tsx
+#: ../features/editor/fields/field-message.ts
 msgid "Required"
 msgstr "必填"
 
@@ -5822,6 +5831,10 @@ msgstr "该条目必须先成为节点才能包含子条目。"
 #: known-errors.ts
 msgid "This feature is not available for this account."
 msgstr "此功能不适用于该账户。"
+
+#: ../features/editor/fields/field-message.ts
+msgid "This field"
+msgstr "此字段"
 
 #: ../features/media/use-media-capacity.ts
 msgid "This field is full. Replace or remove a file first."

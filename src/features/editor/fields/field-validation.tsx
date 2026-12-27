@@ -1,3 +1,5 @@
+import { useLingui } from '@lingui/react'
+import { fieldMessage } from './field-message'
 import { preserveEntryDates } from '#/lib/entry-dates'
 import {
   createContext,
@@ -22,11 +24,13 @@ import type { FieldMediaSchema } from '#/lib/media-field-values'
 import type { JsonObject, JsonValue } from '#/shared/json'
 
 const FieldValidationContext = createContext<{
+  fields?: unknown[]
   issues: FieldIssue[]
   clear: (path: string) => void
 }>({ issues: [], clear: () => undefined })
 
 export function useFieldIssues(path: string, includeChildren = false) {
+  const { i18n } = useLingui()
   const context = useContext(FieldValidationContext)
   const messages = context.issues.filter(
     (issue) =>
@@ -34,7 +38,10 @@ export function useFieldIssues(path: string, includeChildren = false) {
       (includeChildren && issue.path.startsWith(`${path}.`)),
   )
   return {
-    messages,
+    messages: messages.map((issue) => ({
+      ...issue,
+      ...fieldMessage(i18n, issue, context.fields ?? [], path),
+    })),
     hasErrors: messages.length > 0,
     clear: context.clear,
     issues: context.issues,
@@ -46,11 +53,19 @@ export function FieldValidationProvider({
   validation,
 }: {
   children: ReactNode
-  validation: { issues: FieldIssue[]; clear: (path: string) => void }
+  validation: {
+    fields?: unknown[]
+    issues: FieldIssue[]
+    clear: (path: string) => void
+  }
 }) {
   const context = useMemo(
-    () => ({ issues: validation.issues, clear: validation.clear }),
-    [validation.issues, validation.clear],
+    () => ({
+      fields: validation.fields,
+      issues: validation.issues,
+      clear: validation.clear,
+    }),
+    [validation.fields, validation.issues, validation.clear],
   )
   return (
     <FieldValidationContext.Provider value={context}>
@@ -67,6 +82,7 @@ export function useFieldValidation(
   localizationSchema?: Record<string, unknown>,
   baseline?: JsonObject | JsonValue[],
 ) {
+  const { i18n } = useLingui()
   const [issues, setIssues] = useState<FieldIssue[]>([])
   const [unrendered, setUnrendered] = useState<FieldIssue[]>([])
   const activeIssues = useRef<FieldIssue[]>([])
@@ -162,9 +178,12 @@ export function useFieldValidation(
 
   return {
     root,
+    fields,
     issues,
     getIssues: () => activeIssues.current,
-    unrenderedIssues: unrendered.filter((issue) => issues.includes(issue)),
+    unrenderedIssues: unrendered
+      .filter((issue) => issues.includes(issue))
+      .map((issue) => ({ ...issue, ...fieldMessage(i18n, issue, fields) })),
     validate(content: JsonObject | JsonValue[]) {
       return show(check(content))
     },

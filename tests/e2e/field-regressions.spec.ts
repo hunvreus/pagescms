@@ -55,10 +55,10 @@ test('clearing a list cell preserves its row; validation opens nested items and 
   await expect(page.getByLabel('Section count', { exact: true })).toBeVisible()
   await expect(
     page.locator('[data-field-path="sections.0.title"]').getByRole('alert'),
-  ).toContainText('is required')
+  ).toHaveText('Required')
   await expect(
     page.locator('[data-field-path="sections.0.count"]').getByRole('alert'),
-  ).toContainText('is required')
+  ).toHaveText('Required')
   await expect(page.locator('[data-sonner-toast]')).toHaveCount(0)
   await numbers.locator('input').first().fill('3')
   await page.getByLabel('Section title', { exact: true }).fill('Repaired')
@@ -231,7 +231,7 @@ test('server validation after a configuration change stays inline without duplic
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(
     page.locator('[data-field-path="title"]').getByRole('alert'),
-  ).toHaveText('title is required')
+  ).toHaveText('Required')
   await expect(page.getByLabel('Title', { exact: true })).toHaveAttribute(
     'aria-invalid',
     'true',
