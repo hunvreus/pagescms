@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.9.2 - 2026-12-27
+
+Clearer validation messages and a Safari fix after deployments
+
+### What’s fixed
+
+- Field errors now appear without internal paths like `sections.0.title`. Custom validation messages keep their wording. When a field isn’t visible, the error shows its location using labels and item numbers. [#561](https://github.com/hunvreus/pagescms/issues/561)
+- Opening an entry in Safari after a deployment could show “Could not start the app”. The Cloudflare and Node servers now return an uncached 404 for missing scripts so the app can reload the current version. [#557](https://github.com/hunvreus/pagescms/issues/557)
+
+### How to upgrade
+
+If you use [Pages CMS Hosted](https://app.pagescms.org), no action is needed. If you self-host, update `pagescms` to `3.9.2`, rebuild and redeploy. No database migration or configuration change is required from 3.9.1.
+
 ## 3.9.1 - 2026-12-27
 
 Fix intermittent API failures after a cold start
