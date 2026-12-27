@@ -1,10 +1,16 @@
 # Changelog
 
-## Unreleased
+## 3.9.1 - 2026-12-27
+
+Fix intermittent API failures after a cold start
 
 ### What’s fixed
 
-- Fixed intermittent API failures when a server received an `OPTIONS` request before its first regular API request. [#565](https://github.com/hunvreus/pagescms/issues/565)
+- Opening a repository or saving a file could fail if the server handled an `OPTIONS` request first. API routes now work regardless of which request arrives first. [#565](https://github.com/hunvreus/pagescms/issues/565)
+
+### How to upgrade
+
+If you use [Pages CMS Hosted](https://app.pagescms.org), no action is needed. If you self-host, update `pagescms` to `3.9.1`, rebuild and redeploy. No database migration or configuration change is required from 3.9.0.
 
 ## 3.9.0 - 2026-12-26
 
