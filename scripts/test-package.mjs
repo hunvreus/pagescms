@@ -104,6 +104,23 @@ async function verifyPluginTranslations(page) {
 }
 
 async function verifyApiBoundary(base) {
+  const missing = await fetch(`${base}/assets/stale-chunk.js`)
+  assert.equal(missing.status, 404)
+  assert.equal(missing.headers.get('cache-control'), 'no-store')
+  assert.equal(await missing.text(), '')
+  const page = await fetch(`${base}/admin`)
+  assert.equal(page.status, 200)
+  assert.equal(page.headers.get('cache-control'), 'no-cache')
+  const html = await page.text()
+  assert.match(html, /id="root"/)
+  const script = html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1]
+  assert.ok(script)
+  const asset = await fetch(base + script)
+  assert.equal(asset.status, 200)
+  assert.match(asset.headers.get('content-type') ?? '', /javascript/)
+  assert.match(asset.headers.get('cache-control') ?? '', /immutable/)
+  await asset.arrayBuffer()
+
   const response = await fetch(new URL('/api/account/preferences', base), {
     method: 'PATCH',
     headers: {
@@ -347,17 +364,6 @@ async function checkNodeServer(command, port) {
         assert.equal(response.headers.get('x-frame-options'), 'DENY')
         assert.equal(response.headers.get('cache-control'), 'no-cache')
       }
-      const response = await fetch(`http://localhost:${port}/index.html`)
-      const script = (await response.text()).match(
-        /src="(\/assets\/[^"]+\.js)"/,
-      )?.[1]
-      assert.ok(script)
-      assert.match(
-        (await fetch(`http://localhost:${port}${script}`)).headers.get(
-          'cache-control',
-        ) ?? '',
-        /immutable/,
-      )
     }
     assert.equal(
       (await fetch(`http://localhost:${port}/api/plugins/local-proof/typed`))

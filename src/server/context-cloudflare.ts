@@ -74,3 +74,5 @@ export function getPluginHandlers() {
 export function getPublicBaseUrl() {
   return (services ??= initializeServices()).runtimeConfiguration.auth.baseUrl
 }
+
+export const staticAssets = environment.ASSETS as Fetcher | undefined

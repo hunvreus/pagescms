@@ -31,6 +31,7 @@ export async function serveNode({
   })
   app.use('*', serveStatic({ root: resolve(root, 'dist/client') }))
   app.all('*', (context) =>
+    context.req.path.startsWith('/assets/') ||
     entry.default.handlesRequest(context.req.raw)
       ? entry.default.fetch(context.req.raw)
       : new Response(shell, {
