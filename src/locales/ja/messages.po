@@ -3279,6 +3279,10 @@ msgstr "ファイル名が無効です"
 msgid "Invalid folder creation"
 msgstr "フォルダー作成が無効です"
 
+#: ../features/editor/fields/field-message.ts
+msgid "Invalid format"
+msgstr "形式が正しくありません"
+
 #: known-errors.ts
 msgid "Invalid GitHub installation id"
 msgstr "GitHub のインストール ID が無効です"
@@ -3490,6 +3494,10 @@ msgstr "このリポジトリを編集するユーザーを 1 人以上招待し
 #: ../components/ui/editor/index.tsx
 msgid "Italic"
 msgstr "斜体"
+
+#: ../features/editor/fields/field-message.ts
+msgid "Item {number}"
+msgstr "項目 {number}"
 
 #: known-errors.ts
 msgid "Item {value0} is empty; enter a value or remove this item"
@@ -4783,6 +4791,7 @@ msgid "Requested"
 msgstr "リクエスト済み"
 
 #: ../components/structured-content-field.tsx
+#: ../features/editor/fields/field-message.ts
 msgid "Required"
 msgstr "必須"
 
@@ -5599,6 +5608,10 @@ msgstr "このエントリーに子を含めるには、先にノードにする
 #: known-errors.ts
 msgid "This feature is not available for this account."
 msgstr "この機能はこのアカウントではご利用いただけません。"
+
+#: ../features/editor/fields/field-message.ts
+msgid "This field"
+msgstr "このフィールド"
 
 #: ../features/media/use-media-capacity.ts
 msgid "This field is full. Replace or remove a file first."

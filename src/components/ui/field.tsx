@@ -180,7 +180,7 @@ function FieldError({
   errors,
   ...props
 }: React.ComponentProps<'div'> & {
-  errors?: Array<{ message?: string } | undefined>
+  errors?: Array<{ message?: string; literal?: boolean } | undefined>
 }) {
   const { i18n } = useLingui()
   const content = useMemo(() => {
@@ -194,23 +194,23 @@ function FieldError({
       return null
     }
 
+    const display = (error: { message?: string; literal?: boolean }) =>
+      error.literal
+        ? error.message
+        : localizeErrorMessage(i18n, error.message ?? '')
     const uniqueErrors = [
       ...new Map(errors.map((error) => [error?.message, error])).values(),
     ]
 
     if (uniqueErrors.length === 1) {
-      return uniqueErrors[0]?.message
-        ? localizeErrorMessage(i18n, uniqueErrors[0].message)
-        : undefined
+      return uniqueErrors[0]?.message ? display(uniqueErrors[0]) : undefined
     }
 
     return (
       <ul className="ml-4 flex list-disc flex-col gap-1">
         {uniqueErrors.map(
           (error, index) =>
-            error?.message && (
-              <li key={index}>{localizeErrorMessage(i18n, error.message)}</li>
-            ),
+            error?.message && <li key={index}>{display(error)}</li>,
         )}
       </ul>
     )

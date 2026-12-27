@@ -467,7 +467,8 @@ describe('field validation presentation', () => {
       </TestI18n>,
     )
     expect(html).toContain('role="alert"')
-    expect(html).toContain('topics.0 must use a configured option')
+    expect(html).toContain('Item 1 must use a configured option')
+    expect(html).not.toContain('topics.0 must use a configured option')
     expect(html).toContain('aria-invalid="true"')
     expect(html).toContain('aria-describedby=')
   })

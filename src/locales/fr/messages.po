@@ -3516,6 +3516,10 @@ msgstr "Nom de fichier non valide"
 msgid "Invalid folder creation"
 msgstr "Création de dossier non valide"
 
+#: ../features/editor/fields/field-message.ts
+msgid "Invalid format"
+msgstr "Format non valide"
+
 #: known-errors.ts
 msgid "Invalid GitHub installation id"
 msgstr "ID d’installation GitHub non valide"
@@ -3731,6 +3735,10 @@ msgstr "Invitez une ou plusieurs personnes à modifier ce dépôt."
 #: ../components/ui/editor/index.tsx
 msgid "Italic"
 msgstr "Italique"
+
+#: ../features/editor/fields/field-message.ts
+msgid "Item {number}"
+msgstr "Élément {number}"
 
 #: known-errors.ts
 msgid "Item {value0} is empty; enter a value or remove this item"
@@ -5098,6 +5106,7 @@ msgid "Requested"
 msgstr "Demandé"
 
 #: ../components/structured-content-field.tsx
+#: ../features/editor/fields/field-message.ts
 msgid "Required"
 msgstr "Obligatoire"
 
@@ -5984,6 +5993,10 @@ msgstr "Cette entrée doit devenir un nœud avant de pouvoir contenir des enfant
 #: known-errors.ts
 msgid "This feature is not available for this account."
 msgstr "Cette fonctionnalité n’est pas disponible pour ce compte."
+
+#: ../features/editor/fields/field-message.ts
+msgid "This field"
+msgstr "Ce champ"
 
 #: ../features/media/use-media-capacity.ts
 msgid "This field is full. Replace or remove a file first."
