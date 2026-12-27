@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### What’s fixed
+
+- Fixed intermittent API failures when a server received an `OPTIONS` request before its first regular API request. [#565](https://github.com/hunvreus/pagescms/issues/565)
+
 ## 3.9.0 - 2026-12-26
 
 Move files in bulk and replace images in place

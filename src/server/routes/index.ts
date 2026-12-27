@@ -1,6 +1,7 @@
 import { RequestTooLarge } from '#/server/request-body'
 import { classifyOperationError } from '#/server/services/errors'
-import { Hono } from 'hono/quick'
+import { Hono } from 'hono'
+import { TrieRouter } from 'hono/router/trie-router'
 import type { ApiEnvironment } from '#/server/routes/shared'
 import { CollaboratorRequestError } from '#/server/collaborators/collaborators'
 import { matchPluginHandler } from '#/plugins/compose.server'
@@ -38,7 +39,9 @@ import configurationRoutes from '#/server/routes/configuration'
 import activityRoutes from '#/server/routes/activity'
 import healthRoutes from '#/server/routes/health'
 
-export const api = new Hono<ApiEnvironment>()
+// An initial OPTIONS request can lock hono/quick into LinearRouter, which
+// cannot match routes that combine named parameters and wildcards.
+export const api = new Hono<ApiEnvironment>({ router: new TrieRouter() })
 
 api.notFound((context) => {
   const services = context.env.getServices()
