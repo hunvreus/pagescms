@@ -7,6 +7,7 @@ import { useLingui } from '@lingui/react'
 import { translateMessage } from '#/i18n/message'
 import { repositoryPagePath } from '#/lib/repository-page-path'
 import { HugeiconsIcon } from '@hugeicons/react'
+import { SiteContext } from '#/features/editor/site-actions'
 import { RepositoryContentTopContext } from '#/components/repository-content-top'
 import deployment from '#pagescms/deployment/client'
 import {
@@ -218,7 +219,20 @@ export function RepositoryShell({
                 />
               }
             >
-              <main className="min-w-0 flex-1 p-4 md:p-6">{children}</main>
+              <SiteContext
+                value={
+                  configuration
+                    ? {
+                        ...coordinates,
+                        accountId: user.id,
+                        canManage,
+                        config: configuration.object,
+                      }
+                    : null
+                }
+              >
+                <main className="min-w-0 flex-1 p-4 md:p-6">{children}</main>
+              </SiteContext>
             </RepositoryContentTopContext>
           </RepositoryHeaderNavigation>
         </SidebarInset>

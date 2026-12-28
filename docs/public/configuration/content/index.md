@@ -94,6 +94,7 @@ content:
 | `label`        | All              | Name shown in the sidebar. Defaults to `name`.                                                                                      |
 | `icon`         | Collection, file | A [Hugeicons](https://hugeicons.com) name, such as `News01`, for the sidebar.                                                       |
 | `path`         | Collection, file | **Required.** Folder (collection) or file path (file), relative to the repository root, without leading or trailing `/`.            |
+| `site`         | Collection, file | Set the [website path](#website-links) for each saved entry.                                                                        |
 | `fields`       | Collection, file | The [fields](/docs/configuration/fields/) to edit.                                                                                  |
 | `format`       | Collection, file | How files are parsed. Inferred from the extension; see [File formats](/docs/configuration/content/formats/).                        |
 | `delimiters`   | Collection, file | Custom front matter delimiters, such as `+++` or `["<!--", "-->"]`.                                                                 |
@@ -136,3 +137,9 @@ Operations apply to everyone, managers included. They limit what the interface o
 ## Sidebar icons
 
 `icon` takes a name from the [Hugeicons free set](https://hugeicons.com/) in PascalCase, such as `News01` or `News01Icon`. Unknown names fall back to the default icon. Media libraries also accept an [`icon`](/docs/configuration/media/#keys).
+
+## Website links
+
+Set `site.path` on a file or collection to open the corresponding page from the editor. The top-level `path` still points to the file or directory in your repository. See [Website URLs](/docs/configuration/settings/#website-urls) for branch and field examples.
+
+Hosted Pro uses `site.template` for a fixed preview page such as `/blog/example/`. Set `preview` on each field you want to share, for example `preview: h1` on the title field. Set `site.menu: true` to show links back to the editor when you open the saved page. Both live preview and the menu require the preview script on your site. See [Live website preview](/docs/guides/website-preview/) for setup and examples.

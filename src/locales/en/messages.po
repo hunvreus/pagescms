@@ -2623,6 +2623,7 @@ msgid "Editing \"{entryTitle}\""
 msgstr "Editing \"{entryTitle}\""
 
 #: ../components/structured-content-field.tsx
+#: ../features/editor/site-actions.tsx
 msgid "Editor"
 msgstr "Editor"
 
@@ -4528,6 +4529,10 @@ msgstr "Open account navigation"
 #: ../components/settings-layout.tsx
 msgid "Open admin navigation"
 msgstr "Open admin navigation"
+
+#: ../features/editor/site-actions.tsx
+msgid "Open page"
+msgstr "Open page"
 
 #: ../features/dashboard/about-dialog.tsx
 msgid "Open source CMS for static sites. Edit directly on GitHub with a clean interface."
@@ -6444,6 +6449,7 @@ msgstr "We couldn’t sign you in"
 #~ msgstr "We'll use this name for your new GitHub repository. It must be unique within the selected account."
 
 #: ../features/dashboard/about-dialog.tsx
+#: ../features/editor/site-actions.tsx
 msgid "Website"
 msgstr "Website"
 

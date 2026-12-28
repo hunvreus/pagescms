@@ -585,6 +585,26 @@ export function createGitHubApi(
     }
   }
 
+  async function fileInfo(
+    owner: string,
+    repo: string,
+    path: string,
+    branch: string,
+  ) {
+    const parameters = new URLSearchParams({ ref: branch })
+    const body = requiredRecord(
+      await githubRequest(
+        fetcher,
+        token,
+        `${repoEndpoint(owner, repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}?${parameters.toString()}`,
+      ),
+      'file response',
+    )
+    if (body.type !== 'file') throw new Error(`Expected ${path} to be a file`)
+    const sha = requiredString(body.sha, 'file sha')
+    return { body, sha }
+  }
+
   const api = {
     source: DEFAULT_REPOSITORY_SOURCE,
     async listInstallations(): Promise<GitHubInstallation[]> {
@@ -783,23 +803,18 @@ export function createGitHubApi(
       }
     },
 
+    async getFileSha(owner: string, repo: string, path: string, ref: string) {
+      // Metadata is available even when GitHub omits the file contents.
+      return (await fileInfo(owner, repo, path, ref)).sha
+    },
+
     async getFile(
       owner: string,
       repo: string,
       path: string,
       branch: string,
     ): Promise<GitHubFile> {
-      const parameters = new URLSearchParams({ ref: branch })
-      const body = requiredRecord(
-        await githubRequest(
-          fetcher,
-          token,
-          `${repoEndpoint(owner, repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}?${parameters.toString()}`,
-        ),
-        'file response',
-      )
-      if (body.type !== 'file') throw new Error(`Expected ${path} to be a file`)
-      const sha = requiredString(body.sha, 'file sha')
+      const { body, sha } = await fileInfo(owner, repo, path, branch)
       let content =
         typeof body.content === 'string' &&
         (body.content || (body.size === 0 && body.encoding === 'base64'))
@@ -1332,6 +1347,90 @@ export function createGitHubApi(
       }
     },
 
+    async listDeployments(
+      owner: string,
+      repo: string,
+      environment: string,
+      limit = 30,
+    ) {
+      const query = new URLSearchParams({
+        environment,
+        per_page: String(limit),
+      })
+      const rows = await githubRequest(
+        fetcher,
+        token,
+        repoEndpoint(owner, repo) + '/deployments?' + query,
+      )
+      if (!Array.isArray(rows)) throw new Error('Invalid deployments')
+      return rows.flatMap((row) => {
+        if (
+          !isRecord(row) ||
+          typeof row.environment !== 'string' ||
+          row.environment.toLowerCase() !== environment.toLowerCase() ||
+          typeof row.sha !== 'string' ||
+          !isCommitSha(row.sha) ||
+          typeof row.id !== 'number' ||
+          !Number.isSafeInteger(row.id) ||
+          row.id <= 0
+        )
+          return []
+        return [
+          {
+            sha: row.sha,
+            id: row.id,
+            ref: typeof row.ref === 'string' && row.ref.trim() ? row.ref : null,
+          },
+        ]
+      })
+    },
+
+    async listCommitShas(owner: string, repo: string, ref: string, limit = 30) {
+      const query = new URLSearchParams({ sha: ref, per_page: String(limit) })
+      const commits = await githubRequest(
+        fetcher,
+        token,
+        repoEndpoint(owner, repo) + '/commits?' + query,
+      )
+      if (!Array.isArray(commits)) throw new Error('Invalid branch history')
+      return commits.map((row) =>
+        requiredString(requiredRecord(row, 'commit').sha, 'commit sha'),
+      )
+    },
+
+    async deploymentStatus(owner: string, repo: string, id: number) {
+      if (!Number.isSafeInteger(id) || id <= 0)
+        throw new Error('Invalid deployment')
+      const path = repoEndpoint(owner, repo) + '/deployments'
+      const statuses = await githubRequest(
+        fetcher,
+        token,
+        path + '/' + id + '/statuses?per_page=1',
+      )
+      if (!Array.isArray(statuses)) throw new Error('Invalid deployment status')
+      if (!statuses.length) return { state: 'pending' }
+      const latest = requiredRecord(statuses[0], 'deployment status')
+      const state = requiredString(latest.state, 'deployment state')
+      const link =
+        typeof latest.log_url === 'string' ? URL.parse(latest.log_url) : null
+      // A deployment provider can supply any URL. Only link to this repo's GitHub logs.
+      const prefix = '/' + owner.toLowerCase() + '/' + repo.toLowerCase() + '/'
+      const pathName = link?.pathname.toLowerCase()
+      if (
+        link &&
+        link.origin === 'https://github.com' &&
+        !link.username &&
+        !link.password &&
+        pathName?.startsWith(prefix) &&
+        /^(?:actions\/)?runs\/\d+(?:\/job\/\d+)?\/?$/.test(
+          pathName.slice(prefix.length),
+        )
+      ) {
+        return { state, logUrl: link.href }
+      }
+      return { state }
+    },
+
     getBranchHead: branchHead,
 
     async getRefSha(owner: string, repo: string, ref: string) {
@@ -1417,11 +1516,12 @@ export function createGitHubApi(
       branch: string,
       path: string,
       page = 1,
+      limit: 1 | typeof HISTORY_PAGE_SIZE = HISTORY_PAGE_SIZE,
     ) {
       const query = new URLSearchParams({
         sha: branch,
         path,
-        per_page: String(HISTORY_PAGE_SIZE),
+        per_page: String(limit),
         page: String(historyPage(page)),
       })
       const body = await githubRequest(

@@ -61,7 +61,7 @@ function SettingsContent({
   const { t: _t } = useUiMessages()
 
   const { i18n } = useLingui()
-  const { setOpenMobile } = useSidebar()
+  const { isMobile, setOpenMobile } = useSidebar()
   const { ref, showFooterBorder } = useSidebarScroll()
   return (
     <>
@@ -158,12 +158,13 @@ function SettingsContent({
         <div className="mx-auto w-full max-w-[808px] space-y-10 p-4 pb-8 md:p-6 md:pb-10">
           <header className="flex items-center gap-2">
             <SidebarTrigger
-              className="md:hidden"
               size="icon"
               aria-label={
-                area === 'Admin'
-                  ? _t({ message: 'Open admin navigation' })
-                  : _t({ message: 'Open account navigation' })
+                !isMobile
+                  ? undefined
+                  : area === 'Admin'
+                    ? _t({ message: 'Open admin navigation' })
+                    : _t({ message: 'Open account navigation' })
               }
             />
             <h1 className="text-2xl font-medium">

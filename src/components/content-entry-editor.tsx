@@ -95,6 +95,7 @@ import { filenamePathIssue } from '#/lib/content-filename'
 import type { RenameEdit } from '#/shared/requests/entry-write'
 import { Input } from '#/components/ui/input'
 import { buildEntryBreadcrumb } from '#/features/editor/entry-breadcrumb'
+import { SiteActions } from '#/features/editor/site-actions'
 import { EntryPageHeader } from '#/features/editor/entry-page-header'
 import { getEntryTitle } from '#/features/editor/entry-title'
 import { useUnsavedWarning } from '#/hooks/use-unsaved-warning'
@@ -375,6 +376,7 @@ function RawEntryEditor({
 
   const queryClient = useQueryClient()
   const commitMessage = useCommitMessage(initial.allowCustomMessage)
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null)
   const [messagePending, setMessagePending] = useState(false)
   const requestLock = useRef(false)
   const mutation = useContentMutation<SavedEntry>()
@@ -508,8 +510,20 @@ function RawEntryEditor({
 
   return (
     <EditorLayout
+      panelRef={setPanel}
       header={
         <EditorHeader
+          siteActions={
+            <SiteActions
+              name={coordinates.name}
+              file={initial.path}
+              revision={sha}
+              locale={initial.locale ?? undefined}
+              raw
+              // Raw source includes unbound fields and must never enter preview bindings.
+              panel={panel}
+            />
+          }
           localeControl={
             initial.i18n?.scheme === 'files' ? (
               <FileLocaleMenu
@@ -626,6 +640,7 @@ function StructuredEntryEditor({
   const router = useRouter()
   const queryClient = useQueryClient()
   const commitMessage = useCommitMessage(initial.allowCustomMessage)
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null)
   const [messagePending, setMessagePending] = useState(false)
   const requestLock = useRef(false)
   const mutation = useContentMutation<SavedEntry>()
@@ -952,8 +967,29 @@ function StructuredEntryEditor({
 
   return (
     <EditorLayout
+      panelRef={setPanel}
       header={
         <EditorHeader
+          siteActions={
+            <SiteActions
+              raw={false}
+              name={coordinates.name}
+              file={initial.path}
+              revision={sha}
+              locale={locale}
+              panel={panel}
+              saved={
+                initial.i18n?.scheme === 'fields'
+                  ? projectLocale(localizationSchema, savedContent, locale)
+                  : savedContent
+              }
+              draft={
+                initial.i18n?.scheme === 'fields'
+                  ? projectLocale(localizationSchema, content, locale)
+                  : content
+              }
+            />
+          }
           activeLocale={locale}
           localeControl={
             initial.i18n?.scheme === 'fields' ? (
@@ -1172,6 +1208,7 @@ function StructuredEntryEditor({
 }
 
 function EditorHeader({
+  siteActions,
   activeLocale,
   localeControl,
   initial,
@@ -1190,6 +1227,7 @@ function EditorHeader({
   onSave,
 }: {
   initial: EntryData
+  siteActions: React.ReactNode
   activeLocale?: string
   localeControl?: React.ReactNode
   coordinates: ContentEntryCoordinates
@@ -1268,6 +1306,7 @@ function EditorHeader({
       }
       actions={
         <>
+          {siteActions}
           {localeControl ??
             (initial.i18n?.scheme === 'files' ? (
               <FileLocaleMenu

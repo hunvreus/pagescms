@@ -1628,3 +1628,115 @@ it('fails a bound read without falling back to the repository name', async () =>
   expect(fetcher).toHaveBeenCalledOnce()
   expect(String(fetcher.mock.calls[0][0])).toContain('/repositories/42/')
 })
+
+describe('deployment status', () => {
+  const sha = 'f'.repeat(40)
+  it('reads a file SHA without downloading an omitted blob', async () => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({ type: 'file', sha: 'blob', encoding: 'none' }),
+      )
+    expect(
+      await createGitHubApi('token', fetcher).getFileSha(
+        'org',
+        'repo',
+        'posts/a b.md',
+        sha,
+      ),
+    ).toBe('blob')
+    expect(fetcher).toHaveBeenCalledOnce()
+    expect(fetcher.mock.calls[0][0]).toContain(
+      '/contents/posts/a%20b.md?ref=' + sha,
+    )
+  })
+  it('returns pending before a deployment has any statuses', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(jsonResponse([]))
+    expect(
+      await createGitHubApi('token', fetcher).deploymentStatus(
+        'org',
+        'repo',
+        7,
+      ),
+    ).toEqual({ state: 'pending' })
+  })
+  it('preserves refs on valid deployments in the requested environment', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(
+      jsonResponse([
+        { id: 9, sha, environment: 'staging' },
+        { id: 8, sha: 'bad', environment: 'production' },
+        { id: -1, sha, environment: 'production' },
+        { id: 7, sha, environment: 'production', ref: 'refs/heads/main' },
+        { id: 6, sha, environment: 'Production' },
+        { id: 5, sha, environment: 'production', ref: '' },
+      ]),
+    )
+    const api = createGitHubApi('token', fetcher)
+    expect(await api.listDeployments('org', 'repo', 'production', 100)).toEqual(
+      [
+        { id: 7, sha, ref: 'refs/heads/main' },
+        { id: 6, sha, ref: null },
+        { id: 5, sha, ref: null },
+      ],
+    )
+    expect(fetcher.mock.calls[0][0]).toContain(
+      '/deployments?environment=production&per_page=100',
+    )
+    expect(fetcher).toHaveBeenCalledOnce()
+  })
+  it('lists commit SHAs for a ref in provider order', async () => {
+    const other = 'b'.repeat(40)
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse([{ sha }, { sha: other }]))
+    const api = createGitHubApi('token', fetcher)
+    expect(await api.listCommitShas('org', 'repo', 'feature/docs', 30)).toEqual(
+      [sha, other],
+    )
+    expect(fetcher.mock.calls[0][0]).toContain(
+      '/commits?sha=feature%2Fdocs&per_page=30',
+    )
+  })
+  it.each(['pending', 'failure', 'success'])(
+    'uses only the latest %s status',
+    async (state) => {
+      const url = 'https://example.org/preview/'
+      const fetcher = vi.fn().mockResolvedValueOnce(
+        jsonResponse([
+          {
+            state,
+            environment_url: url,
+            log_url: 'https://github.com/org/repo/actions/runs/8/job/9#step:3',
+            updated_at: '2026-12-24T03:00:00Z',
+            description: 'Build #8',
+          },
+        ]),
+      )
+      const api = createGitHubApi('token', fetcher)
+      expect(await api.deploymentStatus('org', 'repo', 8)).toEqual({
+        state,
+        logUrl: 'https://github.com/org/repo/actions/runs/8/job/9#step:3',
+      })
+      expect(fetcher.mock.calls[0][0]).toContain(
+        '/deployments/8/statuses?per_page=1',
+      )
+    },
+  )
+  it.each([
+    undefined,
+    'https://ci.test/logs',
+    'https://github.com/org/other/actions/runs/8',
+    'https://github.com/org/repo/issues/1',
+    'https://github.com.evil.test/org/repo/actions/runs/8',
+    'https://user@github.com/org/repo/actions/runs/8',
+    'javascript:alert(1)',
+  ])('keeps the status without a trusted log URL (%s)', async (log_url) => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse([{ state: 'failure', log_url }]))
+    const api = createGitHubApi('token', fetcher)
+    expect(await api.deploymentStatus('org', 'repo', 8)).toEqual({
+      state: 'failure',
+    })
+  })
+})

@@ -58,6 +58,7 @@ Register a component loader under `ui.slots`. Multiple plugins can use the same 
 | `dashboardBeforePicker`   | Above the project picker or its empty state                                                         |
 | `repositoryPageTop`       | Inside the page content, below the repository header                                                |
 | `repositorySidebarFooter` | Above the account menu in the repository sidebar                                                    |
+| `entryActions`            | File and collection editor header                                                                   |
 
 For example, a client plugin can register `ui.slots.dashboardTop` as `() => import('./dashboard-notice')`. Export the notice component as the default export of that module.
 

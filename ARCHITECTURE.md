@@ -109,3 +109,7 @@ Each router owns a Lingui instance. Interface language follows the authenticated
 `docs/public/` contains the curated public manual. `scripts/build-reference.mjs` generates a versioned static reference artifact and a compact configuration reference module. Hosted consumes the module server-side; the website combines the core and hosted artifacts. Build and reference checks validate artifact identities and documentation examples. Internal development and feature docs remain outside the public artifact.
 
 For implementation details and verification, see [testing](docs/development/testing.md), [parity](docs/development/parity.md), and [TODO](TODO.md).
+
+## Website links
+
+Core resolves configured page paths from the editor's saved baseline. A separate entryActions plugin slot receives the saved path, the current file revision, an optional panel mount and only explicitly bound draft fields. This keeps edited slugs out of published links and allows self-hosted projects to keep the same configuration without installing preview providers.

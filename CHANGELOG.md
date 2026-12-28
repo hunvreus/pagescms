@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Open a saved page from the editor using a website URL and a path for each collection or file. Branches can point to different websites.
+
 ## 3.9.2 - 2026-12-27
 
 Clearer validation messages and a Safari fix after deployments

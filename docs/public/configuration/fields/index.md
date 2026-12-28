@@ -53,6 +53,7 @@ Self-hosted instances can add their own types with [plugins](/docs/extending/cus
 | `list`        | Repeat the field. See [Lists](#lists).                                                        |
 | `pattern`     | Validate `string` and `text` values with a regular expression. See [Validation](#validation). |
 | `localized`   | Store one value per language. See [Localization](/docs/configuration/localization/).          |
+| `preview`     | Hosted Pro CSS selector for a [website preview](/docs/configuration/content/#website-links).  |
 | `options`     | Settings specific to the type. See each type's page.                                          |
 
 Field descriptions support inline Markdown for bold, italics, code, and links to absolute HTTPS URLs. Links open in a new tab. HTML tags and image syntax display as text. Descriptions longer than 2,048 characters display as plain text.

@@ -2423,6 +2423,7 @@ msgid "Editing \"{entryTitle}\""
 msgstr "「{entryTitle}」を編集中"
 
 #: ../components/structured-content-field.tsx
+#: ../features/editor/site-actions.tsx
 msgid "Editor"
 msgstr "エディター"
 
@@ -4246,6 +4247,10 @@ msgstr "アカウントのナビゲーションを開く"
 msgid "Open admin navigation"
 msgstr "管理メニューを開く"
 
+#: ../features/editor/site-actions.tsx
+msgid "Open page"
+msgstr "ページを開く"
+
 #: ../features/dashboard/about-dialog.tsx
 msgid "Open source CMS for static sites. Edit directly on GitHub with a clean interface."
 msgstr "静的サイト向けのオープンソース CMS。シンプルな画面から GitHub 上のコンテンツを直接編集できます。"
@@ -6019,6 +6024,7 @@ msgstr "サインインできませんでした"
 #~ msgstr "この名前で GitHub リポジトリを作成します。選択したアカウントでまだ使用されていない名前を入力してください。"
 
 #: ../features/dashboard/about-dialog.tsx
+#: ../features/editor/site-actions.tsx
 msgid "Website"
 msgstr "ウェブサイト"
 

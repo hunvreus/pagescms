@@ -54,6 +54,10 @@
       "types": "./dist/types/components/ui/*.d.ts",
       "import": "./src/components/ui/*.tsx"
     },
+    "./components/empty-illustration": {
+      "types": "./dist/types/components/empty-illustration.d.ts",
+      "import": "./src/components/empty-illustration.tsx"
+    },
     "./components/operation-error": {
       "types": "./dist/types/components/operation-error.d.ts",
       "import": "./src/components/operation-error.tsx"
