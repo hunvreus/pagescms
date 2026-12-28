@@ -901,6 +901,7 @@ msgid "Add child to {0}"
 msgstr "将子项添加到{0}"
 
 #: ../components/ui/editor/index.tsx
+#: ../components/ui/editor/table.ts
 msgid "Add column"
 msgstr "添加列"
 
@@ -913,6 +914,7 @@ msgid "Add multiple email addresses as sign-in rules. Separate addresses with co
 msgstr "将多个电子邮件地址添加为登录规则。使用逗号、分号或换行分隔地址。现有规则将保留。"
 
 #: ../components/ui/editor/index.tsx
+#: ../components/ui/editor/table.ts
 msgid "Add row"
 msgstr "添加行"
 
@@ -963,6 +965,22 @@ msgstr "别名 ''*{value0}'' 创建循环引用。"
 #: known-errors.ts
 msgid "Alias ''*{value0}'' must reference an earlier anchor."
 msgstr "别名 ''*{value0}'' 必须引用较早的锚点。"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align center"
+msgstr "居中对齐"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align column"
+msgstr "列对齐方式"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align left"
+msgstr "左对齐"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align right"
+msgstr "右对齐"
 
 #: ../features/admin/actions-page.tsx
 #: ../features/admin/actions-skeleton.tsx
@@ -2325,10 +2343,18 @@ msgstr "删除{0}？"
 msgid "Delete account"
 msgstr "删除账户"
 
+#: ../components/ui/editor/table-menu.tsx
+msgid "Delete column"
+msgstr "删除列"
+
 #: ../components/content-entry-editor.tsx
 #: ../features/collections/collection-page.tsx
 msgid "Delete entry?"
 msgstr "删除条目？"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Delete row"
+msgstr "删除行"
 
 #: ../features/account/delete-account.tsx
 msgid "Delete your account?"
@@ -3241,6 +3267,22 @@ msgstr "在上方插入"
 msgid "Insert below"
 msgstr "在下方插入"
 
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert column left"
+msgstr "在左侧插入列"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert column right"
+msgstr "在右侧插入列"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert row above"
+msgstr "在上方插入行"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert row below"
+msgstr "在下方插入行"
+
 #: ../features/dashboard/repository-dashboard.tsx
 msgid "Install GitHub App"
 msgstr "安装 GitHub App"
@@ -4085,6 +4127,7 @@ msgstr "更多页面"
 msgid "More sign-in access actions"
 msgstr "更多登录访问操作"
 
+#: ../components/ui/editor/table-menu.tsx
 #: ../features/media/media-move-dialog.tsx
 msgid "Move"
 msgstr "移动"
@@ -4100,6 +4143,22 @@ msgstr "移动 {filename}"
 #: ../features/collections/collection-page.tsx
 msgid "Move and continue"
 msgstr "移动并继续"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move column left"
+msgstr "向左移动列"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move column right"
+msgstr "向右移动列"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move row down"
+msgstr "向下移动行"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move row up"
+msgstr "向上移动行"
 
 #: ../features/collections/collection-page.tsx
 msgid "Move this entry first?"
@@ -5234,6 +5293,10 @@ msgstr "查看所有文件"
 msgid "Select"
 msgstr "选择"
 
+#: ../components/ui/editor/table-menu.tsx
+msgid "Select column"
+msgstr "选择列"
+
 #: ../features/media/media-picker-dialog.tsx
 #: known-errors.ts
 msgid "Select existing media or upload new files."
@@ -5242,6 +5305,10 @@ msgstr "选择现有媒体或上传新文件。"
 #: ../features/media/media-browser.tsx
 msgid "Select page"
 msgstr "全选当前页"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Select row"
+msgstr "选择行"
 
 #: ../components/option-combobox.tsx
 #: ../components/repository-action-buttons.tsx
@@ -5454,6 +5521,14 @@ msgstr "出了点问题"
 #: ../components/root-error.tsx
 msgid "core.fallback.8d886c0ba6"
 msgstr "出了点问题"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Sort ascending"
+msgstr "升序排序"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Sort descending"
+msgstr "降序排序"
 
 #: ../components/structured-content-field.tsx
 msgid "Source"

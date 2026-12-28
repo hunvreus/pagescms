@@ -901,6 +901,7 @@ msgid "Add child to {0}"
 msgstr "Adicionar item filho a {0}"
 
 #: ../components/ui/editor/index.tsx
+#: ../components/ui/editor/table.ts
 msgid "Add column"
 msgstr "Adicionar coluna"
 
@@ -913,6 +914,7 @@ msgid "Add multiple email addresses as sign-in rules. Separate addresses with co
 msgstr "Adicione vários endereços de e-mail como regras de acesso. Separe os endereços por vírgulas, pontos e vírgulas ou quebras de linha. As regras existentes são mantidas."
 
 #: ../components/ui/editor/index.tsx
+#: ../components/ui/editor/table.ts
 msgid "Add row"
 msgstr "Adicionar linha"
 
@@ -963,6 +965,22 @@ msgstr "Alias ''*{value0}'' cria uma referência circular."
 #: known-errors.ts
 msgid "Alias ''*{value0}'' must reference an earlier anchor."
 msgstr "Alias ''*{value0}'' deve fazer referência a uma âncora anterior."
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align center"
+msgstr "Centralizar"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align column"
+msgstr "Alinhar coluna"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align left"
+msgstr "Alinhar à esquerda"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align right"
+msgstr "Alinhar à direita"
 
 #: ../features/admin/actions-page.tsx
 #: ../features/admin/actions-skeleton.tsx
@@ -2325,10 +2343,18 @@ msgstr "Excluir {0}?"
 msgid "Delete account"
 msgstr "Excluir conta"
 
+#: ../components/ui/editor/table-menu.tsx
+msgid "Delete column"
+msgstr "Excluir coluna"
+
 #: ../components/content-entry-editor.tsx
 #: ../features/collections/collection-page.tsx
 msgid "Delete entry?"
 msgstr "Excluir entrada?"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Delete row"
+msgstr "Excluir linha"
 
 #: ../features/account/delete-account.tsx
 msgid "Delete your account?"
@@ -3241,6 +3267,22 @@ msgstr "Inserir acima"
 msgid "Insert below"
 msgstr "Inserir abaixo"
 
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert column left"
+msgstr "Inserir coluna à esquerda"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert column right"
+msgstr "Inserir coluna à direita"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert row above"
+msgstr "Inserir linha acima"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert row below"
+msgstr "Inserir linha abaixo"
+
 #: ../features/dashboard/repository-dashboard.tsx
 msgid "Install GitHub App"
 msgstr "Instale o GitHub App"
@@ -4085,6 +4127,7 @@ msgstr "Mais páginas"
 msgid "More sign-in access actions"
 msgstr "Mais ações de acesso de login"
 
+#: ../components/ui/editor/table-menu.tsx
 #: ../features/media/media-move-dialog.tsx
 msgid "Move"
 msgstr "Mover"
@@ -4100,6 +4143,22 @@ msgstr "Mover {filename}"
 #: ../features/collections/collection-page.tsx
 msgid "Move and continue"
 msgstr "Mover e continuar"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move column left"
+msgstr "Mover coluna à esquerda"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move column right"
+msgstr "Mover coluna à direita"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move row down"
+msgstr "Mover linha para baixo"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move row up"
+msgstr "Mover linha para cima"
 
 #: ../features/collections/collection-page.tsx
 msgid "Move this entry first?"
@@ -5234,6 +5293,10 @@ msgstr "Ver todos os arquivos"
 msgid "Select"
 msgstr "Selecionar"
 
+#: ../components/ui/editor/table-menu.tsx
+msgid "Select column"
+msgstr "Selecionar coluna"
+
 #: ../features/media/media-picker-dialog.tsx
 #: known-errors.ts
 msgid "Select existing media or upload new files."
@@ -5242,6 +5305,10 @@ msgstr "Selecione a mídia existente ou carregue novos arquivos."
 #: ../features/media/media-browser.tsx
 msgid "Select page"
 msgstr "Selecionar página"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Select row"
+msgstr "Selecionar linha"
 
 #: ../components/option-combobox.tsx
 #: ../components/repository-action-buttons.tsx
@@ -5454,6 +5521,14 @@ msgstr "Algo deu errado"
 #: ../components/root-error.tsx
 msgid "core.fallback.8d886c0ba6"
 msgstr "Algo deu errado"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Sort ascending"
+msgstr "Ordem crescente"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Sort descending"
+msgstr "Ordem decrescente"
 
 #: ../components/structured-content-field.tsx
 msgid "Source"

@@ -270,3 +270,37 @@ for (const format of ['markdown', 'html'] as const) {
     }
   })
 }
+
+test('table menu keeps headers, row contents and column alignment through save', async ({
+  page,
+}) => {
+  await page.goto(entry)
+  const editor = page.getByRole('textbox', { name: 'Body', exact: true })
+  await expect(editor).toBeVisible()
+  await page.getByRole('radio', { name: 'Source', exact: true }).click()
+  const source = page.getByRole('textbox', { name: 'Body source', exact: true })
+  await source.click()
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.insertText(
+    '| Name | Rank |\n| --- | --- |\n| First | 10 |\n| Second | 2 |',
+  )
+  await page.getByRole('radio', { name: 'Editor', exact: true }).click()
+  const cells = editor.locator('td')
+  const item = (name: string) =>
+    page.getByRole('menuitem', { name, exact: true })
+  await cells.nth(1).click({ button: 'right' })
+  await item('Sort ascending').click()
+  await expect(cells.first()).toHaveText('Second')
+  await cells.nth(1).click({ button: 'right' })
+  await item('Align column').hover()
+  await item('Align right').click()
+  await expect(cells.nth(1)).toHaveCSS('text-align', 'right')
+  await cells.first().click({ button: 'right' })
+  await item('Move').hover()
+  await item('Move column right').click()
+  await expect(cells.first()).toHaveText('2')
+  await saveAndReload(page)
+  await expect(editor.locator('th')).toHaveText(['Rank', 'Name'])
+  await expect(cells).toHaveText(['2', 'Second', '10', 'First'])
+  await expect(cells.first()).toHaveCSS('text-align', 'right')
+})

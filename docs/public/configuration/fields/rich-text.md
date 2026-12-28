@@ -33,6 +33,14 @@ intro: 'Welcome to **our** site.'
 | `html`       | Which HTML elements to keep, unwrap or drop. See [HTML elements](#html-elements).                  |
 | `preserve`   | Template syntax to keep verbatim during visual edits. See [Template syntax](#template-syntax).     |
 
+## Tables
+
+Type `/table` in the visual editor to insert a table. Hover over the table or place the cursor in a cell to reveal the **+** buttons. The right button adds a column and the bottom button adds a row.
+
+Right-click a cell or press **Shift+F10** to select, insert, move or delete rows and columns. You can also align a column or sort rows by its values. Sorting keeps the header in place and moves each row as a unit. Tables with merged cells have fewer options.
+
+Drag across cells to select a range. The outline surrounds the entire selection.
+
 ## GitHub alerts
 
 Markdown fields recognize GitHub alerts automatically. Start a quote with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` on its own line:
