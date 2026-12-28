@@ -2537,6 +2537,7 @@ msgid "Editing \"{entryTitle}\""
 msgstr "正在编辑“{entryTitle}”"
 
 #: ../components/structured-content-field.tsx
+#: ../features/editor/site-actions.tsx
 msgid "Editor"
 msgstr "编辑器"
 
@@ -4404,6 +4405,10 @@ msgstr "打开账户导航"
 msgid "Open admin navigation"
 msgstr "打开管理导航"
 
+#: ../features/editor/site-actions.tsx
+msgid "Open page"
+msgstr "打开页面"
+
 #: ../features/dashboard/about-dialog.tsx
 msgid "Open source CMS for static sites. Edit directly on GitHub with a clean interface."
 msgstr "用于静态站点的开源 CMS。直接在 GitHub 上编辑，界面简洁。"
@@ -6242,6 +6247,7 @@ msgstr "无法登录"
 #~ msgstr "我们将用此名称创建 GitHub 仓库。名称不能与所选账户下的其他仓库重名。"
 
 #: ../features/dashboard/about-dialog.tsx
+#: ../features/editor/site-actions.tsx
 msgid "Website"
 msgstr "网站"
 

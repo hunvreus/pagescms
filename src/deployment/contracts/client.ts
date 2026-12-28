@@ -25,6 +25,7 @@ const clientSlotNames = {
   dashboardBeforeRecents: true,
   dashboardBeforePicker: true,
   repositoryPageTop: true,
+  entryActions: true,
   repositorySidebarFooter: true,
 } satisfies Record<keyof ClientSlots, true>
 

@@ -153,6 +153,36 @@ export type PluginTranslations = { en: TranslationCatalogLoader } & Partial<
 >
 
 export interface ClientSlotProps {
+  entryActions: RepositoryPageProps & {
+    name: string
+    file: string
+    collection: boolean
+    raw?: boolean
+    locale?: string
+    revision?: string
+    base?: string
+    path?: string
+    template?: string
+    environment?: string
+    menu: boolean
+    renderPageActions: (options?: {
+      fragment?: string
+      preview?: { label: string; open: boolean; toggle: () => void }
+      status?: {
+        label: string
+        state: 'success' | 'pending' | 'failure' | 'unknown'
+        refresh?: { label: string; run: () => void }
+        logs?: { label: string; href: string }
+      }
+    }) => ReactNode
+    panel: HTMLElement | null
+    bindings: Array<{
+      target: string
+      bind: 'text' | 'src' | 'html' | 'href'
+      value: string
+      markdown: boolean
+    }>
+  }
   appRoot: { accountId: string | null }
   profileSetupFields: {
     accountId: string

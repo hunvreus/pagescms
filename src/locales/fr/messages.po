@@ -2623,6 +2623,7 @@ msgid "Editing \"{entryTitle}\""
 msgstr "Modification de « {entryTitle} »"
 
 #: ../components/structured-content-field.tsx
+#: ../features/editor/site-actions.tsx
 msgid "Editor"
 msgstr "Éditeur"
 
@@ -4528,6 +4529,10 @@ msgstr "Ouvrir la navigation du compte"
 #: ../components/settings-layout.tsx
 msgid "Open admin navigation"
 msgstr "Ouvrir la navigation d’administration"
+
+#: ../features/editor/site-actions.tsx
+msgid "Open page"
+msgstr "Ouvrir la page"
 
 #: ../features/dashboard/about-dialog.tsx
 msgid "Open source CMS for static sites. Edit directly on GitHub with a clean interface."
@@ -6444,6 +6449,7 @@ msgstr "Impossible de vous connecter"
 #~ msgstr "Ce nom sera celui de votre nouveau dépôt GitHub. Il doit être unique pour le compte sélectionné."
 
 #: ../features/dashboard/about-dialog.tsx
+#: ../features/editor/site-actions.tsx
 msgid "Website"
 msgstr "Site web"
 

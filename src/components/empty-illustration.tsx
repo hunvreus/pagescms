@@ -99,3 +99,27 @@ export function MediaIllustration() {
     </StackedCards>
   )
 }
+
+export function PreviewIllustration() {
+  return (
+    <StackedCards>
+      <path d="M4 13h39" className="stroke-foreground/20" />
+      <path
+        d="M9 9.5h2 M15 9.5h2"
+        strokeWidth="2"
+        strokeLinecap="round"
+        className="stroke-foreground/30"
+      />
+      <g className="text-emerald-600 dark:text-emerald-400">
+        <path
+          d="M13 24.5Q23.5 10 34 24.5Q23.5 39 13 24.5Z"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          fill="currentColor"
+          fillOpacity=".15"
+        />
+        <circle cx="23.5" cy="24.5" r="3.5" fill="currentColor" />
+      </g>
+    </StackedCards>
+  )
+}

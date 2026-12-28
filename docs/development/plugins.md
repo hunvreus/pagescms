@@ -49,6 +49,7 @@ Plugins can contribute lazy components through `ui.slots`. Each placement render
 | `dashboardBeforePicker`   | Before the project picker or its empty state            | `accountId`                                                                                                                                                                                     |
 | `repositoryPageTop`       | At the start of the page content, below the header      | Repository page props, `canManage`, and `page`                                                                                                                                                  |
 | `repositorySidebarFooter` | In the repository sidebar footer above the account menu | Repository page props and `canManage`                                                                                                                                                           |
+| `entryActions`            | File and collection editor header                       | Optional saved page coordinates, raw mode, field bindings and a panel mount                                                                                                                     |
 
 Repository plugin pages can set `contentWidth: 'narrow'` for a settings column. The default is wide. The page owns the column width and padding for both the slot and its content.
 

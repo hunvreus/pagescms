@@ -1,5 +1,6 @@
 import { EmbedsSchema } from './embeds'
 import { isColorFormat, parseColor } from '#/shared/color'
+import { SiteSettings, SitePage, SiteBinding } from './site'
 import { timezoneIssue } from '#/lib/date-field'
 import { isRecord } from '#/shared/json'
 import { filenamePathIssue, filenameTemplatePath } from '#/lib/content-filename'
@@ -489,6 +490,7 @@ const generateFieldObjectSchema = (
   if (!isComponent) {
     baseObjectSchema = {
       ...{
+        preview: SiteBinding.optional(),
         name: z
           .string({
             error: (issue) =>
@@ -774,6 +776,7 @@ const ContentLeafSchema = z
     label: z.string().optional(),
     icon: ConfigurationIconSchema,
     description: z.string().optional().nullable(),
+    site: SitePage.optional(),
     type: z.enum(['collection', 'file'], {
       error: (issue) =>
         issue.input === undefined
@@ -1187,6 +1190,7 @@ export function createConfigurationSchema(
           z
             .object(
               {
+                site: SiteSettings.optional(),
                 cache: z
                   .boolean({ message: "'cache' must be a boolean." })
                   .optional(),

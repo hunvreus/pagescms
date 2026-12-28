@@ -45,10 +45,8 @@ export function RepositoryPageHeader({
       )}
       data-slot="repository-page-header"
     >
-      <div className="flex min-w-0 flex-1 items-center gap-1 md:block">
-        {navigation ? (
-          <div className="shrink-0 md:hidden">{navigation}</div>
-        ) : null}
+      <div className="flex min-w-0 flex-1 items-center gap-1 md:gap-2">
+        {navigation ? <div className="shrink-0">{navigation}</div> : null}
         <div className="min-w-0 flex-1">{children}</div>
       </div>
       {configuredActions}

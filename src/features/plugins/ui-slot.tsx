@@ -47,5 +47,26 @@ export const ProfileSetupFields = createSlot('profileSetupFields')
 export const DashboardTop = createSlot('dashboardTop')
 export const DashboardBeforeRecents = createSlot('dashboardBeforeRecents')
 export const DashboardBeforePicker = createSlot('dashboardBeforePicker')
+// One provider wraps the built-in page link. Keep it usable while loading or on failure.
+const entryLoader = deployment.slots.find(
+  (slots) => slots.entryActions,
+)?.entryActions
+const EntryProvider = entryLoader ? deferredComponent(entryLoader) : null
+
+export function EntryActions(props: ClientSlotProps['entryActions']) {
+  const fallback = props.renderPageActions()
+  if (!EntryProvider) return fallback
+  return (
+    <CatchBoundary
+      getResetKey={() => props.accountId}
+      errorComponent={() => fallback}
+      onCatch={(error) => console.warn('Failed to render entry actions', error)}
+    >
+      <Suspense fallback={fallback}>
+        <EntryProvider {...props} />
+      </Suspense>
+    </CatchBoundary>
+  )
+}
 export const RepositoryPageTop = createSlot('repositoryPageTop')
 export const RepositorySidebarFooter = createSlot('repositorySidebarFooter')

@@ -154,6 +154,33 @@ body {
 }
 
 @layer utilities {
+  /* Keep the form's height and scroll position while only the preview is interactive. */
+  @media (width < 64rem) {
+    html:has([data-slot='editor-preview']:not(:empty)) {
+      overflow-y: hidden;
+    }
+
+    [data-slot='editor-body']:has(> [data-slot='editor-preview']:not(:empty)) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+
+      > * {
+        grid-area: 1 / 1;
+      }
+
+      > [data-slot='editor-form'] {
+        visibility: hidden;
+      }
+    }
+  }
+
+  /* The header owns the divider whenever the preview portal is populated. */
+  [data-slot='repository-page-header']:has(
+    + div > [data-slot='editor-preview']:not(:empty)
+  ) {
+    border-bottom-color: var(--border);
+  }
+
   .scrollbar {
     scrollbar-width: auto;
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);

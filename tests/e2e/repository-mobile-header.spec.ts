@@ -18,6 +18,23 @@ async function expectCenteredIcon(control: Locator) {
   ).toBeLessThan(1)
 }
 
+test('desktop header toggles the repository sidebar', async ({ page }) => {
+  await page.goto(entry)
+  const toggle = page
+    .locator(headerSelector)
+    .getByRole('button', { name: 'Toggle Sidebar' })
+  const sidebar = page.locator('[data-slot="sidebar"][data-state]')
+  await expectCenteredIcon(toggle)
+  await toggle.click()
+  await expect(sidebar).toHaveAttribute('data-state', 'collapsed')
+  await expect(sidebar.locator('[data-slot="sidebar-gap"]')).toHaveCSS(
+    'width',
+    '0px',
+  )
+  await toggle.click()
+  await expect(sidebar).toHaveAttribute('data-state', 'expanded')
+})
+
 test('bold shortcuts leave the sidebar alone and the editor can apply bold', async ({
   page,
 }) => {
@@ -418,4 +435,55 @@ test('long multilingual collection paths collapse to fit the content pane', asyn
   expect(new URL(page.url()).searchParams.get('locale')).toBe('en')
   await expect(trail.locator('[aria-current=page]')).toHaveText(current)
   await page.unrouteAll({ behavior: 'wait' })
+})
+
+test('mobile preview replaces the form and preserves the editing position', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 500 })
+  await page.goto(entry)
+  const body = page.getByRole('textbox', { name: 'Body', exact: true })
+  await expect(body).toBeVisible()
+  const panel = page.locator('[data-slot="editor-preview"]')
+  await body.fill('Long draft '.repeat(300))
+  await page.locator(headerSelector).click({ position: { x: 2, y: 2 } })
+  const before = await page.evaluate(() => {
+    window.scrollTo(0, 160)
+    return window.scrollY
+  })
+  expect(before).toBeGreaterThan(0)
+  // Populate the portal target without requiring a hosted preview provider.
+  await panel.evaluate((el) => {
+    el.appendChild(document.createElement('iframe'))
+  })
+  await expect(body).toBeHidden()
+  await expect(panel).toBeInViewport({ ratio: 0.99 })
+  await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden')
+  await panel.evaluate((el) => el.replaceChildren())
+  await expect(body).toBeVisible()
+  expect(await page.evaluate(() => window.scrollY)).toBe(before)
+})
+
+test('desktop preview opens at its final width without resizing its contents', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto(entry)
+  await expect(
+    page.getByRole('textbox', { name: 'Body', exact: true }),
+  ).toBeVisible()
+  const sizes = await page
+    .locator('[data-slot="editor-preview"]')
+    .evaluate(async (panel) => {
+      const frame = document.createElement('iframe')
+      frame.style.width = '100%'
+      panel.appendChild(frame)
+      const initial = frame.clientWidth
+      await Promise.all(
+        panel.getAnimations().map((animation) => animation.finished),
+      )
+      return { initial, final: frame.clientWidth }
+    })
+  expect(sizes.initial).toBeGreaterThan(0)
+  expect(sizes.initial).toBe(sizes.final)
 })

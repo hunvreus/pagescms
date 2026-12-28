@@ -1,4 +1,4 @@
-import { RepositoryContentTop } from '#/components/repository-content-top'
+import { EditorBody } from '#/components/editor-layout'
 import {
   useLingui as useUiMessages,
   Trans as UiTrans,
@@ -8,6 +8,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { useLocaleSelection } from '#/features/editor/locale-selection'
 import { LocaleContext, LocaleMenu } from '#/features/editor/locale-context'
 import {
+  projectLocale,
   copyLocale,
   removeLocale,
   issueLocale,
@@ -50,6 +51,7 @@ import {
 import { Input } from '#/components/ui/input'
 import { Textarea } from '#/components/ui/textarea'
 import { buildEntryBreadcrumb } from '#/features/editor/entry-breadcrumb'
+import { SiteActions } from '#/features/editor/site-actions'
 import { EntryPageHeader } from '#/features/editor/entry-page-header'
 import type { getCollection } from '#/client/api/collections'
 import {
@@ -90,6 +92,8 @@ export function CollectionEntryCreator({
     [initial.collection],
   )
 
+  const raw = fields.length === 0
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null)
   const [messagePending, setMessagePending] = useState(false)
   const requestLock = useRef(false)
   const collectionHref = `/github/${encodeURIComponent(coordinates.owner)}/${encodeURIComponent(coordinates.repo)}/${encodeURIComponent(coordinates.branch)}/collection/${encodeURIComponent(coordinates.name)}`
@@ -320,6 +324,17 @@ export function CollectionEntryCreator({
         status={<DraftBadge draft={draft} busy={saving} />}
         actions={
           <>
+            <SiteActions
+              raw={raw}
+              name={coordinates.name}
+              locale={locale}
+              panel={panel}
+              draft={
+                initial.collection.i18n?.scheme === 'fields'
+                  ? projectLocale(localizationSchema, content, locale)
+                  : content
+              }
+            />
             {initial.collection.i18n?.scheme === 'fields' ? (
               <LocaleMenu
                 locale={locale}
@@ -400,8 +415,7 @@ export function CollectionEntryCreator({
           </>
         }
       />
-      <div className="mx-auto max-w-3xl space-y-5 p-4 md:p-6">
-        <RepositoryContentTop />
+      <EditorBody panelRef={setPanel}>
         {commitMessage.dialog}
         {draft.ready ? (
           <LocaleContext.Provider
@@ -435,7 +449,7 @@ export function CollectionEntryCreator({
                   </Field>
                 ) : null}
 
-                {fields.length ? (
+                {!raw ? (
                   initial.collection.localized ? (
                     <StructuredContentField
                       schemaPath={[]}
@@ -556,7 +570,7 @@ export function CollectionEntryCreator({
             }
           />
         )}
-      </div>
+      </EditorBody>
     </form>
   )
 }
