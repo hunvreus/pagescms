@@ -26,6 +26,7 @@
   }
 
   .tiptap.typeset-editor .tableWrapper {
+    scrollbar-width: thin;
     margin-block-start: var(--typeset-flow);
     overflow-x: auto;
   }
