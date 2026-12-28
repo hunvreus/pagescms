@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.11.0 - 2026-12-29
+
+Edit and sort tables in rich-text fields
+
+### What’s new
+
+- Add a row or column with the **+** buttons along the edges of a table.
+- Right-click a cell or press **Shift+F10** to move rows and columns, align columns or sort by a column. Sorting keeps the header in place.
+- Drag across cells to select a range. A single outline shows which cells are selected.
+
+### How to upgrade
+
+Update `pagescms` to `3.11.0`. No configuration changes or database migrations are required from 3.10.0.
+
 ## 3.10.0 - 2026-12-28
 
 Open the saved page from the editor
