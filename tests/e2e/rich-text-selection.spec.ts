@@ -101,6 +101,12 @@ test('editor tables show a full grid and keep wide rows inside the field', async
   await page.getByRole('menuitem', { name: 'Select row' }).click()
   const selection = table.locator('.selectedCell')
   await expect(selection).toHaveCount(4)
+  await page.keyboard.press('Shift+F10')
+  await expect(
+    page.getByRole('menuitem', { name: 'Select column' }),
+  ).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(selection).toHaveCount(4)
   const borders = await selection.evaluateAll((cells) =>
     cells.map((el) => getComputedStyle(el, '::after').borderWidth),
   )

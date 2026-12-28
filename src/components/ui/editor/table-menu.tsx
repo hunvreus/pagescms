@@ -254,7 +254,12 @@ export function TableMenu({
         )
           return
         const { view } = editor
-        const dom = view.domAtPos(view.state.selection.from).node
+        const { selection } = view.state
+        const dom =
+          selection instanceof CellSelection
+            ? view.nodeDOM(selection.$anchorCell.pos)
+            : view.domAtPos(selection.from).node
+        if (!dom) return
         const cell = (
           dom instanceof Element ? dom : dom.parentElement
         )?.closest('td,th')
