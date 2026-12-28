@@ -896,6 +896,7 @@ msgid "Add child to {0}"
 msgstr "{0} に子項目を追加"
 
 #: ../components/ui/editor/index.tsx
+#: ../components/ui/editor/table.ts
 msgid "Add column"
 msgstr "列を追加"
 
@@ -908,6 +909,7 @@ msgid "Add multiple email addresses as sign-in rules. Separate addresses with co
 msgstr "サインインルールとして複数のメールアドレスを追加します。アドレスはカンマ、セミコロン、または改行で区切ってください。既存のルールは保持されます。"
 
 #: ../components/ui/editor/index.tsx
+#: ../components/ui/editor/table.ts
 msgid "Add row"
 msgstr "行を追加"
 
@@ -958,6 +960,22 @@ msgstr "エイリアス ''*{value0}'' が循環参照になっています。"
 #: known-errors.ts
 msgid "Alias ''*{value0}'' must reference an earlier anchor."
 msgstr "エイリアス ''*{value0}'' は、それより前のアンカーを参照する必要があります。"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align center"
+msgstr "中央揃え"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align column"
+msgstr "列の配置"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align left"
+msgstr "左揃え"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align right"
+msgstr "右揃え"
 
 #: ../features/admin/actions-page.tsx
 #: ../features/admin/actions-skeleton.tsx
@@ -2215,10 +2233,18 @@ msgstr "{0}を削除しますか？"
 msgid "Delete account"
 msgstr "アカウントを削除"
 
+#: ../components/ui/editor/table-menu.tsx
+msgid "Delete column"
+msgstr "列を削除"
+
 #: ../components/content-entry-editor.tsx
 #: ../features/collections/collection-page.tsx
 msgid "Delete entry?"
 msgstr "エントリーを削除しますか？"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Delete row"
+msgstr "行を削除"
 
 #: ../features/account/delete-account.tsx
 msgid "Delete your account?"
@@ -3103,6 +3129,22 @@ msgstr "上に挿入"
 msgid "Insert below"
 msgstr "下に挿入"
 
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert column left"
+msgstr "左に列を挿入"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert column right"
+msgstr "右に列を挿入"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert row above"
+msgstr "上に行を挿入"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert row below"
+msgstr "下に行を挿入"
+
 #: ../features/dashboard/repository-dashboard.tsx
 msgid "Install GitHub App"
 msgstr "GitHub App をインストール"
@@ -3943,6 +3985,7 @@ msgstr "その他のページ"
 msgid "More sign-in access actions"
 msgstr "その他のサインインアクセス操作"
 
+#: ../components/ui/editor/table-menu.tsx
 #: ../features/media/media-move-dialog.tsx
 msgid "Move"
 msgstr "移動"
@@ -3958,6 +4001,22 @@ msgstr "{filename} を移動"
 #: ../features/collections/collection-page.tsx
 msgid "Move and continue"
 msgstr "移動して続行"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move column left"
+msgstr "列を左に移動"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move column right"
+msgstr "列を右に移動"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move row down"
+msgstr "行を下に移動"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move row up"
+msgstr "行を上に移動"
 
 #: ../features/collections/collection-page.tsx
 msgid "Move this entry first?"
@@ -5051,6 +5110,10 @@ msgstr "すべてのファイルを見る"
 msgid "Select"
 msgstr "選択"
 
+#: ../components/ui/editor/table-menu.tsx
+msgid "Select column"
+msgstr "列を選択"
+
 #: ../features/media/media-picker-dialog.tsx
 #: known-errors.ts
 msgid "Select existing media or upload new files."
@@ -5059,6 +5122,10 @@ msgstr "既存のメディアを選択するか、新しいファイルをアッ
 #: ../features/media/media-browser.tsx
 msgid "Select page"
 msgstr "ページ内をすべて選択"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Select row"
+msgstr "行を選択"
 
 #: ../components/option-combobox.tsx
 #: ../components/repository-action-buttons.tsx
@@ -5243,6 +5310,14 @@ msgstr "エラーが発生しました"
 #: ../components/root-error.tsx
 msgid "core.fallback.8d886c0ba6"
 msgstr "エラーが発生しました"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Sort ascending"
+msgstr "昇順に並べ替え"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Sort descending"
+msgstr "降順に並べ替え"
 
 #: ../components/structured-content-field.tsx
 msgid "Source"

@@ -45,7 +45,8 @@ import {
   imageLinkHref,
   clearEditorImageAlt,
 } from './image'
-import { Table } from '@tiptap/extension-table'
+import { editableTable } from './table'
+import { TableMenu } from './table-menu'
 import TableRow from '@tiptap/extension-table-row'
 import TableHeader from '@tiptap/extension-table-header'
 import TableCell from '@tiptap/extension-table-cell'
@@ -434,7 +435,7 @@ function ConfiguredEditor({
       MarkdownBlockquote,
       GithubAlertMarker,
       LinkedImageParagraph,
-      Table,
+      editableTable(_i18n),
       TableRow,
       TableHeader,
       TableCell,
@@ -1405,7 +1406,9 @@ function ConfiguredEditor({
           ) : null}
         </div>
       </BubbleMenu>
-      <EditorContent editor={editor} />
+      <TableMenu editor={editor}>
+        <EditorContent editor={editor} />
+      </TableMenu>
       {embedTarget && markdownHtml ? (
         <EmbedDialog
           target={embedTarget}

@@ -935,6 +935,7 @@ msgid "Add child to {0}"
 msgstr "Add child to {0}"
 
 #: ../components/ui/editor/index.tsx
+#: ../components/ui/editor/table.ts
 msgid "Add column"
 msgstr "Add column"
 
@@ -947,6 +948,7 @@ msgid "Add multiple email addresses as sign-in rules. Separate addresses with co
 msgstr "Add multiple email addresses as sign-in rules. Separate addresses with commas, semicolons, or line breaks. Existing rules are kept."
 
 #: ../components/ui/editor/index.tsx
+#: ../components/ui/editor/table.ts
 msgid "Add row"
 msgstr "Add row"
 
@@ -997,6 +999,22 @@ msgstr "Alias ''*{value0}'' creates a circular reference."
 #: known-errors.ts
 msgid "Alias ''*{value0}'' must reference an earlier anchor."
 msgstr "Alias ''*{value0}'' must reference an earlier anchor."
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align center"
+msgstr "Align center"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align column"
+msgstr "Align column"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align left"
+msgstr "Align left"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align right"
+msgstr "Align right"
 
 #: ../features/admin/actions-page.tsx
 #: ../features/admin/actions-skeleton.tsx
@@ -2411,10 +2429,18 @@ msgstr "Delete {0}?"
 msgid "Delete account"
 msgstr "Delete account"
 
+#: ../components/ui/editor/table-menu.tsx
+msgid "Delete column"
+msgstr "Delete column"
+
 #: ../components/content-entry-editor.tsx
 #: ../features/collections/collection-page.tsx
 msgid "Delete entry?"
 msgstr "Delete entry?"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Delete row"
+msgstr "Delete row"
 
 #: ../features/account/delete-account.tsx
 msgid "Delete your account?"
@@ -3340,6 +3366,22 @@ msgstr "Insert above"
 msgid "Insert below"
 msgstr "Insert below"
 
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert column left"
+msgstr "Insert column left"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert column right"
+msgstr "Insert column right"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert row above"
+msgstr "Insert row above"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert row below"
+msgstr "Insert row below"
+
 #: ../features/dashboard/repository-dashboard.tsx
 msgid "Install GitHub App"
 msgstr "Install GitHub App"
@@ -4206,6 +4248,7 @@ msgstr "More pages"
 msgid "More sign-in access actions"
 msgstr "More sign-in access actions"
 
+#: ../components/ui/editor/table-menu.tsx
 #: ../features/media/media-move-dialog.tsx
 msgid "Move"
 msgstr "Move"
@@ -4221,6 +4264,22 @@ msgstr "Move {filename}"
 #: ../features/collections/collection-page.tsx
 msgid "Move and continue"
 msgstr "Move and continue"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move column left"
+msgstr "Move column left"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move column right"
+msgstr "Move column right"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move row down"
+msgstr "Move row down"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move row up"
+msgstr "Move row up"
 
 #: ../features/collections/collection-page.tsx
 msgid "Move this entry first?"
@@ -5384,6 +5443,10 @@ msgstr "See all files"
 msgid "Select"
 msgstr "Select"
 
+#: ../components/ui/editor/table-menu.tsx
+msgid "Select column"
+msgstr "Select column"
+
 #: ../features/media/media-picker-dialog.tsx
 #: known-errors.ts
 msgid "Select existing media or upload new files."
@@ -5392,6 +5455,10 @@ msgstr "Select existing media or upload new files."
 #: ../features/media/media-browser.tsx
 msgid "Select page"
 msgstr "Select page"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Select row"
+msgstr "Select row"
 
 #: ../components/option-combobox.tsx
 #: ../components/repository-action-buttons.tsx
@@ -5612,6 +5679,14 @@ msgstr "Something went wrong"
 #: ../components/root-error.tsx
 msgid "core.fallback.8d886c0ba6"
 msgstr "Something went wrong"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Sort ascending"
+msgstr "Sort ascending"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Sort descending"
+msgstr "Sort descending"
 
 #: ../components/structured-content-field.tsx
 msgid "Source"

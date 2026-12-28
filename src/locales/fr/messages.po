@@ -935,6 +935,7 @@ msgid "Add child to {0}"
 msgstr "Ajouter un élément enfant à {0}"
 
 #: ../components/ui/editor/index.tsx
+#: ../components/ui/editor/table.ts
 msgid "Add column"
 msgstr "Ajouter une colonne"
 
@@ -947,6 +948,7 @@ msgid "Add multiple email addresses as sign-in rules. Separate addresses with co
 msgstr "Ajoutez plusieurs adresses e-mail comme règles de connexion. Séparez les adresses par des virgules, des points-virgules ou des retours à la ligne. Les règles existantes sont conservées."
 
 #: ../components/ui/editor/index.tsx
+#: ../components/ui/editor/table.ts
 msgid "Add row"
 msgstr "Ajouter une ligne"
 
@@ -997,6 +999,22 @@ msgstr "L’alias « *{value0} » crée une référence circulaire."
 #: known-errors.ts
 msgid "Alias ''*{value0}'' must reference an earlier anchor."
 msgstr "L’alias « *{value0} » doit faire référence à une ancre précédente."
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align center"
+msgstr "Centrer"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align column"
+msgstr "Aligner la colonne"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align left"
+msgstr "Aligner à gauche"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Align right"
+msgstr "Aligner à droite"
 
 #: ../features/admin/actions-page.tsx
 #: ../features/admin/actions-skeleton.tsx
@@ -2411,10 +2429,18 @@ msgstr "Supprimer {0} ?"
 msgid "Delete account"
 msgstr "Supprimer le compte"
 
+#: ../components/ui/editor/table-menu.tsx
+msgid "Delete column"
+msgstr "Supprimer la colonne"
+
 #: ../components/content-entry-editor.tsx
 #: ../features/collections/collection-page.tsx
 msgid "Delete entry?"
 msgstr "Supprimer l’entrée ?"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Delete row"
+msgstr "Supprimer la ligne"
 
 #: ../features/account/delete-account.tsx
 msgid "Delete your account?"
@@ -3340,6 +3366,22 @@ msgstr "Insérer au-dessus"
 msgid "Insert below"
 msgstr "Insérer en dessous"
 
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert column left"
+msgstr "Insérer une colonne à gauche"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert column right"
+msgstr "Insérer une colonne à droite"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert row above"
+msgstr "Insérer une ligne au-dessus"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Insert row below"
+msgstr "Insérer une ligne en dessous"
+
 #: ../features/dashboard/repository-dashboard.tsx
 msgid "Install GitHub App"
 msgstr "Installer la GitHub App"
@@ -4206,6 +4248,7 @@ msgstr "Plus de pages"
 msgid "More sign-in access actions"
 msgstr "Autres actions d’accès à la connexion"
 
+#: ../components/ui/editor/table-menu.tsx
 #: ../features/media/media-move-dialog.tsx
 msgid "Move"
 msgstr "Déplacer"
@@ -4221,6 +4264,22 @@ msgstr "Déplacer {filename}"
 #: ../features/collections/collection-page.tsx
 msgid "Move and continue"
 msgstr "Déplacer et continuer"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move column left"
+msgstr "Déplacer la colonne à gauche"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move column right"
+msgstr "Déplacer la colonne à droite"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move row down"
+msgstr "Descendre la ligne"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Move row up"
+msgstr "Monter la ligne"
 
 #: ../features/collections/collection-page.tsx
 msgid "Move this entry first?"
@@ -5384,6 +5443,10 @@ msgstr "Voir tous les fichiers"
 msgid "Select"
 msgstr "Sélectionner"
 
+#: ../components/ui/editor/table-menu.tsx
+msgid "Select column"
+msgstr "Sélectionner la colonne"
+
 #: ../features/media/media-picker-dialog.tsx
 #: known-errors.ts
 msgid "Select existing media or upload new files."
@@ -5392,6 +5455,10 @@ msgstr "Sélectionnez des médias existants ou envoyez de nouveaux fichiers."
 #: ../features/media/media-browser.tsx
 msgid "Select page"
 msgstr "Sélectionner la page"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Select row"
+msgstr "Sélectionner la ligne"
 
 #: ../components/option-combobox.tsx
 #: ../components/repository-action-buttons.tsx
@@ -5612,6 +5679,14 @@ msgstr "Une erreur s’est produite"
 #: ../components/root-error.tsx
 msgid "core.fallback.8d886c0ba6"
 msgstr "Une erreur s’est produite"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Sort ascending"
+msgstr "Trier par ordre croissant"
+
+#: ../components/ui/editor/table-menu.tsx
+msgid "Sort descending"
+msgstr "Trier par ordre décroissant"
 
 #: ../components/structured-content-field.tsx
 msgid "Source"
