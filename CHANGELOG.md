@@ -1,8 +1,22 @@
 # Changelog
 
-## Unreleased
+## 3.10.0 - 2026-12-28
 
-- Open a saved page from the editor using a website URL and a path for each collection or file. Branches can point to different websites.
+Open the saved page from the editor
+
+### What’s new
+
+- Open the corresponding page on your website from a file or collection entry. Links use saved values, so editing a slug won’t change the destination until you save.
+- Choose a different website URL for each branch. Use filenames, locales or saved fields in page paths.
+- Plugins can add entry actions and show a panel beside the editor. On smaller screens, switch between the form and the panel.
+
+### What’s changed
+
+- Collapse the sidebar from the desktop header to give the editor more room.
+
+### How to upgrade
+
+Update `pagescms` to `3.10.0`. No database migration is required from 3.9.2. To enable links, set `settings.site.url` and add `site.path` to the files or collections you want to link. See [Website URLs](https://pagescms.org/docs/configuration/settings/#website-urls).
 
 ## 3.9.2 - 2026-12-27
 
