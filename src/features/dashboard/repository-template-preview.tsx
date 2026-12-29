@@ -58,7 +58,6 @@ export function TemplateCard({ disabled = false }: { disabled?: boolean }) {
   return (
     <SetupBanner
       artwork={<TemplateArtwork />}
-      showArtworkOnMobile
       title={<Trans>Start a new site</Trans>}
       description={
         <Trans>

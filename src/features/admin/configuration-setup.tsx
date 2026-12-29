@@ -52,7 +52,6 @@ export function ConfigurationSetup({
     <SetupBanner
       aria-label={_t({ message: 'Configuration setup' })}
       artwork={<ConfigurationArtwork />}
-      showArtworkOnMobile
       title={<UiTrans>Configure your project</UiTrans>}
       description={
         description ?? (
