@@ -18,7 +18,16 @@ const fixture = vi.hoisted(() => ({
         type: 'collection',
         path: 'posts',
         format: 'json',
+        site: { path: '/posts/{fields.title}/', menu: true },
         fields: [{ name: 'title', type: 'string' }],
+      },
+      {
+        name: 'news',
+        type: 'collection',
+        path: 'posts',
+        format: 'json',
+        site: { path: '/posts/{filename}/', menu: true },
+        fields: [],
       },
     ],
   },
@@ -155,4 +164,23 @@ it('keeps the repository ID through collection authorization and loading', async
     'main',
     '42',
   )
+})
+
+it('expands site paths only for explicit lookups and selects the directory strategy', async () => {
+  expect((await loadCollection(input)).contents[0]).not.toHaveProperty(
+    'sitePath',
+  )
+  for (const [name, lookup, expected] of [
+    ['posts', 'fields', '/posts/a/'],
+    ['news', 'names', '/posts/a.json/'],
+  ]) {
+    const listing = await loadCollection({ ...input, name, siteLookup: true })
+    expect(listing.contents[0]).toMatchObject({ sitePath: expected })
+    expect(localizedDirectory).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ lookup }),
+      expect.anything(),
+      undefined,
+    )
+  }
 })

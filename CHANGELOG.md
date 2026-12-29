@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Plugins can resolve website paths with `pagescms/shared/site` and request bounded website lookups through `readCollection`.
+
 ## 3.11.0 - 2026-12-29
 
 Edit and sort tables in rich-text fields

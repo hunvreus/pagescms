@@ -113,3 +113,7 @@ For implementation details and verification, see [testing](docs/development/test
 ## Website links
 
 Core resolves configured page paths from the editor's saved baseline. A separate entryActions plugin slot receives the saved path, the current file revision, an optional panel mount and only explicitly bound draft fields. This keeps edited slugs out of published links and allows self-hosted projects to keep the same configuration without installing preview providers.
+
+## Website paths
+
+Plugins can use `pagescms/shared/site` for the same URL expansion as the editor. The authorized `readCollection` service accepts `{ siteLookup: true }` to compute site paths before projecting view fields. Name patterns use directory metadata. Field patterns use a fresh cached snapshot or fetch at most 50 files per cold directory. Partial lookups never populate the collection cache. Callers must handle incomplete lookups and authorize individual entry reads.

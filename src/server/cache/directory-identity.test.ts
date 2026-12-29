@@ -534,3 +534,75 @@ it(
     }
   },
 )
+
+it('bounds cold website lookups and keeps partial data out of the full directory cache', async () => {
+  const client = createClient({ url: 'file::memory:' })
+  try {
+    const database = createLibSqlDatabase(client)
+    await migrate(database, { migrationsFolder: './drizzle' })
+    const identity = await observeRepositoryIdentity(database, {
+      id: 1,
+      owner: 'o',
+      repo: 'r',
+    })
+    const cache = createDirectoryCache({ database, repositoryId: identity.id })
+    const entries = Array.from({ length: 51 }, (_, i) => ({
+      type: 'file' as const,
+      name: i + '.md',
+    }))
+    const file = {
+      type: 'file' as const,
+      name: '0.md',
+      sha: 'v1',
+      path: 'posts/0.md',
+      content: 'body',
+      size: 4,
+      downloadUrl: null,
+    }
+    const api = {
+      ...createGitHubApi('test', vi.fn<typeof fetch>()),
+      getBranchHead: vi.fn().mockResolvedValue('head'),
+      getDirectoryMetadata: vi
+        .fn()
+        .mockResolvedValue(new Map([['posts', entries]])),
+      getFiles: vi.fn().mockResolvedValue([file]),
+      getDirectorySnapshot: vi
+        .fn()
+        .mockResolvedValue({ revision: 'head', entries: [file] }),
+    }
+    const input = {
+      api,
+      owner: 'o',
+      repo: 'r',
+      branch: 'main',
+      path: 'posts',
+      context: 'collection' as const,
+      enabled: true,
+    }
+    expect(
+      (await cache.get({ ...input, lookup: 'names' })).entries,
+    ).toHaveLength(51)
+    await expect(cache.get({ ...input, lookup: 'fields' })).rejects.toThrow(
+      'cached snapshot',
+    )
+    await expect(
+      cache.get({ ...input, lookup: 'fields', enabled: false }),
+    ).rejects.toThrow('cached snapshot')
+    expect(api.getFiles).not.toHaveBeenCalled()
+    api.getDirectoryMetadata.mockResolvedValue(
+      new Map([['posts', entries.slice(0, 1)]]),
+    )
+    expect(
+      (await cache.get({ ...input, lookup: 'fields' })).entries[0].content,
+    ).toBe('body')
+    expect(api.getFiles).toHaveBeenCalledTimes(1)
+    await cache.get(input)
+    expect(api.getDirectorySnapshot).toHaveBeenCalledTimes(1)
+    expect(
+      (await cache.get({ ...input, lookup: 'fields' })).entries[0].content,
+    ).toBe('body')
+    expect(api.getFiles).toHaveBeenCalledTimes(1)
+  } finally {
+    client.close()
+  }
+})

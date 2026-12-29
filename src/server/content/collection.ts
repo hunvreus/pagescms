@@ -1,3 +1,4 @@
+import { SitePage, sitePath } from '#/shared/site'
 import { collectionPresentation } from '#/shared/collection-presentation'
 import { isRecord, toJsonValue } from '#/shared/json'
 import { configurationStoreFor } from '#/server/cache/configuration-access'
@@ -50,6 +51,7 @@ type CollectionEntry = { hasChildren?: boolean } & (
       parentPath: string
       isNode: boolean
       locale?: string
+      sitePath?: string
       fields: JsonValue
     }
 )
@@ -86,6 +88,7 @@ export async function loadCollection({
   path,
   locale,
   forceRefresh,
+  siteLookup,
 }: {
   database: Database
   repositoryAccess: RepositoryAccessService
@@ -97,6 +100,7 @@ export async function loadCollection({
   name: string
   path?: string
   locale?: string
+  siteLookup?: boolean
   forceRefresh?: boolean
 }) {
   const {
@@ -130,6 +134,7 @@ export async function loadCollection({
   const presentation = collectionPresentation(configuration.object, schema)
   const localization = presentation.i18n ?? undefined
   const selectedLocale = locale ?? localization?.default
+  const pattern = siteLookup ? SitePage.parse(schema.site).path : undefined
   const directoryResult = await localizedDirectory(
     database,
     {
@@ -142,7 +147,12 @@ export async function loadCollection({
       context: 'collection',
       enabled: true,
       forceRefresh,
-      nodeFilename,
+      nodeFilename: pattern ? undefined : nodeFilename,
+      lookup: pattern
+        ? pattern.includes('{fields.')
+          ? 'fields'
+          : 'names'
+        : undefined,
     },
     schema,
     selectedLocale,
@@ -177,6 +187,8 @@ export async function loadCollection({
       })
       continue
     }
+    let page =
+      pattern && sitePath(pattern, entry.path, undefined, selectedLocale)
     let fields: JsonValue = { name: entry.name }
     if (format && fieldDefinitions.length && entry.content !== null) {
       try {
@@ -206,6 +218,8 @@ export async function loadCollection({
               configuration: configuration.object,
             })
           : parsed
+        if (pattern)
+          page = sitePath(pattern, entry.path, transformed, selectedLocale)
         fields = projectFields(transformed) as JsonValue
       } catch (error) {
         parseErrorPaths.push(entry.path)
@@ -216,6 +230,7 @@ export async function loadCollection({
     }
     contents.push({
       type: 'file',
+      ...(page ? { sitePath: page } : {}),
       sha: entry.sha,
       name: entry.name,
       path: entry.path,
@@ -227,6 +242,7 @@ export async function loadCollection({
   }
 
   if (
+    !siteLookup &&
     view.layout === 'tree' &&
     view.checkChildren === true &&
     directoryResult.revision
