@@ -144,5 +144,5 @@ Set `site.path` on a file or collection to open the corresponding page from the 
 
 On hosted Pages CMS, install the script from **Admin → Website** once for both features.
 
-- [Admin menu](/docs/guides/admin-menu/) (Free and Pro) — Set `site.menu: true` to let editors open this entry from the published page with `#admin`.
+- [Admin menu](/docs/guides/admin-menu/) (Free and Pro) — Every file or collection with a `site.path` is eligible by default. Set `site.menu: false` to exclude it and keep the saved page link.
 - [Live preview](/docs/guides/website-preview/) (Pro) — Add a selector such as `preview: h1` to each field you want to preview. Use `site.template` for a published page with the same layout as new entries.
