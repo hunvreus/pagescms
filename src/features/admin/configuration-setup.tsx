@@ -13,17 +13,17 @@ import type { ConfigurationSetupOptions } from '#/plugins/client'
 
 function ConfigurationArtwork() {
   return (
-    <div className="relative w-36 -translate-x-1 font-mono">
+    <div className="relative w-30 -translate-x-1 font-mono">
       <div className="absolute inset-1 translate-x-2.5 rotate-6 rounded-xl border bg-muted/60 shadow-xs" />
       <div className="relative -rotate-3 overflow-hidden rounded-xl border bg-background shadow-sm">
-        <div className="border-b bg-card px-3 py-2 text-xs font-medium">
+        <div className="border-b bg-card px-3 py-1.5 text-xs font-medium">
           .pages.yml
         </div>
-        <div className="grid gap-2.5 px-3 py-2.5">
+        <div className="grid gap-2 px-3 py-2">
           <div className="h-1.5 w-12 rounded-full bg-purple-500/45 dark:bg-purple-300/60" />
-          {['w-10', 'w-16', 'w-12'].map((width) => (
+          {['w-8', 'w-12', 'w-10'].map((width) => (
             <div key={width} className="ml-3 flex gap-1.5">
-              <span className="h-1.5 w-7 rounded-full bg-purple-500/45 dark:bg-purple-300/60" />
+              <span className="h-1.5 w-6 rounded-full bg-purple-500/45 dark:bg-purple-300/60" />
               <span
                 className={`h-1.5 rounded-full bg-foreground/20 ${width}`}
               />
