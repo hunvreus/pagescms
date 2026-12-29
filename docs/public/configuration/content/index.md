@@ -142,4 +142,7 @@ Operations apply to everyone, managers included. They limit what the interface o
 
 Set `site.path` on a file or collection to open the corresponding page from the editor. The top-level `path` still points to the file or directory in your repository. See [Website URLs](/docs/configuration/settings/#website-urls) for branch and field examples.
 
-Hosted Pro uses `site.template` for a fixed preview page such as `/blog/example/`. Set `preview` on each field you want to share, for example `preview: h1` on the title field. Set `site.menu: true` to show links back to the editor when you open the saved page. Both live preview and the menu require the preview script on your site. See [Live website preview](/docs/guides/website-preview/) for setup and examples.
+On Hosted Pro, install the script from **Admin → Website** once for both features.
+
+- [Admin menu](/docs/guides/admin-menu/) — Set `site.menu: true` to let editors open this entry from the published page with `#admin`.
+- [Live preview](/docs/guides/website-preview/) — Add a selector such as `preview: h1` to each field you want to preview. Use `site.template` for a published page with the same layout as new entries.
