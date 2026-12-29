@@ -1,9 +1,21 @@
 # Changelog
 
-## Unreleased
+## 3.12.0 - 2026-12-29
 
-- Website links with a `site.path` now support the Hosted admin menu by default. Set `site.menu: false` to exclude a file or collection.
-- Plugins can resolve website paths with `pagescms/shared/site` and request bounded website lookups through `readCollection`.
+Open published pages in Pages CMS
+
+### What’s new
+
+- On Hosted Free and Pro, copy the script from **Admin → Website** into your site’s shared layout. Add `#admin` to a published URL and choose **Edit this page** to open the matching entry.
+- Plugins can resolve website paths with `pagescms/shared/site` and limit how many entries `readCollection` checks.
+
+### What’s changed
+
+- The Hosted admin menu now includes files and collections with a `site.path` by default. Set `site.menu: false` to exclude one.
+
+### How to upgrade
+
+Update `pagescms` to `3.12.0`. No database migrations are required from 3.11.0. For setup instructions, see the [admin menu guide](https://pagescms.org/docs/guides/admin-menu/).
 
 ## 3.11.0 - 2026-12-29
 
