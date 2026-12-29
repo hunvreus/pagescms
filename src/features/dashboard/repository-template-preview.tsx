@@ -10,14 +10,14 @@ import type { RepositoryTemplate } from '#/shared/repository-templates'
 
 const logoPositions: Record<string, string> = {
   hugo: 'left-2 top-1 -rotate-15',
-  sveltekit: 'left-16 top-1 rotate-12',
+  sveltekit: 'left-13 top-1 rotate-12',
   eleventy: 'right-2 top-1 rotate-15',
   gatsby: 'left-4 bottom-1 rotate-12',
-  vitepress: 'left-18 bottom-1 -rotate-15',
+  vitepress: 'left-15 bottom-1 -rotate-15',
   docusaurus: 'right-1 bottom-1 rotate-12',
-  nextjs: 'left-1.5 top-9 -rotate-12 z-10 size-12 opacity-100',
-  nuxt: 'right-1.5 top-9 rotate-12 z-10 size-12 opacity-100',
-  astro: 'left-13 top-8 z-20 size-14 opacity-100 shadow-md',
+  nextjs: 'left-1.5 top-7 -rotate-12 z-10 size-10 opacity-100',
+  nuxt: 'right-1.5 top-7 rotate-12 z-10 size-10 opacity-100',
+  astro: 'left-11 top-6 z-20 size-12 opacity-100 shadow-md',
 }
 
 function TemplateArtwork() {
@@ -30,7 +30,7 @@ function TemplateArtwork() {
           <span
             key={template.id}
             className={cn(
-              'absolute grid size-8 place-items-center rounded-[25%] border bg-background opacity-35 shadow-sm',
+              'absolute grid size-7 place-items-center rounded-[25%] border bg-background opacity-35 shadow-sm',
               position,
             )}
           >
@@ -58,7 +58,6 @@ export function TemplateCard({ disabled = false }: { disabled?: boolean }) {
   return (
     <SetupBanner
       artwork={<TemplateArtwork />}
-      showArtworkOnMobile
       title={<Trans>Start a new site</Trans>}
       description={
         <Trans>

@@ -165,6 +165,8 @@ export interface ClientSlotProps {
     template?: string
     environment?: string
     menu: boolean
+    /** True only when the configuration explicitly opts into menu links. */
+    menuExplicit?: boolean
     renderPageActions: (options?: {
       fragment?: string
       preview?: { label: string; open: boolean; toggle: () => void }

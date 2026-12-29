@@ -37,6 +37,12 @@ const project = {
         fields: [{ name: 'title', preview: 'h1' }],
       },
       {
+        name: 'excluded',
+        type: 'file',
+        path: 'excluded.md',
+        site: { path: '/excluded/', menu: false },
+      },
+      {
         name: 'about',
         type: 'file',
         path: 'about.md',
@@ -92,6 +98,22 @@ it('retains the template across a save', () => {
   const post = render('posts')
   expect(post).not.toContain('href=')
   expect(provider.render.mock.calls.at(-1)?.[0].template).toBe('/blog/example/')
+})
+it.each(['about', 'posts'])(
+  'enables a mapped %s without explicit menu configuration',
+  (name) => {
+    render(name, 'saved')
+    expect(provider.render.mock.calls.at(-1)?.[0]).toMatchObject({
+      menu: true,
+      menuExplicit: false,
+    })
+  },
+)
+it('keeps the saved page link when the menu is disabled', () => {
+  expect(render('excluded', 'saved')).toContain(
+    'href="http://localhost:4319/excluded/"',
+  )
+  expect(provider.render.mock.calls.at(-1)?.[0].menu).toBe(false)
 })
 it('preserves the edit fragment on a direct page link beside Preview', () => {
   provider.render.mockImplementationOnce((props) =>

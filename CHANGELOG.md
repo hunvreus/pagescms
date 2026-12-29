@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Website links with a `site.path` now support the Hosted admin menu by default. Set `site.menu: false` to exclude a file or collection.
+- Plugins can resolve website paths with `pagescms/shared/site` and request bounded website lookups through `readCollection`.
+
 ## 3.11.0 - 2026-12-29
 
 Edit and sort tables in rich-text fields

@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react'
-import { cn } from 'cn'
 
 export function SetupBanner({
   'aria-label': label,
   title,
   description,
   artwork,
-  showArtworkOnMobile = false,
   children,
   note,
 }: {
@@ -14,6 +12,7 @@ export function SetupBanner({
   title: ReactNode
   description: ReactNode
   artwork: ReactNode
+  /** @deprecated Artwork is hidden on mobile and in narrow panels. */
   showArtworkOnMobile?: boolean
   children: ReactNode
   note?: ReactNode
@@ -23,19 +22,16 @@ export function SetupBanner({
       aria-label={label}
       className="@container rounded-xl border bg-muted/30 p-4"
     >
-      <div className="flex flex-col gap-4 @min-[32rem]:flex-row-reverse @min-[32rem]:items-center @min-[32rem]:gap-6">
+      <div className="flex flex-row-reverse items-center gap-6">
         <div
           aria-hidden="true"
-          className={cn(
-            'pointer-events-none h-30 w-40 shrink-0 place-items-center self-center select-none',
-            showArtworkOnMobile ? 'grid' : 'hidden @min-[32rem]:grid',
-          )}
+          className="pointer-events-none hidden h-24 w-34 shrink-0 place-items-center select-none md:@min-[34.5rem]:grid"
         >
           {artwork}
         </div>
         <div className="min-w-0 flex-1 wrap-anywhere">
           <h2 className="text-sm font-medium">{title}</h2>
-          <div className="mt-1 mb-4 text-sm text-pretty text-muted-foreground">
+          <div className="mt-1 mb-4 text-sm text-muted-foreground">
             {description}
           </div>
           <div className="flex flex-wrap gap-2">{children}</div>

@@ -299,7 +299,8 @@ export function SiteActions({
       template={template}
       base={base}
       environment={target?.environment}
-      menu={page?.menu === true}
+      menu={!!page && page.menu !== false}
+      menuExplicit={page?.menu === true}
       bindings={page && !raw ? fieldBindings(schema.fields, draft) : []}
     />
   )

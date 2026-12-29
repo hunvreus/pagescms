@@ -42,6 +42,10 @@
       "types": "./dist/types/server/services/index.d.ts",
       "import": "./src/server/services/index.ts"
     },
+    "./shared/site": {
+      "types": "./dist/types/shared/site.d.ts",
+      "import": "./src/shared/site.ts"
+    },
     "./shared/media-error": {
       "types": "./dist/types/shared/media-error.d.ts",
       "import": "./src/shared/media-error.ts"

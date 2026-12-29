@@ -260,7 +260,7 @@ test('empty configuration shows a placeholder without inserting source', async (
   ).toBeDisabled()
 })
 
-test('configuration artwork sits above the content on mobile and beside it on desktop', async ({
+test('configuration uses the full width on mobile and shows artwork beside the text on desktop', async ({
   page,
 }) => {
   await page.goto('/github/pagescms/fixture/unconfigured/configuration')
@@ -271,21 +271,25 @@ test('configuration artwork sits above the content on mobile and beside it on de
   const heading = panel.getByRole('heading', { name: 'Configure your project' })
   for (const width of [320, 390, 540, 1280]) {
     await page.setViewportSize({ width, height: 800 })
-    await expect(artwork).toBeVisible()
-    // The sidebar transitions as the viewport crosses its desktop breakpoint.
-    await expect(async () => {
+    if (width <= 540) {
+      await expect(artwork).toBeHidden()
+      await expect(heading).toBeVisible()
       const card = (await panel.boundingBox())!
-      const art = (await artwork.boundingBox())!
       const title = (await heading.boundingBox())!
-      expect(art).toMatchObject({ width: 160, height: 120 })
-      if (width <= 540) {
-        expect(art.y + art.height).toBeLessThan(title.y)
-        expect(art.x + art.width / 2).toBeCloseTo(card.x + card.width / 2, 0)
-      } else {
+      // Only the banner padding and border should surround the text.
+      expect(title.width).toBeCloseTo(card.width - 34, 0)
+    } else {
+      await expect(artwork).toBeVisible()
+      // The sidebar transitions as the viewport crosses its desktop breakpoint.
+      await expect(async () => {
+        const card = (await panel.boundingBox())!
+        const art = (await artwork.boundingBox())!
+        const title = (await heading.boundingBox())!
+        expect(art).toMatchObject({ width: 136, height: 96 })
         expect(art.x).toBeGreaterThan(title.x + title.width)
         expect(art.y + art.height / 2).toBeCloseTo(card.y + card.height / 2, 0)
-      }
-    }).toPass({ timeout: 3000 })
+      }).toPass({ timeout: 3000 })
+    }
     await expect(
       panel.getByRole('button', { name: 'Import…', exact: true }),
     ).toBeVisible()

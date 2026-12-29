@@ -436,9 +436,10 @@ export function createDirectoryCache({
       context: DirectoryContext
       enabled: boolean
       forceRefresh?: boolean
+      lookup?: 'names' | 'fields'
       nodeFilename?: string
     }) {
-      if (input.enabled && input.forceRefresh) {
+      if (!input.lookup && input.enabled && input.forceRefresh) {
         invalidateRepositoryReads(
           input.owner,
           input.repo,
@@ -454,7 +455,7 @@ export function createDirectoryCache({
           input.nodeFilename,
         )
       }
-      if (!input.enabled) {
+      if (!input.lookup && !input.enabled) {
         return loadDirect(
           input.api,
           input.owner,
@@ -466,14 +467,18 @@ export function createDirectoryCache({
         )
       }
       const source = repositorySource(input.api)
-      const cached = await cachedDirectory(
-        source,
-        input.owner,
-        input.repo,
-        input.branch,
-        input.path,
-        input.context,
-      )
+      // Name-only lookups never need to hydrate the content cache.
+      const cached =
+        !input.enabled || input.lookup === 'names'
+          ? null
+          : await cachedDirectory(
+              source,
+              input.owner,
+              input.repo,
+              input.branch,
+              input.path,
+              input.context,
+            )
       if (
         cached &&
         cached.status === 'ok' &&
@@ -482,7 +487,62 @@ export function createDirectoryCache({
             cachePolicy(database).fileMs) &&
         isDirectoryCacheFresh(cached.lastCheckedAt, clock.now(), ttlMs)
       ) {
+        if (
+          input.lookup === 'fields' &&
+          cached.entries.some(
+            (file) => file.type === 'file' && file.content === null,
+          )
+        )
+          throw new Error('Incomplete collection snapshot')
         return { entries: cached.entries, revision: cached.revision }
+      }
+      if (input.lookup) {
+        // A link click must never trigger an unbounded collection refresh.
+        const { api, owner, repo, branch, path, lookup } = input
+        if (!api.getDirectoryMetadata)
+          throw new Error('Directory metadata unavailable')
+        const revision = api.getBranchHead
+          ? await api.getBranchHead(owner, repo, branch)
+          : await api.getRefSha(owner, repo, branch)
+        const listing = (
+          await api.getDirectoryMetadata(owner, repo, revision, [path])
+        ).get(path)
+        if (!listing) throw new Error('Directory unavailable')
+        const entries: RepositoryDirectoryEntry[] = listing.map(
+          ({ type, name }) => ({
+            type,
+            name,
+            path: path ? path + '/' + name : name,
+            sha: null,
+            content: null,
+            size: null,
+            downloadUrl: null,
+          }),
+        )
+        if (lookup === 'fields') {
+          const files = entries.filter((e) => e.type === 'file')
+          if (files.length > 50)
+            throw new Error('Collection needs a cached snapshot')
+          if (files.length) {
+            const data = await api.getFiles(
+              owner,
+              repo,
+              revision,
+              files.map((f) => f.path),
+              true,
+              true,
+            )
+            const byPath = new Map(data.map((file) => [file.path, file]))
+            for (const file of files) {
+              const full = byPath.get(file.path)
+              if (full?.content == null)
+                throw new Error('Incomplete collection snapshot')
+              file.content = full.content
+              file.sha = full.sha
+            }
+          }
+        }
+        return { entries, revision }
       }
       return dedupedRefresh(
         input.api,

@@ -57,6 +57,7 @@ export async function readCollection(
     path?: string
     forceRefresh?: boolean
   },
+  options?: { siteLookup: true },
 ) {
   data = {
     ...data,
@@ -80,6 +81,7 @@ export async function readCollection(
         repositoryAccess: services.repositoryAccess,
         user,
         ...data,
+        siteLookup: options?.siteLookup,
       })
       const operations = allowedContentOperations(
         result.collection.operations,
