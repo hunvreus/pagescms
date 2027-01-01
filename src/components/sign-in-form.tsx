@@ -1,3 +1,4 @@
+import { getSocialCallbackUrl } from '#/lib/auth-redirect'
 import {
   useLingui as useUiMessages,
   Trans as UiTrans,
@@ -124,7 +125,7 @@ export function SignInForm({
     try {
       const result = await signIn.social({
         provider,
-        callbackURL: callbackUrl,
+        callbackURL: getSocialCallbackUrl(callbackUrl),
         errorCallbackURL: '/auth/error',
         disableRedirect: true,
       })

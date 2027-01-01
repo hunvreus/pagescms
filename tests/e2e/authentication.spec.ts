@@ -336,3 +336,34 @@ test('stalled email requests unlock the form without replaying a code', async ({
   expect(verifies).toBe(1)
   expect(sends).toBe(2)
 })
+
+test('GitHub sign-in returns to a branch containing a slash', async ({
+  page,
+}) => {
+  const branch = '/github/pagescms/fixture/docs-preview%2Fpages-cms'
+  await page.route('**/api/session', (route) =>
+    route.fulfill({
+      json: {
+        user: null,
+        profileCompleted: false,
+        isAdmin: false,
+        methods: { email: false, github: true, google: false },
+      },
+    }),
+  )
+  await page.route('**/api/auth/sign-in/social', (route) => {
+    const { callbackURL } = route.request().postDataJSON()
+    expect(callbackURL).toBe(`/auth/redirect?to=${encodeURIComponent(branch)}`)
+    return route.fulfill({ json: { url: callbackURL, redirect: false } })
+  })
+  await page.goto(branch)
+  const callback = page.waitForURL('**/auth/redirect?*', {
+    waitUntil: 'commit',
+  })
+  await page.getByRole('button', { name: 'Sign in with GitHub' }).click()
+  await callback
+  // The simulated provider leaves us signed out, so the branch prompts again.
+  await expect(page).toHaveURL(
+    `/sign-in?redirect=${encodeURIComponent(branch)}`,
+  )
+})
