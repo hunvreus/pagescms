@@ -271,3 +271,38 @@ test('shows the invite batch limit inline and a daily quota rejection in a toast
   await expect(page.locator('[data-sonner-toast]')).toContainText(message)
   await expect(dialog.getByRole('alert')).toHaveCount(0)
 })
+
+test('selects accept custom tags and single values only when enabled', async ({
+  page,
+}) => {
+  await page.goto(`${repository}/file/selection-controls`)
+  const tags = page.getByRole('combobox', { name: 'Tags', exact: true })
+  const chips = tags.locator('..').locator('[data-slot="combobox-chip"]')
+  await tags.fill('  film noir  ')
+  await expect(
+    page.getByRole('option', { name: 'Add “film noir”' }),
+  ).toBeVisible()
+  await tags.press('Enter')
+  await expect(chips).toHaveText(['film noir'])
+  await tags.fill('rev')
+  await page.getByRole('option', { name: 'review', exact: true }).click()
+  await expect(chips).toHaveText(['film noir', 'review'])
+  await tags.fill('Review')
+  await expect(page.getByRole('option', { name: /Add/ })).toHaveCount(0)
+  await tags.press('Escape')
+  const section = page.getByRole('combobox', { name: 'Section', exact: true })
+  await section.fill('sci-fi')
+  await expect(
+    page.getByRole('option', { name: 'Science fiction' }),
+  ).toBeVisible()
+  await section.fill('Cinema')
+  await page.getByRole('option', { name: 'Add “Cinema”' }).click()
+  await expect(section).toHaveValue('Cinema')
+  const save = page.getByRole('button', { name: 'Save', exact: true })
+  await save.click()
+  await expect(save).toBeDisabled()
+  await expect(save).toHaveAttribute('aria-busy', 'false')
+  await page.reload()
+  await expect(chips).toHaveText(['film noir', 'review'])
+  await expect(section).toHaveValue('Cinema')
+})

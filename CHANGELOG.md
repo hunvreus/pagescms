@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Set `options.allowCreate: true` on a select field to let editors enter their own values alongside configured choices.
+
 ## 3.12.0 - 2026-12-29
 
 Open published pages in Pages CMS

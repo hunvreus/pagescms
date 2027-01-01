@@ -374,3 +374,40 @@ it('validates the configured storage format independently from presets', () => {
     validateStructuredContent(fields, { ink: 'hsl(0 0% 0% / 50%)' }),
   ).toHaveLength(1)
 })
+
+it('accepts free text only for opted-in selects and still validates every value', () => {
+  const fields = [
+    { name: 'status', type: 'select', options: { values: ['draft'] } },
+    { name: 'section', type: 'select', options: { allowCreate: true } },
+    {
+      name: 'tags',
+      type: 'select',
+      pattern: '^[a-z ]+$',
+      options: {
+        values: ['review'],
+        multiple: true,
+        allowCreate: true,
+        max: 2,
+      },
+    },
+  ]
+  expect(
+    validateStructuredContent(fields, {
+      status: 'draft',
+      section: 'Cinema',
+      tags: ['review', 'film noir'],
+    }),
+  ).toEqual([])
+  expect(
+    validateStructuredContent(fields, {
+      status: 'unknown',
+      section: {},
+      tags: ['review', '123', 'film noir'],
+    }),
+  ).toEqual([
+    'status must use a configured option',
+    'section must be text',
+    'tags allows at most 2 selections',
+    'tags.1 has an invalid format',
+  ])
+})

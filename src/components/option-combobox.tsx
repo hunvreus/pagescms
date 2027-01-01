@@ -3,6 +3,7 @@ import {
   Trans as UiTrans,
 } from '@lingui/react/macro'
 
+import { useState } from 'react'
 import { Spinner } from '#/components/ui/spinner'
 import {
   Combobox,
@@ -33,6 +34,7 @@ export function OptionCombobox({
   onSearch,
   placeholder,
   multiple = false,
+  allowCreate = false,
   invalid,
   errorId,
   disabled = false,
@@ -53,6 +55,7 @@ export function OptionCombobox({
   onSearch?: (query: string) => void
   placeholder?: string
   multiple?: boolean
+  allowCreate?: boolean
   invalid?: boolean
   errorId?: string
   disabled?: boolean
@@ -65,6 +68,27 @@ export function OptionCombobox({
 }) {
   const { t: _t } = useUiMessages()
 
+  const [query, setQuery] = useState('')
+  const candidate = query.trim()
+  const search = candidate.toLowerCase()
+  const matches =
+    allowCreate && candidate
+      ? options.filter(
+          ({ value, label }) =>
+            label.toLowerCase().includes(search) ||
+            value.toLowerCase().includes(search),
+        )
+      : options
+  const createOption =
+    allowCreate &&
+    candidate &&
+    !matches.some(
+      ({ value, label }) =>
+        value.toLowerCase() === search || label.toLowerCase() === search,
+    )
+      ? { value: candidate, label: candidate }
+      : undefined
+
   const anchor = useComboboxAnchor()
   const selected = values.map(
     (value) =>
@@ -76,16 +100,21 @@ export function OptionCombobox({
   const { t: defaultT } = useUiMessages()
   return (
     <Combobox
-      items={options}
+      items={createOption ? [createOption, ...matches] : matches}
       multiple={multiple}
       value={multiple ? selected : (selected[0] ?? null)}
       disabled={disabled && !readOnly}
       readOnly={readOnly}
       required={required}
       autoHighlight
-      filter={onSearch ? null : undefined}
+      filter={onSearch || allowCreate ? null : undefined}
+      onOpenChange={(open) => {
+        if (!open && allowCreate) setQuery('')
+      }}
       isItemEqualToValue={(option, value) => option.value === value.value}
       onInputValueChange={(query, details) => {
+        if (allowCreate)
+          setQuery(details.reason === 'input-change' ? query : '')
         if (
           details.reason === 'input-change' ||
           details.reason === 'input-clear'
@@ -168,7 +197,9 @@ export function OptionCombobox({
                   (checked ? values.length <= min : values.length >= max)
                 }
               >
-                {option.label}
+                {option === createOption
+                  ? _t({ message: `Add “${candidate}”` })
+                  : option.label}
               </ComboboxItem>
             )
           }}

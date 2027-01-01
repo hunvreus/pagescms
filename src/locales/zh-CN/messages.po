@@ -877,6 +877,10 @@ msgstr "无法加载活动。"
 msgid "Add"
 msgstr "添加"
 
+#: ../components/option-combobox.tsx
+msgid "Add “{candidate}”"
+msgstr "添加“{candidate}”"
+
 #. placeholder {0}: coordinates.branch
 #: ../features/repository/configuration-required.tsx
 msgid "Add a <0>.pages.yml</0> file on <1>{0}</1> to choose the content and media you want to manage."

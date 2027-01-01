@@ -1,9 +1,9 @@
 ---
 title: Select
-description: A dropdown of fixed choices, with optional multiple selection.
+description: Choose one or more suggestions or let editors enter new values.
 ---
 
-A dropdown of fixed choices. To choose from entries in another collection, use [reference](/docs/configuration/fields/reference/).
+By default, editors can only choose from configured values. To choose from entries in another collection, use [reference](/docs/configuration/fields/reference/).
 
 Add this field under `fields` in `.pages.yml`:
 
@@ -38,11 +38,33 @@ A saved value in YAML or Markdown front matter might look like:
 categories: [art, music]
 ```
 
+## Let editors add tags
+
+Set `allowCreate: true` to accept new values. This works with both single and multiple selection.
+
+```yaml
+- name: tags
+  type: select
+  options:
+    multiple: true
+    allowCreate: true
+    values: [review, movies, books]
+```
+
+Choose **movies**, type **film noir**, then press Enter or choose **Add “film noir”**. Save and reopen the entry to see both tags.
+
+```yaml
+tags: [movies, film noir]
+```
+
+New values are saved only on that entry. They don’t change `.pages.yml` or become suggestions on other entries. Omit `values` to start without suggestions.
+
 ## Options
 
-| Option        | Description                                                             |
-| ------------- | ----------------------------------------------------------------------- |
-| `values`      | **Required.** The choices: plain values, or `{ value, label }` objects. |
-| `multiple`    | `true` to allow several choices, stored as a list.                      |
-| `min`, `max`  | With `multiple`, the minimum and maximum number of choices.             |
-| `placeholder` | Text shown when nothing is selected.                                    |
+| Option        | Description                                                                           |
+| ------------- | ------------------------------------------------------------------------------------- |
+| `values`      | Plain values or `{ value, label }` objects. Required unless `allowCreate` is enabled. |
+| `allowCreate` | Set to `true` to accept new text values. Defaults to `false`.                         |
+| `multiple`    | `true` to allow several choices, stored as a list.                                    |
+| `min`, `max`  | With `multiple`, the minimum and maximum number of choices.                           |
+| `placeholder` | Text shown when nothing is selected.                                                  |
