@@ -1308,7 +1308,16 @@ export function MediaBrowser({
       collisionDetection={mediaDropTarget}
       onDragEnd={dropFile}
     >
-      <div className={cn('flex min-h-0 min-w-0 flex-1 flex-col', className)}>
+      <div
+        className={cn(
+          'flex min-h-0 min-w-0 flex-1 flex-col',
+          // Dark dialogs use the same surface color as muted skeletons.
+          variant === 'embedded' &&
+            folderPending &&
+            'dark:[--muted:var(--border)]',
+          className,
+        )}
+      >
         <RepositoryPageHeader
           className={cn(
             'shrink-0 md:gap-2 [&_[data-slot=repository-header-actions]]:gap-2',
