@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Set `options.allowCreate: true` on a select field to let editors enter their own values alongside configured choices.
+
+- Fixed GitHub and Google sign-in when opening a branch with a slash in its name ([#578](https://github.com/hunvreus/pagescms/issues/578)).
+
+- Media picker placeholders are visible while files load in dark mode.
+
 ## 3.12.0 - 2026-12-29
 
 Open published pages in Pages CMS

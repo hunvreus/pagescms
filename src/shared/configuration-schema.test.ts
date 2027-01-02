@@ -761,3 +761,28 @@ it.each([
     }).success,
   ).toBe(valid)
 })
+
+it.each([
+  [true, true],
+  [false, true],
+  ['true', false],
+])('checks select allowCreate %j', (allowCreate, valid) => {
+  expect(
+    ConfigurationSchema.safeParse({
+      content: [
+        {
+          name: 'post',
+          type: 'file',
+          path: 'post.yml',
+          fields: [
+            {
+              name: 'tags',
+              type: 'select',
+              options: { multiple: true, allowCreate },
+            },
+          ],
+        },
+      ],
+    }).success,
+  ).toBe(valid)
+})

@@ -49,9 +49,10 @@ test('a failed media list load keeps the table and retries', async ({
   await expect(page.getByText('nested.svg', { exact: true })).toBeVisible()
 })
 
-test('a failed image picker load centers the error and retries', async ({
+test('the image picker shows placeholders in dark mode and retries failed loads', async ({
   page,
-}) => {
+}, testInfo) => {
+  await page.addInitScript(() => localStorage.setItem('theme', 'dark'))
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(
     '/github/pagescms/fixture/main/collection/posts/entry/content/posts/hello.md',
@@ -66,10 +67,38 @@ test('a failed image picker load centers the error and retries', async ({
   await editor.locator('p').first().click()
   await editor.press(process.platform === 'darwin' ? 'Meta+ArrowRight' : 'End')
   await editor.pressSequentially('Image')
-  await page.route('**/api/media?**', (route) => route.abort('failed'))
+  let release!: () => void
+  const pending = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route('**/api/media?**', async (route) => {
+    await pending
+    await route.abort('failed')
+  })
   await page.getByRole('button', { name: 'Image', exact: true }).click()
   const picker = page.getByRole('dialog', { name: 'Choose an image' })
   await expect(picker).toBeVisible()
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+  const placeholder = picker.locator('[data-slot="skeleton"]').first()
+  await expect(placeholder).toBeVisible()
+  const background = await picker.evaluate(
+    (element) => getComputedStyle(element).backgroundColor,
+  )
+  const fill = await placeholder.evaluate(
+    (element) => getComputedStyle(element).backgroundColor,
+  )
+  await page.screenshot({
+    animations: 'disabled',
+    path: testInfo.outputPath('media-picker-loading-mobile.png'),
+  })
+  await page.setViewportSize({ width: 1280, height: 820 })
+  await page.screenshot({
+    animations: 'disabled',
+    path: testInfo.outputPath('media-picker-loading-desktop.png'),
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  release()
+  expect(fill).not.toBe(background)
   // The dialog hides background controls from accessibility queries even when still visible.
   await expect(
     page.getByRole('button', {

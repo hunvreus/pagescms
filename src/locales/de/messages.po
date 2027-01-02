@@ -876,6 +876,10 @@ msgstr "Aktivität konnte nicht geladen werden."
 msgid "Add"
 msgstr "Hinzufügen"
 
+#: ../components/option-combobox.tsx
+msgid "Add “{candidate}”"
+msgstr "„{candidate}“ hinzufügen"
+
 #. placeholder {0}: coordinates.branch
 #: ../features/repository/configuration-required.tsx
 msgid "Add a <0>.pages.yml</0> file on <1>{0}</1> to choose the content and media you want to manage."

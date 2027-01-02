@@ -575,6 +575,7 @@ const generateFieldObjectSchema = (
           .optional(),
         options: z
           .object({
+            allowCreate: z.boolean().optional(),
             maxsize: MediaMaxSizeSchema.optional(),
             preserve: z
               .array(

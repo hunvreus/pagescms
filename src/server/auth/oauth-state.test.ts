@@ -1,3 +1,4 @@
+import { getSocialCallbackUrl } from '#/lib/auth-redirect'
 import { createClient } from '@libsql/client'
 import { migrate } from 'drizzle-orm/libsql/migrator'
 import { expect, it, vi } from 'vitest'
@@ -10,15 +11,20 @@ it.each(['github', 'google'])(
     const client = createClient({ url: 'file::memory:' })
     const database = createLibSqlDatabase(client)
     const baseUrl = 'https://cms.test'
-    const handle = (request: Request) =>
-      createPagesCmsAuth({
+    const handle = async (request: Request) => {
+      const auth = createPagesCmsAuth({
         database,
         configuration: {
           baseUrl,
           secret: 'fixture-auth-secret-with-at-least-32-characters',
           [provider]: { clientId: 'fixture', clientSecret: 'fixture-secret' },
         },
-      }).handler(request)
+      })
+      // Better Auth skips callback URL validation in test environments.
+      const context = await auth.$context
+      context.skipOriginCheck = false
+      return auth.handler(request)
+    }
 
     try {
       await migrate(database, { migrationsFolder: './drizzle' })
@@ -30,7 +36,9 @@ it.each(['github', 'google'])(
             headers: { 'content-type': 'application/json', origin: baseUrl },
             body: JSON.stringify({
               provider,
-              callbackURL: '/',
+              callbackURL: getSocialCallbackUrl(
+                '/github/owner/repo/docs-preview%2Fpages-cms',
+              ),
               disableRedirect: true,
             }),
           }),

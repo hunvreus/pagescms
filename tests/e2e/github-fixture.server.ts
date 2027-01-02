@@ -359,6 +359,20 @@ content:
         required: true
         options:
           values: [Draft, Published]
+      - name: tags
+        label: Tags
+        type: select
+        options:
+          multiple: true
+          allowCreate: true
+          values: [review, movies, books]
+      - name: section
+        label: Section
+        type: select
+        options:
+          allowCreate: true
+          values:
+            - { value: sci-fi, label: Science fiction }
       - name: topics
         label: Topics
         type: select

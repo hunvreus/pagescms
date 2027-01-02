@@ -27,3 +27,12 @@ export function getSignInUrl(redirectTo: string): string {
     ? '/sign-in'
     : `/sign-in?redirect=${encodeURIComponent(safeRedirect)}`
 }
+
+export function getSocialCallbackUrl(destination: string): string {
+  const href = getSafeRedirect(destination)
+  // Better Auth rejects encoded slashes in callback paths. Keep the branch
+  // intact in the query until /auth/redirect validates the destination again.
+  return /^[^?#]*%2f/i.test(href)
+    ? `/auth/redirect?to=${encodeURIComponent(href)}`
+    : href
+}

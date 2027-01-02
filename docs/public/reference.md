@@ -65,7 +65,7 @@ Built-in types: `string`, `color`, `text`, `number`, `boolean`, `date`, `image`,
 - `image` and `file` save paths/URLs, not preview URLs.
 - `object` has nested `fields`. For a single object, `collapsible: true` enables folding and `collapsible: {collapsed: true, summary: "{fields.title}"}` starts closed. For lists, use `list.collapsible`.
 - `list: true` makes independently editable arrays of values/objects. `list` can also configure list behavior with `{min?, max?, collapsible?, ...}`; use the detailed field docs for advanced options.
-- `select`: `options: {values: [one, two]}` or labeled values `[{value: one, label: One}]`. Multiple selection uses `options.multiple: true`.
+- `select`: `options: {values: [one, two]}` or labeled values `[{value: one, label: One}]`. Multiple selection uses `options.multiple: true`. With `options.allowCreate: true`, editors can add text values to the current entry and `values` is optional.
 - `reference` uses `options.collection` to name a collection or a JSON or YAML file configured with `list: true`. Collections store `{path}` by default. Use `{basename}` for the filename without its extension or the folder of a configured node file. `{primary}` reads the primary field and `{fields.slug}` reads a field named `slug`. File rows share a path, so set `value` to a unique, stable row key. For example, use `options: {collection: topics, value: '{id}', label: '{category}', search: category}` for rows with an ID and category.
 - `block` chooses named object variants defined inline with `fields` or reused through `component`; do not guess component identities without a schema.
 

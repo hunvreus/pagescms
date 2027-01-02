@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { getSafeRedirect, getSignInUrl } from './auth-redirect'
+import {
+  getSafeRedirect,
+  getSignInUrl,
+  getSocialCallbackUrl,
+} from './auth-redirect'
 
 describe('getSafeRedirect', () => {
   it.each([
@@ -30,5 +34,24 @@ describe('getSignInUrl', () => {
     expect(getSignInUrl('/github/owner/repo?tab=files')).toBe(
       '/sign-in?redirect=%2Fgithub%2Fowner%2Frepo%3Ftab%3Dfiles',
     )
+  })
+})
+
+describe('getSocialCallbackUrl', () => {
+  it.each(['%2F', '%2f'])(
+    'preserves a branch with %s through sign-in',
+    (slash) => {
+      const href = `/github/owner/repo/docs${slash}preview?tab=files&sort=name#top`
+      const callback = new URL(getSocialCallbackUrl(href), 'https://cms.test')
+      expect(callback.pathname).toBe('/auth/redirect')
+      expect(getSafeRedirect(callback.searchParams.get('to'))).toBe(href)
+    },
+  )
+
+  it('keeps ordinary callbacks direct and rejects unsafe destinations', () => {
+    const href = '/github/owner/repo/main?path=docs%2Findex'
+    expect(getSocialCallbackUrl(href)).toBe(href)
+    expect(getSocialCallbackUrl('//example.com/a%2Fb')).toBe('/')
+    expect(getSocialCallbackUrl('/_serverFn%2Fanything')).toBe('/')
   })
 })

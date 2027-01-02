@@ -347,6 +347,7 @@ function SelectRenderer({
       readOnly={field.readonly === true}
       required={required}
       multiple={multiple}
+      allowCreate={settings.allowCreate === true}
       min={min}
       max={max}
       options={choices}

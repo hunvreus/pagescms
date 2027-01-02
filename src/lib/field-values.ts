@@ -125,7 +125,10 @@ function validateScalar(field: Field, value: JsonValue, path: string) {
   ) {
     return `${path} must be text`
   }
-  if (field.type === 'select') {
+  if (
+    field.type === 'select' &&
+    !(isRecord(field.options) && field.options.allowCreate === true)
+  ) {
     const allowed = selectValues(field)
     if (!allowed.includes(String(value))) {
       return `${path} must use a configured option`
