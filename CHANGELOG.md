@@ -1,12 +1,21 @@
 # Changelog
 
-## Unreleased
+## 3.13.0 - 2027-01-02
 
-- Set `options.allowCreate: true` on a select field to let editors enter their own values alongside configured choices.
+Custom values for select fields
 
-- Fixed GitHub and Google sign-in when opening a branch with a slash in its name ([#578](https://github.com/hunvreus/pagescms/issues/578)).
+### What’s new
 
-- Media picker placeholders are visible while files load in dark mode.
+- Let editors choose from suggested values or enter their own text. Set `options.allowCreate: true` on a [select field](https://pagescms.org/docs/configuration/fields/select/). It works with both single and multiple selection.
+
+### What’s fixed
+
+- GitHub and Google sign-in preserve branch names containing slashes ([#578](https://github.com/hunvreus/pagescms/issues/578)).
+- Media picker placeholders stay visible while files load in dark mode.
+
+### How to upgrade
+
+Update `pagescms` to `3.13.0`. No database migration is required from 3.12.0. Existing select fields keep their current behavior unless you enable `allowCreate`.
 
 ## 3.12.0 - 2026-12-29
 
